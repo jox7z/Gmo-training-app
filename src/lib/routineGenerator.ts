@@ -10,7 +10,7 @@ export interface RoutineOption {
 
 interface Input {
   level: Level;
-  goal: Goal;
+  goals: Goal[];
   daysPerWeek: number;
   weightKg: number;
   heightCm: number;
@@ -27,15 +27,15 @@ interface Output {
  * y un texto de justificación generado por IA.
  */
 export function generateRoutine(input: Input): Output {
-  const { level, goal, daysPerWeek } = input;
+  const { level, goals, daysPerWeek } = input;
   const split = pickSplit(daysPerWeek);
-  const days = buildDays(split, goal, level);
+  const days = buildDays(split, goals, level);
   const reasoning = buildReasoning(input, split);
 
   const routine: Routine = {
     id: nid(),
     name: `Generada · ${split.label}`,
-    description: `Rutina generada para ${labelGoal(goal)} (${level}).`,
+    description: `Rutina generada para ${labelGoals(goals)} (${level}).`,
     splitType: split.id,
     isAiGenerated: true,
     aiReasoning: reasoning,
@@ -53,25 +53,55 @@ function pickSplit(days: number) {
   return { id: 'ppl', label: 'Push / Pull / Legs', dayNames: ['Push A', 'Pull A', 'Legs A', 'Push B', 'Pull B', 'Legs B'] };
 }
 
-function repsForGoal(goal: Goal): { min: number; max: number; sets: number } {
-  switch (goal) {
-    case 'strength':
-      return { min: 4, max: 6, sets: 5 };
-    case 'fat_loss':
-      return { min: 12, max: 15, sets: 3 };
-    case 'general':
-      return { min: 8, max: 12, sets: 3 };
-    default:
-      return { min: 6, max: 10, sets: 4 };
-  }
+interface GoalProfile {
+  min: number;
+  max: number;
+  sets: number;
+  rest: number;
+}
+
+const GOAL_PROFILES: Record<Goal, GoalProfile> = {
+  strength: { min: 4, max: 6, sets: 5, rest: 180 },
+  hypertrophy: { min: 6, max: 10, sets: 4, rest: 90 },
+  fat_loss: { min: 12, max: 15, sets: 3, rest: 45 },
+  general: { min: 8, max: 12, sets: 3, rest: 90 },
+};
+
+const ALL_GOALS = Object.keys(GOAL_PROFILES) as Goal[];
+
+/** Influencia (0..1) de cada objetivo; la suma siempre es 1. */
+export function getGoalWeights(goals: Goal[]): Record<Goal, number> {
+  const list = goals.length ? goals : (['hypertrophy'] as Goal[]);
+  const weights = ALL_GOALS.reduce((acc, g) => ({ ...acc, [g]: 0 }), {} as Record<Goal, number>);
+  for (const g of list) weights[g] += 1 / list.length;
+  return weights;
+}
+
+function blend(goals: Goal[], pick: (p: GoalProfile) => number): number {
+  const weights = getGoalWeights(goals);
+  return ALL_GOALS.reduce((acc, g) => acc + weights[g] * pick(GOAL_PROFILES[g]), 0);
+}
+
+/** Combina varios objetivos en un único rango de reps + series. */
+export function repsForMultipleGoals(goals: Goal[]): { min: number; max: number; sets: number } {
+  const min = Math.max(1, Math.round(blend(goals, (p) => p.min)));
+  const max = Math.max(min + 1, Math.round(blend(goals, (p) => p.max)));
+  const sets = Math.max(2, Math.round(blend(goals, (p) => p.sets)));
+  return { min, max, sets };
+}
+
+/** Descanso equilibrado según la mezcla de objetivos, redondeado a 15s. */
+export function restSecondsForMultipleGoals(goals: Goal[]): number {
+  return Math.max(30, Math.round(blend(goals, (p) => p.rest) / 15) * 15);
 }
 
 function buildDays(
   split: ReturnType<typeof pickSplit>,
-  goal: Goal,
+  goals: Goal[],
   level: Level,
 ): RoutineDay[] {
-  const reps = repsForGoal(goal);
+  const reps = repsForMultipleGoals(goals);
+  const rest = restSecondsForMultipleGoals(goals);
   const setsAdjust = level === 'beginner' ? -1 : level === 'advanced' ? 1 : 0;
 
   const templates: Record<string, string[][]> = {
@@ -93,7 +123,7 @@ function buildDays(
         targetSets: Math.max(2, reps.sets + setsAdjust),
         targetRepsMin: reps.min,
         targetRepsMax: reps.max,
-        restSeconds: goal === 'strength' ? 180 : goal === 'fat_loss' ? 45 : 90,
+        restSeconds: rest,
       })),
     };
   }
@@ -108,33 +138,36 @@ function buildDays(
   });
 }
 
-function labelGoal(goal: Goal): string {
-  return {
-    strength: 'fuerza',
-    hypertrophy: 'hipertrofia',
-    fat_loss: 'pérdida de grasa',
-    general: 'salud general',
-  }[goal];
+const GOAL_LABELS: Record<Goal, string> = {
+  strength: 'fuerza',
+  hypertrophy: 'hipertrofia',
+  fat_loss: 'pérdida de grasa',
+  general: 'salud general',
+};
+
+export function labelGoals(goals: Goal[]): string {
+  const list = goals.length ? goals : (['hypertrophy'] as Goal[]);
+  return list.map((g) => GOAL_LABELS[g]).join(' + ');
 }
 
 /**
  * Returns 2-3 candidate routine options for the given day count, goal and level.
  * Each option has a complete Routine with uuid ids ready to upsert.
  */
-export function routineOptions(input: { days: number; goal: Goal; level: Level }): RoutineOption[] {
-  const { days, goal, level } = input;
+export function routineOptions(input: { days: number; goals: Goal[]; level: Level }): RoutineOption[] {
+  const { days, goals, level } = input;
 
   type SplitDef = { id: string; label: string; dayNames: string[] };
 
   function makeOption(split: SplitDef): RoutineOption {
-    const routeDays = buildDays(split, goal, level);
+    const routeDays = buildDays(split, goals, level);
     const routine: Routine = {
       id: nid(),
       name: `${split.label}`,
-      description: `Rutina para ${labelGoal(goal)} (${level}).`,
+      description: `Rutina para ${labelGoals(goals)} (${level}).`,
       splitType: split.id,
       isAiGenerated: true,
-      aiReasoning: buildReasoning({ level, goal, daysPerWeek: days, weightKg: 75, heightCm: 175 }, split),
+      aiReasoning: buildReasoning({ level, goals, daysPerWeek: days, weightKg: 75, heightCm: 175 }, split),
       createdAt: new Date().toISOString(),
       days: routeDays,
     };
@@ -181,14 +214,12 @@ export function routineOptions(input: { days: number; goal: Goal; level: Level }
 }
 
 function buildReasoning(input: Input, split: ReturnType<typeof pickSplit>): string {
-  const { goal, level, daysPerWeek } = input;
-  const why = goal === 'strength'
-    ? 'priorizamos pesos altos y descansos largos (3-5 min) con rangos de 4-6 reps.'
-    : goal === 'fat_loss'
-    ? 'usamos rangos altos de reps (12-15) con descansos cortos para mantener intensidad metabólica.'
-    : goal === 'general'
-    ? 'mantenemos rangos moderados (8-12) y volumen sostenible.'
-    : 'el rango óptimo para hipertrofia es 6-10 reps con volumen moderado-alto.';
+  const { goals, level, daysPerWeek } = input;
+  const reps = repsForMultipleGoals(goals);
+  const rest = restSecondsForMultipleGoals(goals);
+  const why = goals.length > 1
+    ? `combinamos sus rangos en ${reps.min}-${reps.max} reps, ${reps.sets} series y ${rest}s de descanso, un punto medio que estimula todos a la vez.`
+    : `trabajamos en ${reps.min}-${reps.max} reps con ${reps.sets} series y ${rest}s de descanso.`;
 
   const splitWhy = daysPerWeek <= 3
     ? `Con ${daysPerWeek} días, Full Body maximiza la frecuencia por músculo (2-3x/semana).`
@@ -198,5 +229,6 @@ function buildReasoning(input: Input, split: ReturnType<typeof pickSplit>): stri
     ? 'Una mezcla de PPL y Upper/Lower equilibra frecuencia y especialización.'
     : 'PPL 6 días maximiza volumen por grupo muscular sin solapar fatiga (clásico para avanzados).';
 
-  return `Te recomiendo el split ${split.label} porque ${splitWhy} Para tu objetivo de ${labelGoal(goal)}, ${why} Como nivel ${level}, ajustamos el volumen para que sea progresivo y sostenible.`;
+  const objetivos = goals.length > 1 ? 'tus objetivos de' : 'tu objetivo de';
+  return `Te recomiendo el split ${split.label} porque ${splitWhy} Para ${objetivos} ${labelGoals(goals)}, ${why} Como nivel ${level}, ajustamos el volumen para que sea progresivo y sostenible.`;
 }

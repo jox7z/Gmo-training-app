@@ -40,7 +40,7 @@ export interface UserProfile {
   sex: Sex;
   unit: Unit;
   level: Level;
-  goal: Goal;
+  goals: Goal[];
   weeklyGoalDays: number;
   rankPoints: number;
   currentRank: RankId;
@@ -94,7 +94,7 @@ const defaultProfile = (id = LOCAL_USER_ID): UserProfile => ({
   sex: 'male',
   unit: 'kg',
   level: 'intermediate',
-  goal: 'hypertrophy',
+  goals: ['hypertrophy'],
   weeklyGoalDays: 4,
   rankPoints: 0,
   currentRank: 'rookie',
@@ -243,6 +243,11 @@ function migrateProfile(p: any): UserProfile {
     notifications: { ...def.notifications, ...(p?.notifications ?? {}) },
   };
   if ((profile.currentRank as string) === 'legend') profile.currentRank = 'olympus';
+  // Legacy: perfil con `goal` único -> `goals` array. Chequea `p` raw, no `profile` (ya tiene defaults).
+  if (!Array.isArray(p?.goals) || p?.goals?.length === 0) {
+    profile.goals = [(p?.goal as Goal) ?? 'hypertrophy'];
+  }
+  delete (profile as Record<string, unknown>).goal;
   return profile;
 }
 

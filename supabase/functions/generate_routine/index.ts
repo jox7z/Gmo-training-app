@@ -4,9 +4,11 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 
+type Goal = 'strength' | 'hypertrophy' | 'fat_loss' | 'general';
+
 interface Input {
   level: 'beginner' | 'intermediate' | 'advanced';
-  goal: 'strength' | 'hypertrophy' | 'fat_loss' | 'general';
+  goals: Goal[];
   daysPerWeek: number;
   weightKg: number;
   heightCm: number;
@@ -25,11 +27,13 @@ serve(async (req) => {
   if (!user) return json({ error: 'unauthorized' }, 401);
 
   const input = (await req.json()) as Input;
+  const goals = normalizeGoals(input.goals);
   const split = pickSplit(input.daysPerWeek);
-  const days = buildDays(split, input);
+  const days = buildDays(split, input, goals);
 
-  const reasoningPrompt = `Explica en 3 frases por qué recomendarías un split ${split.label} a un atleta ${input.level} con objetivo ${input.goal} entrenando ${input.daysPerWeek} días/semana. Responde en español.`;
-  let reasoning = `Split ${split.label} elegido para ${input.daysPerWeek} días con objetivo ${input.goal}.`;
+  const goalsText = goals.join(', ');
+  const reasoningPrompt = `Explica en 3 frases por qué recomendarías un split ${split.label} a un atleta ${input.level} con objetivos ${goalsText} entrenando ${input.daysPerWeek} días/semana. Responde en español.`;
+  let reasoning = `Split ${split.label} elegido para ${input.daysPerWeek} días con objetivos ${goalsText}.`;
   try {
     reasoning = await geminiText(reasoningPrompt);
   } catch (_) {
@@ -46,8 +50,8 @@ function pickSplit(days: number) {
   return { id: 'ppl', label: 'PPL', dayNames: ['Push A', 'Pull A', 'Legs A', 'Push B', 'Pull B', 'Legs B'] };
 }
 
-function buildDays(split: ReturnType<typeof pickSplit>, input: Input) {
-  const r = repsForGoal(input.goal);
+function buildDays(split: ReturnType<typeof pickSplit>, input: Input, goals: Goal[]) {
+  const r = repsForGoals(goals);
   const setsAdj = input.level === 'beginner' ? -1 : input.level === 'advanced' ? 1 : 0;
   return split.dayNames.map((name) => ({
     name,
@@ -61,13 +65,36 @@ function buildDays(split: ReturnType<typeof pickSplit>, input: Input) {
   }));
 }
 
-function repsForGoal(goal: Input['goal']) {
-  switch (goal) {
-    case 'strength': return { min: 4, max: 6, sets: 5, rest: 180 };
-    case 'fat_loss': return { min: 12, max: 15, sets: 3, rest: 45 };
-    case 'general':  return { min: 8,  max: 12, sets: 3, rest: 90 };
-    default:         return { min: 6,  max: 10, sets: 4, rest: 90 };
-  }
+const GOAL_PROFILES: Record<Goal, { min: number; max: number; sets: number; rest: number }> = {
+  strength:    { min: 4,  max: 6,  sets: 5, rest: 180 },
+  hypertrophy: { min: 6,  max: 10, sets: 4, rest: 90 },
+  fat_loss:    { min: 12, max: 15, sets: 3, rest: 45 },
+  general:     { min: 8,  max: 12, sets: 3, rest: 90 },
+};
+
+function normalizeGoals(goals: unknown): Goal[] {
+  const list = Array.isArray(goals) ? goals.filter((g): g is Goal => g in GOAL_PROFILES) : [];
+  return list.length ? list : ['hypertrophy'];
+}
+
+function getGoalWeights(goals: Goal[]): Record<Goal, number> {
+  const weights = (Object.keys(GOAL_PROFILES) as Goal[]).reduce((acc, g) => ({ ...acc, [g]: 0 }), {} as Record<Goal, number>);
+  for (const g of goals) weights[g] += 1 / goals.length;
+  return weights;
+}
+
+function repsForGoals(goals: Goal[]) {
+  const w = getGoalWeights(goals);
+  const blend = (pick: (p: typeof GOAL_PROFILES[Goal]) => number) =>
+    (Object.keys(GOAL_PROFILES) as Goal[]).reduce((acc, g) => acc + w[g] * pick(GOAL_PROFILES[g]), 0);
+
+  const min = Math.max(1, Math.round(blend((p) => p.min)));
+  return {
+    min,
+    max: Math.max(min + 1, Math.round(blend((p) => p.max))),
+    sets: Math.max(2, Math.round(blend((p) => p.sets))),
+    rest: Math.max(30, Math.round(blend((p) => p.rest) / 15) * 15),
+  };
 }
 
 function dayExercises(name: string): string[] {

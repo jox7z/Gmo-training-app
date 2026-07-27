@@ -13,6 +13,7 @@ import { useAppStore, Unit } from '@/store/app';
 import { useWorkoutsStore } from '@/store/workouts';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { formatDuration } from '@/lib/units';
+import { labelGoals } from '@/lib/routineGenerator';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -217,7 +218,11 @@ export default function SettingsScreen() {
         <Row label="Unidad de peso" value={profile.unit.toUpperCase()} onPress={toggleUnit} />
         <Row label="Meta semanal" value={`${profile.weeklyGoalDays} días`} />
         <Row label="Nivel" value={profile.level} />
-        <Row label="Objetivo" value={profile.goal} last />
+        <Row
+          label={profile.goals.length > 1 ? 'Objetivos' : 'Objetivo'}
+          value={labelGoals(profile.goals)}
+          last
+        />
       </Card>
 
       {/* ESTADÍSTICAS */}

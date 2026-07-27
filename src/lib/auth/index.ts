@@ -126,7 +126,7 @@ export interface CompleteSignupParams {
   heightCm?: number;
   unit?: 'kg' | 'lb';
   level?: string;
-  goal?: string;
+  goals?: string[];
   weeklyGoalDays?: number;
 }
 
@@ -141,7 +141,9 @@ export async function completeSignup(params: CompleteSignupParams): Promise<void
     weight_kg: params.weightKg ?? null,
     height_cm: params.heightCm ?? null,
     level: params.level ?? null,
-    goal: params.goal ?? null,
+    // `goal` es legacy: el RPC lo deriva de goals[0] (migración 0041).
+    goal: null,
+    goals: params.goals?.length ? params.goals : null,
     weekly_goal_days: params.weeklyGoalDays ?? null,
   });
 

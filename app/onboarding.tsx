@@ -38,7 +38,7 @@ export default function Onboarding() {
   const [sex, setSex] = useState<Sex>('male');
   const [unit, setUnit] = useState<Unit>('kg');
   const [level, setLevel] = useState<Level>('intermediate');
-  const [goal, setGoal] = useState<Goal>('hypertrophy');
+  const [goals, setGoals] = useState<Goal[]>(['hypertrophy']);
   const [days, setDays] = useState(4);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -83,6 +83,9 @@ export default function Onboarding() {
 
   useEffect(() => { setUsernameOverride(null); }, [username]);
 
+  const toggleGoal = (g: Goal) =>
+    setGoals((prev) => (prev.includes(g) ? prev.filter((x) => x !== g) : [...prev, g]));
+
   const idx = STEPS.indexOf(step);
   const next = () => setStep(STEPS[Math.min(STEPS.length - 1, idx + 1)]);
   const back = () => setStep(STEPS[Math.max(0, idx - 1)]);
@@ -117,7 +120,7 @@ export default function Onboarding() {
         heightCm: parseFloat(height) || 175,
         unit,
         level,
-        goal,
+        goals,
         weeklyGoalDays: days,
         rankPoints: 0,
         currentRank: 'rookie' as const,
@@ -137,7 +140,7 @@ export default function Onboarding() {
             heightCm: profileData.heightCm,
             unit: profileData.unit,
             level: profileData.level,
-            goal: profileData.goal,
+            goals: profileData.goals,
             weeklyGoalDays: profileData.weeklyGoalDays,
           });
           // Save email (and all profile fields) via direct upsert so the
@@ -184,10 +187,14 @@ export default function Onboarding() {
 
   // Reglas para avanzar desde el step `profile`: necesitamos nombre con
   // al menos 2 chars y un username verificado como disponible por el RPC.
+  // El step `goal` es multi-selección: exigimos al menos 1 objetivo.
   // Los demás steps no necesitan gate — los inputs tienen defaults válidos.
   const canAdvance =
-    step !== 'profile' ||
-    (name.trim().length >= 2 && usernameCheck.state === 'available');
+    step === 'profile'
+      ? name.trim().length >= 2 && usernameCheck.state === 'available'
+      : step === 'goal'
+      ? goals.length >= 1
+      : true;
 
   return (
     <Screen scroll={false} padded={false}>
@@ -325,11 +332,16 @@ export default function Onboarding() {
         )}
 
         {step === 'goal' && (
-          <Section title="¿Cuál es tu objetivo?" subtitle="Elige el principal — luego puedes cambiarlo">
-            <ChoiceCard selected={goal === 'hypertrophy'} onPress={() => setGoal('hypertrophy')} icon="muscle" iconColor={colors.primary.DEFAULT} title="Hipertrofia" desc="Ganar masa muscular y tamaño." />
-            <ChoiceCard selected={goal === 'strength'} onPress={() => setGoal('strength')} icon="lightning" iconColor="#FFD700" title="Fuerza" desc="Levantar más peso, ser más fuerte." />
-            <ChoiceCard selected={goal === 'fat_loss'} onPress={() => setGoal('fat_loss')} icon="fire" iconColor={colors.accent.DEFAULT} title="Pérdida de grasa" desc="Definir y reducir % de grasa." />
-            <ChoiceCard selected={goal === 'general'} onPress={() => setGoal('general')} icon="target" iconColor={colors.success} title="Salud general" desc="Mantenerme activo y en forma." />
+          <Section title="¿Cuáles son tus objetivos?" subtitle="Selecciona todos tus objetivos">
+            <ChoiceCard multi selected={goals.includes('hypertrophy')} onPress={() => toggleGoal('hypertrophy')} icon="muscle" iconColor={colors.primary.DEFAULT} title="Hipertrofia" desc="Ganar masa muscular y tamaño." />
+            <ChoiceCard multi selected={goals.includes('strength')} onPress={() => toggleGoal('strength')} icon="lightning" iconColor="#FFD700" title="Fuerza" desc="Levantar más peso, ser más fuerte." />
+            <ChoiceCard multi selected={goals.includes('fat_loss')} onPress={() => toggleGoal('fat_loss')} icon="fire" iconColor={colors.accent.DEFAULT} title="Pérdida de grasa" desc="Definir y reducir % de grasa." />
+            <ChoiceCard multi selected={goals.includes('general')} onPress={() => toggleGoal('general')} icon="target" iconColor={colors.success} title="Salud general" desc="Mantenerme activo y en forma." />
+            <Text variant="caption" tone="muted" style={{ marginTop: spacing.sm }}>
+              {goals.length === 0
+                ? 'Elige al menos un objetivo para continuar.'
+                : 'Cuantos más marques, más equilibradas serán tus recomendaciones de series, reps y descansos.'}
+            </Text>
           </Section>
         )}
 
@@ -526,6 +538,7 @@ function ChoiceCard({
   title,
   desc,
   badge,
+  multi = false,
 }: {
   selected: boolean;
   onPress: () => void;
@@ -534,6 +547,7 @@ function ChoiceCard({
   title: string;
   desc: string;
   badge?: string;
+  multi?: boolean;
 }) {
   return (
     <Pressable onPress={onPress} style={{ marginBottom: spacing.md }}>
@@ -582,12 +596,16 @@ function ChoiceCard({
           style={{
             width: 22,
             height: 22,
-            borderRadius: 11,
+            borderRadius: multi ? 6 : 11,
             borderWidth: 2,
+            alignItems: 'center',
+            justifyContent: 'center',
             borderColor: selected ? colors.primary.DEFAULT : colors.border,
             backgroundColor: selected ? colors.primary.DEFAULT : 'transparent',
           }}
-        />
+        >
+          {multi && selected && <Icon name="check" size={14} color={colors.text.primary} />}
+        </View>
       </Card>
     </Pressable>
   );

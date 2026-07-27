@@ -108,6 +108,24 @@ the only place that decides where the user goes. Key invariants there:
   (`app/(tabs)/profile.tsx`) and the rank ladder (`app/(tabs)/progress.tsx`) render the
   emblem. The shipped PNGs are **placeholders** (a copy of the app icon); dropping the
   real artwork in with the same filenames is all that's needed — no code change.
+- **Objetivos (multi-goal):** a profile has `goals: Goal[]` (never a single `goal`) —
+  see `UserProfile` in `src/store/app.ts`. Onboarding's `goal` step is multi-select
+  (at least 1 required). In the DB (migration `0041_multi_goal_system.sql`) the source
+  of truth is `profiles.goals text[]` (NOT NULL, 1-4 values, CHECK against the 4 valid
+  goals); the legacy `profiles.goal` column stays but is **derived** — the trigger
+  `trg_sync_profile_goals` sets `goal = goals[1]`, and if an old client writes only
+  `goal` it rebuilds `goals` from it. Never send `goal` in `toDb()`
+  (`src/lib/repos/profile.ts`) — send `goals` only. `complete_signup` now takes an 8th
+  arg `goals text[] default null` (the 7-arg overload was dropped) and derives `goal`
+  itself, so `completeSignup()` passes `goal: null`.
+  Routine prescription blends the goals instead of switching on one:
+  `getGoalWeights` (1/n per selected goal) → `repsForMultipleGoals` (weighted
+  min/max/sets) and `restSecondsForMultipleGoals` (weighted rest, rounded to 15s, min
+  30s) in `src/lib/routineGenerator.ts`; per-goal baselines live in `GOAL_PROFILES`
+  there. `labelGoals(goals)` renders the Spanish label list joined with `" + "` (used
+  by routine descriptions and `app/profile/settings.tsx`). The same weighting is
+  mirrored in `supabase/functions/generate_routine/index.ts` (`Input.goals: Goal[]`);
+  that function has **no client caller and is not deployed**.
 - **Muscle optimization** uses fractional set counting: a primary muscle gets 1 set per
   working set, each `secondary` muscle gets 0.5. See `Exercise` in `src/data/exercises.ts`
   and `src/lib/optimizationScore.ts`.

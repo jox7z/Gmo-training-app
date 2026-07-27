@@ -10,7 +10,10 @@ interface DbProfile {
   height_cm: number | null;
   unit_preference: 'kg' | 'lb';
   experience_level: string;
-  goal: string;
+  // `goal` es legacy: la DB lo mantiene sincronizado con goals[0] vía trigger
+  // (migración 0041). Se lee para perfiles antiguos, pero nunca se escribe.
+  goal?: string | null;
+  goals?: string[] | null;
   current_rank: string;
   rank_points: number;
   weekly_goal_days: number;
@@ -36,7 +39,9 @@ function toApp(row: DbProfile): UserProfile {
     heightCm: row.height_cm ?? 175,
     unit: row.unit_preference,
     level: row.experience_level as UserProfile['level'],
-    goal: row.goal as UserProfile['goal'],
+    goals: (row.goals?.length
+      ? row.goals
+      : [row.goal ?? 'hypertrophy']) as UserProfile['goals'],
     currentRank: row.current_rank as UserProfile['currentRank'],
     rankPoints: row.rank_points,
     weeklyGoalDays: row.weekly_goal_days,
@@ -60,7 +65,8 @@ function toDb(p: UserProfile): DbProfile {
     height_cm: p.heightCm,
     unit_preference: p.unit,
     experience_level: p.level,
-    goal: p.goal,
+    // Solo `goals`: el trigger trg_sync_profile_goals deriva `goal` de goals[0].
+    goals: p.goals.length ? p.goals : ['hypertrophy'],
     current_rank: p.currentRank,
     rank_points: p.rankPoints,
     weekly_goal_days: p.weeklyGoalDays,
