@@ -160,11 +160,16 @@ export default function Onboarding() {
       await setProfile(profileData);
 
       if (customSelected) {
-        // Rutina personalizada: completar onboarding sin crear rutina.
-        // El usuario llega al editor (id='new') y crea su rutina desde cero.
+        // Rutina personalizada: completar onboarding ANTES de navegar. El gate
+        // de `app/_layout.tsx` (CASE 3) rebota cualquier ruta a /onboarding
+        // mientras profileComplete sea false, así que el builder nunca podría
+        // montarse si dejáramos que fuera él quien completa el onboarding.
         await completeOnboarding();
         setProfileComplete(true);
-        router.replace({ pathname: '/routine/[id]', params: { id: 'new' } });
+        router.replace({
+          pathname: '/routine/builder',
+          params: { daysPerWeek: String(days), goalsJson: JSON.stringify(goals) },
+        });
       } else {
         // Plantilla famosa seleccionada: crear rutina y navegar a tabs.
         const chosenOption = options[selectedRoutineIdx] ?? options[0];
@@ -422,7 +427,7 @@ export default function Onboarding() {
                 <>
                   <Text variant="heading" style={{ marginTop: 4 }}>Personalizada</Text>
                   <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
-                    Crearás tu rutina desde cero en el editor.
+                    Montarás tus {days} días eligiendo ejercicios en el siguiente paso.
                   </Text>
                 </>
               ) : (

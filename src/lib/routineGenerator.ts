@@ -46,7 +46,8 @@ export function generateRoutine(input: Input): Output {
   return { routine, reasoning };
 }
 
-function pickSplit(days: number) {
+/** Split y nombres de día canónicos para una frecuencia semanal dada. */
+export function pickSplit(days: number) {
   if (days <= 3) return { id: 'full_body', label: 'Full Body', dayNames: Array(days).fill(null).map((_, i) => `Full Body ${i + 1}`) };
   if (days === 4) return { id: 'upper_lower', label: 'Upper / Lower', dayNames: ['Upper A', 'Lower A', 'Upper B', 'Lower B'] };
   if (days === 5) return { id: 'ppl_upper_lower', label: 'PPL + Upper/Lower', dayNames: ['Push', 'Pull', 'Legs', 'Upper', 'Lower'] };

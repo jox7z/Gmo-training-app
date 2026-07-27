@@ -400,6 +400,10 @@ export default function RootLayout() {
               options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
             />
             <Stack.Screen
+              name="routine/builder"
+              options={{ animation: 'fade', gestureEnabled: false }}
+            />
+            <Stack.Screen
               name="routine/templates"
               options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
             />

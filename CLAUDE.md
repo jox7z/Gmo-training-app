@@ -55,6 +55,9 @@ the only place that decides where the user goes. Key invariants there:
 - Routes outside `(tabs)` that are still "authed" (modals, profile sub-pages, etc.) are
   whitelisted in `inAllowedAuthedRoute`; add new top-level authed routes there or they
   get bounced to `/(tabs)`.
+- **CASE 3 bounces everything to `/onboarding` while `profileComplete === false`.** Any
+  post-onboarding flow must therefore `completeOnboarding()` + `setProfileComplete(true)`
+  *before* navigating, never after (see the custom-routine branch of `onboarding.tsx`).
 
 ### State: two layers, kept separate
 - **Local client state — Zustand** (`src/store/app.ts`, `workouts.ts`, `routines.ts`),
@@ -145,6 +148,16 @@ the only place that decides where the user goes. Key invariants there:
   `app/achievements.tsx` (whitelisted authed route), `AchievementMedal` + `AchievementUnlockModal`
   in `src/components/achievements/`, and the profile "Logros" tab renders real engine data.
   To add a track/tier, edit `ACHIEVEMENTS` only — UI and store pick it up automatically.
+- **Routine authoring — two screens, one picker.** `app/routine/[id].tsx` is the full
+  editor (rename routine/days, add/remove days, set steppers). `app/routine/builder.tsx`
+  is the *quick builder* shown right after onboarding when the user picks
+  "Personalizada": days are **fixed** by the chosen weekly frequency (`pickSplit(days)`
+  in `src/lib/routineGenerator.ts`, now exported), so it only does exercise
+  add/remove plus copy/paste of a whole day into another. Defaults for
+  sets/reps/rest come from `repsForMultipleGoals` / `restSecondsForMultipleGoals`
+  using the `goalsJson` param. Paste regenerates ids at *paste* time (not copy) so the
+  same source day can be pasted into several targets. Both screens share
+  `src/components/ExercisePicker.tsx` — edit the picker there, not in a screen.
 - **Instagram:** the OAuth linking/verification flow was retired from the client —
   only the manual, unverified `instagram_username` field remains (edited in
   `app/profile/edit.tsx`, displayed/opened via `openInstagram` from `src/lib/linking.ts`).
