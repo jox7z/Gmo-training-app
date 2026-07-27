@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View, Pressable, Alert, Switch } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
@@ -8,20 +9,45 @@ import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/Avatar';
 import { Icon, IconName } from '@/components/Icon';
 import { Loader } from '@/components/ui/Loader';
+import { DeleteAccountModal } from '@/components/DeleteAccountModal';
 import { colors, spacing, radius } from '@/theme/tokens';
 import { useAppStore, Unit } from '@/store/app';
 import { useWorkoutsStore } from '@/store/workouts';
+import { useRoutinesStore } from '@/store/routines';
+import { useAchievementsStore } from '@/store/achievements';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { formatDuration } from '@/lib/units';
 import { labelGoals } from '@/lib/routineGenerator';
+import { deleteAccount } from '@/lib/repos/profile';
+import { shareUserDataExport } from '@/lib/downloadUserData';
+
+/** Traduce el error crudo del RPC/red a un mensaje accionable en español. */
+function deleteErrorMessage(e: unknown): string {
+  const raw = e instanceof Error ? e.message : String(e ?? '');
+  const msg = raw.toLowerCase();
+  if (msg.includes('network') || msg.includes('fetch') || msg.includes('timeout')) {
+    return 'No pudimos conectar. Intenta de nuevo.';
+  }
+  if (msg.includes('no autenticado') || msg.includes('jwt')) {
+    return 'Tu sesión expiró. Vuelve a iniciar sesión e inténtalo otra vez.';
+  }
+  if (msg.includes('cuenta ajena') || msg.includes('permission') || msg.includes('denied')) {
+    return 'Error de seguridad. Intenta de nuevo.';
+  }
+  return raw || 'No pudimos borrar tu cuenta. Intenta de nuevo.';
+}
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const profile = useAppStore((s) => s.profile);
   const setProfile = useAppStore((s) => s.setProfile);
   const signOut = useAppStore((s) => s.signOut);
   const history = useWorkoutsStore((s) => s.history);
   const [signingOut, setSigningOut] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   if (!profile) return <Loader />;
 
@@ -55,12 +81,36 @@ export default function SettingsScreen() {
     );
   };
 
-  const handleDelete = () => {
-    Alert.alert(
-      'Borrar cuenta',
-      'Esta función estará disponible próximamente. Mientras tanto, escríbenos para borrar tu cuenta manualmente.',
-      [{ text: 'Entendido' }],
+  const handleExportData = async () => {
+    await shareUserDataExport(
+      profile,
+      useRoutinesStore.getState().routines,
+      useWorkoutsStore.getState().history,
     );
+  };
+
+  const handleDeleteConfirm = async () => {
+    setDeleteError(null);
+    setDeletingAccount(true);
+    try {
+      await deleteAccount(profile.id);
+
+      // El servidor ya no tiene nada: limpiamos también el dispositivo para que la
+      // próxima cuenta que inicie sesión aquí no herede historial/rutinas/logros.
+      await Promise.all([
+        useWorkoutsStore.getState().clearAll(),
+        useRoutinesStore.getState().clearAll(),
+        useAchievementsStore.getState().reset(),
+      ]);
+      queryClient.clear();
+
+      setShowDeleteModal(false);
+      // signOut vacía el store y dispara la redirección a /auth/login desde _layout.
+      await signOut();
+    } catch (e) {
+      setDeleteError(deleteErrorMessage(e));
+      setDeletingAccount(false); // el modal sigue abierto para reintentar
+    }
   };
 
   const totalDuration = history.reduce((a, w) => a + (w.durationSeconds ?? 0), 0);
@@ -259,7 +309,10 @@ export default function SettingsScreen() {
             fullWidth
           />
           <Pressable
-            onPress={handleDelete}
+            onPress={() => {
+              setDeleteError(null);
+              setShowDeleteModal(true);
+            }}
             hitSlop={10}
             style={{ marginTop: spacing.md, alignSelf: 'center', padding: spacing.sm }}
           >
@@ -273,6 +326,15 @@ export default function SettingsScreen() {
       <Text variant="caption" tone="muted" style={{ marginTop: spacing.xl, textAlign: 'center' }}>
         Gmo Training App · v0.1.0
       </Text>
+
+      <DeleteAccountModal
+        visible={showDeleteModal}
+        onCancel={() => setShowDeleteModal(false)}
+        onConfirm={handleDeleteConfirm}
+        onExport={handleExportData}
+        loading={deletingAccount}
+        error={deleteError}
+      />
     </Screen>
   );
 }

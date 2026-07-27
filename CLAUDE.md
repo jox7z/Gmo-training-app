@@ -170,6 +170,20 @@ the only place that decides where the user goes. Key invariants there:
 - **Exercise images** are bundled (not remote) in `assets/exercises/<id>.webp`, generated
   by `scripts/fetch-exercise-images.mjs` (public-domain source) so the picker works
   offline. Regenerate via that script rather than hand-adding files.
+- **Account deletion (borrar cuenta)** — `app/profile/settings.tsx` → `DeleteAccountModal`
+  (`src/components/DeleteAccountModal.tsx`, requires typing `BORRAR`) → `deleteAccount()`
+  in `src/lib/repos/profile.ts` → RPC **`delete_user_account(p_user_id)`** (migration
+  `0042_delete_account_rpc.sql`, **applied**). The RPC is `SECURITY DEFINER` but authorizes
+  by hand (`auth.uid() = p_user_id`, else `42501`), deletes every table explicitly in one
+  implicit transaction, then best-effort deletes `auth.users` (swallows
+  `insufficient_privilege` so the data wipe still commits). Two gotchas baked in:
+  `exercises.created_by → profiles.id` is the **only** FK without cascade, so it must be
+  set to `NULL` first or the profile delete fails with 23503; deleting a user cascades
+  away the communities/events they created (no ownership transfer). On success the client
+  also wipes local state — `clearAll()` on the workouts/routines stores, `reset()` on the
+  achievements store, `queryClient.clear()` — then `signOut()` (which drives the redirect
+  from `app/_layout.tsx`). Optional JSON export before deleting lives in
+  `src/lib/downloadUserData.ts` (built from local stores only, shared via `Share.share`).
 
 ## Conventions
 

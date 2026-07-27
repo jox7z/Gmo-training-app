@@ -44,6 +44,8 @@ interface State {
   history: Workout[];
   active: Workout | null;
   hydrate: () => Promise<void>;
+  /** Borra historial + sesión activa del dispositivo (usado al eliminar la cuenta). */
+  clearAll: () => Promise<void>;
   mergeHistory: (remote: Workout[]) => void;
   startWorkout: (init: { routineDayId?: string; routineName?: string; exercises: WorkoutExercise[] }) => void;
   cancelWorkout: () => void;
@@ -111,6 +113,11 @@ export const useWorkoutsStore = create<State>((set, get) => ({
   hydrate: async () => {
     const raw = await AsyncStorage.getItem(KEY);
     if (raw) set(JSON.parse(raw));
+  },
+
+  clearAll: async () => {
+    try { await AsyncStorage.removeItem(KEY); } catch {}
+    set({ history: [], active: null });
   },
 
   mergeHistory: (remote) => {

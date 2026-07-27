@@ -34,6 +34,8 @@ interface State {
   routines: Routine[];
   activeRoutineId: string | null;
   hydrate: () => Promise<void>;
+  /** Borra las rutinas del dispositivo (usado al eliminar la cuenta). */
+  clearAll: () => Promise<void>;
   upsertRoutine: (r: Routine) => void;
   deleteRoutine: (id: string) => void;
   duplicateRoutine: (id: string) => Routine | undefined;
@@ -69,6 +71,11 @@ export const useRoutinesStore = create<State>((set, get) => ({
     set({ routines, activeRoutineId });
     // Re-persist migrated result so seed never reappears
     AsyncStorage.setItem(KEY, JSON.stringify({ routines, activeRoutineId })).catch(() => {});
+  },
+
+  clearAll: async () => {
+    try { await AsyncStorage.removeItem(KEY); } catch {}
+    set({ routines: [], activeRoutineId: null });
   },
 
   upsertRoutine: (r) => {

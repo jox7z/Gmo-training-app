@@ -101,3 +101,14 @@ export async function upsertProfile(profile: UserProfile): Promise<void> {
 
   if (error) throw error;
 }
+
+/**
+ * Borrado de cuenta. El RPC `delete_user_account` (migración 0042) elimina en una
+ * sola transacción el perfil, entrenamientos, rutinas, feed, relaciones sociales,
+ * comunidades propias y la fila de auth.users. Solo el propio usuario autenticado
+ * puede invocarlo (el RPC compara auth.uid() con p_user_id).
+ */
+export async function deleteAccount(userId: string): Promise<void> {
+  const { error } = await supabase.rpc('delete_user_account', { p_user_id: userId });
+  if (error) throw error;
+}
