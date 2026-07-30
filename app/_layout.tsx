@@ -11,15 +11,13 @@ import 'react-native-url-polyfill/auto';
 import { colors } from '@/theme/tokens';
 import {
   LOCAL_USER_ID,
-  normalizeSecondaryGoals,
   useAppStore,
-  type UserProfile,
 } from '@/store/app';
 import { useRoutinesStore } from '@/store/routines';
 import { useWorkoutsStore } from '@/store/workouts';
 import { useAchievementsStore } from '@/store/achievements';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
-import { getProfile, updateProfileGoals } from '@/lib/repos/profile';
+import { getProfile } from '@/lib/repos/profile';
 import { getWorkouts } from '@/lib/repos/workouts';
 import { isProfileComplete } from '@/lib/auth';
 import { ToastProvider } from '@/components/ui/Toast';
@@ -65,41 +63,6 @@ function getProfileBounded(userId: string) {
   );
 }
 
-async function reconcilePendingSecondaryGoals(
-  remote: UserProfile,
-): Promise<UserProfile> {
-  const local = useAppStore.getState().profile;
-  if (
-    !local?.secondaryGoalsSyncPending ||
-    local.id !== remote.id ||
-    local.secondaryGoals.length === 0 ||
-    remote.secondaryGoals.length > 0
-  ) {
-    return remote;
-  }
-
-  const pendingGoals = normalizeSecondaryGoals(remote.goal, local.secondaryGoals);
-  if (pendingGoals.length === 0) return remote;
-
-  const pendingProfile: UserProfile = {
-    ...remote,
-    secondaryGoals: pendingGoals,
-    secondaryGoalsSyncPending: true,
-  };
-  try {
-    const result = await withTimeout(
-      updateProfileGoals(remote.id, remote.goal, pendingGoals),
-      PROFILE_CHECK_TIMEOUT_MS,
-      { secondaryGoalsPersisted: false },
-    );
-    return {
-      ...pendingProfile,
-      secondaryGoalsSyncPending: !result.secondaryGoalsPersisted,
-    };
-  } catch {
-    return pendingProfile;
-  }
-}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -244,9 +207,8 @@ export default function RootLayout() {
         return;
       }
 
-      const reconciledProfile = await reconcilePendingSecondaryGoals(remote);
       if (!isCurrent(generation)) return;
-      await useAppStore.getState().setProfile(reconciledProfile);
+      await useAppStore.getState().setProfile(remote);
       if (!isCurrent(generation)) return;
 
       try {

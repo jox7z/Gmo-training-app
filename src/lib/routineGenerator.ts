@@ -164,7 +164,6 @@ export function routineOptions(input: { days: number; goals: Goal[]; level: Leve
       description: `Rutina para ${labelGoals(goals)} (${level}).`,
       splitType: split.id,
       isAiGenerated: true,
-      aiReasoning: buildReasoning({ level, goals, daysPerWeek: days, weightKg: 75, heightCm: 175 }, split),
       createdAt: new Date().toISOString(),
       days: routeDays,
     };

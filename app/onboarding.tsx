@@ -13,7 +13,7 @@ import { colors, spacing, radius } from '@/theme/tokens';
 import { useAppStore, Goal, Level, Unit, Sex, LOCAL_USER_ID } from '@/store/app';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { completeSignup, getCurrentUser, checkUsernameAvailable, AuthError, AuthErrorCode } from '@/lib/auth';
-import { updateProfileGoals, upsertProfile } from '@/lib/repos/profile';
+import { upsertProfile } from '@/lib/repos/profile';
 import { isUsernameValid } from '@/lib/passwordPolicy';
 import { famousRoutineOptions } from '@/data/routineTemplates';
 import { useRoutinesStore } from '@/store/routines';
@@ -128,18 +128,6 @@ export default function Onboarding() {
   const idx = STEPS.indexOf(step);
   const next = () => setStep(STEPS[Math.min(STEPS.length - 1, idx + 1)]);
   const back = () => setStep(STEPS[Math.max(0, idx - 1)]);
-  const selectPrimaryGoal = (nextGoal: Goal) => {
-    setGoal(nextGoal);
-    setSecondaryGoals((current) => current.filter((item) => item !== nextGoal));
-  };
-  const toggleSecondaryGoal = (nextGoal: Goal) => {
-    if (nextGoal === goal) return;
-    setSecondaryGoals((current) =>
-      current.includes(nextGoal)
-        ? current.filter((item) => item !== nextGoal)
-        : [...current, nextGoal],
-    );
-  };
 
   const finish = async () => {
     setError(null);
@@ -195,14 +183,6 @@ export default function Onboarding() {
           });
           // Sincroniza los campos públicos restantes después del RPC.
           await upsertProfile(profileData);
-          const goalsResult = await updateProfileGoals(
-            userId,
-            profileData.goal,
-            profileData.secondaryGoals,
-          );
-          profileData.secondaryGoalsSyncPending =
-            profileData.secondaryGoals.length > 0 &&
-            !goalsResult.secondaryGoalsPersisted;
         } catch (e) {
           if (e instanceof AuthError && e.code === AuthErrorCode.USERNAME_TAKEN) {
             setError('Ese username ya está tomado. Elige otro.');
@@ -482,19 +462,13 @@ export default function Onboarding() {
                 <Text weight="bold">{days} días/semana</Text>.
               </Text>
               <Text variant="caption" tone="muted" style={{ marginTop: spacing.md }}>
-                Objetivo principal:{' '}
+                Objetivos:{' '}
                 <Text weight="bold">
-                  {GOAL_OPTIONS.find((option) => option.value === goal)?.label}
+                  {goals
+                    .map((g) => GOAL_OPTIONS.find((option) => option.value === g)?.label)
+                    .filter(Boolean)
+                    .join(' + ')}
                 </Text>
-                {secondaryGoals.length > 0
-                  ? ` · También: ${secondaryGoals
-                      .map(
-                        (item) =>
-                          GOAL_OPTIONS.find((option) => option.value === item)?.label,
-                      )
-                      .filter(Boolean)
-                      .join(', ')}`
-                  : ''}
               </Text>
             </Card>
             <Card variant="section" padding="lg" style={{ marginTop: spacing.md }}>

@@ -261,8 +261,8 @@ export const useAppStore = create<AppState>((set, get) => ({
 
     await Promise.all([
       persistQueue,
-      useWorkoutsStore.getState().reset(),
-      useRoutinesStore.getState().reset(),
+      useWorkoutsStore.getState().clearAll(),
+      useRoutinesStore.getState().clearAll(),
       useAchievementsStore.getState().reset(),
     ]);
   },
@@ -301,20 +301,14 @@ function migrateProfile(p: any): UserProfile {
     profile.defaultWorkoutVisibility,
   );
   delete profile.defaultPostVisibility;
-  profile.goal = isGoal(profile.goal) ? profile.goal : def.goal;
-  profile.secondaryGoals = normalizeSecondaryGoals(
-    profile.goal,
-    profile.secondaryGoals,
-  );
-  profile.secondaryGoalsSyncPending =
-    profile.secondaryGoals.length > 0 &&
-    profile.secondaryGoalsSyncPending === true;
   if ((profile.currentRank as string) === 'legend') profile.currentRank = 'olympus';
   // Legacy: perfil con `goal` único -> `goals` array. Chequea `p` raw, no `profile` (ya tiene defaults).
   if (!Array.isArray(p?.goals) || p?.goals?.length === 0) {
     profile.goals = [(p?.goal as Goal) ?? 'hypertrophy'];
   }
   delete (profile as Record<string, unknown>).goal;
+  delete (profile as Record<string, unknown>).secondaryGoals;
+  delete (profile as Record<string, unknown>).secondaryGoalsSyncPending;
   return profile;
 }
 
