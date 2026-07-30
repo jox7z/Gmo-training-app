@@ -104,7 +104,7 @@ export async function getCurrentUser(): Promise<{ id: string; email: string } | 
 export async function isProfileComplete(userId: string): Promise<boolean> {
   if (!isSupabaseConfigured) return false;
   const { data, error } = await supabase.rpc('is_profile_complete', { uid: userId });
-  if (error) return false;
+  if (error) throw new AuthError('UNKNOWN', humanizeAuthError(error), error);
   return !!data;
 }
 
@@ -126,6 +126,7 @@ export interface CompleteSignupParams {
   heightCm?: number;
   unit?: 'kg' | 'lb';
   level?: string;
+  goal?: string;
   goals?: string[];
   weeklyGoalDays?: number;
 }

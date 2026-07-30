@@ -7,19 +7,58 @@ import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Icon, IconName } from '@/components/Icon';
 import { colors, spacing, radius } from '@/theme/tokens';
 import { useAppStore, Goal, Level, Unit, Sex, LOCAL_USER_ID } from '@/store/app';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { completeSignup, getCurrentUser, checkUsernameAvailable, AuthError, AuthErrorCode } from '@/lib/auth';
-import { upsertProfile } from '@/lib/repos/profile';
+import { updateProfileGoals, upsertProfile } from '@/lib/repos/profile';
 import { isUsernameValid } from '@/lib/passwordPolicy';
 import { famousRoutineOptions } from '@/data/routineTemplates';
 import { useRoutinesStore } from '@/store/routines';
 import { saveRoutine } from '@/lib/repos/routines';
+import { DEFAULT_WORKOUT_VISIBILITY } from '@/lib/workoutVisibility';
 
 const STEPS = ['welcome', 'profile', 'level', 'goal', 'frequency', 'routine', 'final'] as const;
 type Step = (typeof STEPS)[number];
+
+const GOAL_OPTIONS: {
+  value: Goal;
+  label: string;
+  description: string;
+  icon: IconName;
+  color: string;
+}[] = [
+  {
+    value: 'hypertrophy',
+    label: 'Hipertrofia',
+    description: 'Ganar masa muscular y tamaño.',
+    icon: 'muscle',
+    color: colors.primary.DEFAULT,
+  },
+  {
+    value: 'strength',
+    label: 'Fuerza',
+    description: 'Levantar más peso y mejorar fuerza.',
+    icon: 'lightning',
+    color: '#FFD700',
+  },
+  {
+    value: 'fat_loss',
+    label: 'Pérdida de grasa',
+    description: 'Reducir grasa sin dejar de entrenar.',
+    icon: 'fire',
+    color: colors.accent.DEFAULT,
+  },
+  {
+    value: 'general',
+    label: 'Salud general',
+    description: 'Mantenerme activo y en forma.',
+    icon: 'target',
+    color: colors.success,
+  },
+];
 
 export default function Onboarding() {
   const router = useRouter();
@@ -89,6 +128,18 @@ export default function Onboarding() {
   const idx = STEPS.indexOf(step);
   const next = () => setStep(STEPS[Math.min(STEPS.length - 1, idx + 1)]);
   const back = () => setStep(STEPS[Math.max(0, idx - 1)]);
+  const selectPrimaryGoal = (nextGoal: Goal) => {
+    setGoal(nextGoal);
+    setSecondaryGoals((current) => current.filter((item) => item !== nextGoal));
+  };
+  const toggleSecondaryGoal = (nextGoal: Goal) => {
+    if (nextGoal === goal) return;
+    setSecondaryGoals((current) =>
+      current.includes(nextGoal)
+        ? current.filter((item) => item !== nextGoal)
+        : [...current, nextGoal],
+    );
+  };
 
   const finish = async () => {
     setError(null);
@@ -119,13 +170,12 @@ export default function Onboarding() {
         weightKg: parseFloat(weight) || 75,
         heightCm: parseFloat(height) || 175,
         unit,
+        defaultWorkoutVisibility: DEFAULT_WORKOUT_VISIBILITY,
         level,
         goals,
         weeklyGoalDays: days,
         rankPoints: 0,
         currentRank: 'rookie' as const,
-        privacy: { profilePublic: true, showActivity: true, showStats: true },
-        notifications: { workoutReminders: true, socialUpdates: true, achievements: true, weeklyReport: true },
       };
 
       // Push to backend FIRST. Solo si el backend acepta el perfil, mutamos
@@ -143,9 +193,16 @@ export default function Onboarding() {
             goals: profileData.goals,
             weeklyGoalDays: profileData.weeklyGoalDays,
           });
-          // Save email (and all profile fields) via direct upsert so the
-          // profiles table row created by complete_signup also gets the email.
+          // Sincroniza los campos públicos restantes después del RPC.
           await upsertProfile(profileData);
+          const goalsResult = await updateProfileGoals(
+            userId,
+            profileData.goal,
+            profileData.secondaryGoals,
+          );
+          profileData.secondaryGoalsSyncPending =
+            profileData.secondaryGoals.length > 0 &&
+            !goalsResult.secondaryGoalsPersisted;
         } catch (e) {
           if (e instanceof AuthError && e.code === AuthErrorCode.USERNAME_TAKEN) {
             setError('Ese username ya está tomado. Elige otro.');
@@ -215,7 +272,7 @@ export default function Onboarding() {
               style={{
                 flex: 1,
                 height: 4,
-                borderRadius: 2,
+                borderRadius: radius.sm,
                 backgroundColor: i <= idx ? colors.primary.DEFAULT : colors.bg.card,
               }}
             />
@@ -308,7 +365,7 @@ export default function Onboarding() {
         )}
 
         {step === 'level' && (
-          <Section title="¿Cuál es tu nivel?" subtitle="Sé honesto, ajustaremos las recomendaciones">
+          <Section title="¿Cuál es tu nivel?" subtitle="Usaremos este dato al crear la estructura">
             <ChoiceCard
               selected={level === 'beginner'}
               onPress={() => setLevel('beginner')}
@@ -352,7 +409,7 @@ export default function Onboarding() {
 
         {step === 'frequency' && (
           <Section title="¿Cuántos días por semana?" subtitle="Tu meta de racha. Sé realista.">
-            <Card variant="raised" padding="xl" style={{ alignItems: 'center', marginTop: spacing.lg }}>
+            <Card variant="section" padding="xl" style={{ alignItems: 'center', marginTop: spacing.lg }}>
               <Text variant="display" tone="accent" numeric>{days}</Text>
               <Text variant="body" tone="secondary">días por semana</Text>
               <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg }}>
@@ -363,7 +420,7 @@ export default function Onboarding() {
                     style={{
                       width: 44,
                       height: 44,
-                      borderRadius: 22,
+                      borderRadius: radius.sm,
                       alignItems: 'center',
                       justifyContent: 'center',
                       backgroundColor: days === n ? colors.primary.DEFAULT : colors.bg.elevated,
@@ -414,14 +471,33 @@ export default function Onboarding() {
 
         {step === 'final' && (
           <Section title="¡Todo listo!" subtitle="Tu primer paso comienza ahora.">
-            <Card variant="glow" padding="xl" style={{ marginTop: spacing.lg }}>
+            <Card
+              variant="section"
+              padding="xl"
+              style={{ marginTop: spacing.lg, borderColor: colors.primary.DEFAULT }}
+            >
               <Text variant="heading" tone="brand">Tu plan</Text>
               <Text variant="body" tone="secondary" style={{ marginTop: spacing.sm }}>
                 Empezarás en rango <Text tone="accent" weight="bold">Bronze</Text> con meta de{' '}
                 <Text weight="bold">{days} días/semana</Text>.
               </Text>
+              <Text variant="caption" tone="muted" style={{ marginTop: spacing.md }}>
+                Objetivo principal:{' '}
+                <Text weight="bold">
+                  {GOAL_OPTIONS.find((option) => option.value === goal)?.label}
+                </Text>
+                {secondaryGoals.length > 0
+                  ? ` · También: ${secondaryGoals
+                      .map(
+                        (item) =>
+                          GOAL_OPTIONS.find((option) => option.value === item)?.label,
+                      )
+                      .filter(Boolean)
+                      .join(', ')}`
+                  : ''}
+              </Text>
             </Card>
-            <Card variant="raised" padding="lg" style={{ marginTop: spacing.md }}>
+            <Card variant="section" padding="lg" style={{ marginTop: spacing.md }}>
               <Text variant="label" tone="muted">Rutina seleccionada</Text>
               {customSelected ? (
                 <>
@@ -519,7 +595,7 @@ function FeatureRow({ icon, color, title, desc }: { icon: IconName; color: strin
         style={{
           width: 44,
           height: 44,
-          borderRadius: 12,
+          borderRadius: radius.sm,
           backgroundColor: color + '22',
           alignItems: 'center',
           justifyContent: 'center',
@@ -565,7 +641,7 @@ function ChoiceCard({
           style={{
             width: 44,
             height: 44,
-            borderRadius: 12,
+            borderRadius: radius.sm,
             backgroundColor: iconColor + '22',
             alignItems: 'center',
             justifyContent: 'center',
@@ -580,7 +656,7 @@ function ChoiceCard({
               <View
                 style={{
                   backgroundColor: colors.primary.muted,
-                  borderRadius: 6,
+                  borderRadius: radius.sm,
                   paddingHorizontal: 6,
                   paddingVertical: 1,
                 }}
@@ -613,6 +689,45 @@ function ChoiceCard({
         </View>
       </Card>
     </Pressable>
+  );
+}
+
+function GoalChip({
+  label,
+  selected,
+  onPress,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <PressableScale
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: selected }}
+      onPress={onPress}
+      pressScale={0.97}
+      haptic={false}
+      style={{
+        minHeight: 44,
+        paddingHorizontal: spacing.md,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: radius.sm,
+        borderWidth: 1,
+        borderColor: selected ? colors.primary.DEFAULT : colors.border,
+        backgroundColor: selected ? colors.primary.muted : colors.bg.elevated,
+      }}
+    >
+      <Text
+        variant="caption"
+        weight="bold"
+        style={{ color: selected ? colors.primary.DEFAULT : colors.text.secondary }}
+      >
+        {selected ? '✓ ' : ''}
+        {label}
+      </Text>
+    </PressableScale>
   );
 }
 

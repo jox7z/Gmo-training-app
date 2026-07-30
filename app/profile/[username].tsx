@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { View, FlatList, RefreshControl, Image } from 'react-native';
+import { View, FlatList, RefreshControl, Image, useWindowDimensions } from 'react-native';
 import { openInstagram } from '@/lib/linking';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -7,13 +7,16 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { FollowButton } from '@/components/FollowButton';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
+import { RankEmblem } from '@/components/RankEmblem';
 import { Loader } from '@/components/ui/Loader';
 import { colors, radius, spacing, RANKS, RankId } from '@/theme/tokens';
+import { resolveRankMilestone } from '@/lib/rankMilestone';
 import {
   useIsFollowing,
   useFollowers,
@@ -32,6 +35,7 @@ function rankInfo(id: RankId) {
 export default function PublicProfile() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width: viewportWidth } = useWindowDimensions();
   const params = useLocalSearchParams<{ username: string }>();
   const username = (params.username ?? '').toLowerCase();
   const me = useAppStore((s) => s.profile);
@@ -141,6 +145,8 @@ export default function PublicProfile() {
   const followersCount = followersQuery.data?.length ?? displayProfile.followersCount;
   const followingCount = followingQuery.data?.length ?? 0;
   const postsCount = userPosts.length;
+  const streamWidth = Math.min(viewportWidth, 600);
+  const cellSize = (streamWidth - 2) / 3;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg.base }} edges={['top']}>
@@ -148,18 +154,18 @@ export default function PublicProfile() {
       <Header onBack={() => router.back()} title={`@${displayProfile.username}`} />
 
       <FlatList<Post>
+        style={{ width: '100%', maxWidth: 600, alignSelf: 'center' }}
         data={userPosts}
         keyExtractor={(item) => item.id}
-        numColumns={2}
-        columnWrapperStyle={{ gap: spacing.sm }}
+        numColumns={3}
+        columnWrapperStyle={{ gap: 1 }}
         contentContainerStyle={{
-          paddingHorizontal: spacing.lg,
           paddingTop: spacing.lg,
           paddingBottom: insets.bottom + spacing.lg,
-          gap: spacing.sm,
+          gap: 1,
         }}
         ListHeaderComponent={
-          <View>
+          <View style={{ paddingHorizontal: spacing.lg }}>
             <Card padding="lg">
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
                 <Avatar
@@ -188,7 +194,7 @@ export default function PublicProfile() {
                         alignSelf: 'flex-start',
                         paddingHorizontal: spacing.sm,
                         paddingVertical: spacing.xs,
-                        borderRadius: radius.full,
+                        borderRadius: radius.sm,
                         backgroundColor: 'rgba(225,48,108,0.12)',
                         borderWidth: 1,
                         borderColor: 'rgba(225,48,108,0.4)',
@@ -265,20 +271,24 @@ export default function PublicProfile() {
           </View>
         }
         renderItem={({ item }) => (
-          <PostCell post={item} onPress={() => setCommentsPost(item)} />
+          <PostCell post={item} size={cellSize} onPress={() => setCommentsPost(item)} />
         )}
         ListEmptyComponent={
           userPostsQuery.isLoading ? (
-            <Card padding="xl" style={{ alignItems: 'center', marginTop: spacing.md }}>
-              <Text variant="caption" tone="muted">Cargando publicaciones…</Text>
-            </Card>
+            <View style={{ paddingHorizontal: spacing.lg }}>
+              <Card padding="xl" style={{ alignItems: 'center', marginTop: spacing.md }}>
+                <Text variant="caption" tone="muted">Cargando publicaciones…</Text>
+              </Card>
+            </View>
           ) : (
-            <Card padding="xl" style={{ alignItems: 'center', marginTop: spacing.md }}>
-              <Icon name="image" size={32} color={colors.text.muted} />
-              <Text variant="caption" tone="muted" style={{ marginTop: spacing.sm, textAlign: 'center' }}>
-                Aún no hay publicaciones.
-              </Text>
-            </Card>
+            <View style={{ paddingHorizontal: spacing.lg }}>
+              <Card padding="xl" style={{ alignItems: 'center', marginTop: spacing.md }}>
+                <Icon name="image" size={32} color={colors.text.muted} />
+                <Text variant="caption" tone="muted" style={{ marginTop: spacing.sm, textAlign: 'center' }}>
+                  Aún no hay publicaciones.
+                </Text>
+              </Card>
+            </View>
           )
         }
         refreshControl={
@@ -306,82 +316,94 @@ export default function PublicProfile() {
 
 function Header({ title, onBack }: { title: string; onBack: () => void }) {
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: spacing.lg,
-        paddingTop: spacing.sm,
-        paddingBottom: spacing.md,
-        gap: spacing.md,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.border,
-      }}
-    >
-      <PressableScale onPress={onBack} hitSlop={8} pressScale={0.9} haptic={false}>
-        <View
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: 18,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: colors.bg.elevated,
-            borderWidth: 1,
-            borderColor: colors.border,
-          }}
-        >
-          <Icon name="chevron-left" size={18} color={colors.text.primary} />
-        </View>
-      </PressableScale>
-      <View style={{ flex: 1 }}>
-        <Text variant="caption" tone="muted">Perfil</Text>
-        <Text variant="heading" numberOfLines={1}>{title}</Text>
-      </View>
-    </View>
+    <ScreenHeader
+      title={title}
+      subtitle="Perfil público"
+      onBack={onBack}
+      border
+      style={{ width: '100%', maxWidth: 600, alignSelf: 'center' }}
+    />
   );
 }
 
-function PostCell({ post, onPress }: { post: Post; onPress: () => void }) {
+function PostCell({ post, size, onPress }: { post: Post; size: number; onPress: () => void }) {
+  const rankMilestone =
+    post.type === 'rank_up' ? resolveRankMilestone(post.metadata) : null;
+
   return (
     <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={
+        rankMilestone
+          ? `Publicación de nuevo rango ${rankMilestone.toRank.label}`
+          : post.title ?? post.caption ?? 'Abrir publicación'
+      }
+      accessibilityHint="Abre la publicación y sus comentarios"
       onPress={onPress}
       pressScale={0.96}
       haptic={false}
       style={{
-        flex: 1,
-        aspectRatio: 1,
-        borderRadius: radius.lg,
+        width: size,
+        height: size,
         overflow: 'hidden',
         backgroundColor: colors.bg.elevated,
-        borderWidth: 1,
-        borderColor: colors.border,
       }}
     >
       {post.photoUrl ? (
         <Image source={{ uri: post.photoUrl }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
       ) : (
-        <View style={{ flex: 1, padding: spacing.md, justifyContent: 'space-between' }}>
-          <Icon
-            name={
-              post.type === 'pr' ? 'trophy'
-              : post.type === 'rank_up' ? 'lightning'
-              : post.type === 'streak' ? 'fire'
-              : post.type === 'achievement' ? 'target'
-              : 'dumbbell'
-            }
-            size={20}
-            color={
-              post.type === 'pr' ? colors.accent.DEFAULT
-              : post.type === 'rank_up' ? colors.primary.DEFAULT
-              : post.type === 'streak' ? colors.accent.DEFAULT
-              : post.type === 'achievement' ? colors.info.DEFAULT
-              : colors.primary.DEFAULT
-            }
-          />
-          <Text variant="caption" weight="semibold" numberOfLines={3}>
-            {post.title ?? post.caption ?? ''}
-          </Text>
+        <View
+          style={{
+            flex: 1,
+            padding: rankMilestone ? spacing.xs : spacing.md,
+            justifyContent: rankMilestone ? 'center' : 'space-between',
+          }}
+        >
+          {rankMilestone ? (
+            <View style={{ alignItems: 'center', gap: spacing.xs }}>
+              <RankEmblem
+                rankId={rankMilestone.toRank.id}
+                size={Math.min(54, size * 0.44)}
+                halo={false}
+                accessible={false}
+              />
+              <Text
+                variant="label"
+                weight="bold"
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.25}
+                style={{
+                  color: rankMilestone.toRank.color,
+                  textAlign: 'center',
+                }}
+              >
+                {rankMilestone.toRank.label}
+              </Text>
+            </View>
+          ) : (
+            <Icon
+              name={
+                post.type === 'pr' ? 'trophy'
+                : post.type === 'rank_up' ? 'medal'
+                : post.type === 'streak' ? 'fire'
+                : post.type === 'achievement' ? 'target'
+                : 'dumbbell'
+              }
+              size={20}
+              color={
+                post.type === 'pr' ? colors.accent.DEFAULT
+                : post.type === 'rank_up' ? colors.text.muted
+                : post.type === 'streak' ? colors.accent.DEFAULT
+                : post.type === 'achievement' ? colors.info.DEFAULT
+                : colors.primary.DEFAULT
+              }
+            />
+          )}
+          {!rankMilestone ? (
+            <Text variant="caption" weight="semibold" numberOfLines={3}>
+              {post.title ?? post.caption ?? ''}
+            </Text>
+          ) : null}
         </View>
       )}
     </PressableScale>

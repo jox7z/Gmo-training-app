@@ -8,9 +8,9 @@ Gmo Training — a Strava-inspired gym training app: workouts, weekly streaks, a
 points system, and a social feed. Expo (managed) + React Native + Supabase.
 The app and most code comments/UI strings are in **Spanish**; match that when editing.
 
-The README is partly stale (it claims Expo SDK 51 / Reanimated 3 / 24 exercises and
-old rank thresholds). Trust the code: `package.json` (SDK 54, RN 0.81, React 19,
-Reanimated 4), `src/data/exercises.ts` (catalog), and `src/theme/tokens.ts` (ranks).
+The README is synchronized with the current SDK/catalog baseline. The code remains
+authoritative: `package.json` (SDK 54, RN 0.81, React 19, Reanimated 4),
+`src/data/exercises.ts` (catalog), and `src/theme/tokens.ts` (ranks).
 
 ## Commands
 
@@ -20,20 +20,38 @@ npm run android      # / npm run ios / npm run web
 npm run tunnel       # expo start --tunnel (device on a different network)
 npm run lint         # expo lint (eslint-config-expo, flat config)
 npm run typecheck    # tsc --noEmit  — run this after changes; strict mode is on
+npm test             # Jest + jest-expo; pure lib contracts
 ```
 
-There is **no test runner configured** — no `test` script and no test files. "Verifying"
-a change means `npm run typecheck` + `npm run lint`, and exercising it in Expo Go.
+Pure logic is covered by Jest (`jest-expo`) under `src/lib/__tests__/`.
+Verification means `npm test` + typecheck + lint, then Expo Go for UI/lifecycle.
 
 Supabase (backend is already deployed to a real project; `.env` holds live keys):
 
 ```bash
 supabase functions deploy generate_routine
-supabase secrets set GEMINI_API_KEY=... ANTHROPIC_API_KEY=... OPENAI_API_KEY=...
 # Migrations live in supabase/migrations/ (0001..00NN) and apply in numeric order.
 ```
 ## Subagents
-- Always after creating the plan for any feature or change, use the agent of supabase-fullstack-engineer. After completing all the process always check with the code-quality-reviewer agent. If the plan its a new feature, clear the context of the subagent.
+- Route by ownership instead of invoking Supabase for every task:
+  - `gmo-visual-director`: read-only visual brief, hierarchy, states and allowlist.
+  - `react-native-ui-engineer`: presentation-only Expo/RN implementation.
+  - `motion-performance-engineer`: Reanimated, gestures, haptics and measured motion.
+  - `mobile-visual-qa`: read-only screenshot/device/state review.
+  - `react-native-performance-auditor`: read-only FPS/render/image/bundle evidence.
+  - `supabase-fullstack-engineer`: domain helpers, auth, repos, queries, stores,
+    persistence, auth gating in `app/_layout.tsx`, media privacy, Storage, RLS,
+    RPCs, Edge Functions or migrations.
+  - `build-verify` and `code-quality-reviewer`: final automated and code gates.
+- **Caveman is permanent for every agent.** Start delegated prompts with `CAVEMAN`,
+  require action-first concise reporting, strict ownership and no filler. The single
+  source is `.claude/skills/caveman.md`.
+- Visual agents must read the relevant `.claude/skills/gmo-*`,
+  `mobile-visual-*` and `react-native-performance.md` contracts. They may render
+  existing hooks/selectors but must not mutate data contracts or forbidden paths
+  without a handoff to `supabase-fullstack-engineer`.
+- `react-native-ui-engineer` may edit visual theme values only inside its allowlist;
+  rank IDs, thresholds and progression semantics are domain-owned.
 
 ## Architecture
 
@@ -62,9 +80,15 @@ the only place that decides where the user goes. Key invariants there:
 ### State: two layers, kept separate
 - **Local client state — Zustand** (`src/store/app.ts`, `workouts.ts`, `routines.ts`),
   each persisted to AsyncStorage and `hydrate()`d at startup *regardless of auth*.
-  `app.ts` holds the user profile, streak, onboarding flag. `workouts.ts` holds the
+  `app.ts` holds the user profile, derived weekly progress and onboarding flag.
+  `src/lib/weeklyStreak.ts` derives streak/days-this-week from history plus
+  `weeklyGoalDays`. `workouts.ts` holds the
   active workout + history and computes totals (reps, active/rest seconds) on finish.
+  Its serialized AsyncStorage queue reports write failures, and hydration validates
+  the persisted shape before replacing safe defaults.
   `profileComplete` is session-only state and is deliberately **not** persisted.
+  Logout and account changes clear profile, workouts, routines, achievements and
+  React Query cache through serialized resets; never merge local history across users.
 - **Server state — React Query** (`@tanstack/react-query`). Provider + a global
   `QueryClient` are in `app/_layout.tsx`; window-focus refetch is wired to React
   Native `AppState` via `focusManager`.
@@ -81,14 +105,15 @@ the only place that decides where the user goes. Key invariants there:
   local stores using the `LOCAL_USER_ID` sentinel (`'local-user'`).
 
 ### Edge functions (Deno) — `supabase/functions/`
-- `generate_routine/` — AI routine generation (pairs with the offline heuristic in
-  `src/lib/routineGenerator.ts`). Uses the shared provider secrets
-  (`GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`).
+- `generate_routine/` — authenticated heuristic routine structure. It returns
+  editable days/exercises without scores, reasoning or automatic advice. The client
+  currently uses its local equivalent and has no edge-function entry point.
   > The **AI coach was fully removed** (migration `0040_drop_ai_coach.sql`): the
   > `coach/` function, the `coach.tsx` screen + `src/lib/{coach,queries/coach,repos/coach}.ts`,
   > and the DB objects `ai_usage_log`, `ai_response_cache`, `ai_conversations`,
   > `ai_messages`, `ai_usage_remaining()`, `increment_cache_hit()` are all gone. Don't
-  > reintroduce coach wiring. The provider secrets stayed (shared with generate_routine).
+  > reintroduce coach wiring. Provider secrets may remain configured remotely but
+  > current repository code does not consume them.
 - `instagram_oauth/` — **legacy, no client entry point**: the Instagram OAuth linking
   flow was removed from the app (no screen calls it anymore; `src/lib/instagram.ts`
   was deleted). The function and its secrets (`IG_APP_ID`, `IG_APP_SECRET`,
@@ -108,42 +133,57 @@ the only place that decides where the user goes. Key invariants there:
   (LoL-style crest) bundled at `assets/ranks/<id>.png`, mapped statically in
   `src/theme/rankImages.ts` (`RANK_IMAGES`, keyed by `RankId` — RN can't `require()` a
   dynamic path, so the map is spelled out). `RankBadge`, the profile hero
-  (`app/(tabs)/profile.tsx`) and the rank ladder (`app/(tabs)/progress.tsx`) render the
-  emblem. The shipped PNGs are **placeholders** (a copy of the app icon); dropping the
-  real artwork in with the same filenames is all that's needed — no code change.
-- **Objetivos (multi-goal):** a profile has `goals: Goal[]` (never a single `goal`) —
-  see `UserProfile` in `src/store/app.ts`. Onboarding's `goal` step is multi-select
-  (at least 1 required). In the DB (migration `0041_multi_goal_system.sql`) the source
-  of truth is `profiles.goals text[]` (NOT NULL, 1-4 values, CHECK against the 4 valid
-  goals); the legacy `profiles.goal` column stays but is **derived** — the trigger
-  `trg_sync_profile_goals` sets `goal = goals[1]`, and if an old client writes only
-  `goal` it rebuilds `goals` from it. Never send `goal` in `toDb()`
-  (`src/lib/repos/profile.ts`) — send `goals` only. `complete_signup` now takes an 8th
-  arg `goals text[] default null` (the 7-arg overload was dropped) and derives `goal`
-  itself, so `completeSignup()` passes `goal: null`.
-  Routine prescription blends the goals instead of switching on one:
-  `getGoalWeights` (1/n per selected goal) → `repsForMultipleGoals` (weighted
-  min/max/sets) and `restSecondsForMultipleGoals` (weighted rest, rounded to 15s, min
-  30s) in `src/lib/routineGenerator.ts`; per-goal baselines live in `GOAL_PROFILES`
-  there. `labelGoals(goals)` renders the Spanish label list joined with `" + "` (used
-  by routine descriptions and `app/profile/settings.tsx`). The same weighting is
-  mirrored in `supabase/functions/generate_routine/index.ts` (`Input.goals: Goal[]`);
-  that function has **no client caller and is not deployed**.
-- **Muscle optimization** uses fractional set counting: a primary muscle gets 1 set per
-  working set, each `secondary` muscle gets 0.5. See `Exercise` in `src/data/exercises.ts`
-  and `src/lib/optimizationScore.ts`.
+  (`app/(tabs)/profile.tsx`) and ranking surfaces render the emblem. The shipped
+  PNGs are original real crests; their atlas/master lives in
+  `assets/brand/`. Preserve filenames and the static map when replacing them.
+  Render shared crests through `RankEmblem`. Social `rank_up` metadata resolves
+  through `resolveRankMilestone`: require both old/new ranks, accept camel/snake
+  keys, map `legend` to `olympus`, celebrate only promotions and keep invalid,
+  equal or descending changes neutral. Normalize remote profile ranks through
+  `resolveUserRank`, preferring finite non-negative points. Live
+  `recalc_weekly_ranks()` is a P0: legacy thresholds, non-idempotent updates and
+  EXECUTE for PUBLIC/anon/authenticated. Do not deploy an isolated correction
+  before ledger reconciliation.
+- **Workout numeric editor:** `numericInput.ts` owns comma parsing, finite checks,
+  rounding and bounds. Reps stay integer 1–999 and stored weight 0–1000 kg.
+  Update active sets through stable entry/set IDs; stale mutations return `false`.
+  Commit both drafts before save, serialize valid changes through the persistence
+  queue, and never let haptic failure reject the mutation. Keep decimal
+  `TextInput.accessibilityValue` text-only; Fabric can crash while coercing
+  `now/min/max` values such as `22.5` into native integers. The next unedited
+  working set in the same exercise inherits the latest completed working-set
+  weight through `completeSetAndCarryWeightById`; completion and carry persist in
+  one snapshot. Warmups, other exercises and edited/completed targets never do.
+- **Active workout visual rhythm:** render weight, reps, elapsed rest and progress
+  facts through the open `WorkoutMetric` hierarchy. Normal progress stays
+  cream/neutral; primary red belongs to the phase CTA and explicit records or
+  relevant states. Every rest phase includes `RestMascotCoach` with one stable
+  phrase and one finite entrance; Reduce Motion is static. `RestRing` is elapsed
+  time only and cannot claim recovery or prescribe minutes. Do not restore
+  rotating phrases, pulsing progress, set-start splash, ordinary glow or
+  decorative gradients; only the exercise-image scrim remains functional.
+- **Routine quality score:** `src/lib/routineQualityScore.ts` is the only source.
+  It returns a deterministic 0–100 score from coverage (35%), volume (30%),
+  frequency (20%) and structure (15%), rendered through `RoutineQualityCard`.
+  Show the compact `GMO Rating` radial, the four-part 2×2 breakdown and one
+  planning disclaimer; hide contributed points and long explanations. It is
+  local/derived only:
+  never persist it, hide the formula, add weak-group verdicts, prescribe changes,
+  infer recovery or promise results.
 - **Achievements (logros)** — Duolingo-style tiered system, **fully client-side & offline**
   (no Supabase tables). `src/lib/achievements.ts` is the authoritative catalog + pure
   engine: each track has escalating *tiers* and a `measure(ctx)` derived entirely from
   local `Workout[]` history + streak. Categories: `strength` (all-time top-set weight per
   big lift — bench-press/squat/deadlift/overhead-press — at standard kg milestones),
-  `streak` (consecutive-week streak via `weekStreakFromHistory`, computed from history
-  because the local `streakWeeks` counter never increments past onboarding), `consistency`
+  `streak` (consecutive weeks meeting `weeklyGoalDays`, computed from history with
+  grace for the current incomplete week), `consistency`
   (workout count, lifetime reps), `variety` (distinct exercises). `src/store/achievements.ts`
-  persists unlocked tierIds+dates (`gmo:achievements:v1`) and `sync(ctx)` returns only the
+  persists unlocked tierIds+dates (`gmo:achievements:v1`, payload version 2) and `sync(ctx)` returns only the
   *newly* unlocked for celebration. The `seeded` flag does a one-time **silent backfill at
   startup** (`app/_layout.tsx`, after hydration) so existing history doesn't spam the
-  celebration; `app/workout/active.tsx finalize()` calls `sync` after `finishWorkout` and
+  celebration. Version 2 silently re-seeds only legacy `streak-*` tiers after the
+  history-based rule change, preserving every other unlock date. `finalize()` in
+  `app/workout/active.tsx` calls `sync` after `finishWorkout` and
   queues new unlocks into `AchievementUnlockModal` over the Summary. UI: full screen
   `app/achievements.tsx` (whitelisted authed route), `AchievementMedal` + `AchievementUnlockModal`
   in `src/components/achievements/`, and the profile "Logros" tab renders real engine data.
@@ -170,6 +210,120 @@ the only place that decides where the user goes. Key invariants there:
 - **Exercise images** are bundled (not remote) in `assets/exercises/<id>.webp`, generated
   by `scripts/fetch-exercise-images.mjs` (public-domain source) so the picker works
   offline. Regenerate via that script rather than hand-adding files.
+- **External exercise dataset:** `scripts/sync-exercises-dataset.mjs` pins
+  `hasaneyldrm/exercises-dataset` and imports only conservatively matched
+  instruction metadata. Never copy its `images/` or `videos/`: Gym visual owns
+  them and cloning grants no media license. See `THIRD_PARTY_NOTICES.md`.
+- **Brand identity:** `assets/icon.png` is the single runtime source for app icon,
+  splash and adaptive icon. The reusable robot mascot is the 25 KB
+  `assets/brand/gmo-mascot.webp`, exposed through `src/components/GmoMascot.tsx`.
+  Do not fork per-screen copies.
+- **Progress metrics:** use only completed, non-warmup sets. Exercise trends expose
+  only top load, total reps or recorded active time; body weight stays separate.
+  Work (`weightKg * reps`) is not a selectable progress metric or comparative
+  record; keep it only as factual `kg·rep`/`lb·rep` in session ledgers and social
+  workout summaries. Flat or falling trends are valid. Never add estimated max
+  formulas, rep prescriptions, opaque scores or automatic verdicts. Reuse
+  `hasValidSetPerformance` for the 1–999 reps / 0–1000 kg bounds.
+- **Muscle-volume map:** `src/lib/muscleVolume.ts` owns planned and completed
+  muscle-volume calculations. It exposes estimated equivalent sets: primary 1,
+  secondary 0.5, with optional per-exercise overrides. Reference zones are
+  0 none, <5 minimal, 5–9.5 effective, 10–20 productive and >20 very high.
+  `MuscleVolumeMap` is the shared interactive view in routine editor and active
+  routine, not Progress. Keep its estimation disclaimer and factual
+  exercise/frequency breakdown. The separate transparent routine score may consume
+  these bands; never infer recovery, diagnosis or automatic advice from them.
+- **Progress calendar and muscle milestones:** `trainingCalendar.ts` owns the fixed
+  Monday-first 6×7 monthly grid, current-month clamp, local civil dates and exact
+  workout drill-down. `muscleMilestones.ts` reuses the four strength tracks and
+  thresholds in `ACHIEVEMENTS`, accepts only completed non-warmup plausible sets,
+  retains load/reps/date/session evidence and lowers secondary muscles one level.
+  Never add estimated 1RM, population comparisons or duplicate thresholds. Its
+  stable searchable selector contains `Todos`, 12 muscles and hit/no-hit sections;
+  filtering changes only results and keyboard opening elevates/shrinks that region.
+- **Exercise progress picker:** `ExerciseProgressPicker` receives only exercises
+  already present in `buildExercisePerformance(history)`, never the full catalog.
+  Search runs over that complete trained list with diacritic-insensitive matching;
+  Recent shows the latest six, Most trained sorts by session count, and muscle /
+  equipment filters use catalog metadata. Unknown legacy IDs remain visible in
+  All and search. Keep selection local to the screen; do not add persistence,
+  Supabase aggregation, recommendations or progression verdicts. Picker rows reuse
+  bundled `exerciseImage(id)` assets through `expo-image`; missing/legacy IDs fall
+  back to the dumbbell icon. Never fetch exercise thumbnails remotely. Keep the
+  picker sheet at a stable height: filtering/search changes only the results region,
+  never the header, controls or sheet position. Muscle selection uses an internal
+  two-column grid with `Todos`.
+- **Workout history detail:** `WorkoutResultsModal` is a factual session ledger.
+  Keep duration, effective sets, reps, work and recorded set rows; never restore
+  congratulatory comparison cards, deltas or automatic improvement copy. Points in
+  `TimeSeriesChart` open the exact `workoutId` represented by the chart.
+- **Social workout metadata:** migration `0044` enriches `posts.metadata` without a
+  new table/column. Parse it only through `src/lib/workoutPostMetadata.ts`; legacy
+  `duration_min`/`muscle_group` posts remain supported. `WorkoutShareCard` is the
+  shared composer/feed visual. Successful publication must call
+  `markWorkoutPublished`, and published sessions stay out of the composer.
+  Migration `0046` gives PR baselines a total order over
+  `(started_at, coalesce(created_at, started_at), id)`; future sessions and equal
+  timestamps cannot create duplicate historical PRs.
+- **Workout privacy:** `Workout.visibility` and
+  `profiles.default_workout_visibility` use `public | followers | private`; legacy
+  data defaults to `public`. The workout is the source of truth. Restricted workout
+  posts must be filtered consistently by RLS and every `SECURITY DEFINER` social
+  RPC. `post-photos` remains public, so followers/private workouts cannot attach a
+  photo until media uses private storage and signed URLs.
+- **Social stream layout:** public/social surfaces opt into `Card variant="stream"`
+  and `SocialStreamColumn`: full width on phones, max 600 px centered on larger
+  screens, no lateral border/radius and 8 px between posts. Reusable social cards
+  default to `contained`, so Feed/community/discovery/profile call sites must pass
+  `layout="stream"` explicitly. Keep copy/actions inset 16 px, media full-bleed 4:5
+  and tap targets at least 44 px. Forms, modals, auth, routines, Progress, private
+  history and settings remain contained. Public profile galleries use 3 columns,
+  1 px gaps and no outer margin.
+  Feed refresh uses `StaticPullToRefresh`: only the optimized GMO mark descends,
+  the list remains fixed, 72 px vertical intent triggers manual refresh, and
+  horizontal intent yields to `PagerView` through manual direction-dominance
+  activation. The mark makes one complete turn per refresh, finishes that turn
+  after a fast response, never loops, and stays static under Reduce Motion. Use
+  `assets/brand/gmo-mark-transparent.png`; never restore the icon's square
+  background. The Social header contains its short title, Search and Notifications
+  only. Main labels are `Social · Comunidad · Ejercicio · Progreso · Perfil`;
+  internal tab keys remain unchanged.
+- **Section surfaces:** informational panels use `Card variant="section"`: square,
+  top/bottom separators only, no lateral border. `raised` remains for compact
+  selectable/navigable tiles, forms and controls. Inputs, buttons, state badges,
+  modals and genuine circles keep their own complete border geometry.
+- **Visual hierarchy:** use intentional space and shared `Stat`/workout metrics
+  instead of nested bordered cards. Keep ordinary surfaces free of decorative
+  glow, labels in sentence case, titles short, primary values cream and metadata
+  muted. Red belongs to actions, records and relevant states.
+- **Loading skeletons:** reuse `src/components/ui/Skeleton.tsx`; one
+  `SkeletonGroup` owns one pulse for all child bones. Skeletons replace only an
+  initial empty load, never cached data during refetch, pagination indicators,
+  pull-to-refresh or mutation feedback. Reduce Motion keeps them static.
+- **Motion preference:** `useReduceMotion` treats the initial unknown state as
+  reduced. Never start an entrance or native-modal animation before the system
+  preference resolves.
+- **Sheet focus:** new `Sheet` call sites provide `returnFocusTarget` when opened
+  from a concrete control. Use `initialFocusRef` when its title is not the best
+  first screen-reader target.
+- **Personal profile:** own profile is a factual dashboard over one FlashList root:
+  compact rank strip, overlapping 72 px avatar, identity/summary, sticky tabs,
+  canonical `FeedItem` posts with pagination, activity and achievements. The
+  three-dot menu owns Share Profile and Settings; no gear or Account card.
+  Settings alone owns sign-out.
+- **Reduce Motion:** active-workout phase/rest-mascot/summary motion,
+  routine-editor entrances and repeating PR effects resolve to static state and
+  stop stale animations. Set splashes, rotating rest phrases and pulsing progress
+  are retired.
+- **Profile goals:** live `profiles.goals` stores the ordered selection and mirrors
+  `goals[0]` into legacy `goal`. `secondaryGoals` are the remaining unique
+  priorities and do not merge training prescriptions. `complete_signup` accepts
+  `goals text[]`. Custom onboarding
+  enters the editor with `origin=onboarding` and returns explicitly to the requested
+  Routines tab instead of relying on `router.back()` after `replace`.
+- **Settings honesty:** workout privacy is valid only with migration `0052` and full
+  RLS/RPC enforcement. Notifications stay absent until native delivery and contextual
+  permission exist.
 - **Account deletion (borrar cuenta)** — `app/profile/settings.tsx` → `DeleteAccountModal`
   (`src/components/DeleteAccountModal.tsx`, requires typing `BORRAR`) → `deleteAccount()`
   in `src/lib/repos/profile.ts` → RPC **`delete_user_account(p_user_id)`** (migration
@@ -189,18 +343,41 @@ the only place that decides where the user goes. Key invariants there:
 
 - All UI colors/spacing/radii/ranks come from `src/theme/tokens.ts`; reusable UI
   primitives are in `src/components/ui/`. The app is dark-mode only.
+- Surfaces use the almost-square radius tokens (2–4 px). Reserve `radius.full`
+  for genuine circles such as avatars, dots, rings and circular indicators.
 - **Press feedback:** use `src/components/ui/PressableScale.tsx` (Reanimated spring
   scale + optional haptic) instead of bare `Pressable` for tappable cards/icons.
   `Button` has its own built-in effect — don't wrap it. List items in the training
   section animate with `FadeInDown` (stagger capped at `Math.min(i, 8)`) +
   `LinearTransition`; never put `entering`/`layout` on FlashList items (recycler crash).
 - New IDs: `uuidv4()` from `src/lib/ids.ts`.
-- Workout save (`repos/workouts.ts`) is idempotent — duplicate-key (`23505`) is
-  swallowed, and `ensureWorkoutSynced` checks existence before insert. Preserve this
-  when touching the publish/sync path.
+- Workout save (`repos/workouts.ts`) is retry-safe through the transactional
+  `sync_workout_snapshot` RPC (migration `0041`): advisory lock per workout,
+  ownership validation, parent upsert and atomic child rebuild. Calls for the same
+  workout are also serialized in-process. Never restore the old behavior that
+  swallowed `23505` or returned merely because the parent existed. Migration
+  `0042` restricts RPC execution to `authenticated`; do not broaden that grant.
+  Migration `0043` makes publication monotonic; sync must never revert an existing
+  `is_published = true`. Migration `0044` keeps the same
+  `publish_workout(uuid,text,text,text)` signature, locks the workout row, publishes
+  factual metadata and grants execution only to `authenticated`; `0045` corrects
+  the temporal PR baseline and `0046` stabilizes timestamp ties. Hosted migration
+  history records these as `20260722134052`, `20260722135450` and `20260722140530`,
+  while the repo uses numeric filenames and the historical ledger is incomplete.
+  Never use `db push --include-all` or repair only `0044`/`0045`/`0046`;
+  link/authenticate CLI, audit the live schema and reconcile the
+  full ledger with `supabase migration repair` first.
+  Live continues through `20260727210212`/`20260727211100` (multi-goal system)
+  and `20260727223657` (account deletion); exact SQL mirrors now exist locally.
+  `0051` and `0052` remain repo-only until the complete hosted ledger is
+  reconciled. The retired `0053_profile_goals.sql` contract must not be deployed:
+  live uses `profiles.goals`, not `profiles.secondary_goals`.
+- The persistent main `PagerView` consumes explicit external tab requests from
+  `src/store/mainTabs.ts`; a child pathname by itself does not select a page.
 
 ## MCP
 - If we have made any change on the Supabase data base, the supabase-fullstack-engineer agent needs to complete the changes
 
 ## End
-- Update the claude.md and skills each time after completing every request to not loose the context
+- Treat Markdown as part of definition of done. Update checklist, affected
+  roadmaps, this file/AGENTS and skills after each completed request.

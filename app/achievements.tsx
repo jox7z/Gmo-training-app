@@ -6,12 +6,12 @@
  * (conseguidos vs. bloqueados). Todo se deriva del historial local.
  */
 import { useMemo } from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
-import { useRouter } from 'expo-router';
+import { View, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Icon } from '@/components/Icon';
 import { AchievementMedal } from '@/components/achievements/AchievementMedal';
 import { colors, radius, spacing } from '@/theme/tokens';
@@ -24,17 +24,16 @@ import {
 } from '@/lib/achievements';
 
 export default function AchievementsScreen() {
-  const router = useRouter();
   const history = useWorkoutsStore((s) => s.history);
-  const streakWeeks = useAppStore((s) => s.streakWeeks);
+  const weeklyGoalDays = useAppStore((s) => s.profile?.weeklyGoalDays);
 
   const { groups, totalLevels, unlockedLevels } = useMemo(() => {
-    const progress = evaluateAchievements({ history, streakWeeks });
+    const progress = evaluateAchievements({ history, weeklyGoalDays });
     const groups = groupByCategory(progress);
     const totalLevels = progress.reduce((a, p) => a + p.maxLevel, 0);
     const unlockedLevels = progress.reduce((a, p) => a + p.level, 0);
     return { groups, totalLevels, unlockedLevels };
-  }, [history, streakWeeks]);
+  }, [history, weeklyGoalDays]);
 
   const pct = totalLevels > 0 ? Math.round((unlockedLevels / totalLevels) * 100) : 0;
 
@@ -42,38 +41,32 @@ export default function AchievementsScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg.base }} edges={['top']}>
       <StatusBar style="light" />
 
-      {/* Header */}
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing.md,
-          paddingHorizontal: spacing.lg,
-          paddingVertical: spacing.md,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.border,
-        }}
-      >
-        <Pressable onPress={() => router.back()} hitSlop={10}>
-          <Icon name="chevron-left" size={24} color={colors.text.primary} />
-        </Pressable>
-        <Text variant="heading" style={{ flex: 1 }}>
-          Logros
-        </Text>
-        <Text variant="caption" tone="secondary" weight="bold" numeric>
-          {unlockedLevels}/{totalLevels}
-        </Text>
-      </View>
+      <ScreenHeader
+        title="Logros"
+        subtitle="Medallas desbloqueadas con tu historial de entrenos"
+        border
+        right={
+          <Text
+            variant="caption"
+            tone="secondary"
+            weight="bold"
+            numeric
+            accessibilityLabel={`${unlockedLevels} de ${totalLevels} niveles desbloqueados`}
+          >
+            {unlockedLevels}/{totalLevels}
+          </Text>
+        }
+      />
 
       <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing['4xl'] }}>
         {/* Resumen global */}
-        <Card variant="raised" padding="lg">
+        <Card variant="section" padding="lg">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
             <View
               style={{
                 width: 52,
                 height: 52,
-                borderRadius: 26,
+                borderRadius: radius.sm,
                 backgroundColor: colors.accent.soft,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -115,7 +108,7 @@ function TrackCard({ progress }: { progress: AchievementProgress }) {
   const completed = !nextTier;
 
   return (
-    <Card variant="raised" padding="lg">
+    <Card variant="section" padding="lg">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
         <AchievementMedal icon={def.icon} color={color} level={level} maxLevel={maxLevel} size={64} />
         <View style={{ flex: 1 }}>
@@ -128,7 +121,7 @@ function TrackCard({ progress }: { progress: AchievementProgress }) {
                 style={{
                   paddingHorizontal: spacing.sm,
                   paddingVertical: 2,
-                  borderRadius: radius.full,
+                  borderRadius: radius.sm,
                   backgroundColor: `${color}22`,
                   borderWidth: 1,
                   borderColor: `${color}66`,
@@ -176,7 +169,7 @@ function TrackCard({ progress }: { progress: AchievementProgress }) {
               style={{
                 paddingHorizontal: spacing.sm,
                 paddingVertical: 4,
-                borderRadius: radius.full,
+                borderRadius: radius.sm,
                 backgroundColor: unlocked ? `${color}22` : colors.bg.elevated,
                 borderWidth: 1,
                 borderColor: isCurrent ? color : unlocked ? `${color}55` : colors.border,
@@ -206,11 +199,11 @@ function ProgressBar({ value, color, style }: { value: number; color: string; st
   return (
     <View
       style={[
-        { height: 8, borderRadius: radius.full, backgroundColor: colors.bg.elevated, overflow: 'hidden' },
+        { height: 8, borderRadius: radius.sm, backgroundColor: colors.bg.elevated, overflow: 'hidden' },
         style,
       ]}
     >
-      <View style={{ width: `${pct}%`, height: '100%', backgroundColor: color, borderRadius: radius.full }} />
+      <View style={{ width: `${pct}%`, height: '100%', backgroundColor: color, borderRadius: radius.sm }} />
     </View>
   );
 }

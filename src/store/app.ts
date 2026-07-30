@@ -2,23 +2,38 @@ import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { RankId } from '@/theme/tokens';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { weeklyTrainingProgress } from '@/lib/weeklyStreak';
+import { useWorkoutsStore } from '@/store/workouts';
+import { useRoutinesStore } from '@/store/routines';
+import { useAchievementsStore } from '@/store/achievements';
+import {
+  DEFAULT_WORKOUT_VISIBILITY,
+  normalizeWorkoutVisibility,
+  type WorkoutVisibility,
+} from '@/lib/workoutVisibility';
 
 export type Unit = 'kg' | 'lb';
 export type Level = 'beginner' | 'intermediate' | 'advanced';
 export type Goal = 'strength' | 'hypertrophy' | 'fat_loss' | 'general';
 export type Sex = 'male' | 'female';
 
-export interface PrivacySettings {
-  profilePublic: boolean;
-  showActivity: boolean;
-  showStats: boolean;
+export const GOALS: readonly Goal[] = [
+  'strength',
+  'hypertrophy',
+  'fat_loss',
+  'general',
+];
+
+export function isGoal(value: unknown): value is Goal {
+  return typeof value === 'string' && GOALS.includes(value as Goal);
 }
 
-export interface NotificationSettings {
-  workoutReminders: boolean;
-  socialUpdates: boolean;
-  achievements: boolean;
-  weeklyReport: boolean;
+export function normalizeSecondaryGoals(
+  primaryGoal: Goal,
+  values: unknown,
+): Goal[] {
+  if (!Array.isArray(values)) return [];
+  return [...new Set(values.filter(isGoal))].filter((goal) => goal !== primaryGoal);
 }
 
 export interface UserProfile {
@@ -39,13 +54,12 @@ export interface UserProfile {
   heightCm: number;
   sex: Sex;
   unit: Unit;
+  defaultWorkoutVisibility: WorkoutVisibility;
   level: Level;
   goals: Goal[];
   weeklyGoalDays: number;
   rankPoints: number;
   currentRank: RankId;
-  privacy: PrivacySettings;
-  notifications: NotificationSettings;
 }
 
 interface AppState {
@@ -55,21 +69,34 @@ interface AppState {
   // Estado de sesión: si el perfil remoto está completo. null = aún no consultado.
   // NO se persiste en AsyncStorage; solo es estado de sesión (se recalcula en cada login).
   profileComplete: boolean | null;
+  /** Snapshot derivado; nunca es fuente de verdad ni se persiste. */
   streakWeeks: number;
+  /** Snapshot derivado; nunca es fuente de verdad ni se persiste. */
   daysThisWeek: number;
-  pinnedExerciseId?: string;
   hydrate: () => Promise<void>;
   setProfile: (p: UserProfile) => Promise<void>;
   completeOnboarding: () => Promise<void>;
   markOnboarded: () => Promise<void>;
   setProfileComplete: (v: boolean | null) => void;
   addWorkoutDay: () => void;
+  refreshWeeklyProgress: (now?: Date) => void;
   addPoints: (n: number) => void;
-  setPinnedExercise: (id: string) => void;
+  resetLocalData: () => Promise<void>;
   signOut: () => Promise<void>;
 }
 
 const STORAGE_KEY = 'gmo:app:v1';
+let persistQueue: Promise<void> = Promise.resolve();
+let storageGeneration = 0;
+
+function progressFromCurrentHistory(profile: UserProfile | null, now?: Date) {
+  const { streakWeeks, daysThisWeek } = weeklyTrainingProgress(
+    useWorkoutsStore.getState().history,
+    profile?.weeklyGoalDays,
+    now,
+  );
+  return { streakWeeks, daysThisWeek };
+}
 
 /**
  * Sentinel id used when the app runs without Supabase (dev / offline). Code
@@ -93,13 +120,12 @@ const defaultProfile = (id = LOCAL_USER_ID): UserProfile => ({
   heightCm: 175,
   sex: 'male',
   unit: 'kg',
+  defaultWorkoutVisibility: DEFAULT_WORKOUT_VISIBILITY,
   level: 'intermediate',
   goals: ['hypertrophy'],
   weeklyGoalDays: 4,
   rankPoints: 0,
   currentRank: 'rookie',
-  privacy: { profilePublic: true, showActivity: true, showStats: true },
-  notifications: { workoutReminders: true, socialUpdates: true, achievements: true, weeklyReport: true },
 });
 
 async function getAuthUserId(): Promise<string> {
@@ -115,20 +141,19 @@ export const useAppStore = create<AppState>((set, get) => ({
   profileComplete: null,
   streakWeeks: 0,
   daysThisWeek: 0,
-  pinnedExerciseId: undefined,
 
   hydrate: async () => {
+    const generation = storageGeneration;
     try {
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
+      if (generation !== storageGeneration) return;
       if (raw) {
         const data = JSON.parse(raw);
         const profile = data.profile ? migrateProfile(data.profile) : null;
         set({
           onboarded: data.onboarded ?? false,
           profile,
-          streakWeeks: data.streakWeeks ?? 0,
-          daysThisWeek: data.daysThisWeek ?? 0,
-          pinnedExerciseId: data.pinnedExerciseId ?? undefined,
+          ...progressFromCurrentHistory(profile),
         });
       }
       console.log('[Store] hydrate: AsyncStorage read OK', {
@@ -146,9 +171,10 @@ export const useAppStore = create<AppState>((set, get) => ({
           setTimeout(() => resolve(null), 2000),
         );
         const user = await Promise.race([userPromise, timeoutPromise]).catch(() => null);
+        if (generation !== storageGeneration) return;
         if (user) {
           const profile = get().profile;
-          if (profile && profile.id !== user.id) {
+          if (profile?.id === LOCAL_USER_ID) {
             const updated = { ...profile, id: user.id };
             set({ profile: updated });
             await persist({ ...get(), profile: updated });
@@ -164,7 +190,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   setProfile: async (profile) => {
-    set({ profile });
+    set({ profile, ...progressFromCurrentHistory(profile) });
     await persist(get());
   },
 
@@ -173,7 +199,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   completeOnboarding: async () => {
+    const generation = storageGeneration;
     const userId = await getAuthUserId();
+    if (generation !== storageGeneration) return;
     const existing = get().profile;
 
     if (!existing) {
@@ -182,7 +210,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       set({ profile: { ...existing, id: userId } });
     }
 
-    set({ onboarded: true, streakWeeks: 1, daysThisWeek: 0 });
+    const profile = get().profile;
+    set({ onboarded: true, ...progressFromCurrentHistory(profile) });
     await persist(get());
   },
 
@@ -193,9 +222,18 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   addWorkoutDay: () => {
-    const next = Math.min(7, get().daysThisWeek + 1);
-    set({ daysThisWeek: next });
-    persist(get());
+    // Compatibilidad con el flujo de finish actual. No incrementa: recalcula
+    // desde el historial ya cerrado para evitar dobles conteos y rollover.
+    get().refreshWeeklyProgress();
+  },
+
+  refreshWeeklyProgress: (now) => {
+    const progress = progressFromCurrentHistory(get().profile, now);
+    if (
+      progress.streakWeeks === get().streakWeeks &&
+      progress.daysThisWeek === get().daysThisWeek
+    ) return;
+    set(progress);
   },
 
   addPoints: (n) => {
@@ -205,25 +243,34 @@ export const useAppStore = create<AppState>((set, get) => ({
     persist(get());
   },
 
-  setPinnedExercise: (id) => {
-    set({ pinnedExerciseId: id });
-    persist(get());
-  },
-
-  signOut: async () => {
-    // 1. Wipe local state FIRST so any subscriber that re-reads the store
-    //    while we're awaiting supabase sees a coherent "logged out" state
-    //    instead of a half-state (profile present but session gone).
-    try { await AsyncStorage.removeItem(STORAGE_KEY); } catch {}
+  resetLocalData: async () => {
+    storageGeneration += 1;
     set({
       profile: null,
       onboarded: false,
       profileComplete: null,
       streakWeeks: 0,
       daysThisWeek: 0,
-      pinnedExerciseId: undefined,
-      // keep hydrated=true; we don't want the splash loader to reappear
     });
+
+    persistQueue = persistQueue
+      .then(() => AsyncStorage.removeItem(STORAGE_KEY))
+      .catch((error) => {
+        console.warn('[Store] No se pudo limpiar el perfil local.', error);
+      });
+
+    await Promise.all([
+      persistQueue,
+      useWorkoutsStore.getState().reset(),
+      useRoutinesStore.getState().reset(),
+      useAchievementsStore.getState().reset(),
+    ]);
+  },
+
+  signOut: async () => {
+    // Limpiar todos los stores y sus colas de persistencia antes del signout
+    // remoto. El evento SIGNED_OUT repetirá un reset idempotente sin recursión.
+    await get().resetLocalData();
     // 2. Now sign out from Supabase. The onAuthStateChange listener in
     //    _layout will pick this up and trigger the redirect to /auth/login,
     //    by which time the store is already clean.
@@ -234,14 +281,34 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 }));
 
+// El historial se hidrata/mezcla en otro store. Mantiene los snapshots de UI
+// alineados sin convertirlos en contadores ni volver a persistirlos.
+useWorkoutsStore.subscribe((state, previousState) => {
+  if (state.history !== previousState.history) {
+    useAppStore.getState().refreshWeeklyProgress();
+  }
+});
+
 function migrateProfile(p: any): UserProfile {
   const def = defaultProfile(p?.id ?? LOCAL_USER_ID);
-  const profile = {
+  const profile: UserProfile & Record<string, unknown> = {
     ...def,
     ...p,
-    privacy: { ...def.privacy, ...(p?.privacy ?? {}) },
-    notifications: { ...def.notifications, ...(p?.notifications ?? {}) },
   };
+  delete profile.privacy;
+  delete profile.notifications;
+  profile.defaultWorkoutVisibility = normalizeWorkoutVisibility(
+    profile.defaultWorkoutVisibility,
+  );
+  delete profile.defaultPostVisibility;
+  profile.goal = isGoal(profile.goal) ? profile.goal : def.goal;
+  profile.secondaryGoals = normalizeSecondaryGoals(
+    profile.goal,
+    profile.secondaryGoals,
+  );
+  profile.secondaryGoalsSyncPending =
+    profile.secondaryGoals.length > 0 &&
+    profile.secondaryGoalsSyncPending === true;
   if ((profile.currentRank as string) === 'legend') profile.currentRank = 'olympus';
   // Legacy: perfil con `goal` único -> `goals` array. Chequea `p` raw, no `profile` (ya tiene defaults).
   if (!Array.isArray(p?.goals) || p?.goals?.length === 0) {
@@ -252,14 +319,14 @@ function migrateProfile(p: any): UserProfile {
 }
 
 async function persist(state: AppState) {
-  await AsyncStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify({
-      onboarded: state.onboarded,
-      profile: state.profile,
-      streakWeeks: state.streakWeeks,
-      daysThisWeek: state.daysThisWeek,
-      pinnedExerciseId: state.pinnedExerciseId,
-    }),
-  );
+  const snapshot = JSON.stringify({
+    onboarded: state.onboarded,
+    profile: state.profile,
+  });
+  persistQueue = persistQueue
+    .then(() => AsyncStorage.setItem(STORAGE_KEY, snapshot))
+    .catch((error) => {
+      console.warn('[Store] No se pudo persistir el perfil local.', error);
+    });
+  await persistQueue;
 }

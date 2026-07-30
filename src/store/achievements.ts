@@ -7,6 +7,10 @@ import {
   lookupTier,
   unlockedTierIds,
 } from '@/lib/achievements';
+import {
+  ACHIEVEMENTS_STORAGE_VERSION,
+  migrateAchievementSnapshot,
+} from '@/lib/achievementPersistence';
 
 export interface UnlockedAchievement {
   def: AchievementDef;
@@ -34,6 +38,8 @@ interface AchievementsState {
 }
 
 const KEY = 'gmo:achievements:v1';
+let persistQueue: Promise<void> = Promise.resolve();
+let storageGeneration = 0;
 
 export const useAchievementsStore = create<AchievementsState>((set, get) => ({
   hydrated: false,
@@ -41,14 +47,12 @@ export const useAchievementsStore = create<AchievementsState>((set, get) => ({
   seeded: false,
 
   hydrate: async () => {
+    const generation = storageGeneration;
     try {
       const raw = await AsyncStorage.getItem(KEY);
+      if (generation !== storageGeneration) return;
       if (raw) {
-        const data = JSON.parse(raw);
-        set({
-          unlocked: data.unlocked ?? {},
-          seeded: data.seeded ?? false,
-        });
+        set(migrateAchievementSnapshot(JSON.parse(raw)));
       }
     } catch (e) {
       console.warn('[Achievements] hydrate failed', e);
@@ -89,16 +93,26 @@ export const useAchievementsStore = create<AchievementsState>((set, get) => ({
   unlockedAt: (tierId) => get().unlocked[tierId],
 
   reset: async () => {
-    set({ unlocked: {}, seeded: false });
-    try {
-      await AsyncStorage.removeItem(KEY);
-    } catch {}
+    storageGeneration += 1;
+    set({ unlocked: {}, seeded: false, hydrated: true });
+    persistQueue = persistQueue
+      .then(() => AsyncStorage.removeItem(KEY))
+      .catch((error) => {
+        console.warn('[Achievements] reset failed', error);
+      });
+    await persistQueue;
   },
 }));
 
 function persist(state: AchievementsState) {
-  AsyncStorage.setItem(
-    KEY,
-    JSON.stringify({ unlocked: state.unlocked, seeded: state.seeded }),
-  ).catch(() => {});
+  const snapshot = JSON.stringify({
+    version: ACHIEVEMENTS_STORAGE_VERSION,
+    unlocked: state.unlocked,
+    seeded: state.seeded,
+  });
+  persistQueue = persistQueue
+    .then(() => AsyncStorage.setItem(KEY, snapshot))
+    .catch((error) => {
+      console.warn('[Achievements] persist failed', error);
+    });
 }

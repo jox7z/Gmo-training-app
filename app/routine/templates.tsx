@@ -2,17 +2,16 @@
  * Modal selector de rutinas famosas predefinidas.
  * Accesible desde el estado vacío de la pestaña Rutinas y desde el Alert "Cambiar rutina".
  */
-import { ScrollView, View } from 'react-native';
+import { Alert, ScrollView, View } from 'react-native';
 import { useMemo } from 'react';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Button } from '@/components/ui/Button';
-import { Icon } from '@/components/Icon';
-import { PressableScale } from '@/components/ui/PressableScale';
-import { colors, spacing } from '@/theme/tokens';
+import { colors, radius, spacing } from '@/theme/tokens';
 import { famousRoutineOptions } from '@/data/routineTemplates';
 import { useRoutinesStore } from '@/store/routines';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -24,10 +23,9 @@ export default function TemplatesModal() {
   // Una sola generación con ids frescos; evita regenerar (y remontar) en cada render.
   const options = useMemo(() => famousRoutineOptions(), []);
 
-  const handleSelect = async (idx: number) => {
+  const applyTemplate = async (idx: number) => {
     const opt = options[idx];
     if (!opt) return;
-
     const { upsertRoutine, setActiveRoutine } = useRoutinesStore.getState();
     upsertRoutine(opt.routine);
     setActiveRoutine(opt.routine.id);
@@ -42,29 +40,36 @@ export default function TemplatesModal() {
     router.back();
   };
 
+  const handleSelect = (idx: number) => {
+    const opt = options[idx];
+    if (!opt) return;
+    const current = useRoutinesStore.getState().routines[0];
+    if (!current || current.id === opt.routine.id) {
+      void applyTemplate(idx);
+      return;
+    }
+
+    Alert.alert(
+      'Reemplazar rutina',
+      `“${opt.label}” reemplazará “${current.name}”. Tu historial no se borra y un entrenamiento en curso seguirá disponible.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Reemplazar',
+          style: 'destructive',
+          onPress: () => void applyTemplate(idx),
+        },
+      ],
+    );
+  };
+
   return (
     <Screen scroll={false} padded={false}>
-      {/* Cabecera */}
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          paddingHorizontal: spacing.lg,
-          paddingTop: spacing.lg,
-          paddingBottom: spacing.md,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.border,
-          gap: spacing.md,
-        }}
-      >
-        {/* Botón volver — icono pequeño con escala 0.9 */}
-        <PressableScale onPress={() => router.back()} hitSlop={12} pressScale={0.9}>
-          <Icon name="chevron-left" size={24} color={colors.text.secondary} />
-        </PressableScale>
-        <Text variant="title" style={{ flex: 1 }}>
-          Plantillas famosas
-        </Text>
-      </View>
+      <ScreenHeader
+        title="Plantillas famosas"
+        subtitle="Rutinas base que puedes copiar y editar a tu gusto"
+        border
+      />
 
       <ScrollView
         contentContainerStyle={{
@@ -85,7 +90,7 @@ export default function TemplatesModal() {
                 <View
                   style={{
                     backgroundColor: colors.primary.muted,
-                    borderRadius: 6,
+                    borderRadius: radius.sm,
                     paddingHorizontal: 8,
                     paddingVertical: 2,
                   }}
@@ -116,7 +121,7 @@ export default function TemplatesModal() {
                       style={{
                         width: 6,
                         height: 6,
-                        borderRadius: 3,
+                        borderRadius: radius.full,
                         backgroundColor: colors.primary.DEFAULT,
                       }}
                     />

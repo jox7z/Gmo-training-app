@@ -1,6 +1,5 @@
 import { Goal, Level } from '@/store/app';
 import { Routine, RoutineDay, nid } from '@/store/routines';
-import { EXERCISES } from '@/data/exercises';
 
 export interface RoutineOption {
   routine: Routine;
@@ -18,13 +17,11 @@ interface Input {
 
 interface Output {
   routine: Routine;
-  reasoning: string;
 }
 
 /**
- * Generador heurístico (offline). En producción, este resultado se enriquecería
- * con una llamada a la edge function `generate_routine` que añade variedad
- * y un texto de justificación generado por IA.
+ * Generador heurístico offline. Devuelve una estructura editable y factual,
+ * sin puntuarla ni explicar al usuario cómo debería progresar.
  */
 export function generateRoutine(input: Input): Output {
   const { level, goals, daysPerWeek } = input;
@@ -38,12 +35,11 @@ export function generateRoutine(input: Input): Output {
     description: `Rutina generada para ${labelGoals(goals)} (${level}).`,
     splitType: split.id,
     isAiGenerated: true,
-    aiReasoning: reasoning,
     createdAt: new Date().toISOString(),
     days,
   };
 
-  return { routine, reasoning };
+  return { routine };
 }
 
 /** Split y nombres de día canónicos para una frecuencia semanal dada. */
@@ -213,7 +209,6 @@ export function routineOptions(input: { days: number; goals: Goal[]; level: Leve
     makeOption({ id: 'upper_lower_6', label: 'Upper/Lower ×3', dayNames: ['Upper A', 'Lower A', 'Upper B', 'Lower B', 'Upper C', 'Lower C'] }),
   ];
 }
-
 function buildReasoning(input: Input, split: ReturnType<typeof pickSplit>): string {
   const { goals, level, daysPerWeek } = input;
   const reps = repsForMultipleGoals(goals);
