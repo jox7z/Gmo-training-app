@@ -81,7 +81,7 @@ visual_work_blocked:
   explicit relevant states.
 - Every rest phase renders `RestMascotCoach`; the timer remains factual and never
   claims recovery or prescribes minutes.
-- Keep only the exercise-photo scrim gradient. Do not restore ordinary glow,
+- No scrim on exercise drawings (name sits below). Do not restore ordinary glow,
   pulsing pills, rotating rest copy or the full-screen set splash.
 
 Return changed files, consumed contracts, verification and remaining physical checks.

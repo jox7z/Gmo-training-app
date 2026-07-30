@@ -1,4 +1,3 @@
-import type { ImageSourcePropType } from 'react-native';
 import type { RankId } from './tokens';
 
 /**
@@ -9,7 +8,7 @@ import type { RankId } from './tokens';
  * The files in `assets/ranks/<id>.png` contain the final progressive crest set.
  * Replacing artwork later with the same filenames requires no code change.
  */
-export const RANK_IMAGES: Record<RankId, ImageSourcePropType> = {
+export const RANK_IMAGES: Record<RankId, number> = {
   rookie: require('../../assets/ranks/rookie.png'),
   bronze: require('../../assets/ranks/bronze.png'),
   silver: require('../../assets/ranks/silver.png'),

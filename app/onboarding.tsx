@@ -13,11 +13,13 @@ import { colors, spacing, radius } from '@/theme/tokens';
 import { useAppStore, Goal, Level, Unit, Sex, LOCAL_USER_ID } from '@/store/app';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { completeSignup, getCurrentUser, checkUsernameAvailable, AuthError, AuthErrorCode } from '@/lib/auth';
-import { upsertProfile } from '@/lib/repos/profile';
+import { updateProfile } from '@/lib/repos/profile';
+import { convertBodyWeightInput, parseBodyWeightInput } from '@/lib/units';
+import { formatBirthDateInput, parseBirthDate } from '@/lib/birthDate';
+import { HEALTH_DATA_CONSENT_TEXT, HEALTH_DATA_CONSENT_VERSION } from '@/lib/legal';
 import { isUsernameValid } from '@/lib/passwordPolicy';
 import { famousRoutineOptions } from '@/data/routineTemplates';
-import { useRoutinesStore } from '@/store/routines';
-import { saveRoutine } from '@/lib/repos/routines';
+import { useStoreRoutine } from '@/lib/useStoreRoutine';
 import { DEFAULT_WORKOUT_VISIBILITY } from '@/lib/workoutVisibility';
 
 const STEPS = ['welcome', 'profile', 'level', 'goal', 'frequency', 'routine', 'final'] as const;
@@ -62,6 +64,7 @@ const GOAL_OPTIONS: {
 
 export default function Onboarding() {
   const router = useRouter();
+  const storeRoutine = useStoreRoutine();
   const setProfile = useAppStore((s) => s.setProfile);
   const completeOnboarding = useAppStore((s) => s.completeOnboarding);
   const setProfileComplete = useAppStore((s) => s.setProfileComplete);
@@ -76,6 +79,9 @@ export default function Onboarding() {
   const [height, setHeight] = useState('175');
   const [sex, setSex] = useState<Sex>('male');
   const [unit, setUnit] = useState<Unit>('kg');
+  const [birthDate, setBirthDate] = useState('');
+  const [healthConsent, setHealthConsent] = useState(false);
+  const birth = parseBirthDate(birthDate);
   const [level, setLevel] = useState<Level>('intermediate');
   const [goals, setGoals] = useState<Goal[]>(['hypertrophy']);
   const [days, setDays] = useState(4);
@@ -83,7 +89,7 @@ export default function Onboarding() {
   const [error, setError] = useState<string | null>(null);
   const [usernameOverride, setUsernameOverride] = useState<string | null>(null);
 
-  // Exactamente las 4 rutinas famosas (Full Body, Upper/Lower, PPL, Arnold Split).
+  // Las 5 plantillas, incluida la de lunes a viernes.
   // Estables: ids generados una sola vez, no se remontan las tarjetas.
   const options = useMemo(() => famousRoutineOptions(), []);
   const [selectedRoutineIdx, setSelectedRoutineIdx] = useState(0);
@@ -122,6 +128,11 @@ export default function Onboarding() {
 
   useEffect(() => { setUsernameOverride(null); }, [username]);
 
+  const changeUnit = (nextUnit: Unit) => {
+    setWeight((current) => convertBodyWeightInput(current, unit, nextUnit));
+    setUnit(nextUnit);
+  };
+
   const toggleGoal = (g: Goal) =>
     setGoals((prev) => (prev.includes(g) ? prev.filter((x) => x !== g) : [...prev, g]));
 
@@ -155,7 +166,7 @@ export default function Onboarding() {
         followers: 0,
         following: 0,
         sex,
-        weightKg: parseFloat(weight) || 75,
+        weightKg: parseBodyWeightInput(weight, unit) ?? 75,
         heightCm: parseFloat(height) || 175,
         unit,
         defaultWorkoutVisibility: DEFAULT_WORKOUT_VISIBILITY,
@@ -170,6 +181,10 @@ export default function Onboarding() {
       // el store local. Evita dejar el store con un username/datos que el
       // servidor rechazó (regresión del Round 3, ver historial del MD).
       if (isSupabaseConfigured && userId !== LOCAL_USER_ID) {
+        if (birth.state !== 'valid' || !healthConsent) {
+          setError('Vuelve a tus datos y completa la fecha de nacimiento y el consentimiento.');
+          return;
+        }
         try {
           await completeSignup({
             username: finalUsername,
@@ -180,9 +195,11 @@ export default function Onboarding() {
             level: profileData.level,
             goals: profileData.goals,
             weeklyGoalDays: profileData.weeklyGoalDays,
+            birthDate: birth.iso,
+            healthDataConsentVersion: HEALTH_DATA_CONSENT_VERSION,
           });
           // Sincroniza los campos públicos restantes después del RPC.
-          await upsertProfile(profileData);
+          await updateProfile(profileData);
         } catch (e) {
           if (e instanceof AuthError && e.code === AuthErrorCode.USERNAME_TAKEN) {
             setError('Ese username ya está tomado. Elige otro.');
@@ -211,12 +228,7 @@ export default function Onboarding() {
         // Plantilla famosa seleccionada: crear rutina y navegar a tabs.
         const chosenOption = options[selectedRoutineIdx] ?? options[0];
         if (chosenOption) {
-          const { upsertRoutine, setActiveRoutine } = useRoutinesStore.getState();
-          upsertRoutine(chosenOption.routine);
-          setActiveRoutine(chosenOption.routine.id);
-          if (isSupabaseConfigured && userId !== LOCAL_USER_ID) {
-            saveRoutine(userId, chosenOption.routine).catch(() => {});
-          }
+          storeRoutine(chosenOption.routine);
         }
         await completeOnboarding();
         setProfileComplete(true);
@@ -229,11 +241,14 @@ export default function Onboarding() {
 
   // Reglas para avanzar desde el step `profile`: necesitamos nombre con
   // al menos 2 chars y un username verificado como disponible por el RPC.
+  // Con backend, también fecha de nacimiento válida y consentimiento explícito.
   // El step `goal` es multi-selección: exigimos al menos 1 objetivo.
   // Los demás steps no necesitan gate — los inputs tienen defaults válidos.
   const canAdvance =
     step === 'profile'
-      ? name.trim().length >= 2 && usernameCheck.state === 'available'
+      ? name.trim().length >= 2 &&
+        usernameCheck.state === 'available' &&
+        (!isSupabaseConfigured || (birth.state === 'valid' && healthConsent))
       : step === 'goal'
       ? goals.length >= 1
       : true;
@@ -305,6 +320,29 @@ export default function Onboarding() {
                   : undefined
               }
             />
+            {isSupabaseConfigured && (
+              <Input
+                label="Fecha de nacimiento"
+                required
+                placeholder="DD/MM/AAAA"
+                keyboardType="number-pad"
+                value={birthDate}
+                onChangeText={(v) => setBirthDate(formatBirthDateInput(v))}
+                maxLength={10}
+                containerStyle={{ marginTop: spacing.md }}
+                hint="Debes ser mayor de edad. No se muestra en tu perfil."
+                error={'message' in birth ? birth.message : undefined}
+              />
+            )}
+            {/* La unidad va antes del peso: cambiarla convierte el número visible. */}
+            <Text variant="label" tone="secondary" style={{ marginTop: spacing.lg, marginBottom: 6 }}>
+              Unidad de peso
+            </Text>
+            <SegmentedToggle
+              options={[{ value: 'kg', label: 'KG' }, { value: 'lb', label: 'LB' }]}
+              value={unit}
+              onChange={(v) => changeUnit(v as Unit)}
+            />
             <View style={{ flexDirection: 'row', gap: spacing.md, marginTop: spacing.md }}>
               <Input
                 label="Peso"
@@ -326,14 +364,6 @@ export default function Onboarding() {
               />
             </View>
             <Text variant="label" tone="secondary" style={{ marginTop: spacing.lg, marginBottom: 6 }}>
-              Unidad de peso
-            </Text>
-            <SegmentedToggle
-              options={[{ value: 'kg', label: 'KG' }, { value: 'lb', label: 'LB' }]}
-              value={unit}
-              onChange={(v) => setUnit(v as Unit)}
-            />
-            <Text variant="label" tone="secondary" style={{ marginTop: spacing.lg, marginBottom: 6 }}>
               Sexo
             </Text>
             <SegmentedToggle
@@ -341,6 +371,12 @@ export default function Onboarding() {
               value={sex}
               onChange={(v) => setSex(v as Sex)}
             />
+            {isSupabaseConfigured && (
+              <HealthConsentCheckbox
+                checked={healthConsent}
+                onToggle={() => setHealthConsent((v) => !v)}
+              />
+            )}
           </Section>
         )}
 
@@ -413,7 +449,7 @@ export default function Onboarding() {
                 ))}
               </View>
               <Text variant="caption" tone="muted" style={{ marginTop: spacing.md, textAlign: 'center' }}>
-                Cumplir tu meta semanal te da +30 puntos de rango.
+                Sumas +10 puntos por día entrenado y +30 al cumplir tu meta semanal.
               </Text>
             </Card>
           </Section>
@@ -458,7 +494,7 @@ export default function Onboarding() {
             >
               <Text variant="heading" tone="brand">Tu plan</Text>
               <Text variant="body" tone="secondary" style={{ marginTop: spacing.sm }}>
-                Empezarás en rango <Text tone="accent" weight="bold">Bronze</Text> con meta de{' '}
+                Empezarás en rango <Text tone="accent" weight="bold">Rookie</Text> con meta de{' '}
                 <Text weight="bold">{days} días/semana</Text>.
               </Text>
               <Text variant="caption" tone="muted" style={{ marginTop: spacing.md }}>
@@ -663,6 +699,51 @@ function ChoiceCard({
         </View>
       </Card>
     </Pressable>
+  );
+}
+
+function HealthConsentCheckbox({ checked, onToggle }: { checked: boolean; onToggle: () => void }) {
+  return (
+    <PressableScale
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked }}
+      accessibilityLabel={HEALTH_DATA_CONSENT_TEXT}
+      onPress={onToggle}
+      pressScale={0.98}
+      haptic={false}
+      style={{
+        minHeight: 44,
+        marginTop: spacing.xl,
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: spacing.md,
+      }}
+    >
+      <View
+        style={{
+          width: 22,
+          height: 22,
+          borderRadius: radius.sm,
+          borderWidth: 2,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderColor: checked ? colors.primary.DEFAULT : colors.border,
+          backgroundColor: checked ? colors.primary.DEFAULT : 'transparent',
+        }}
+      >
+        {checked && <Icon name="check" size={14} color={colors.text.primary} />}
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text variant="caption" tone="secondary" style={{ lineHeight: 18 }}>
+          {HEALTH_DATA_CONSENT_TEXT}
+        </Text>
+        {!checked && (
+          <Text variant="caption" tone="muted" style={{ marginTop: spacing.xs }}>
+            Es necesario para crear tu cuenta.
+          </Text>
+        )}
+      </View>
+    </PressableScale>
   );
 }
 

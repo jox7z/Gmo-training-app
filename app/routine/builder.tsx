@@ -10,10 +10,10 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { Icon } from '@/components/Icon';
 import { ExercisePicker } from '@/components/ExercisePicker';
 import { colors, spacing, radius } from '@/theme/tokens';
-import { useRoutinesStore, Routine, RoutineDayExercise, nid } from '@/store/routines';
-import { useAppStore, Goal, LOCAL_USER_ID } from '@/store/app';
-import { saveRoutine } from '@/lib/repos/routines';
-import { isSupabaseConfigured } from '@/lib/supabase';
+import { Routine, RoutineDayExercise, nid } from '@/store/routines';
+import { Goal } from '@/store/app';
+import { useStoreRoutine } from '@/lib/useStoreRoutine';
+import { WEEKDAYS, withDefaultWeekdays } from '@/lib/weeklyPlan';
 import { pickSplit, repsForMultipleGoals, restSecondsForMultipleGoals } from '@/lib/routineGenerator';
 import { exerciseById, MUSCLE_GROUP_LABELS, EQUIPMENT_LABELS } from '@/data/exercises';
 
@@ -26,9 +26,7 @@ import { exerciseById, MUSCLE_GROUP_LABELS, EQUIPMENT_LABELS } from '@/data/exer
 export default function RoutineBuilder() {
   const { daysPerWeek, goalsJson } = useLocalSearchParams<{ daysPerWeek?: string; goalsJson?: string }>();
   const router = useRouter();
-  const upsert = useRoutinesStore((s) => s.upsertRoutine);
-  const setActive = useRoutinesStore((s) => s.setActiveRoutine);
-  const profile = useAppStore((s) => s.profile);
+  const storeRoutine = useStoreRoutine();
 
   const daysNum = clampDays(parseInt(daysPerWeek ?? '4', 10));
 
@@ -47,7 +45,6 @@ export default function RoutineBuilder() {
   // de sus ejercicios. Los ids se regeneran al pegar, no al copiar, para poder
   // pegar el mismo día en varios destinos sin colisiones de id.
   const [copiedFrom, setCopiedFrom] = useState<number | null>(null);
-  const [saving, setSaving] = useState(false);
 
   const day = routine.days[activeDayIdx];
   const totalExercises = routine.days.reduce((n, d) => n + d.exercises.length, 0);
@@ -93,20 +90,10 @@ export default function RoutineBuilder() {
     setRoutine({ ...routine, days });
   };
 
-  const handleSave = async () => {
-    if (totalExercises === 0 || saving) return;
-    setSaving(true);
-    try {
-      upsert(routine);
-      setActive(routine.id);
-      const userId = profile?.id;
-      if (isSupabaseConfigured && userId && userId !== LOCAL_USER_ID) {
-        await saveRoutine(userId, routine).catch(() => {});
-      }
-      router.replace('/(tabs)');
-    } finally {
-      setSaving(false);
-    }
+  const handleSave = () => {
+    if (totalExercises === 0) return;
+    storeRoutine(routine);
+    router.replace('/(tabs)');
   };
 
   const canPaste = copiedFrom !== null && copiedFrom !== activeDayIdx && routine.days[copiedFrom]?.exercises.length > 0;
@@ -159,6 +146,7 @@ export default function RoutineBuilder() {
                 }}
               >
                 <Text weight="bold" tone={active ? 'primary' : 'secondary'}>
+                  {d.weekday !== undefined ? `${WEEKDAYS[d.weekday].short} · ` : ''}
                   {d.name}
                 </Text>
                 {d.exercises.length > 0 && (
@@ -274,14 +262,12 @@ export default function RoutineBuilder() {
           title="Omitir"
           variant="ghost"
           onPress={() => router.replace('/(tabs)')}
-          disabled={saving}
         />
         <Button
           title="Guardar rutina"
           variant="accent"
           onPress={handleSave}
-          loading={saving}
-          disabled={saving || totalExercises === 0}
+          disabled={totalExercises === 0}
           fullWidth
           style={{ flex: 1 }}
         />
@@ -321,7 +307,7 @@ function createEmptyRoutine(daysPerWeek: number): Routine {
     id: nid(),
     name: 'Mi rutina personalizada',
     splitType: split.id,
-    days: dayNames.map((name) => ({ id: nid(), name, exercises: [] })),
+    days: withDefaultWeekdays(dayNames.map((name) => ({ id: nid(), name, exercises: [] }))),
     createdAt: new Date().toISOString(),
   };
 }

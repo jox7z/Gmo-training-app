@@ -20,6 +20,7 @@ import {
   useDeleteEvent,
   useEventComments,
 } from '@/lib/queries/events';
+import { ModerationSheet } from '@/components/social/ModerationSheet';
 import { EventCommentSheet } from '@/components/EventCommentSheet';
 import { useAppStore } from '@/store/app';
 import type { EventParticipant } from '@/lib/repos/events';
@@ -45,6 +46,7 @@ export default function EventDetailScreen() {
   const toast = useToast();
   const currentUserId = useAppStore((s) => s.profile?.id);
 
+  const [moderating, setModerating] = useState(false);
   const eventQuery = useEvent(id);
   const participantsQuery = useEventParticipants(id);
   const commentsQuery = useEventComments(id);
@@ -132,9 +134,34 @@ export default function EventDetailScreen() {
                 )
               }
             />
+          ) : event ? (
+            <IconButton
+              name="more"
+              accessibilityLabel="Denunciar evento"
+              variant="surface"
+              size="sm"
+              onPress={() => setModerating(true)}
+            />
           ) : undefined
         }
       />
+      {event ? (
+        <ModerationSheet
+          target={
+            moderating
+              ? {
+                  type: 'user',
+                  id: event.creatorId,
+                  userId: event.creatorId,
+                  username: event.creatorUsername,
+                  subject: 'este evento',
+                  details: `Evento ${event.id}`,
+                }
+              : null
+          }
+          onClose={() => setModerating(false)}
+        />
+      ) : null}
 
       {eventQuery.isLoading ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>

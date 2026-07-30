@@ -20,7 +20,7 @@ Expo Go.** Documentar cada dependencia con su tier.
 
 ## Contexto de compatibilidad
 
-Stack: **Expo SDK 54 · React Native 0.81 · React 19 · Reanimated ~4.1 ·
+Stack: **Expo SDK 58 · React Native 0.88 · React 19 · Reanimated 4.7 ·
 react-native-worklets 0.5 · New Architecture (Fabric) activada**. Ya presentes:
 `expo-image`, `expo-blur`, `expo-linear-gradient`, `react-native-svg`,
 `react-native-gesture-handler`, `react-native-pager-view`, `@shopify/flash-list`,
@@ -58,10 +58,10 @@ local cuando una de ellas cubra el caso.
 | Carousels | **react-native-reanimated-carousel** v5 — github.com/dohooo/react-native-reanimated-carousel | onboarding, galerías de ejercicios/logros |
 | Animaciones vectoriales | **lottie-react-native** (incluida en Expo Go) — github.com/lottie-react-native/lottie-react-native | empty states, onboarding, micro-celebraciones |
 | Ilustraciones (CC0) | **unDraw** (undraw.co) · **Open Peeps/Doodles** (openpeeps.com) | empty states + onboarding |
-| Media de ejercicios | **free-exercise-db** (adoptada, Unlicense) — github.com/yuhonas/free-exercise-db | WebP offline actuales |
+| Media de ejercicios | **Workout Guide** + **Everkinetic** (CC BY-SA 4.0) vía `scripts/generate-exercise-art.mjs` | Miniatura y dos posiciones offline en 180 ejercicios; créditos en Ajustes |
 | Metadata de ejercicios | **hasaneyldrm/exercises-dataset** (adoptada parcialmente, commit fijado) | 46 instrucciones enlazadas; nunca su media sin licencia Gym visual |
 | Transform de imágenes | **Supabase Storage image transforms** (resize/quality/WebP) | avatares + fotos de feed/comunidad |
-| Emblemas de rank | Atlas original generado para Gmo, PNG con alpha | 9 crests reales en `assets/ranks/`; master en `assets/brand/` |
+| Emblemas de rank | Arte vectorial original de `scripts/generate-rank-emblems.mjs`, PNG con alpha | 9 siluetas distintas en `assets/ranks/`; atlas en `assets/brand/` |
 | Refresh Social | PNG con alpha | `assets/brand/gmo-mark-transparent.png`; una vuelta, sin fondo cuadrado |
 
 ## Tier 2 — Premium (requiere development build)
@@ -96,15 +96,14 @@ local cuando una de ellas cubra el caso.
 - **Avatares / fotos de feed y comunidad:** servir vía **Supabase Storage image
   transforms** (resize + quality + WebP). Requiere plan Pro.
 - **Ejercicios:** `assets/exercises/<id>.webp` bundleadas siguen siendo la base
-  offline (ver `scripts/fetch-exercise-images.mjs`). La metadata opcional de
+  offline (ver `scripts/generate-exercise-art.mjs`). La metadata opcional de
   `hasaneyldrm/exercises-dataset` se sincroniza con
   `scripts/sync-exercises-dataset.mjs`; IDs locales permanecen estables.
 - **Límite legal:** la licencia MIT de ese dataset excluye `images/` y `videos/`.
   Pertenecen a Gym visual y requieren licencia propia. No descargarlos, copiarlos
   ni referenciarlos en runtime; ver `THIRD_PARTY_NOTICES.md`.
-- **Mascota GMO:** `assets/brand/gmo-mascot.webp` es la única derivada runtime
-  (512 px, alpha, ~25 KB). Consumirla vía `GmoMascot`/`MascotState`; no copiarla
-  por pantalla ni añadir Lottie para estados estáticos.
+- **GMO animado:** `GmoCharacter` (SVG por piezas + Reanimated, sin Lottie) en descanso,
+  récord, resumen, pestañas inactivas y estados vacíos (`MascotState`); datos en `src/lib/gmoScenes.ts`, boceto en `docs/gmo-demo.html`.
 - **Emblemas de rank:** los PNG reales ya existen en `assets/ranks/<id>.png`.
   Mantener nombre, alpha y safe area; no cambia `src/theme/rankImages.ts`.
 

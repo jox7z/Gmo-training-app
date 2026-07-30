@@ -10,8 +10,15 @@ import { useRoutinesStore } from '@/store/routines';
 import { useWorkoutsStore } from '@/store/workouts';
 import { useAppStore } from '@/store/app';
 import { Icon } from '@/components/Icon';
-import { nextRoutineDay } from '@/lib/routineSchedule';
-import { MascotState } from '@/components/GmoMascot';
+import {
+  buildWeekPlan,
+  describeSuggestion,
+  hasWeeklyPlan,
+  suggestRoutineDay,
+} from '@/lib/weeklyPlan';
+import { useToday } from '@/lib/useToday';
+import { WeekPlanCard } from '@/components/routines/WeekPlanCard';
+import { MascotState } from '@/components/MascotState';
 import { calculatePlannedMuscleVolume } from '@/lib/muscleVolume';
 import { MuscleVolumeMap } from '@/components/MuscleVolumeMap';
 import { computeRoutineQualityScore } from '@/lib/routineQualityScore';
@@ -27,7 +34,13 @@ export default function Routines() {
 
   // Una sola rutina por usuario.
   const activeRoutine = routines.find((r) => r.id === activeId) ?? routines[0] ?? null;
-  const nextDay = nextRoutineDay(activeRoutine, history);
+  const today = useToday();
+  const suggestion = suggestRoutineDay(activeRoutine, history, today);
+  const nextDay = suggestion?.day ?? null;
+  const week = useMemo(
+    () => (activeRoutine ? buildWeekPlan(activeRoutine, history, today) : []),
+    [activeRoutine, history, today],
+  );
   const plannedVolume = useMemo(
     () => (activeRoutine ? calculatePlannedMuscleVolume(activeRoutine) : []),
     [activeRoutine],
@@ -119,7 +132,7 @@ export default function Routines() {
             <Text variant="caption" tone="secondary" style={{ marginTop: 4 }}>
               {activeWorkout
                 ? `${activeWorkout.routineName ?? 'Sesión activa'} · en curso`
-                : `${activeRoutine.days.length} días · próximo: ${nextDay?.name ?? '—'}`}
+                : `${activeRoutine.days.length} días · ${suggestion ? describeSuggestion(suggestion) : 'sin ejercicios'}`}
             </Text>
             {(activeWorkout || nextDay) && (
               <Button
@@ -139,6 +152,22 @@ export default function Routines() {
               style={{ marginTop: spacing.md, alignSelf: 'flex-start' }}
             />
           </Card>
+
+          <WeekPlanCard
+            week={week}
+            planned={hasWeeklyPlan(activeRoutine)}
+            disabled={!!activeWorkout}
+            onStartDay={(dayId) =>
+              router.push({
+                pathname: '/workout/active',
+                params: { routineId: activeRoutine.id, dayId },
+              })
+            }
+            onAssign={() =>
+              router.push({ pathname: '/routine/[id]', params: { id: activeRoutine.id } })
+            }
+            style={{ marginTop: spacing.lg }}
+          />
 
           {routineQuality ? (
             <RoutineQualityCard

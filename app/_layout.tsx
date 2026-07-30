@@ -12,13 +12,16 @@ import { colors } from '@/theme/tokens';
 import {
   LOCAL_USER_ID,
   useAppStore,
+  type UserProfile,
 } from '@/store/app';
 import { useRoutinesStore } from '@/store/routines';
 import { useWorkoutsStore } from '@/store/workouts';
 import { useAchievementsStore } from '@/store/achievements';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
-import { getProfile } from '@/lib/repos/profile';
+import { getProfile, syncProfileTimeZone } from '@/lib/repos/profile';
 import { getWorkouts } from '@/lib/repos/workouts';
+import { uploadUnsyncedWorkouts } from '@/lib/workoutSync';
+import { reconcileRoutine } from '@/lib/routineSync';
 import { isProfileComplete } from '@/lib/auth';
 import { ToastProvider } from '@/components/ui/Toast';
 import { ConfirmProvider } from '@/components/ui/ConfirmDialog';
@@ -136,15 +139,22 @@ export default function RootLayout() {
     const isCurrent = (generation: number) =>
       !cancelled && generation === latestGeneration;
 
-    const syncWorkouts = (userId: string, generation: number) => {
+    const syncWorkouts = async (profile: UserProfile, generation: number) => {
       queryClient.invalidateQueries({ queryKey: ['feed', 'list'] });
-      getWorkouts(userId)
-        .then((workouts) => {
-          if (!isCurrent(generation)) return;
-          useWorkoutsStore.getState().mergeHistory(workouts);
-          useAppStore.getState().refreshWeeklyProgress();
-        })
-        .catch(() => {});
+      // La zona va primero: el servidor asigna con ella el día de cada entreno.
+      await withTimeout(syncProfileTimeZone(profile), PROFILE_CHECK_TIMEOUT_MS, undefined)
+        .catch((error) => console.warn('[RootLayout] No se guardó la zona horaria.', error));
+      const workouts = await getWorkouts(profile.id);
+      if (!isCurrent(generation)) return;
+      useWorkoutsStore.getState().mergeHistory(workouts);
+      useAppStore.getState().refreshWeeklyProgress();
+      const uploaded = await uploadUnsyncedWorkouts(
+        profile.id,
+        useWorkoutsStore.getState().history,
+        workouts,
+        () => isCurrent(generation),
+      );
+      if (uploaded > 0) queryClient.invalidateQueries({ queryKey: ['leaderboard'] });
     };
 
     const processAuthSnapshot = async (
@@ -228,7 +238,10 @@ export default function RootLayout() {
         );
       }
 
-      syncWorkouts(session.user.id, generation);
+      syncWorkouts(remote, generation).catch(() => {});
+      reconcileRoutine(session.user.id, () => isCurrent(generation)).catch((error) => {
+        console.warn('[RootLayout] No se pudo recuperar la rutina.', error);
+      });
     };
 
     const enqueueSnapshot = (event: string, session: AuthSession) => {
@@ -508,6 +521,14 @@ export default function RootLayout() {
             />
             <Stack.Screen
               name="profile/settings"
+              options={{ animation: 'slide_from_right' }}
+            />
+            <Stack.Screen
+              name="profile/blocked"
+              options={{ animation: 'slide_from_right' }}
+            />
+            <Stack.Screen
+              name="profile/credits"
               options={{ animation: 'slide_from_right' }}
             />
             <Stack.Screen

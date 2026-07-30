@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { View, FlatList, RefreshControl, Image, useWindowDimensions } from 'react-native';
 import { openInstagram } from '@/lib/linking';
 import { PressableScale } from '@/components/ui/PressableScale';
@@ -26,6 +26,8 @@ import {
 } from '@/lib/queries/feed';
 import { useSearchUsers } from '@/lib/queries/search';
 import { useAppStore } from '@/store/app';
+import { IconButton } from '@/components/ui/IconButton';
+import { ModerationSheet } from '@/components/social/ModerationSheet';
 import { CommentSheet } from '@/components/feed/CommentSheet';
 
 function rankInfo(id: RankId) {
@@ -62,6 +64,7 @@ export default function PublicProfile() {
   const isFollowingQuery = useIsFollowing(isSelf ? undefined : targetUserId);
 
   const [commentsPost, setCommentsPost] = useState<Post | null>(null);
+  const [moderating, setModerating] = useState(false);
 
   const userPosts: Post[] = useMemo(
     () => userPostsQuery.data?.pages.flatMap((p) => p.posts) ?? [],
@@ -151,7 +154,20 @@ export default function PublicProfile() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg.base }} edges={['top']}>
       <StatusBar style="light" />
-      <Header onBack={() => router.back()} title={`@${displayProfile.username}`} />
+      <Header
+        onBack={() => router.back()}
+        title={`@${displayProfile.username}`}
+        right={
+          isSelf ? undefined : (
+            <IconButton
+              name="more"
+              accessibilityLabel="Opciones del perfil"
+              accessibilityHint="Permite denunciar o bloquear"
+              onPress={() => setModerating(true)}
+            />
+          )
+        }
+      />
 
       <FlatList<Post>
         style={{ width: '100%', maxWidth: 600, alignSelf: 'center' }}
@@ -310,16 +326,26 @@ export default function PublicProfile() {
         currentUserId={me?.id ?? null}
         onClose={() => setCommentsPost(null)}
       />
+      <ModerationSheet
+        target={
+          moderating
+            ? { type: 'user', id: displayProfile.id, userId: displayProfile.id, username: displayProfile.username }
+            : null
+        }
+        onClose={() => setModerating(false)}
+        onBlocked={() => router.back()}
+      />
     </SafeAreaView>
   );
 }
 
-function Header({ title, onBack }: { title: string; onBack: () => void }) {
+function Header({ title, onBack, right }: { title: string; onBack: () => void; right?: ReactNode }) {
   return (
     <ScreenHeader
       title={title}
       subtitle="Perfil público"
       onBack={onBack}
+      right={right}
       border
       style={{ width: '100%', maxWidth: 600, alignSelf: 'center' }}
     />

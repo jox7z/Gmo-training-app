@@ -5,7 +5,7 @@ import {
   SocialStreamColumn,
   type SocialLayout,
 } from '@/components/social/SocialStreamColumn';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { radius, spacing } from '@/theme/tokens';
 
 function FeedItemSkeleton({ layout }: { layout: SocialLayout }) {
   return (
@@ -28,16 +28,13 @@ function FeedItemSkeleton({ layout }: { layout: SocialLayout }) {
         <View
           style={{
             flexDirection: 'row',
-            gap: spacing.md,
+            gap: spacing.lg,
             marginTop: spacing.lg,
-            paddingTop: spacing.md,
-            borderTopWidth: 1,
-            borderTopColor: colors.border,
           }}
         >
-          <Skeleton width={48} height={44} />
-          <Skeleton width={48} height={44} />
-          <Skeleton width={48} height={44} />
+          <Skeleton width={24} height={24} />
+          <Skeleton width={24} height={24} />
+          <Skeleton width={24} height={24} />
         </View>
       </Card>
     </SocialStreamColumn>

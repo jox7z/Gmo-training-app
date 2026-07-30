@@ -11,7 +11,8 @@ description: Create, select, optimize, replace, or audit GMO Training mobile ima
 - `assets/icon.png` is the optimized runtime icon/splash source.
 - `assets/brand/gmo-mark-transparent.png` is the alpha-safe runtime derivative
   for Feed refresh. Preserve its transparent outer canvas.
-- Render the mascot only through `src/components/GmoMascot.tsx`.
+- Render the mascot only through `src/components/GmoCharacter.tsx`; empty states use
+  `src/components/MascotState.tsx`. Never add a second version.
 - Preserve rank filenames and the static `RANK_IMAGES` map.
 - Keep masters under `assets/brand/`; import optimized derivatives at runtime.
 - Do not create per-screen copies or dynamic React Native `require()` paths.
@@ -19,7 +20,7 @@ description: Create, select, optimize, replace, or audit GMO Training mobile ima
 ## Exercise media
 
 - Keep images bundled under `assets/exercises/<id>.webp`.
-- Regenerate through `scripts/fetch-exercise-images.mjs`.
+- Regenerate through `scripts/generate-exercise-art.mjs`.
 - Keep local IDs authoritative and use the dumbbell fallback.
 - Never fetch exercise thumbnails remotely from UI.
 

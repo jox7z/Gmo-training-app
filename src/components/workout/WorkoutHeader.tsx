@@ -11,6 +11,8 @@ interface Props {
   /** Un segmento por ejercicio de la sesión; vacío oculta la barra. */
   segments: { done: number; total: number }[];
   onClose: () => void;
+  /** Termina y guarda la sesión en cualquier momento; null oculta la acción. */
+  onFinish: (() => void) | null;
 }
 
 /**
@@ -18,7 +20,7 @@ interface Props {
  * debajo una barra de progreso global segmentada (un segmento por ejercicio).
  * El accent sweep animado vive en la pantalla (depende de un Animated.Value local).
  */
-export function WorkoutHeader({ context, elapsedLabel, segments, onClose }: Props) {
+export function WorkoutHeader({ context, elapsedLabel, segments, onClose, onFinish }: Props) {
   return (
     <View style={{ paddingHorizontal: spacing.lg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -57,6 +59,23 @@ export function WorkoutHeader({ context, elapsedLabel, segments, onClose }: Prop
         ) : (
           <View style={{ width: 36 }} />
         )}
+        {onFinish ? (
+          <PressableScale
+            onPress={onFinish}
+            pressScale={0.95}
+            accessibilityRole="button"
+            accessibilityLabel="Terminar entrenamiento"
+            accessibilityHint="Guarda las series completadas"
+            style={{
+              minHeight: 44,
+              paddingLeft: spacing.md,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text variant="caption" weight="bold">Terminar</Text>
+          </PressableScale>
+        ) : null}
       </View>
 
       {segments.length > 0 && (

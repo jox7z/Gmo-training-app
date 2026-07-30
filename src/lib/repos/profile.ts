@@ -1,3 +1,4 @@
+import { deleteUserFiles } from '@/lib/storage/photos';
 import { supabase } from '@/lib/supabase';
 import {
   UserProfile,
@@ -18,6 +19,7 @@ interface DbProfile {
   email?: string | null;
   username: string;
   display_name: string;
+  avatar_url?: string | null;
   weight_kg: number | null;
   height_cm: number | null;
   unit_preference: 'kg' | 'lb';
@@ -32,7 +34,8 @@ interface DbProfile {
   current_rank: string;
   rank_points: number;
   weekly_goal_days: number;
-  sex: 'male' | 'female';
+  time_zone?: string | null;
+  sex: 'male' | 'female' | null;
   instagram_username?: string | null;
   instagram_verified?: boolean | null;
 }
@@ -44,6 +47,7 @@ function toApp(row: DbProfile): UserProfile {
     email: row.email ?? undefined,
     username: row.username,
     displayName: row.display_name,
+    avatarUrl: row.avatar_url ?? undefined,
     fullName: '',
     bio: '',
     location: '',
@@ -65,12 +69,13 @@ function toApp(row: DbProfile): UserProfile {
     currentRank: resolveUserRank(row.current_rank, row.rank_points),
     rankPoints: row.rank_points,
     weeklyGoalDays: row.weekly_goal_days,
+    timeZone: row.time_zone ?? undefined,
     instagramUsername: row.instagram_username ?? undefined,
     instagramVerified: row.instagram_verified ?? false,
   };
 }
 
-function toDb(p: UserProfile): DbProfile {
+function toDb(p: UserProfile): Omit<DbProfile, 'current_rank' | 'rank_points'> {
   return {
     id: p.id,
     // NOTE: la tabla `profiles` desplegada no tiene columna `email` (el email
@@ -78,6 +83,8 @@ function toDb(p: UserProfile): DbProfile {
     // error "No pudimos guardar tu perfil" al terminar el onboarding.
     username: p.username,
     display_name: p.displayName,
+    // Solo se envía si existe: un perfil local sin foto no debe borrar la remota.
+    ...(p.avatarUrl ? { avatar_url: p.avatarUrl } : {}),
     sex: p.sex,
     weight_kg: p.weightKg,
     height_cm: p.heightCm,
@@ -85,8 +92,7 @@ function toDb(p: UserProfile): DbProfile {
     experience_level: p.level,
     // Solo `goals`: el trigger trg_sync_profile_goals deriva `goal` de goals[0].
     goals: p.goals.length ? p.goals : ['hypertrophy'],
-    current_rank: p.currentRank,
-    rank_points: p.rankPoints,
+    // Puntos y rango los calcula el servidor (0055); el cliente nunca los envía.
     weekly_goal_days: p.weeklyGoalDays,
     instagram_username: p.instagramUsername ?? null,
     // `goals` se guarda mediante updateProfileGoals() o complete_signup().
@@ -101,25 +107,46 @@ function toDb(p: UserProfile): DbProfile {
 }
 
 export async function getProfile(userId: string): Promise<UserProfile | null> {
-  // maybeSingle: distingue "no existe fila" (data=null, sin error) de un error
+  // Distingue "no existe fila" (data=null, sin error) de un error
   // real de red/permiso (error != null). Es clave para que _layout solo cierre
   // sesión cuando el perfil REALMENTE no existe, y no ante un fallo transitorio.
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', userId)
-    .maybeSingle();
+  // Las columnas corporales y de ajustes no tienen SELECT directo en live: el
+  // perfil propio solo se lee completo con este RPC, que usa auth.uid().
+  const { data, error } = await supabase.rpc('get_my_profile');
 
   if (error) throw error;
   if (!data) return null;
-  return toApp(data as DbProfile);
+  const row = data as DbProfile;
+  // La sesión cambió durante la petición: es un fallo, no un perfil inexistente.
+  if (row.id !== userId) throw new Error('El perfil recibido no corresponde a la sesión.');
+  return toApp(row);
 }
 
-export async function upsertProfile(profile: UserProfile): Promise<void> {
+/**
+ * La fila siempre existe (trigger `handle_new_user`). No usar upsert: ON CONFLICT
+ * lee las columnas vía EXCLUDED y live lo rechaza con 42501.
+ */
+export async function updateProfile(profile: UserProfile): Promise<void> {
+  const { id, ...fields } = toDb(profile);
+  const { data, error } = await supabase
+    .from('profiles')
+    .update(fields)
+    .eq('id', id)
+    .select('id')
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) throw new Error('No se encontró el perfil que se intentó actualizar.');
+}
+
+/** Guarda la zona del dispositivo si cambió. Debe ir antes de subir entrenos. */
+export async function syncProfileTimeZone(profile: UserProfile): Promise<void> {
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (!timeZone || timeZone === profile.timeZone) return;
   const { error } = await supabase
     .from('profiles')
-    .upsert(toDb(profile), { onConflict: 'id' });
-
+    .update({ time_zone: timeZone })
+    .eq('id', profile.id);
   if (error) throw error;
 }
 
@@ -196,6 +223,9 @@ export async function updateDefaultWorkoutVisibility(
  * puede invocarlo (el RPC compara auth.uid() con p_user_id).
  */
 export async function deleteAccount(userId: string): Promise<void> {
+  // Supabase prohíbe borrar archivos por SQL: van antes, por la API de Storage.
+  // Si algo falla, la cuenta sigue viva y se puede reintentar.
+  await deleteUserFiles(userId);
   const { error } = await supabase.rpc('delete_user_account', { p_user_id: userId });
   if (error) throw error;
 }

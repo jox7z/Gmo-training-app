@@ -5,7 +5,7 @@
  * archivos pertenecen a Gym visual y requieren una licencia propia. Este
  * script nunca descarga media. Conserva nuestros IDs estables y relaciona
  * cada ejercicio con el dataset mediante el nombre inglés ya documentado en
- * `fetch-exercise-images.mjs`.
+ * `exercise-english-names.mjs`.
  *
  * Uso:
  *   node scripts/sync-exercises-dataset.mjs
@@ -15,7 +15,8 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
+
+import { ENGLISH_NAMES } from './exercise-english-names.mjs';
 
 const REPOSITORY = 'hasaneyldrm/exercises-dataset';
 const PINNED_COMMIT = '7455efae41b330c265e7cd4b78dfa848e7ce5ebd';
@@ -26,7 +27,6 @@ const MEDIA_LICENSE_WARNING =
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
-const FETCH_SCRIPT = join(__dirname, 'fetch-exercise-images.mjs');
 const OUTPUT_JSON = join(ROOT, 'src', 'data', 'exerciseDatasetDetails.generated.json');
 const OUTPUT_AUDIT = join(ROOT, 'docs', 'memory', 'exercises-dataset-audit.md');
 const args = process.argv.slice(2);
@@ -41,7 +41,7 @@ if (sourceArgIndex >= 0 && !sourcePath) {
 const dataset = sourcePath
   ? JSON.parse(await readFile(sourcePath, 'utf8'))
   : await fetchDataset();
-const sourceMap = await readExistingSourceMap();
+const sourceMap = ENGLISH_NAMES;
 const matches = matchCatalog(sourceMap, dataset);
 const accepted = matches.filter((match) => match.accepted);
 const rejected = matches.filter((match) => !match.accepted);
@@ -71,19 +71,6 @@ async function fetchDataset() {
   return response.json();
 }
 
-async function readExistingSourceMap() {
-  const source = await readFile(FETCH_SCRIPT, 'utf8');
-  const marker = 'const MAP = {';
-  const markerIndex = source.indexOf(marker);
-  const objectStart = source.indexOf('{', markerIndex);
-  const objectEnd = source.indexOf('\n};', objectStart);
-  if (markerIndex < 0 || objectStart < 0 || objectEnd < 0) {
-    throw new Error('No se pudo leer MAP de fetch-exercise-images.mjs.');
-  }
-  const literal = source.slice(objectStart, objectEnd + 2);
-  return vm.runInNewContext(`(${literal})`, Object.create(null), { timeout: 1_000 });
-}
-
 function matchCatalog(sourceMap, entries) {
   const candidates = entries
     .filter(isDatasetEntry)
@@ -92,8 +79,8 @@ function matchCatalog(sourceMap, entries) {
       normalized: normalizeName(entry.name),
     }));
 
-  return Object.entries(sourceMap).map(([localId, imagePath]) => {
-    const sourceName = String(imagePath).split('/')[0].replaceAll('_', ' ');
+  return Object.entries(sourceMap).map(([localId, englishName]) => {
+    const sourceName = englishName.replaceAll('_', ' ');
     const normalizedSource = normalizeName(sourceName);
     const ranked = candidates
       .map((candidate) => ({
@@ -177,8 +164,8 @@ function buildAudit(matches, datasetCount) {
 
 La licencia MIT cubre código, estructura, datos e instrucciones, pero excluye
 expresamente \`images/\` y \`videos/\`. Esos archivos pertenecen a Gym visual y
-clonar el repositorio no concede permiso de reutilización. Gmo conserva sus
-WebP offline actuales, procedentes de \`yuhonas/free-exercise-db\` (Unlicense).
+clonar el repositorio no concede permiso de reutilización. Las
+ilustraciones de Gmo proceden de otras fuentes (ver \`exercise-media-sources.md\`).
 
 ## Matches que requieren atención
 

@@ -54,7 +54,7 @@ export function MuscleMilestoneMap({
     useState<MilestoneMuscle | null>(null);
   const [selectorVisible, setSelectorVisible] = useState(false);
   const [selectedWorkout, setSelectedWorkout] = useState<Workout | null>(null);
-  const selectorReturnFocusTarget = useRef<HostInstance | null>(null);
+  const selectorReturnFocusTarget = useRef<HostInstance | number | null>(null);
   const resultByMuscle = useMemo(
     () =>
       new Map(

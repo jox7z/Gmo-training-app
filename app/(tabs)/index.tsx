@@ -39,7 +39,8 @@ import {
 } from '@/lib/queries/feed';
 import { useFeedRealtime } from '@/lib/queries/useFeedRealtime';
 import { useUnreadCount } from '@/lib/queries/notifications';
-import { nextRoutineDay } from '@/lib/routineSchedule';
+import { useToday } from '@/lib/useToday';
+import { describeSuggestion, suggestRoutineDay } from '@/lib/weeklyPlan';
 import { formatPostShareMessage } from '@/lib/postSharing';
 
 function ComposerAction({
@@ -201,6 +202,7 @@ export default function FeedHome() {
     return candidate ?? null;
   }, [history]);
 
+  const today = useToday();
   const workoutLaunch = useMemo(() => {
     const selectedRoutine =
       routines.find((routine) => routine.id === activeRoutineId) ?? routines[0] ?? null;
@@ -236,18 +238,21 @@ export default function FeedHome() {
       };
     }
 
-    const nextDay = nextRoutineDay(selectedRoutine, history);
+    const suggestion = suggestRoutineDay(selectedRoutine, history, today);
+    const nextDay = suggestion?.day ?? null;
 
     return {
       active: false,
       title: nextDay ? `Empezar ${nextDay.name}` : 'Empezar entrenamiento',
-      detail: selectedRoutine
+      detail: suggestion
+        ? describeSuggestion(suggestion)
+        : selectedRoutine
         ? selectedRoutine.name
         : 'Elige una rutina para comenzar',
       routineId: selectedRoutine?.id ?? null,
       dayId: nextDay?.id ?? null,
     };
-  }, [activeRoutineId, activeWorkout, history, routines]);
+  }, [activeRoutineId, activeWorkout, history, routines, today]);
 
   const { refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = feedQuery;
 

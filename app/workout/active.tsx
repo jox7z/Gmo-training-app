@@ -18,7 +18,9 @@ import { exerciseById, EXERCISES, MUSCLE_FILTER_GROUPS, MUSCLE_GROUP_LABELS, EQU
 import { exerciseImage } from '@/data/exerciseImages';
 import { formatDuration, toDisplay, fromDisplay, formatWeight } from '@/lib/units';
 import { Icon } from '@/components/Icon';
+import { useQueryClient } from '@tanstack/react-query';
 import { saveWorkout } from '@/lib/repos/workouts';
+import { refreshRankPoints } from '@/lib/workoutSync';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import {
   detectSetPR,
@@ -41,19 +43,13 @@ import {
   validateWorkoutForFinish,
 } from '@/lib/workoutValidation';
 import { PlateCalculatorModal } from '@/components/workout/PlateCalculatorModal';
-import { GmoMascot } from '@/components/GmoMascot';
+import { GmoCharacter } from '@/components/GmoCharacter';
+import { gmoGainsForStreak, gmoLine } from '@/lib/gmoScenes';
 import { runHapticSafely } from '@/lib/haptics';
 import { useReduceMotion } from '@/components/ui/useReduceMotion';
 import { RestMascotCoach } from '@/components/workout/RestMascotCoach';
 import { WorkoutMetric } from '@/components/workout/WorkoutMetric';
 import { duration as motionDuration, spring as motionSpring } from '@/theme/motion';
-
-const REST_PHRASES = [
-  'Buen trabajo. Sigue así.',
-  'Respira. La siguiente es tuya.',
-  'Mantén el ritmo.',
-  'Serie registrada.',
-];
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -173,6 +169,7 @@ function ExerciseThumb({ exerciseId, size = 44 }: { exerciseId: string; size?: n
 export default function ActiveWorkout() {
   const { routineId, dayId } = useLocalSearchParams<{ routineId?: string; dayId?: string }>();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
   const profile = useAppStore((s) => s.profile);
   const addWorkoutDay = useAppStore((s) => s.addWorkoutDay);
@@ -467,7 +464,7 @@ export default function ActiveWorkout() {
       );
       return;
     }
-    if (!routine || !day) return;
+    if (!routine || !day?.exercises.length) return;
     startWorkout({
       routineDayId: day.id,
       routineName: `${routine.name} · ${day.name}`,
@@ -645,7 +642,8 @@ export default function ActiveWorkout() {
     const finished = finishWorkout({ feeling: 'good' });
     if (finished) {
       addWorkoutDay();
-      addPoints(10);
+      const remote = isSupabaseConfigured && profile.id !== LOCAL_USER_ID;
+      if (!remote) addPoints(10);
       void runHapticSafely(() =>
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
       );
@@ -659,44 +657,55 @@ export default function ActiveWorkout() {
         weeklyGoalDays: useAppStore.getState().profile?.weeklyGoalDays,
       });
       if (newUnlocks.length) setUnlockQueue(newUnlocks);
-      if (isSupabaseConfigured && profile.id !== LOCAL_USER_ID) {
-        saveWorkout(profile.id, finished).catch((e: unknown) => {
-          const msg = e instanceof Error ? e.message : 'El workout no se pudo sincronizar.';
-          Alert.alert('Error al guardar', msg);
-        });
+      if (remote) {
+        saveWorkout(profile.id, finished)
+          .then(() => {
+            // El entreno ya está guardado: si esto falla, se verá al reabrir.
+            refreshRankPoints(profile.id).catch(() => {});
+            queryClient.invalidateQueries({ queryKey: ['leaderboard'] });
+          })
+          .catch((e: unknown) => {
+            console.warn('[Workouts] Subida pendiente.', e);
+            Alert.alert(
+              'Guardado en este teléfono',
+              'No pudimos subir tu entreno. Lo reintentaremos la próxima vez que abras la app.',
+            );
+          });
       }
     }
   };
 
-  const handleRestConfirm = () => {
-    if (isLastSet) {
-      const current = useWorkoutsStore.getState().active;
-      if (!current) return;
-      const validation = validateWorkoutForFinish(current);
-      if (!validation.canFinish) {
-        const repairPosition = getResumePosition(current);
-        if (repairPosition.phase === 'log') {
-          setExIdx(repairPosition.exIdx);
-          setSetIdx(repairPosition.setIdx);
-          setPhase('log');
-        }
-        Alert.alert('Revisa el entrenamiento', validation.errors.slice(0, 3).join('\n'));
-        return;
+  // Disponible en cualquier momento de la sesión, no solo tras la última serie.
+  const requestFinish = () => {
+    const current = useWorkoutsStore.getState().active;
+    if (!current) return;
+    const validation = validateWorkoutForFinish(current);
+    if (!validation.canFinish) {
+      const repairPosition = getResumePosition(current);
+      if (repairPosition.phase === 'log') {
+        setExIdx(repairPosition.exIdx);
+        setSetIdx(repairPosition.setIdx);
+        setPhase('log');
       }
-      const pendingMessage = validation.warnings.length
-        ? `\n\n${validation.warnings.join(' ')}`
-        : '';
-      Alert.alert(
-        'Terminar entrenamiento',
-        `¿Confirmas que terminaste?${pendingMessage}`,
-        [
+      Alert.alert('Revisa el entrenamiento', validation.errors.slice(0, 3).join('\n'));
+      return;
+    }
+    const pendingMessage = validation.warnings.length
+      ? `\n\n${validation.warnings.join(' ')}`
+      : '';
+    Alert.alert(
+      'Terminar entrenamiento',
+      `¿Confirmas que terminaste?${pendingMessage}`,
+      [
         { text: 'Cancelar', style: 'cancel' },
         { text: 'Sí, terminar', onPress: finalize },
-        ],
-      );
-    } else {
-      handleNext();
-    }
+      ],
+    );
+  };
+
+  const handleRestConfirm = () => {
+    if (isLastSet) requestFinish();
+    else handleNext();
   };
 
   const handleCancel = () => {
@@ -704,17 +713,23 @@ export default function ActiveWorkout() {
       router.back();
       return;
     }
-    Alert.alert('Cancelar workout', '¿Seguro? Se perderá el progreso.', [
-      { text: 'Volver', style: 'cancel' },
-      {
-        text: 'Cancelar',
-        style: 'destructive',
-        onPress: () => {
-          cancelWorkout();
-          router.back();
+    // Tres acciones como máximo: es el límite de Alert en Android.
+    Alert.alert(
+      'Salir del entrenamiento',
+      'Puedes salir y continuar luego: tus series quedan guardadas. Descartar borra toda la sesión.',
+      [
+        {
+          text: 'Descartar',
+          style: 'destructive',
+          onPress: () => {
+            cancelWorkout();
+            router.back();
+          },
         },
-      },
-    ]);
+        { text: 'Seguir aquí', style: 'cancel' },
+        { text: 'Continuar luego', onPress: () => router.back() },
+      ],
+    );
   };
 
   // Next button label for rest screen
@@ -738,6 +753,7 @@ export default function ActiveWorkout() {
         <Summary
           workout={summaryWorkout}
           profile={profile}
+          playMascot={unlockQueue.length === 0}
           onClose={() => router.replace('/(tabs)')}
           onPublishWithCaption={() =>
             router.replace({
@@ -764,6 +780,7 @@ export default function ActiveWorkout() {
           elapsedLabel={active && phase !== 'summary' ? formatDuration(elapsed) : null}
           segments={segments}
           onClose={handleCancel}
+          onFinish={active && phase !== 'warmup' ? requestFinish : null}
         />
       </View>
 
@@ -848,6 +865,10 @@ export default function ActiveWorkout() {
             next={getNextPosition(active, exIdx, setIdx)}
             currentExercise={currentEx}
             currentSetIdx={setIdx}
+            completedSets={active.exercises.reduce(
+              (total, ex) => total + ex.sets.filter((s) => s.isCompleted).length,
+              0,
+            )}
             livePr={livePr}
             unit={profile.unit}
             onDismissLivePr={() => setLivePr(null)}
@@ -929,6 +950,7 @@ function WarmupPhase({
   onDone: () => void;
 }) {
   const selDay = days.find((d) => d.id === selectedDayId) ?? days[0];
+  const isEmptyDay = !selDay?.exercises.length;
   const reduceMotion = useReduceMotion();
 
   // El preview de ejercicios entra con fade + slide cada vez que cambia el día.
@@ -1050,7 +1072,23 @@ function WarmupPhase({
         </View>
       </View>
 
-      <Button title="Empezar" variant="primary" size="lg" fullWidth onPress={onDone} />
+      {isEmptyDay ? (
+        <Text
+          variant="caption"
+          tone="secondary"
+          style={{ textAlign: 'center', marginBottom: spacing.md }}
+        >
+          Este día no tiene ejercicios. Elige otro o agrégalos en tu rutina.
+        </Text>
+      ) : null}
+      <Button
+        title="Empezar"
+        variant="primary"
+        size="lg"
+        fullWidth
+        disabled={isEmptyDay}
+        onPress={onDone}
+      />
     </>
   );
 }
@@ -1535,6 +1573,7 @@ function RestPhase({
   next,
   currentExercise,
   currentSetIdx,
+  completedSets,
   livePr,
   unit,
   onDismissLivePr,
@@ -1545,6 +1584,7 @@ function RestPhase({
   next: { exercise: WorkoutExercise; setNumber: number; totalSets: number } | null;
   currentExercise: WorkoutExercise;
   currentSetIdx: number;
+  completedSets: number;
   livePr: LivePrState | null;
   unit: 'kg' | 'lb';
   onDismissLivePr: () => void;
@@ -1556,10 +1596,12 @@ function RestPhase({
   const pillsTotal = next ? next.totalSets : currentExercise.sets.length;
   const pillsCurrent = next ? next.setNumber - 1 : currentSetIdx;
   const pillsCompleted = pillsEx.sets.filter((s) => s.isCompleted).length;
-  const phrase =
-    REST_PHRASES[
-      (currentSetIdx + currentExercise.exerciseId.length) % REST_PHRASES.length
-    ];
+  // Se fija al entrar: cerrar el aviso de récord no debe reiniciar a GMO.
+  const [gmo] = useState(() => {
+    const scene = livePr ? ('record' as const) : ('rest' as const);
+    return { scene, phrase: gmoLine(scene, completedSets) };
+  });
+  const gains = gmoGainsForStreak(useAppStore((s) => s.streakWeeks));
 
   return (
     <>
@@ -1601,8 +1643,10 @@ function RestPhase({
         showsVerticalScrollIndicator={false}
       >
         <RestMascotCoach
-          phrase={phrase}
-          mascotSize={Math.max(88, Math.min(96, SCREEN_HEIGHT * 0.11))}
+          phrase={gmo.phrase}
+          scene={gmo.scene}
+          gains={gains}
+          mascotSize={Math.max(104, Math.min(144, SCREEN_HEIGHT * 0.16))}
           style={{ paddingVertical: spacing.sm }}
         />
         <RestRing
@@ -1652,11 +1696,14 @@ function RestPhase({
 function Summary({
   workout,
   profile,
+  playMascot,
   onClose,
   onPublishWithCaption,
 }: {
   workout: Workout;
   profile: ReturnType<typeof useAppStore.getState>['profile'];
+  /** Espera a que se cierren los logros para que GMO no actúe detrás del modal. */
+  playMascot: boolean;
   onClose: () => void;
   onPublishWithCaption: () => void;
 }) {
@@ -1664,41 +1711,26 @@ function Summary({
   const [publishing] = useState(false);
   const reduceMotion = useReduceMotion();
 
-  // Success animation: ring scales+pulses in
-  const ringScale   = useRef(new Animated.Value(0.4)).current;
-  const ringOpacity = useRef(new Animated.Value(0)).current;
-  const checkScale  = useRef(new Animated.Value(0)).current;
+  const gains = gmoGainsForStreak(useAppStore((s) => s.streakWeeks));
+  const [phrase] = useState(() =>
+    gmoLine('end', useWorkoutsStore.getState().history.length),
+  );
   const textOpacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (reduceMotion) {
-      ringScale.stopAnimation();
-      ringOpacity.stopAnimation();
-      checkScale.stopAnimation();
       textOpacity.stopAnimation();
-      ringScale.setValue(1);
-      ringOpacity.setValue(1);
-      checkScale.setValue(1);
       textOpacity.setValue(1);
       return;
     }
-    const anim = Animated.sequence([
-      Animated.parallel([
-        Animated.spring(ringScale, { toValue: 1, friction: 5, tension: 80, useNativeDriver: true }),
-        Animated.timing(ringOpacity, { toValue: 1, duration: 300, useNativeDriver: true }),
-      ]),
-      Animated.spring(checkScale, { toValue: 1, friction: 4, tension: 100, useNativeDriver: true }),
-      Animated.timing(textOpacity, { toValue: 1, duration: 250, useNativeDriver: true }),
-    ]);
+    const anim = Animated.timing(textOpacity, {
+      toValue: 1,
+      duration: motionDuration.base,
+      useNativeDriver: true,
+    });
     anim.start();
     return () => anim.stop();
-  }, [
-    checkScale,
-    reduceMotion,
-    ringOpacity,
-    ringScale,
-    textOpacity,
-  ]);
+  }, [reduceMotion, textOpacity]);
 
   const totalSets = workout.exercises.reduce(
     (a, e) => a + e.sets.filter((s) => s.isCompleted && !s.isWarmup).length,
@@ -1721,24 +1753,16 @@ function Summary({
       >
         {/* ---- Hero header ---- */}
         <View style={{ alignItems: 'center', marginBottom: spacing['2xl'] }}>
-          <Animated.View
-            style={{
-              width: 132,
-              height: 132,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: ringOpacity,
-              transform: [{ scale: ringScale }],
-              marginBottom: spacing.lg,
-            }}
-          >
-            <Animated.View style={{ transform: [{ scale: checkScale }] }}>
-              <GmoMascot
-                size={128}
-                accessibilityLabel="GMO celebra tu entrenamiento completado"
-              />
-            </Animated.View>
-          </Animated.View>
+          <View accessible accessibilityRole="text" accessibilityLabel={`GMO dice: ${phrase}`}>
+            <GmoCharacter scene="end" gains={gains} size={168} play={playMascot} />
+            <Text
+              weight="semibold"
+              tone="secondary"
+              style={{ textAlign: 'center', marginTop: spacing.sm, marginBottom: spacing.xl }}
+            >
+              {phrase}
+            </Text>
+          </View>
 
           <Animated.View style={{ opacity: textOpacity, alignItems: 'center' }}>
             <Text

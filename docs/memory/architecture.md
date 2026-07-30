@@ -154,10 +154,8 @@
   serie laboral pendiente en un único snapshot persistido antes del descanso.
   `getCarriedWeightForSet` conserva el fallback de entrada. Ambos usan IDs
   estables, no cruzan ejercicios y respetan targets editados o completados.
-- Riesgo live P0: `public.recalc_weekly_ranks()` es `SECURITY DEFINER`, ejecutable
-  desde Data API y no idempotente; además usa seis tiers legacy. La remediación
-  exige reconciliar el ledger, revocar ACLs, deduplicar por semana y alinear nueve
-  umbrales antes de cualquier despliegue.
+- Puntos y rangos: `private.award_workout_points()` (live `20261217152312`) los asigna
+  al guardar un entreno; `recalc_weekly_ranks()` solo mantiene estadísticas y rachas.
 - `/exercise/[id]` es ruta autenticada top-level y debe estar en
   `inAllowedAuthedRoute`.
 - Los CTAs externos al `PagerView` solicitan su destino con

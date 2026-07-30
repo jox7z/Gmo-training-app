@@ -8,6 +8,7 @@ import {
   View,
   useWindowDimensions,
   type HostInstance,
+  type TextInputInstance,
 } from 'react-native';
 
 import { Icon } from '@/components/Icon';
@@ -30,7 +31,7 @@ interface Props {
   selectedMuscle: MilestoneMuscle | null;
   onSelect: (muscle: MilestoneMuscle | null) => void;
   onClose: () => void;
-  returnFocusTarget?: HostInstance | null;
+  returnFocusTarget?: HostInstance | number | null;
 }
 
 export function MuscleMilestoneSelector({
@@ -44,7 +45,7 @@ export function MuscleMilestoneSelector({
   const { height } = useWindowDimensions();
   const [query, setQuery] = useState('');
   const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const searchInputRef = useRef<TextInput | null>(null);
+  const searchInputRef = useRef<TextInputInstance | null>(null);
   const filtered = useMemo(
     () => filterMuscleMilestones(results, { query }),
     [query, results],
@@ -192,7 +193,7 @@ export function MuscleMilestoneSelector({
                   color={colors.text.secondary}
                 />
               </PressableScale>
-            ) : null
+            ) : undefined
           }
           renderSectionHeader={({ section }) => (
             <Text variant="label" tone="muted" style={styles.sectionHeader}>
@@ -218,17 +219,6 @@ export function MuscleMilestoneSelector({
                   selected && styles.resultRowSelected,
                 ]}
               >
-                <View style={styles.resultIcon}>
-                  <Icon
-                    name="muscle"
-                    size={spacing.lg}
-                    color={
-                      item.level > 0
-                        ? colors.primary.DEFAULT
-                        : colors.text.muted
-                    }
-                  />
-                </View>
                 <View style={styles.resultCopy}>
                   <Text weight="bold" numberOfLines={2}>
                     {item.muscleLabel}

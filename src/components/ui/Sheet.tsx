@@ -21,14 +21,15 @@ import {
 import {
   AccessibilityInfo,
   findNodeHandle,
-  InteractionManager,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   View,
   useWindowDimensions,
   type HostInstance,
+  type ViewInstance,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -87,7 +88,7 @@ export function Sheet({
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
-  const headingRef = useRef<View | null>(null);
+  const headingRef = useRef<ViewInstance | null>(null);
   const wasVisibleRef = useRef(false);
 
   const isBottom = variant === 'bottom';
@@ -126,10 +127,10 @@ export function Sheet({
     const returnHandle = resolveNodeHandle(returnFocusTarget);
     if (typeof returnHandle !== 'number') return;
 
-    const task = InteractionManager.runAfterInteractions(() => {
+    const frame = requestAnimationFrame(() => {
       AccessibilityInfo.setAccessibilityFocus(returnHandle);
     });
-    return () => task.cancel();
+    return () => cancelAnimationFrame(frame);
   }, [returnFocusTarget, visible]);
 
   return (
@@ -235,6 +236,8 @@ function resolveNodeHandle(
   target: HostInstance | number | null | undefined,
 ): number | null {
   if (typeof target === 'number') return target;
+  // react-native-web no implementa findNodeHandle y lanzaría al abrir.
+  if (Platform.OS === 'web') return null;
   return findNodeHandle(
     (target ?? null) as Component<unknown, unknown> | null,
   ) ?? null;

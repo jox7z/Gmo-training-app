@@ -8,7 +8,7 @@ logros offline por niveles, comunidades, eventos y heatmap anual.
 
 ## Stack
 
-- **Frontend:** React Native + Expo SDK 54, expo-router, TypeScript strict
+- **Frontend:** React Native + Expo SDK 58, expo-router, TypeScript strict
 - **Estado:** Zustand + React Query
 - **Backend:** Supabase (Postgres + Auth + Storage + Edge Functions)
 - **Generación:** estructura heurística local; sin reasoning, score ni coach
@@ -28,7 +28,7 @@ logros offline por niveles, comunidades, eventos y heatmap anual.
 
 ## Ambiente
 
-- **App corre en Expo Go SDK 54** — features con módulo nativo custom
+- **App corre en Expo Go SDK 58** — features con módulo nativo custom
   obligan a EAS Dev Client
 - **Pesos siempre en KG en BD** — conversión a LB es solo presentación
 - **Sin Supabase configurado, la app sigue funcionando** con stores
@@ -53,7 +53,7 @@ logros offline por niveles, comunidades, eventos y heatmap anual.
 | Editor numérico de series | `src/lib/numericInput.ts` + `BigStepperInput.tsx` |
 | Carry de peso entre series | `completeSetAndCarryWeightById()` + `getCarriedWeightForSet()` |
 | Métricas del workout | `WorkoutMetric.tsx` + `RestRing.tsx` |
-| Compañero de descanso | `RestMascotCoach.tsx` + `GmoMascot.tsx` |
+| Compañero de descanso | `RestMascotCoach.tsx` + `GmoCharacter.tsx` |
 | Objetivos del perfil | `profiles.goals` ordenado + espejo legacy `goal` |
 | Iconografía | `src/components/Icon.tsx` |
 | Tokens diseño | `src/theme/tokens.ts` |
@@ -65,7 +65,7 @@ logros offline por niveles, comunidades, eventos y heatmap anual.
 | Métricas repetibles | `src/components/ui/Stat.tsx` + `WorkoutMetric.tsx` |
 | Hub del ejercicio | `app/exercise/[id].tsx` + `src/lib/exerciseDetails.ts` |
 | Puente de tabs externas | `src/store/mainTabs.ts` |
-| Mascota reutilizable | `src/components/GmoMascot.tsx` + `assets/brand/gmo-mascot.webp` |
+| Mascota reutilizable | `src/components/GmoCharacter.tsx` + `src/lib/gmoScenes.ts` |
 | Metadata exercise-dataset | `scripts/sync-exercises-dataset.mjs` + `src/data/exerciseDatasetDetails.generated.json` |
 | Schema y evolución BD | `supabase/migrations/` + ledger timestamped recuperado |
 
@@ -133,9 +133,8 @@ logros offline por niveles, comunidades, eventos y heatmap anual.
   con duración, series, reps, trabajo, músculos y ejercicios. La metadata remota
   se valida con fallback legacy; compartir fuera de la app incluye esas métricas.
   Una publicación exitosa marca el workout local y evita publicarlo otra vez.
-- **Privacidad por workout:** el contrato repo-only contempla Público, Seguidores
-  y Privado, pero el compositor expone solo Público hasta reconciliar y desplegar
-  `0052`. Legacy permanece público. `post-photos` sigue siendo un bucket público.
+- **Privacidad por workout:** live ya aplica Público, Seguidores y Privado
+  (`20260806212157`), pero el compositor sigue exponiendo solo Público. Legacy permanece público. `post-photos` sigue siendo un bucket público.
 - **Stream social edge-to-edge:** Feed, muro comunitario, discovery, preview y
   publicaciones propias ocupan todo el ancho móvil sin bordes/radios laterales;
   en tablet se centran a máximo 600 px. Texto y acciones conservan 16 px, fotos 4:5
@@ -161,11 +160,11 @@ logros offline por niveles, comunidades, eventos y heatmap anual.
   `publish_workout` conserva firma/ACL y usa orden temporal total para PR históricos.
   después incluye `20260727210212`/`20260727211100` para
   `profiles.goals` y `20260727223657` para borrado de cuenta. Su SQL exacto está
-  recuperado localmente. `0051`/`0052` permanecen repo-only hasta reconciliar el
-  ledger hosted completo.
-- **Bloqueador de rangos live:** `recalc_weekly_ranks()` sigue expuesta a
-  `PUBLIC`/`anon`/`authenticated`, no es idempotente y usa seis umbrales legacy.
-  No desplegar un parche aislado: primero reconciliar el ledger alojado completo.
+  recuperado localmente. `0051`/`0052` ya están live con
+  versiones `20260806*`; los archivos numéricos no se despliegan.
+- **Puntos de rango:** los calcula el servidor (`20261217152312`): +10 por día local
+  entrenado y +30 por meta semanal, sin restar. `recalc_weekly_ranks()` solo mantiene
+  estadísticas y rachas; todavía duplica la racha si se ejecuta dos veces en una semana.
 - **Detalle de ejercicio:** `/exercise/[id]` reúne Información, Historial y
   Récords y es accesible desde el workout y Progreso. Su CTA solicita el tab de
   Rutinas explícitamente al `PagerView`.
@@ -201,8 +200,9 @@ logros offline por niveles, comunidades, eventos y heatmap anual.
 - **Onboarding flexible:** `profiles.goals` conserva la selección ordenada; el
   primer objetivo estructura la rutina y los demás describen prioridades. La
   rutina personalizada vuelve explícitamente a Rutinas después de guardar o cerrar.
-- **Media de ejercicios:** los WebP actuales siguen siendo public-domain y
-  offline. `hasaneyldrm/exercises-dataset` se usa solo para 46 matches seguros
+- **Media de ejercicios:** 180 de 220 ejercicios tienen ilustración offline animada
+  (posición inicial y final), CC BY-SA 4.0 de Workout Guide y Everkinetic
+  ([fuentes](exercise-media-sources.md)); el resto muestra el icono. `hasaneyldrm/exercises-dataset` se usa solo para 46 matches seguros
   de instrucciones; su media de Gym visual queda excluida por licencia.
 - **Personalización del perfil** consolidada en `app/profile/edit.tsx`
   (foto, nombre, username y bio). Sin pantallas duplicadas

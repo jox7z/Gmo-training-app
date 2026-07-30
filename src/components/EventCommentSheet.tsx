@@ -32,6 +32,10 @@ import {
   type EventComment,
 } from '@/lib/queries/events';
 import { useToast } from '@/components/ui/Toast';
+import { IconButton } from '@/components/ui/IconButton';
+import { ModerationSheet } from '@/components/social/ModerationSheet';
+import { useBlockedUsers } from '@/lib/queries/moderation';
+import type { ModerationTarget } from '@/lib/repos/moderation';
 
 interface Props {
   visible: boolean;
@@ -63,10 +67,12 @@ function EventCommentRow({
   comment,
   canDelete,
   onDelete,
+  onReport,
 }: {
   comment: EventComment;
   canDelete: boolean;
   onDelete: () => void;
+  onReport?: () => void;
 }) {
   const info = rankInfo(comment.user.currentRank);
   return (
@@ -95,10 +101,11 @@ function EventCommentRow({
         </Text>
       </View>
       {canDelete && (
-        <Pressable onPress={onDelete} hitSlop={8}>
-          <Icon name="close" size={14} color={colors.text.muted} />
-        </Pressable>
+        <IconButton name="close" size="sm" accessibilityLabel="Borrar comentario" onPress={onDelete} iconColor={colors.text.muted} />
       )}
+      {onReport ? (
+        <IconButton name="more" size="sm" accessibilityLabel={`Denunciar comentario de ${comment.user.username}`} onPress={onReport} iconColor={colors.text.muted} />
+      ) : null}
     </View>
   );
 }
@@ -113,6 +120,7 @@ export function EventCommentSheet({
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const [body, setBody] = useState('');
+  const [moderated, setModerated] = useState<ModerationTarget | null>(null);
 
   const commentsQuery = useEventComments(visible ? eventId ?? undefined : undefined);
   const addComment = useAddEventComment();
@@ -152,7 +160,11 @@ export function EventCommentSheet({
     );
   };
 
-  const comments = commentsQuery.data ?? [];
+  // La RPC de eventos no filtra bloqueos: se ocultan aquí.
+  const { data: blocked } = useBlockedUsers();
+  const comments = (commentsQuery.data ?? []).filter(
+    (comment) => !blocked?.some((user) => user.id === comment.userId),
+  );
   const isLoading = commentsQuery.isLoading;
   const remaining = MAX_BODY - body.length;
   const overLimit = remaining < 0;
@@ -245,6 +257,12 @@ export function EventCommentSheet({
                       (item.userId === currentUserId || eventOwnerId === currentUserId)
                     }
                     onDelete={() => handleDelete(item)}
+                    onReport={
+                      item.userId === currentUserId
+                        ? undefined
+                        : () =>
+                            setModerated({ type: 'user', id: item.userId, userId: item.userId, username: item.user.username, details: `Comentario de evento ${item.id}` })
+                    }
                   />
                 )}
                 keyboardShouldPersistTaps="handled"
@@ -326,6 +344,8 @@ export function EventCommentSheet({
           </View>
         </View>
       </KeyboardAvoidingView>
+      {/* Dentro del Modal: iOS no abre una hoja hermana mientras otra está visible. */}
+      <ModerationSheet target={moderated} onClose={() => setModerated(null)} />
     </Modal>
   );
 }

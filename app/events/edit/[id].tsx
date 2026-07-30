@@ -99,9 +99,9 @@ export default function EditEventScreen() {
     if (coverUri) {
       setUploadingCover(true);
       try {
-        finalCoverUrl = await uploadCover(userId, coverUri);
-      } catch {
-        toast.show({ message: 'No se pudo subir la portada', tone: 'danger' });
+        finalCoverUrl = await uploadCover(coverUri);
+      } catch (e) {
+        toast.show({ message: (e as Error)?.message ?? 'No se pudo subir la portada', tone: 'danger' });
         setUploadingCover(false);
         return;
       }

@@ -1,5 +1,5 @@
 import { forwardRef, useId, useState } from 'react';
-import { View, TextInput, TextInputProps, ViewStyle } from 'react-native';
+import { View, TextInput, TextInputProps, ViewStyle, type TextInputInstance } from 'react-native';
 import { colors, radius, spacing, fontSize } from '@/theme/tokens';
 import { Text } from './Text';
 
@@ -15,7 +15,7 @@ interface Props extends TextInputProps {
   rightAdornment?: React.ReactNode;
 }
 
-export const Input = forwardRef<TextInput, Props>(function Input(
+export const Input = forwardRef<TextInputInstance, Props>(function Input(
   {
     label,
     error,

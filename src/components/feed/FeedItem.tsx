@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, View, Pressable, Image, Modal, ScrollView } from 'react-native';
+import { Animated, View, Pressable, Image, Modal } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Card } from '@/components/ui/Card';
 import { useReduceMotion } from '@/components/ui/useReduceMotion';
 import { Text } from '@/components/ui/Text';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/Avatar';
-import { Icon, IconName } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
+import { IconButton } from '@/components/ui/IconButton';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { ModerationSheet } from '@/components/social/ModerationSheet';
 import { BicepIcon } from '@/components/BicepIcon';
 import { RankEmblem } from '@/components/RankEmblem';
 import { WorkoutShareCard } from '@/components/social/WorkoutShareCard';
@@ -18,7 +20,6 @@ import type { Post, ReactionKind } from '@/lib/repos/posts';
 import { resolveRankMilestone } from '@/lib/rankMilestone';
 import {
   parseWorkoutPostMetadata,
-  type WorkoutPostPrMetadata,
 } from '@/lib/workoutPostMetadata';
 import { formatWeight } from '@/lib/units';
 import { useAppStore } from '@/store/app';
@@ -57,65 +58,45 @@ function formatRelative(iso: string): string {
   return new Date(iso).toLocaleDateString();
 }
 
+/** Acción del post: solo icono y, si hay, su número. El nombre va para lector de pantalla. */
 function ActionButton({
-  icon,
-  emoji,
-  label,
-  onPress,
-  onLongPress,
-  innerRef,
-  color,
-  filled,
-  weight = 'semibold',
+  children,
+  count,
+  color = colors.text.secondary,
   accessibilityLabel,
+  selected,
+  onPress,
 }: {
-  icon?: IconName;
-  emoji?: string;
-  label: string;
-  onPress: () => void;
-  onLongPress?: () => void;
-  innerRef?: React.Ref<View>;
+  children: React.ReactNode;
+  count: number;
   color?: string;
-  filled?: boolean;
-  weight?: 'regular' | 'medium' | 'semibold' | 'bold';
-  accessibilityLabel?: string;
+  accessibilityLabel: string;
+  selected?: boolean;
+  onPress: () => void;
 }) {
-  const tone = color ?? colors.text.muted;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
-      hitSlop={6}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={selected === undefined ? undefined : { selected }}
       onPress={onPress}
-      onLongPress={onLongPress}
-      delayLongPress={250}
-      style={({ pressed }) => [
-        {
-          flex: 1,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 6,
-          minHeight: 44,
-          paddingVertical: 10,
-          borderRadius: radius.md,
-        },
-        pressed && { backgroundColor: colors.bg.elevated, opacity: 0.85 },
-      ]}
+      pressScale={0.85}
+      haptic={false}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        minWidth: 44,
+        minHeight: 44,
+      }}
     >
-      <View ref={innerRef} collapsable={false}>
-        {emoji ? (
-          <Text style={{ fontSize: 18, lineHeight: 22 }}>{emoji}</Text>
-        ) : icon ? (
-          <Icon name={icon} size={18} color={tone} filled={!!filled} />
-        ) : null}
-      </View>
-      {label ? (
-        <Text variant="caption" weight={weight} style={{ color: tone }} numeric>
-          {label}
+      {children}
+      {count > 0 ? (
+        <Text variant="caption" weight="semibold" style={{ color }} numeric>
+          {count}
         </Text>
       ) : null}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -139,166 +120,11 @@ function ManualBody({ post, layout }: { post: Post; layout: SocialLayout }) {
   );
 }
 
-function PrChips({ prs }: { prs: WorkoutPostPrMetadata[] }) {
-  const unit = useAppStore((state) => state.profile?.unit ?? 'kg');
-  return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-      {prs.map((pr, i) => (
-        <View
-          key={i}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 4,
-            paddingHorizontal: spacing.sm,
-            paddingVertical: 4,
-            borderRadius: radius.sm,
-            backgroundColor: 'rgba(255,215,0,0.1)',
-            borderWidth: 1,
-            borderColor: 'rgba(255,215,0,0.4)',
-          }}
-        >
-          <Text variant="caption" style={{ color: '#FFD700' }} weight="semibold">
-            {pr.exerciseName} · {formatWeight(pr.weightKg, unit)} × {pr.reps} reps
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-const PR_AUTOPLAY_MS = 3000;
-
-function PrCarousel({ prs }: { prs: WorkoutPostPrMetadata[] }) {
-  const unit = useAppStore((state) => state.profile?.unit ?? 'kg');
-  const reduceMotion = useReduceMotion();
-  // Medimos el ancho real del carril con onLayout en vez de calcularlo desde el
-  // ancho de pantalla: así el slide cabe exacto sin depender del padding de la
-  // lista ni del borde dorado del PrGoldenWrapper (antes el slide quedaba ~3px
-  // más ancho y el overflow:hidden recortaba el borde derecho del recuadro).
-  const [trackW, setTrackW] = useState(0);
-  const slideWidth = trackW;
-  const interval = slideWidth + spacing.sm;
-  const [activeIdx, setActiveIdx] = useState(0);
-
-  const scrollRef = useRef<ScrollView>(null);
-  // El índice vive también en un ref para que el autoplay no reinicie su timer
-  // en cada avance, y para no depender de closures stale.
-  const idxRef = useRef(0);
-  // Mientras el usuario arrastra, el autoplay se pausa.
-  const interactingRef = useRef(false);
-
-  // Auto-deslizamiento: avanza al siguiente PR cada PR_AUTOPLAY_MS y vuelve
-  // al primero al llegar al final.
-  useEffect(() => {
-    if (reduceMotion || prs.length < 2 || interval <= 0) return;
-    const t = setInterval(() => {
-      if (interactingRef.current) return;
-      const next = (idxRef.current + 1) % prs.length;
-      idxRef.current = next;
-      setActiveIdx(next);
-      scrollRef.current?.scrollTo({ x: next * interval, animated: true });
-    }, PR_AUTOPLAY_MS);
-    return () => clearInterval(t);
-  }, [prs.length, interval, reduceMotion]);
-
-  return (
-    <View style={{ overflow: 'hidden' }} onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}>
-      {trackW > 0 && (
-      <ScrollView
-        ref={scrollRef}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        onScrollBeginDrag={() => {
-          interactingRef.current = true;
-        }}
-        onMomentumScrollEnd={(e) => {
-          const idx = Math.min(
-            prs.length - 1,
-            Math.max(0, Math.round(e.nativeEvent.contentOffset.x / interval)),
-          );
-          idxRef.current = idx;
-          setActiveIdx(idx);
-          interactingRef.current = false;
-        }}
-        decelerationRate="fast"
-        snapToInterval={interval}
-        contentContainerStyle={{ gap: spacing.sm }}
-      >
-        {prs.map((pr, i) => (
-          <View
-            key={i}
-            style={{
-              width: slideWidth,
-              paddingHorizontal: spacing.sm,
-              paddingVertical: spacing.md,
-              borderRadius: radius.lg,
-              backgroundColor: 'rgba(255,215,0,0.1)',
-              borderWidth: 1,
-              borderColor: 'rgba(255,215,0,0.4)',
-              overflow: 'hidden',
-            }}
-          >
-            <Text variant="caption" style={{ color: '#FFD700' }} weight="bold" numberOfLines={1}>
-              {pr.exerciseName}
-            </Text>
-            <Text variant="caption" style={{ color: '#FFD700', marginTop: 2 }} weight="semibold">
-              {formatWeight(pr.weightKg, unit)} × {pr.reps} reps
-            </Text>
-          </View>
-        ))}
-      </ScrollView>
-      )}
-
-      {/* Dots de página */}
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 5, marginTop: spacing.sm }}>
-        {prs.map((_, i) => (
-          <PrDot key={i} active={i === activeIdx} />
-        ))}
-      </View>
-    </View>
-  );
-}
-
-// Dot que se estira/encoge con spring al activarse, en lugar de saltar.
-function PrDot({ active }: { active: boolean }) {
-  const anim = useRef(new Animated.Value(active ? 1 : 0)).current;
-  const reduceMotion = useReduceMotion();
-
-  useEffect(() => {
-    if (reduceMotion) {
-      anim.setValue(active ? 1 : 0);
-      return;
-    }
-    Animated.spring(anim, {
-      toValue: active ? 1 : 0,
-      friction: 6,
-      tension: 160,
-      useNativeDriver: false, // anima width/color — no soportado por el driver nativo
-    }).start();
-  }, [active, anim, reduceMotion]);
-
-  return (
-    <Animated.View
-      style={{
-        width: anim.interpolate({ inputRange: [0, 1], outputRange: [6, 16] }),
-        height: 6,
-        borderRadius: radius.full,
-        backgroundColor: anim.interpolate({
-          inputRange: [0, 1],
-          outputRange: ['rgba(255,215,0,0.3)', 'rgba(255,215,0,1)'],
-        }),
-      }}
-    />
-  );
-}
-
 function WorkoutBody({ post, layout }: { post: Post; layout: SocialLayout }) {
   const metadata = useMemo(
     () => parseWorkoutPostMetadata(post.metadata),
     [post.metadata],
   );
-  const prs = metadata.prs;
 
   return (
     <View>
@@ -308,26 +134,6 @@ function WorkoutBody({ post, layout }: { post: Post; layout: SocialLayout }) {
         metadata={metadata}
         layout={layout}
       />
-      {prs.length > 0 && (
-        <View
-          style={[
-            { marginTop: spacing.sm, gap: 6 },
-            layout === 'stream' && { paddingHorizontal: spacing.lg },
-          ]}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Icon name="trophy" size={12} color="#FFD700" />
-            <Text variant="caption" style={{ color: '#FFD700' }} weight="bold">
-              {prs.length === 1 ? 'Nuevo PR' : `${prs.length} nuevos PRs`}
-            </Text>
-          </View>
-          {prs.length > 1 ? (
-            <PrCarousel prs={prs} />
-          ) : (
-            <PrChips prs={prs} />
-          )}
-        </View>
-      )}
       {post.photoUrl ? (
         <View
           style={{
@@ -765,29 +571,8 @@ function Body({ post, layout }: { post: Post; layout: SocialLayout }) {
   }
 }
 
-/**
- * Resumen de reacciones: bíceps + total. Solo se muestra si hay al menos 1.
- */
-function ReactionSummary({ post }: { post: Post }) {
-  const total = totalReactions(post.reactions);
-  if (total === 0) return null;
-  return (
-    <View
-      accessible
-      accessibilityLabel={`${total} ${total === 1 ? 'reacción' : 'reacciones'}`}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        marginTop: spacing.md,
-      }}
-    >
-      <BicepIcon size={16} color={colors.accent.DEFAULT} />
-      <Text variant="caption" tone="secondary" weight="semibold" numeric>
-        {total}
-      </Text>
-    </View>
-  );
+function withCount(label: string, count: number): string {
+  return count > 0 ? `${label}, ${count}` : label;
 }
 
 export function FeedItem({
@@ -826,7 +611,8 @@ export function FeedItem({
     onDelete(post);
   };
 
-  const reactColor = isActive ? colors.accent.DEFAULT : colors.text.muted;
+  const reactColor = isActive ? colors.accent.DEFAULT : colors.text.secondary;
+  const reactionCount = totalReactions(post.reactions);
 
   const cardInner = (
     <>
@@ -836,7 +622,7 @@ export function FeedItem({
           { flexDirection: 'row', alignItems: 'center' },
           layout === 'stream' && {
             paddingHorizontal: spacing.lg,
-            paddingVertical: spacing.lg,
+            paddingTop: spacing.lg,
           },
         ]}
       >
@@ -858,40 +644,25 @@ export function FeedItem({
               <Text weight="bold" numberOfLines={1} style={{ flexShrink: 1 }}>
                 {post.user.displayName}
               </Text>
-              <Badge label={info.label} tone="muted" />
             </View>
             <Text variant="caption" tone="muted" numberOfLines={1}>
-              @{post.user.username} · {relative}
+              @{post.user.username} · {info.label} · {relative}
             </Text>
           </View>
         </Pressable>
 
-        {isMine && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Más opciones de la publicación"
-            onPress={() => setMenuOpen(true)}
-            hitSlop={10}
-          >
-            <View
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: radius.full,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Text weight="black" tone="muted" style={{ fontSize: 18, lineHeight: 18 }}>
-                ⋯
-              </Text>
-            </View>
-          </Pressable>
-        )}
+        <IconButton
+          name="more"
+          accessibilityLabel="Más opciones de la publicación"
+          accessibilityHint={isMine ? 'Permite eliminarla' : 'Permite denunciar o bloquear'}
+          onPress={() => setMenuOpen(true)}
+          iconColor={colors.text.muted}
+          haptic={false}
+        />
       </View>
 
       {/* Body */}
-      <View style={{ marginTop: spacing.md }}>
+      <View style={{ marginTop: spacing.lg }}>
         <Body post={post} layout={layout} />
       </View>
 
@@ -904,72 +675,43 @@ export function FeedItem({
         </View>
       ) : null}
 
-      {/* Reactions summary */}
-      <View style={layout === 'stream' ? { paddingHorizontal: spacing.lg } : undefined}>
-        <ReactionSummary post={post} />
-      </View>
-
-      {/* Action bar */}
+      {/* Acciones: solo iconos */}
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          marginTop: spacing.md,
-          paddingTop: spacing.sm,
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
+          gap: spacing.lg,
+          marginTop: spacing.sm,
+          paddingBottom: layout === 'stream' ? spacing.xs : 0,
           paddingHorizontal: layout === 'stream' ? spacing.lg : 0,
         }}
       >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={
-            isActive ? 'Quitar reacción Bíceps' : 'Reaccionar con Bíceps'
-          }
-          accessibilityState={{ selected: isActive }}
-          hitSlop={6}
-          onPress={handleReactTap}
-          style={({ pressed }) => [
-            {
-              flex: 1,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 6,
-              minHeight: 44,
-              paddingVertical: 10,
-              borderRadius: radius.md,
-            },
-            pressed && { backgroundColor: colors.bg.elevated, opacity: 0.85 },
-          ]}
-        >
-          <BicepIcon size={22} color={reactColor} />
-          {isActive && (
-            <Text variant="caption" weight="bold" style={{ color: reactColor }}>
-              Bíceps
-            </Text>
+        <ActionButton
+          count={reactionCount}
+          color={reactColor}
+          selected={isActive}
+          accessibilityLabel={withCount(
+            isActive ? 'Quitar me gusta' : 'Me gusta',
+            reactionCount,
           )}
-        </Pressable>
+          onPress={handleReactTap}
+        >
+          <BicepIcon size={24} color={reactColor} filled={isActive} />
+        </ActionButton>
         <ActionButton
-          icon="chat"
-          label={post.commentCount > 0 ? `${post.commentCount}` : 'Comentar'}
-          accessibilityLabel={
-            post.commentCount > 0
-              ? `${post.commentCount} comentarios`
-              : 'Comentar'
-          }
+          count={post.commentCount}
+          accessibilityLabel={withCount('Comentar', post.commentCount)}
           onPress={() => onOpenComments(post)}
-        />
+        >
+          <Icon name="chat" size={22} color={colors.text.secondary} />
+        </ActionButton>
         <ActionButton
-          icon="share"
-          label={post.shareCount > 0 ? `${post.shareCount}` : 'Compartir'}
-          accessibilityLabel={
-            post.shareCount > 0
-              ? `${post.shareCount} veces compartida`
-              : 'Compartir'
-          }
+          count={post.shareCount}
+          accessibilityLabel={withCount('Compartir', post.shareCount)}
           onPress={() => onShare(post)}
-        />
+        >
+          <Icon name="share" size={22} color={colors.text.secondary} />
+        </ActionButton>
       </View>
     </>
   );
@@ -1015,7 +757,7 @@ export function FeedItem({
       {/* Owner menu */}
       <Modal
         transparent
-        visible={menuOpen}
+        visible={isMine && menuOpen}
         animationType={reduceMotion ? 'none' : 'fade'}
         onRequestClose={() => setMenuOpen(false)}
       >
@@ -1053,6 +795,17 @@ export function FeedItem({
           </View>
         </Pressable>
       </Modal>
+
+      {!isMine ? (
+        <ModerationSheet
+          target={
+            menuOpen
+              ? { type: 'post', id: post.id, userId: post.userId, username: post.user.username }
+              : null
+          }
+          onClose={() => setMenuOpen(false)}
+        />
+      ) : null}
 
       {/* Confirm delete */}
       <Modal

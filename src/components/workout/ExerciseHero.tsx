@@ -1,10 +1,9 @@
-import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
+import { StyleProp, View, ViewStyle } from 'react-native';
 import { colors, fontSize, radius, spacing } from '@/theme/tokens';
 import { Text } from '@/components/ui/Text';
 import { Icon } from '@/components/Icon';
-import { exerciseImage } from '@/data/exerciseImages';
+import { exerciseFrames } from '@/data/exerciseImages';
+import { ExerciseDemo } from './ExerciseDemo';
 
 interface Props {
   exerciseId: string;
@@ -14,12 +13,9 @@ interface Props {
   style?: StyleProp<ViewStyle>;
 }
 
-/**
- * Imagen hero del ejercicio con un único scrim funcional para legibilidad.
- * Sin borde decorativo ni brillo.
- */
+/** Demostración del ejercicio con su nombre debajo: el texto nunca tapa el dibujo. */
 export function ExerciseHero({ exerciseId, name, subtitle, style }: Props) {
-  const img = exerciseImage(exerciseId);
+  const frames = exerciseFrames(exerciseId);
 
   return (
     <View
@@ -29,33 +25,23 @@ export function ExerciseHero({ exerciseId, name, subtitle, style }: Props) {
           overflow: 'hidden',
           backgroundColor: colors.bg.elevated,
           minHeight: 160,
+          padding: spacing.lg,
+          gap: spacing.sm,
         },
         style,
       ]}
     >
-      {img !== undefined ? (
-        <Image
-          source={img}
-          style={StyleSheet.absoluteFillObject}
-          contentFit="cover"
-          transition={150}
-          cachePolicy="memory-disk"
-        />
-      ) : (
-        <View
-          style={[StyleSheet.absoluteFillObject, { alignItems: 'center', justifyContent: 'center' }]}
-        >
-          <Icon name="dumbbell" size={48} color={colors.text.muted} />
-        </View>
-      )}
+      <View style={{ flex: 1, minHeight: 0 }}>
+        {frames ? (
+          <ExerciseDemo key={exerciseId} frames={frames} name={name} />
+        ) : (
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="dumbbell" size={48} color={colors.text.muted} />
+          </View>
+        )}
+      </View>
 
-      {/* Único gradiente funcional: lectura del nombre sobre la foto. */}
-      <LinearGradient
-        colors={['transparent', 'rgba(11,11,11,0.94)']}
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '55%' }}
-      />
-
-      <View style={{ flex: 1, justifyContent: 'flex-end', padding: spacing.lg }}>
+      <View>
         <Text
           style={{
             fontSize: fontSize['2xl'],

@@ -1,5 +1,5 @@
 import { forwardRef, useState } from 'react';
-import { Pressable, TextInput, TextInputProps, ViewStyle } from 'react-native';
+import { Pressable, TextInput, TextInputProps, ViewStyle, type TextInputInstance } from 'react-native';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { colors } from '@/theme/tokens';
 import { Input } from '@/components/ui/Input';
@@ -11,7 +11,7 @@ interface Props extends Omit<TextInputProps, 'secureTextEntry'> {
   containerStyle?: ViewStyle;
 }
 
-export const PasswordInput = forwardRef<TextInput, Props>(function PasswordInput(props, ref) {
+export const PasswordInput = forwardRef<TextInputInstance, Props>(function PasswordInput(props, ref) {
   const [visible, setVisible] = useState(false);
 
   return (

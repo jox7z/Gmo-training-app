@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/Icon';
-import { MascotState } from '@/components/GmoMascot';
+import { MascotState } from '@/components/MascotState';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 interface Props {

@@ -1,5 +1,5 @@
 import { useRef, useEffect } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View, ScrollView, type ScrollViewInstance } from 'react-native';
 import { colors, spacing } from '@/theme/tokens';
 import { Text } from '@/components/ui/Text';
 import { Card } from '@/components/ui/Card';
@@ -88,7 +88,7 @@ function buildGrid(repsByDay: Record<string, number>, max: number): Week[] {
 
 export function Heatmap() {
   const history = useWorkoutsStore((s) => s.history);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   // Aggregate reps per calendar day
   const repsByDay: Record<string, number> = {};

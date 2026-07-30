@@ -12,10 +12,15 @@ export interface RoutineDayExercise {
   restSeconds: number;
 }
 
+/** 0 = lunes … 6 = domingo. */
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
 export interface RoutineDay {
   id: string;
   name: string;
   notes?: string;
+  /** Sin valor: el día no está fijado a la semana. */
+  weekday?: Weekday;
   exercises: RoutineDayExercise[];
 }
 
@@ -32,10 +37,16 @@ export interface Routine {
 interface State {
   routines: Routine[];
   activeRoutineId: string | null;
+  /** Hay cambios locales que aún no llegaron a Supabase. */
+  syncPending: boolean;
   hydrate: () => Promise<void>;
   /** Borra las rutinas del dispositivo (usado al eliminar la cuenta). */
   clearAll: () => Promise<void>;
   upsertRoutine: (r: Routine) => void;
+  /** Carga la copia remota en un dispositivo sin rutina local. */
+  restoreRoutine: (r: Routine) => void;
+  /** Ignora la confirmación si la rutina cambió durante la subida. */
+  markRoutineSynced: (r: Routine) => void;
   deleteRoutine: (id: string) => void;
   duplicateRoutine: (id: string) => Routine | undefined;
   setActiveRoutine: (id: string) => void;
@@ -45,8 +56,12 @@ const KEY = 'gmo:routines:v1';
 let persistQueue: Promise<void> = Promise.resolve();
 let storageGeneration = 0;
 
-function persistSnapshot(routines: Routine[], activeRoutineId: string | null) {
-  const snapshot = JSON.stringify({ routines, activeRoutineId });
+function persistSnapshot(
+  routines: Routine[],
+  activeRoutineId: string | null,
+  syncPending: boolean,
+) {
+  const snapshot = JSON.stringify({ routines, activeRoutineId, syncPending });
   persistQueue = persistQueue
     .then(() => AsyncStorage.setItem(KEY, snapshot))
     .catch((error) => {
@@ -69,6 +84,7 @@ function withoutLegacyReasoning(
 export const useRoutinesStore = create<State>((set, get) => ({
   routines: [],
   activeRoutineId: null,
+  syncPending: false,
 
   hydrate: async () => {
     const generation = storageGeneration;
@@ -76,6 +92,7 @@ export const useRoutinesStore = create<State>((set, get) => ({
     if (generation !== storageGeneration) return;
     let routines: Routine[] = [];
     let activeRoutineId: string | null = null;
+    let syncPending = false;
 
     if (raw) {
       const data = JSON.parse(raw);
@@ -83,6 +100,9 @@ export const useRoutinesStore = create<State>((set, get) => ({
         .filter((r: Routine) => r.id !== 'seed-ppl')
         .map(withoutLegacyReasoning);
       activeRoutineId = data.activeRoutineId ?? null;
+      // Snapshots antiguos no llevan marca: se suben una vez y así se limpian
+      // los días y ejercicios eliminados que quedaron en el servidor.
+      syncPending = routines.length > 0 && data.syncPending !== false;
     }
 
     // Migration: if activeRoutineId was seed-ppl or no longer exists, pick first or null
@@ -90,25 +110,20 @@ export const useRoutinesStore = create<State>((set, get) => ({
       activeRoutineId = routines.length > 0 ? routines[0].id : null;
     }
 
-    set({ routines, activeRoutineId });
+    set({ routines, activeRoutineId, syncPending });
     // Re-persist migrated result so seed never reappears
-    persistSnapshot(routines, activeRoutineId);
+    persistSnapshot(routines, activeRoutineId, syncPending);
   },
 
-  reset: async () => {
+  clearAll: async () => {
     storageGeneration += 1;
-    set({ routines: [], activeRoutineId: null });
+    set({ routines: [], activeRoutineId: null, syncPending: false });
     persistQueue = persistQueue
       .then(() => AsyncStorage.removeItem(KEY))
       .catch((error) => {
         console.warn('[Routines] No se pudo limpiar la rutina local.', error);
       });
     await persistQueue;
-  },
-
-  clearAll: async () => {
-    try { await AsyncStorage.removeItem(KEY); } catch {}
-    set({ routines: [], activeRoutineId: null });
   },
 
   upsertRoutine: (r) => {
@@ -118,14 +133,26 @@ export const useRoutinesStore = create<State>((set, get) => ({
     const routines = existing
       ? get().routines.map((x) => (x.id === r.id ? r : x))
       : [r];
-    set({ routines, activeRoutineId: r.id });
-    persistSnapshot(routines, r.id);
+    set({ routines, activeRoutineId: r.id, syncPending: true });
+    persistSnapshot(routines, r.id, true);
+  },
+
+  restoreRoutine: (r) => {
+    set({ routines: [r], activeRoutineId: r.id, syncPending: false });
+    persistSnapshot([r], r.id, false);
+  },
+
+  markRoutineSynced: (r) => {
+    const { routines, activeRoutineId } = get();
+    if (!routines.includes(r)) return;
+    set({ syncPending: false });
+    persistSnapshot(routines, activeRoutineId, false);
   },
 
   deleteRoutine: (id) => {
     const routines = get().routines.filter((r) => r.id !== id);
     set({ routines });
-    persistSnapshot(routines, get().activeRoutineId);
+    persistSnapshot(routines, get().activeRoutineId, get().syncPending);
   },
 
   duplicateRoutine: (id) => {
@@ -138,6 +165,6 @@ export const useRoutinesStore = create<State>((set, get) => ({
 
   setActiveRoutine: (id) => {
     set({ activeRoutineId: id });
-    persistSnapshot(get().routines, id);
+    persistSnapshot(get().routines, id, get().syncPending);
   },
 }));

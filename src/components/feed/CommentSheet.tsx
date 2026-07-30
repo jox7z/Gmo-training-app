@@ -23,6 +23,9 @@ import {
   type Comment,
 } from '@/lib/queries/feed';
 import { useToast } from '@/components/ui/Toast';
+import { IconButton } from '@/components/ui/IconButton';
+import { ModerationSheet } from '@/components/social/ModerationSheet';
+import type { ModerationTarget } from '@/lib/repos/moderation';
 
 interface Props {
   visible: boolean;
@@ -55,10 +58,12 @@ function CommentRow({
   comment,
   canDelete,
   onDelete,
+  onReport,
 }: {
   comment: Comment;
   canDelete: boolean;
   onDelete: () => void;
+  onReport?: () => void;
 }) {
   const info = rankInfo(comment.user.currentRank);
   return (
@@ -87,10 +92,11 @@ function CommentRow({
         </Text>
       </View>
       {canDelete && (
-        <Pressable onPress={onDelete} hitSlop={8}>
-          <Icon name="close" size={14} color={colors.text.muted} />
-        </Pressable>
+        <IconButton name="close" size="sm" accessibilityLabel="Borrar comentario" onPress={onDelete} iconColor={colors.text.muted} />
       )}
+      {onReport ? (
+        <IconButton name="more" size="sm" accessibilityLabel={`Denunciar comentario de ${comment.user.username}`} onPress={onReport} iconColor={colors.text.muted} />
+      ) : null}
     </View>
   );
 }
@@ -105,6 +111,7 @@ export function CommentSheet({
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const [body, setBody] = useState('');
+  const [moderated, setModerated] = useState<ModerationTarget | null>(null);
 
   const commentsQuery = useComments(visible ? postId ?? undefined : undefined);
   const addComment = useAddComment();
@@ -241,6 +248,12 @@ export function CommentSheet({
                       (item.userId === currentUserId || postOwnerId === currentUserId)
                     }
                     onDelete={() => handleDelete(item)}
+                    onReport={
+                      item.userId === currentUserId
+                        ? undefined
+                        : () =>
+                            setModerated({ type: 'comment', id: item.id, userId: item.userId, username: item.user.username })
+                    }
                   />
                 )}
                 keyboardShouldPersistTaps="handled"
@@ -322,6 +335,8 @@ export function CommentSheet({
           </View>
         </View>
       </KeyboardAvoidingView>
+      {/* Dentro del Modal: iOS no abre una hoja hermana mientras otra está visible. */}
+      <ModerationSheet target={moderated} onClose={() => setModerated(null)} />
     </Modal>
   );
 }

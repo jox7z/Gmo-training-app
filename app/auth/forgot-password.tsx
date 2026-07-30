@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Pressable, TextInput } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Pressable, TextInput, type TextInputInstance } from 'react-native';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
@@ -17,7 +17,7 @@ export default function ForgotPassword() {
   const [touched, setTouched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const emailRef = useRef<TextInput | null>(null);
+  const emailRef = useRef<TextInputInstance | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => emailRef.current?.focus(), 250);

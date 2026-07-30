@@ -16,8 +16,8 @@
 
 La licencia MIT cubre código, estructura, datos e instrucciones, pero excluye
 expresamente `images/` y `videos/`. Esos archivos pertenecen a Gym visual y
-clonar el repositorio no concede permiso de reutilización. Gmo conserva sus
-WebP offline actuales, procedentes de `yuhonas/free-exercise-db` (Unlicense).
+clonar el repositorio no concede permiso de reutilización. Las
+ilustraciones de Gmo proceden de otras fuentes (ver `exercise-media-sources.md`).
 
 ## Matches que requieren atención
 

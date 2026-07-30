@@ -39,6 +39,8 @@ interface DbWorkoutSetRow {
   rest_after_seconds: number | null;
 }
 
+export const REMOTE_WORKOUTS_LIMIT = 100;
+
 const syncQueues = new Map<string, Promise<void>>();
 
 /**
@@ -135,7 +137,7 @@ export async function getWorkouts(userId: string): Promise<Workout[]> {
     )
     .eq('user_id', userId)
     .order('started_at', { ascending: false })
-    .limit(100);
+    .limit(REMOTE_WORKOUTS_LIMIT);
 
   if (error) throw error;
 
