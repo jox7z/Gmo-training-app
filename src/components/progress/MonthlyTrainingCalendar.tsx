@@ -57,7 +57,7 @@ export function MonthlyTrainingCalendar({
   );
   const [selectedWorkout, setSelectedWorkout] = useState<Workout | null>(null);
   const [dayChoices, setDayChoices] = useState<TrainingCalendarDay | null>(null);
-  const daySheetReturnFocusTarget = useRef<HostInstance | null>(null);
+  const daySheetReturnFocusTarget = useRef<HostInstance | number | null>(null);
 
   useEffect(() => {
     let midnightTimer: ReturnType<typeof setTimeout>;
@@ -105,7 +105,7 @@ export function MonthlyTrainingCalendar({
 
   const openDay = (
     day: TrainingCalendarDay,
-    returnFocusTarget: HostInstance,
+    returnFocusTarget: HostInstance | number,
   ) => {
     if (!day.inMonth || day.isFuture || day.workouts.length === 0) return;
     if (day.workouts.length === 1) {

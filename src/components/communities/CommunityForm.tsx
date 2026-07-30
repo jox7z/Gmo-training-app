@@ -75,9 +75,9 @@ export function CommunityForm({ initialValues, onSubmit, submitLabel }: Props) {
     if (coverUri && userId) {
       setUploading(true);
       try {
-        coverUrl = await uploadCover(userId, coverUri);
-      } catch {
-        toast.show({ message: 'No se pudo subir la portada', tone: 'danger' });
+        coverUrl = await uploadCover(coverUri);
+      } catch (e) {
+        toast.show({ message: (e as Error)?.message ?? 'No se pudo subir la portada', tone: 'danger' });
         setUploading(false);
         return;
       }

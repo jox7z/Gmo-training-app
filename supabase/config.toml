@@ -40,3 +40,6 @@ verify_jwt = true
 
 [functions.instagram_oauth]
 verify_jwt = false
+
+[functions.upload_photo]
+verify_jwt = true

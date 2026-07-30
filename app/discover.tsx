@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, FlatList, TextInput, ActivityIndicator } from 'react-native';
+import { View, FlatList, TextInput, ActivityIndicator, type TextInputInstance } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -51,7 +51,7 @@ function SearchTab() {
   const insets = useSafeAreaInsets();
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
-  const inputRef = useRef<TextInput | null>(null);
+  const inputRef = useRef<TextInputInstance | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => inputRef.current?.focus(), 250);
@@ -173,7 +173,7 @@ function SearchTab() {
               onRetry={() => void searchQuery.refetch()}
               isRetrying={searchQuery.isFetching}
             />
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={
           showEmptyShortQuery ? (
@@ -195,7 +195,7 @@ function SearchTab() {
               title="Ningún atleta encontrado"
               description={`No hay resultados para "${query}". Prueba con otro nombre.`}
             />
-          ) : null
+          ) : undefined
         }
         showsVerticalScrollIndicator={false}
       />

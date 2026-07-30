@@ -5,7 +5,7 @@ description: Design or refactor GMO Training native mobile screens and component
 
 # GMO mobile product design
 
-Target Expo SDK 54, React Native 0.81, React 19, Expo Router, and **Expo Go**.
+Target Expo SDK 58, React Native 0.88, React 19, Expo Router, and **Expo Go**.
 Use native primitives; do not translate browser CSS patterns literally.
 
 ## Compose

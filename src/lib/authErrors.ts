@@ -45,6 +45,17 @@ export function humanizeAuthError(err: unknown): string {
     return 'No existe una cuenta con ese email.';
   }
 
+  // complete_signup (Postgres 22023)
+  if (msg.includes('below minimum signup age')) {
+    return 'Debes tener al menos 18 años para usar GMO.';
+  }
+  if (msg.includes('birth date')) {
+    return 'Revisa tu fecha de nacimiento.';
+  }
+  if (msg.includes('health data consent')) {
+    return 'Necesitamos tu consentimiento para guardar tus datos corporales.';
+  }
+
   // Fallback to the original message if it looks human-readable, otherwise a generic.
   if (e.message && e.message.length < 150) return e.message;
   return 'Ha ocurrido un error. Inténtalo de nuevo.';

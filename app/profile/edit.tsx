@@ -18,7 +18,7 @@ import { colors, radius, spacing } from '@/theme/tokens';
 import { useAppStore, LOCAL_USER_ID, Sex } from '@/store/app';
 import { useToast } from '@/components/ui/Toast';
 import { checkUsernameAvailable, AuthError } from '@/lib/auth';
-import { upsertProfile } from '@/lib/repos/profile';
+import { updateProfile } from '@/lib/repos/profile';
 import { uploadAvatar } from '@/lib/storage/photos';
 import { isUsernameValid } from '@/lib/passwordPolicy';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -153,7 +153,7 @@ export default function EditProfile() {
     };
 
     try {
-      if (remote) await upsertProfile(baseNext);
+      if (remote) await updateProfile(baseNext);
       await setProfile(baseNext);
     } catch (e) {
       setSaving(false);
@@ -170,9 +170,9 @@ export default function EditProfile() {
     if (pendingAvatarUri && remote) {
       setUploading(true);
       try {
-        const url = await uploadAvatar(profile.id, pendingAvatarUri);
+        const url = await uploadAvatar(pendingAvatarUri);
         const withAvatar = { ...baseNext, avatarUrl: url };
-        await upsertProfile(withAvatar);
+        await updateProfile(withAvatar);
         await setProfile(withAvatar);
         setAvatarUrl(url);
         setPendingAvatarUri(null);
@@ -181,7 +181,7 @@ export default function EditProfile() {
         setSaving(false);
         toast.show({
           message: (e as Error)?.message
-            ? `Foto no subida: ${(e as Error).message}. Reintenta sin perder los demás cambios.`
+            ? `${(e as Error).message} Los demás cambios ya están guardados.`
             : 'No se pudo subir la foto. Reintenta sin perder los demás cambios.',
           tone: 'danger',
         });

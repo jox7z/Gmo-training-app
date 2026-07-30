@@ -31,10 +31,8 @@ Read completely before acting:
 - `0051` and `0052` remain repo-only until full hosted migration ledger
   reconciliation. `profiles.goals` is live; `profiles.secondary_goals` is retired.
 - Never run `db push --include-all` or repair recent migrations in isolation.
-- Live P0: `public.recalc_weekly_ranks()` is SECURITY DEFINER, executable by
-  PUBLIC/anon/authenticated, non-idempotent per week and uses six legacy tiers.
-  Remediation requires full ledger reconciliation, ACL closure, weekly
-  concurrency/idempotency and parity with all nine token thresholds.
+- Rank points are server-owned by `private.award_workout_points()` (live
+  `20261217152312`). `recalc_weekly_ranks()` only maintains weekly stats and streaks.
 
 ## Visual preflight
 

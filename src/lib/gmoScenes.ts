@@ -1,0 +1,267 @@
+/**
+ * gmoScenes.ts — coreografía de GMO como datos puros.
+ *
+ * Cada escena es una lista de pasos con los valores que cambian. El componente
+ * `GmoCharacter` la convierte en animaciones; aquí no hay React ni Reanimated.
+ * Todas son finitas: se reproducen una vez y terminan en una pose estable.
+ */
+export type GmoScene = 'idle' | 'rest' | 'record' | 'end' | 'peek' | 'hello';
+/** 0 = brazos de principiante … 3 = máximo. */
+export type GmoGains = 0 | 1 | 2 | 3;
+export type GmoEase = 'bounce' | 'soft' | 'drop' | 'launch';
+
+export const EYES = { normal: 0, smug: 1, happy: 2, wink: 3 } as const;
+export const MOUTH = { smile: 0, smirk: 1, grin: 2, open: 3, wide: 4 } as const;
+
+export interface GmoPose {
+  /** Hombro y codo en grados; el brazo izquierdo usa los mismos signos en espejo. */
+  rShoulder: number;
+  rElbow: number;
+  lShoulder: number;
+  lElbow: number;
+  /** Tensión del bíceps: 0 relajado, 1 apretado. */
+  rFlex: number;
+  lFlex: number;
+  rHand: number;
+  y: number;
+  tilt: number;
+  scaleX: number;
+  scaleY: number;
+  antenna: number;
+  lookX: number;
+  lookY: number;
+  eyes: number;
+  mouth: number;
+  /** Scoop en la mano derecha, su polvo y los restos alrededor de la boca. */
+  scoop: number;
+  powder: number;
+  crumbs: number;
+  /** 1 mientras el antebrazo derecho pasa por delante de la cara. */
+  front: number;
+  bands: number;
+}
+
+interface GmoStep {
+  /** Duración total del paso. */
+  ms: number;
+  pose: Partial<GmoPose>;
+  /** Duración del movimiento si es menor que el paso. */
+  move?: number;
+  ease?: GmoEase;
+}
+
+export const BASE_POSE: GmoPose = {
+  rShoulder: -14,
+  rElbow: -12,
+  lShoulder: -14,
+  lElbow: -12,
+  rFlex: 0,
+  lFlex: 0,
+  rHand: 1,
+  y: 0,
+  tilt: 0,
+  scaleX: 1,
+  scaleY: 1,
+  antenna: 0,
+  lookX: 0,
+  lookY: 0,
+  eyes: EYES.normal,
+  mouth: MOUTH.smile,
+  scoop: 0,
+  powder: 1,
+  crumbs: 0,
+  front: 0,
+  bands: 1,
+};
+
+/** Caras y capas: cambian de golpe, no se interpolan. */
+const DISCRETE: readonly (keyof GmoPose)[] = ['eyes', 'mouth', 'front'];
+
+const FLEX = { rShoulder: -100, rElbow: -96 };
+const HAND_ON_HIP = { lShoulder: -30, lElbow: 78 };
+
+export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
+  idle: [],
+  // Se mira el bíceps y lo aprieta dos veces.
+  rest: [
+    { ms: 450, pose: {} },
+    { ms: 300, pose: { mouth: MOUTH.open, lookX: 9, lookY: 2, antenna: 8 } },
+    { ms: 420, pose: { rShoulder: -96, rElbow: -50, tilt: 2, mouth: MOUTH.smirk }, move: 380, ease: 'soft' },
+    { ms: 420, pose: { ...FLEX, ...HAND_ON_HIP, rFlex: 1, eyes: EYES.smug, tilt: 4, antenna: -10, lookX: 13, lookY: -2 } },
+    { ms: 260, pose: { rFlex: 0.65, rElbow: -84 }, move: 220, ease: 'soft' },
+    { ms: 300, pose: { rFlex: 1.15, rElbow: -102, scaleY: 1.015 } },
+    { ms: 260, pose: { rFlex: 0.65, rElbow: -84, scaleY: 1 }, move: 220, ease: 'soft' },
+    { ms: 500, pose: { ...FLEX, rFlex: 1.1, antenna: 0 } },
+  ],
+  // Se sirve un scoop, se lo come y revienta las bandas. Se queda con polvo en la cara.
+  record: [
+    { ms: 300, pose: {} },
+    { ms: 420, pose: { rShoulder: -20, rElbow: 115, front: 1, scoop: 1, lookX: 4, lookY: 7, mouth: MOUTH.smirk, antenna: 8 } },
+    { ms: 200, pose: {} },
+    { ms: 360, pose: { rShoulder: 2, rElbow: 120, lookX: 0, lookY: 0, tilt: -3, mouth: MOUTH.wide }, move: 300, ease: 'soft' },
+    { ms: 240, pose: { powder: 0, crumbs: 1, tilt: -7 }, move: 180, ease: 'soft' },
+    { ms: 420, pose: { rShoulder: -14, rElbow: 60, tilt: 0, scaleX: 1.04, scaleY: 0.97, eyes: EYES.happy, mouth: MOUTH.smile, antenna: 0 }, move: 320, ease: 'soft' },
+    { ms: 260, pose: { scaleY: 0.86, scaleX: 1.08, rShoulder: -10, rElbow: 60, lShoulder: 20, lElbow: -20 }, move: 220, ease: 'soft' },
+    { ms: 300, pose: { y: -40, scaleY: 1.08, scaleX: 0.95, rShoulder: -125, rElbow: -20, lShoulder: -125, mouth: MOUTH.grin, antenna: -8 }, move: 260, ease: 'launch' },
+    { ms: 170, pose: { y: 0, front: 0, scaleY: 0.9, scaleX: 1.06 }, ease: 'drop' },
+    { ms: 460, pose: { scaleY: 1, scaleX: 1, ...FLEX, lShoulder: FLEX.rShoulder, lElbow: FLEX.rElbow, rFlex: 1.25, lFlex: 1.25, bands: 0, eyes: EYES.smug, mouth: MOUTH.smirk, antenna: 10 } },
+    { ms: 400, pose: { antenna: 0 } },
+  ],
+  // Choca el puño hacia la pantalla y guiña un ojo.
+  end: [
+    { ms: 450, pose: {} },
+    { ms: 360, pose: { rShoulder: 30, rElbow: -95, tilt: -3, eyes: EYES.smug, mouth: MOUTH.smirk, ...HAND_ON_HIP }, move: 320, ease: 'soft' },
+    { ms: 420, pose: { rShoulder: -52, rElbow: -44, rHand: 1.7, tilt: 4, rFlex: 0.35 } },
+    { ms: 160, pose: { rShoulder: -60, rElbow: -34, rHand: 2 }, move: 130, ease: 'drop' },
+    { ms: 380, pose: { rShoulder: -50, rElbow: -48, rHand: 1.7, eyes: EYES.wink, mouth: MOUTH.grin, antenna: 12, y: -5 } },
+    { ms: 400, pose: { y: 0, antenna: 0 } },
+  ],
+  // Da un saltito, saluda con la mano y acaba con la otra en la cintura.
+  hello: [
+    { ms: 500, pose: {} },
+    { ms: 200, pose: { scaleY: 0.92, scaleX: 1.04 }, ease: 'soft' },
+    { ms: 240, pose: { y: -16, scaleY: 1.04, scaleX: 0.98, rShoulder: -120, rElbow: -40, eyes: EYES.happy, mouth: MOUTH.grin, antenna: -8 }, ease: 'launch' },
+    { ms: 160, pose: { y: 0, scaleY: 1, scaleX: 1 }, ease: 'drop' },
+    { ms: 230, pose: { rElbow: -82, tilt: 3 }, ease: 'soft' },
+    { ms: 230, pose: { rElbow: -30 }, ease: 'soft' },
+    { ms: 230, pose: { rElbow: -82 }, ease: 'soft' },
+    { ms: 230, pose: { rElbow: -50, antenna: 6 }, ease: 'soft' },
+    { ms: 360, pose: { ...HAND_ON_HIP, eyes: EYES.normal, mouth: MOUTH.smile, antenna: 0 } },
+  ],
+  // Asoma medio cuerpo desde la derecha (sin piernas): mira a un lado, saluda dos veces y se queda esperando.
+  peek: [
+    { ms: 350, pose: { tilt: -24 }, ease: 'soft' },
+    { ms: 350, pose: { lookX: -12, mouth: MOUTH.open, antenna: -10 } },
+    { ms: 400, pose: { lShoulder: -138, lElbow: -40, lookX: -5, antenna: 6, mouth: MOUTH.smile } },
+    { ms: 240, pose: { lElbow: -82 }, ease: 'soft' },
+    { ms: 240, pose: { lElbow: -30 }, ease: 'soft' },
+    { ms: 240, pose: { lElbow: -82 }, ease: 'soft' },
+    { ms: 280, pose: { lElbow: -55, antenna: 0 }, ease: 'soft' },
+    { ms: 900, pose: {} },
+    { ms: 350, pose: { lShoulder: -30, lElbow: 78, eyes: EYES.smug, mouth: MOUTH.smirk, tilt: -20 } },
+  ],
+};
+
+export function finalPose(scene: GmoScene): GmoPose {
+  return GMO_SCENES[scene].reduce<GmoPose>(
+    (pose, step) => ({ ...pose, ...step.pose }),
+    BASE_POSE,
+  );
+}
+
+export interface GmoKeyframe {
+  /** Milisegundos desde el inicio de la escena. */
+  start: number;
+  end: number;
+  from: number;
+  to: number;
+  ease: GmoEase;
+}
+
+/** Movimientos de un solo valor, en tiempo absoluto de la escena. */
+export function trackFor(scene: GmoScene, key: keyof GmoPose): GmoKeyframe[] {
+  const frames: GmoKeyframe[] = [];
+  let start = 0;
+  let from = BASE_POSE[key];
+
+  for (const step of GMO_SCENES[scene]) {
+    const to = step.pose[key];
+    if (to !== undefined) {
+      const duration = DISCRETE.includes(key) ? 0 : Math.min(step.move ?? step.ms, step.ms);
+      frames.push({ start, end: start + duration, from, to, ease: step.ease ?? 'bounce' });
+      from = to;
+    }
+    start += step.ms;
+  }
+
+  return frames;
+}
+
+/**
+ * Valor en el instante `time`. Todas las piezas se calculan con el mismo reloj:
+ * si se pierden fotogramas, GMO salta junto en vez de desajustarse.
+ */
+export function valueAt(
+  frames: readonly GmoKeyframe[],
+  initial: number,
+  time: number,
+  easings: Record<GmoEase, (progress: number) => number>,
+): number {
+  'worklet';
+  let value = initial;
+  for (const frame of frames) {
+    if (time < frame.start) break;
+    if (time >= frame.end) {
+      value = frame.to;
+      continue;
+    }
+    const progress = (time - frame.start) / (frame.end - frame.start);
+    return frame.from + (frame.to - frame.from) * easings[frame.ease](progress);
+  }
+  return value;
+}
+
+/** Las chispas del récord saltan justo cuando revientan las bandas. */
+export const SPARKS_START_MS = trackFor('record', 'bands')[0].start;
+export const SPARKS_MS = 1100;
+
+/** Duración completa, chispas incluidas. */
+export function sceneDuration(scene: GmoScene): number {
+  const steps = GMO_SCENES[scene].reduce((total, step) => total + step.ms, 0);
+  return scene === 'record' ? Math.max(steps, SPARKS_START_MS + SPARKS_MS) : steps;
+}
+
+/** Los brazos crecen con las semanas de racha: 4, 8 y 12. */
+export function gmoGainsForStreak(streakWeeks: number): GmoGains {
+  if (!Number.isFinite(streakWeeks) || streakWeeks < 4) return 0;
+  if (streakWeeks < 8) return 1;
+  return streakWeeks < 12 ? 2 : 3;
+}
+
+/**
+ * Frases de GMO. Creído pero cariñoso: presume de sí mismo, nunca se burla del
+ * cuerpo ni del peso, no da consejos de descanso ni promete resultados.
+ */
+export const GMO_LINES = {
+  rest: [
+    'Descansa. Yo me admiro.',
+    'Tú respira. Yo poso.',
+    'Mira este bíceps. De nada.',
+    'Serie guardada. Ahora mírame a mí.',
+    'No es vanidad. Es ingeniería.',
+    'Con calma, yo vigilo las pesas.',
+    '¿Te ayudo? No. Pero qué brazos, ¿eh?',
+    'Toma agua. Yo tomo aceite.',
+  ],
+  record: [
+    '¿Viste eso? Te lo enseñé yo.',
+    'Este scoop va a tu salud.',
+    'Polvo de tornillos. Receta secreta.',
+    'Estoy orgulloso. No se lo digas a nadie.',
+    'Se me rompieron las mangas.',
+  ],
+  end: [
+    'Nada mal, humano.',
+    'Choca. Con cuidado, que soy caro.',
+    'Hoy entrenamos los dos. Sobre todo yo.',
+    'Guardado. Ya puedes presumir.',
+    'Te ganaste mi respeto. Un poco.',
+  ],
+  peek: [
+    '¿Sigues ahí?',
+    'Psst. ¿Hay alguien?',
+    'Yo sigo aquí. ¿Y tú?',
+  ],
+  found: [
+    'Ah, sí estabas.',
+    'Te vi.',
+    'Sabía que volverías.',
+  ],
+} as const;
+
+/** Frase estable para una misma semilla; semillas seguidas nunca repiten. */
+export function gmoLine(moment: keyof typeof GMO_LINES, seed: number): string {
+  const lines = GMO_LINES[moment];
+  const safe = Number.isFinite(seed) ? Math.abs(Math.trunc(seed)) : 0;
+  return lines[safe % lines.length];
+}

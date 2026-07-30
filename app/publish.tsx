@@ -208,7 +208,7 @@ function ManualComposer({
     try {
       if (photoUri && userId) {
         setUploading(true);
-        photoUrl = await uploadPostPhoto(userId, photoUri);
+        photoUrl = await uploadPostPhoto(photoUri);
         setUploading(false);
       }
     } catch (e) {
@@ -366,7 +366,7 @@ function WorkoutCard({
     <Card
       variant={layout === 'stream' ? 'stream' : 'default'}
       padding={layout === 'stream' ? 0 : 'lg'}
-      style={layout === 'stream' ? STREAM_FULL_BLEED : undefined}
+      style={layout === 'stream' ? { ...STREAM_FULL_BLEED, paddingVertical: spacing.lg } : undefined}
     >
       <WorkoutShareCard
         title={title ?? workout.routineName ?? 'Entrenamiento libre'}
@@ -474,7 +474,7 @@ function WorkoutComposer({
       let photoUrl: string | undefined;
       if (photoUri && userId) {
         setUploading(true);
-        photoUrl = await uploadPostPhoto(userId, photoUri);
+        photoUrl = await uploadPostPhoto(photoUri);
         setUploading(false);
       }
 
@@ -717,7 +717,7 @@ function PrComposer({
     if (photoUri && userId) {
       try {
         setUploading(true);
-        photoUrl = await uploadPostPhoto(userId, photoUri);
+        photoUrl = await uploadPostPhoto(photoUri);
       } catch (e) {
         setUploading(false);
         onError((e as Error)?.message ?? 'No se pudo subir la foto.');

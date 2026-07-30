@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { View, KeyboardAvoidingView, Platform, ScrollView, TextInput, Pressable } from 'react-native';
+import { View, KeyboardAvoidingView, Platform, ScrollView, TextInput, Pressable, type TextInputInstance } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -19,8 +19,8 @@ export default function ResetPassword() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const passwordRef = useRef<TextInput | null>(null);
-  const confirmRef = useRef<TextInput | null>(null);
+  const passwordRef = useRef<TextInputInstance | null>(null);
+  const confirmRef = useRef<TextInputInstance | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => passwordRef.current?.focus(), 250);

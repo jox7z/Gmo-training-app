@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { View, KeyboardAvoidingView, Platform, ScrollView, Pressable, TextInput } from 'react-native';
+import { View, KeyboardAvoidingView, Platform, ScrollView, Pressable, TextInput, type TextInputInstance } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -8,10 +8,11 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { PasswordStrengthMeter } from '@/components/auth/PasswordStrengthMeter';
-import { OAuthButtons } from '@/components/auth/OAuthButtons';
 import { colors, spacing, radius } from '@/theme/tokens';
 import { isEmailValid, isPasswordValid } from '@/lib/passwordPolicy';
 import { signUp, AuthError } from '@/lib/auth';
+import { LegalSheet } from '@/components/LegalSheet';
+import { LEGAL_DOCS, type LegalDocId } from '@/lib/legalDocs';
 
 export default function Signup() {
   const router = useRouter();
@@ -20,6 +21,7 @@ export default function Signup() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
+  const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,9 +31,9 @@ export default function Signup() {
     confirm: false,
   });
 
-  const emailRef = useRef<TextInput | null>(null);
-  const passwordRef = useRef<TextInput | null>(null);
-  const confirmRef = useRef<TextInput | null>(null);
+  const emailRef = useRef<TextInputInstance | null>(null);
+  const passwordRef = useRef<TextInputInstance | null>(null);
+  const confirmRef = useRef<TextInputInstance | null>(null);
 
   useEffect(() => {
     // Slight delay so the screen mounts before requesting focus on Android.
@@ -160,7 +162,7 @@ export default function Signup() {
             }
           />
 
-          <TermsCheckbox checked={acceptTerms} onToggle={() => setAcceptTerms((v) => !v)} />
+          <TermsCheckbox checked={acceptTerms} onToggle={() => setAcceptTerms((v) => !v)} onOpen={setLegalDoc} />
 
           {error && (
             <Card
@@ -183,8 +185,6 @@ export default function Signup() {
             fullWidth
           />
 
-          <OAuthButtons loading={loading} />
-
           <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: spacing.xl, gap: 4 }}>
             <Text variant="caption" tone="secondary">¿Ya tienes cuenta?</Text>
             <Pressable onPress={() => router.replace('/auth/login')} hitSlop={6}>
@@ -193,19 +193,31 @@ export default function Signup() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+      <LegalSheet doc={legalDoc} onClose={() => setLegalDoc(null)} />
     </Screen>
   );
 }
 
-function TermsCheckbox({ checked, onToggle }: { checked: boolean; onToggle: () => void }) {
+function TermsCheckbox({
+  checked,
+  onToggle,
+  onOpen,
+}: {
+  checked: boolean;
+  onToggle: () => void;
+  onOpen: (doc: LegalDocId) => void;
+}) {
   return (
+    <View style={{ marginTop: spacing.lg, gap: spacing.xs }}>
     <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked }}
       onPress={onToggle}
       style={{
         flexDirection: 'row',
         alignItems: 'flex-start',
         gap: spacing.md,
-        marginTop: spacing.lg,
+        minHeight: 44,
       }}
     >
       <View
@@ -226,11 +238,23 @@ function TermsCheckbox({ checked, onToggle }: { checked: boolean; onToggle: () =
         )}
       </View>
       <Text variant="caption" tone="secondary" style={{ flex: 1, lineHeight: 18 }}>
-        Acepto los{' '}
-        <Text variant="caption" tone="brand" weight="semibold">Términos y condiciones</Text>
-        {' '}y la{' '}
-        <Text variant="caption" tone="brand" weight="semibold">Política de privacidad</Text>.
+        Acepto los términos, las normas de la comunidad y la política de privacidad.
       </Text>
     </Pressable>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg, paddingLeft: 22 + spacing.md }}>
+        {(['terms', 'guidelines', 'privacy'] as const).map((doc) => (
+          <Pressable
+            key={doc}
+            accessibilityRole="link"
+            onPress={() => onOpen(doc)}
+            style={{ minHeight: 44, justifyContent: 'center' }}
+          >
+            <Text variant="caption" tone="brand" weight="semibold">
+              {LEGAL_DOCS[doc].shortTitle}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
   );
 }

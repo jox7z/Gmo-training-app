@@ -1,4 +1,5 @@
-import { Unit } from '@/store/app';
+import type { Unit } from '@/store/app';
+import { formatNumericInput, parseNumericInput } from '@/lib/numericInput';
 
 export const KG_TO_LB = 2.20462;
 
@@ -8,6 +9,20 @@ export function toDisplay(weightKg: number, unit: Unit): number {
 
 export function fromDisplay(value: number, unit: Unit): number {
   return unit === 'kg' ? value : value / KG_TO_LB;
+}
+
+const BODY_WEIGHT_INPUT = { min: 0, max: 999, decimals: 2 };
+
+/** Peso corporal escrito en la unidad visible → kg (2 decimales), o null si no es válido. */
+export function parseBodyWeightInput(input: string, unit: Unit): number | null {
+  const value = parseNumericInput(input, BODY_WEIGHT_INPUT);
+  return value ? Math.round(fromDisplay(value, unit) * 100) / 100 : null;
+}
+
+/** Reexpresa el texto del campo al cambiar de unidad; lo no numérico queda igual. */
+export function convertBodyWeightInput(input: string, from: Unit, to: Unit): string {
+  const kg = from === to ? null : parseBodyWeightInput(input, from);
+  return kg === null ? input : formatNumericInput(toDisplay(kg, to), 1);
 }
 
 /**

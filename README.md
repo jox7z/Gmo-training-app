@@ -5,7 +5,7 @@ rutinas, progreso, 9 rangos, logros, comunidades, eventos y feed social.
 
 ## Stack actual
 
-- Expo SDK 54 (managed) · React Native 0.81 · React 19
+- Expo SDK 58 (managed) · React Native 0.88 · React 19
 - Expo Router 6 · TypeScript strict · Reanimated 4
 - Zustand para estado local persistido
 - TanStack React Query para estado de servidor
@@ -53,7 +53,7 @@ músculos y ejercicios reales sin cambiar la firma ni abrir la ACL.
 `0045` evita que una sesión publicada tarde compare sus PR contra entrenos futuros.
 `0046` desempata sesiones con la misma hora mediante creación e ID estables.
 `0047`–`0050` documentan constraints y columnas de superseries ya presentes live.
-`0051`/`0052` permanecen repo-only hasta reconciliar el ledger hosted completo:
+`0051`/`0052` ya están live con versiones `20260806*`; no desplegar los archivos numéricos:
 preservación transaccional de superseries y privacidad
 Público/Seguidores/Privado. Los objetivos ya viven en `profiles.goals`; el
 contrato retirado `profiles.secondary_goals` no debe desplegarse.

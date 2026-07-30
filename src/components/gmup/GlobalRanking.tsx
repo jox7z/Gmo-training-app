@@ -66,7 +66,7 @@ export function GlobalRanking({ bottomInset = 0 }: Props) {
               />
             )}
           </View>
-        ) : null
+        ) : undefined
       }
       contentContainerStyle={{
         padding: spacing.lg,

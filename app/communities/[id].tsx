@@ -25,6 +25,7 @@ import { Icon } from '@/components/Icon';
 import { useToast } from '@/components/ui/Toast';
 import { EventCard } from '@/components/EventCard';
 import { FeedItem } from '@/components/feed/FeedItem';
+import { ModerationSheet } from '@/components/social/ModerationSheet';
 import { CommentSheet } from '@/components/feed/CommentSheet';
 import { SocialErrorState } from '@/components/social/SocialErrorState';
 import { colors, radius, spacing, RANKS } from '@/theme/tokens';
@@ -80,6 +81,7 @@ export default function CommunityDetailScreen() {
   const toggleJoin   = useToggleJoinCommunity();
   const deleteMut    = useDeleteCommunity();
 
+  const [moderating, setModerating] = useState(false);
   const isOwner = community?.myRole === 'owner';
   const isMod   = community?.myRole === 'moderator';
   const canManage = isOwner || isMod;
@@ -207,9 +209,34 @@ export default function CommunityDetailScreen() {
               size="sm"
               onPress={showOwnerMenu}
             />
+          ) : community ? (
+            <IconButton
+              name="more"
+              accessibilityLabel="Denunciar comunidad"
+              variant="surface"
+              size="sm"
+              onPress={() => setModerating(true)}
+            />
           ) : undefined
         }
       />
+
+      {community ? (
+        <ModerationSheet
+          target={
+            moderating
+              ? {
+                  type: 'user',
+                  id: community.creatorId,
+                  userId: community.creatorId,
+                  subject: 'esta comunidad',
+                  details: `Comunidad ${community.id}`,
+                }
+              : null
+          }
+          onClose={() => setModerating(false)}
+        />
+      ) : null}
 
       <ScrollView
         style={{ flex: 1 }}

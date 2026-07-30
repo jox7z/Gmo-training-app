@@ -1,6 +1,6 @@
 # Checklist de avance
 
-> Fuente viva del estado del proyecto. Última actualización: 2026-07-29.
+> Fuente viva del estado del proyecto. Última actualización: 2026-12-17.
 > No marcar un bloque como completado sin `npm test`, `npm run typecheck`,
 > `npm run lint` y revisión de calidad. El smoke visual en Expo sigue siendo manual.
 
@@ -9,14 +9,72 @@
 | Capa | Estado | Evidencia actual |
 |---|---|---|
 | Auth y onboarding | ✅ | Gating central en `app/_layout.tsx` con RPC `is_profile_complete` y timeouts |
-| Supabase | 🟡 Ledger bloqueado | Live llega a `20260727223657`; SQL timestamped recuperado localmente. `0051`/`0052` siguen repo-only |
+| Supabase | 🟡 Ledger bloqueado | Live llega a `20261217182258`. Supersets y privacidad ya figuran en live (`20260806*`), con espejos exactos; `0051`/`0052` numéricas quedan reemplazadas. Cliente alineado con el perfil y registro live |
 | Workout core | 🟡 pre-release | Flujo competitivo y sync remoto listos; falta smoke físico end-to-end |
 | Rutinas | ✅ factual | CRUD, templates, mapa por series equivalentes y GMO Rating descriptivo; sin consejo automático |
 | Social | ✅ factual | Stream edge-to-edge, comentarios, follow y tarjeta workout con metadata real + share externo |
 | Progreso | ✅ honesto | Tendencia real, calendario mensual, hitos por cargas reales, peso separado y punto→sesión |
 | Gamificación | ✅ | Racha derivada por meta, 9 rangos, logros, eventos y comunidades |
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
-| Calidad técnica | 🟡 | 128 tests puros en 20 suites, typecheck/lint y export Android limpios; falta smoke físico |
+| Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
+
+## GMO con vida — 2026-12-17
+
+- [x] Propuesta por piezas en `docs/gmo-demo.html`: descanso, récord, final y 4 tamaños de brazo
+- [x] Aprobado y puesto en la app: descanso, récord y resumen, con 18 frases
+- [x] Visto en web: récord, descanso normal, logro encima, final y movimiento reducido
+- [x] Récord: scoop y cara empolvada en lugar de lentes (pedido del usuario)
+- [x] GMO se asoma tras 20 s sin tocar las pestañas (pausa de 5 min, máximo 3 por sesión); espía con un ojo, sin piernas
+- [x] GMO saluda en los estados vacíos de Social y Rutinas; retirado el webp estático
+- [ ] Ver en el móvil: fluidez y GMO asomándose en cada pestaña
+- [ ] Decidir si los estados vacíos (Social, Rutinas) usan también el GMO nuevo
+
+## Publicaciones más limpias — 2026-12-17
+
+- [x] Tarjeta de entrenamiento sin cajas, barra ni etiqueta roja; datos en una línea
+- [x] Ejercicios con su dibujo y récord junto al ejercicio; sin carrusel automático
+- [x] Rango del autor como texto; esqueleto de carga alineado
+- [x] Visto en web: sesión con récords, post antiguo, PR y carga
+- [ ] Ver en el móvil el feed y la pantalla de publicar
+
+## Requisitos de tiendas y limpieza del feed — 2026-12-17
+
+- [x] Denunciar y bloquear en publicaciones, comentarios, perfiles, eventos y comunidades
+- [x] Lista de usuarios bloqueados en Configuración
+- [x] Términos, normas y privacidad legibles en registro y Configuración (borrador)
+- [x] Retirados los botones de Apple/Google que solo decían «Próximamente»
+- [x] Sin permisos de cámara ni micrófono
+- [x] Acciones del post solo con iconos; sin icono de bíceps en el selector de Hitos
+- [x] 29 suites / 180 tests, typecheck limpio, lint 0 errores; pantallas vistas en web
+- [x] `0056_fix_account_deletion` en live como `20261217182258`; borrado y rechazo de cuenta ajena probados con rollback
+- [ ] Filtro automático de fotos en servidor
+- [ ] Responsable y correo en `LEGAL_CONTACT`, revisión legal y versión web
+- [ ] Probar denuncia, bloqueo y borrado con una cuenta de prueba en el móvil
+
+Detalle: `docs/store-release.md`.
+
+## Semana de lunes a viernes + fallos de sesión — 2026-12-17
+
+- [x] Día de la semana por sesión, intercambio al elegir uno ocupado y vista semanal
+- [x] CTA: hoy → pendiente de esta semana → próximo; sin días asignados sigue la rotación
+- [x] Plantilla de 5 días, atajo `lunes a viernes` y copiar/pegar día en el editor
+- [x] `Terminar` disponible siempre; salir permite continuar luego
+- [x] Día vacío no puede iniciarse; rutina sin ejercicios no se guarda
+- [x] Sync de rutina con reintento, recuperación en dispositivo nuevo y borrado remoto
+- [x] 23 suites / 147 tests, typecheck limpio, lint 0 errores
+- [x] Columna `weekday` desplegada en live; espejo `20261217145303_0054_routine_day_weekday.sql`
+- [x] Once migraciones live `20260806211650`–`20260806212532` recuperadas y verificadas por MD5
+- [x] Cliente adaptado a live: perfil con `get_my_profile()`, guardado con `update`, foto de perfil persistida, fecha de nacimiento y consentimiento en el registro
+- [x] Registro en libras convertido a kg; la unidad elegida en Ajustes se guarda en la cuenta
+- [x] Puntos calculados en servidor (+10 día, +30 meta semanal), reintento de entrenos no subidos y cliente sin escritura de puntos
+- [x] `0055_server_rank_points` desplegada en live como `20261217152312`, idéntica al archivo
+- [ ] Bio es solo local: la carga del perfil remoto la reemplaza
+- [ ] Smoke en Expo Go con cuenta real: login, editar perfil/foto, registro nuevo y restaurar rutina
+- [ ] Revisión legal del consentimiento y publicar política de privacidad/términos (el registro los nombra sin enlace)
+- [ ] Permitir retirar el consentimiento desde Ajustes (`withdraw_health_data_consent()` ya existe) y pedirlo a las 4 cuentas previas
+- [ ] Smoke físico Expo Go
+
+Pendiente: los supersets tienen modelo y sync, pero no existe UI para crearlos.
 
 ## Limpieza visual general — 2026-07-29
 
@@ -204,7 +262,7 @@ Objetivo: cerrar deuda que rompe confianza antes de añadir features.
 - [x] Fotos bloqueadas para Seguidores/Privado mientras `post-photos` sea público
 - [x] Cliente legacy conserva publicación Pública si `0052` aún no está desplegada
 - [x] AGENTS, CLAUDE, Caveman, agentes, overview, arquitectura y roadmaps sincronizados
-- [ ] Reconciliar ledger hosted completo y aplicar `0051`/`0052`
+- [ ] Reconciliar ledger hosted completo (`0051`/`0052` ya están live)
 
 ### Verificación
 
@@ -220,7 +278,7 @@ Objetivo: cerrar deuda que rompe confianza antes de añadir features.
 
 ### Riesgo restante
 
-- `0051`/`0052` no deben desplegarse antes de reconciliar el ledger hosted completo.
+- `0051`/`0052` ya están live como `20260806*`; no volver a desplegar los archivos numéricos.
 - Seguidores/Privado fallan de forma explícita contra el backend actual; Público usa RPC legacy.
 - El bucket público impide privacidad real de fotos; media restringida permanece bloqueada.
 - El contrato live de objetivos es `profiles.goals`; no restaurar
@@ -230,7 +288,7 @@ Objetivo: cerrar deuda que rompe confianza antes de añadir features.
 ### Siguiente paso ejecutable
 
 1. Respaldar schema + ledger hosted, reconciliar la historia completa en una ventana única.
-2. Aplicar `0051`/`0052` y ejecutar matrices SQL.
+2. Ejecutar matrices SQL de supersets y privacidad (ya live).
 3. Smoke Expo Go: mapa interactivo, onboarding múltiple y rutina personalizada.
 4. Completar smoke físico general en 360/390/430/768 px.
 
@@ -656,6 +714,10 @@ base reutilizable sin añadir dependencias ni romper Expo Go.
 
 - [x] Reemplazar identidad launcher/splash/favicon con una sola fuente optimizada
 - [x] Reemplazar los 9 emblemas de `assets/ranks/`
+- [x] Rediseñar los 9 emblemas con silueta propia por rango (2026-12-17; de 3,7 MB a 0,9 MB)
+- [x] Sustituir las fotos sin licencia clara por ilustraciones CC BY-SA 4.0 animadas,
+      pasos numerados y pantalla de créditos ([fuentes](exercise-media-sources.md))
+- [ ] Ilustrar los 40 ejercicios que muestran icono
 - [x] Añadir mascota propia compartida a estados vacíos y celebración
 
 ### 3. B1 — fiabilidad y retención
@@ -680,6 +742,14 @@ base reutilizable sin añadir dependencias ni romper Expo Go.
 - [ ] Supersets, warm-up automático y RPE (plate calculator ya completado)
 - [ ] Ejercicios personalizados
 
+## Filtro de contenido — 2026-12-17
+
+- [x] Textos y fotos públicas revisados en servidor con OpenAI; sin revisión no se publica
+- [x] Corregido en live (`20261217211130`) el borrado de publicaciones con foto (`0057`), que también rompía el borrado de cuenta
+- [x] Migraciones probadas en Postgres local con OpenAI simulado; Jest 208
+- [ ] Guardar la clave; desplegar `upload_photo`; aplicar `0058`
+- [ ] Probar con OpenAI real y revisar las fotos anteriores
+
 ## Deuda conocida
 
 - [x] Generador estructural local sin reasoning ni dependencia de proveedor
@@ -696,7 +766,7 @@ base reutilizable sin añadir dependencias ni romper Expo Go.
 - [x] Feed social v2, búsqueda, followers/following y perfiles públicos
 - [x] Body measurements y timeline de peso
 - [x] Comunidades, roles, eventos y leaderboards
-- [x] Catálogo local de 220 ejercicios con imágenes offline
+- [x] Catálogo local de 220 ejercicios con ilustraciones offline (180)
 - [x] Logros offline por niveles con backfill silencioso y modal de celebración
 - [x] Instagram OAuth y coach IA retirados del cliente
 - [x] Migración `0040_drop_ai_coach.sql`

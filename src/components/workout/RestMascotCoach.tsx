@@ -1,79 +1,38 @@
-import { useEffect } from 'react';
-import { type StyleProp, type ViewStyle } from 'react-native';
-import Animated, {
-  cancelAnimation,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { GmoMascot } from '@/components/GmoMascot';
+import { GmoCharacter } from '@/components/GmoCharacter';
 import { Text } from '@/components/ui/Text';
-import { useMotion } from '@/theme/motion';
+import type { GmoGains } from '@/lib/gmoScenes';
 import { spacing } from '@/theme/tokens';
 
 interface RestMascotCoachProps {
-  phrase?: string;
+  phrase: string;
+  /** `record` cuando la serie recién guardada es un récord. */
+  scene?: 'rest' | 'record';
+  gains?: GmoGains;
   mascotSize?: number;
   style?: StyleProp<ViewStyle>;
 }
 
-const DEFAULT_PHRASE = 'Respira. La siguiente serie es tuya.';
-
 /**
- * Refuerzo visual breve para el descanso entre series.
- * La animación es finita y no comunica información necesaria.
+ * GMO durante el descanso: una animación finita y una sola frase.
+ * No comunica información necesaria; el récord lo anuncia `LivePrBanner`.
  */
 export function RestMascotCoach({
-  phrase = DEFAULT_PHRASE,
-  mascotSize = 104,
+  phrase,
+  scene = 'rest',
+  gains,
+  mascotSize = 120,
   style,
 }: RestMascotCoachProps) {
-  const { reduce, timing } = useMotion();
-  const translateY = useSharedValue(0);
-  const scale = useSharedValue(1);
-
-  useEffect(() => {
-    cancelAnimation(translateY);
-    cancelAnimation(scale);
-    translateY.value = 0;
-    scale.value = 1;
-
-    if (reduce) return;
-
-    const movement = timing('enter');
-    translateY.value = 4;
-    scale.value = 0.985;
-    translateY.value = withTiming(0, movement);
-    scale.value = withTiming(1, movement);
-
-    return () => {
-      cancelAnimation(translateY);
-      cancelAnimation(scale);
-    };
-  }, [phrase, reduce, scale, timing, translateY]);
-
-  const mascotStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }, { scale: scale.value }],
-  }));
-
   return (
-    <Animated.View
+    <View
       accessible
       accessibilityRole="text"
-      accessibilityLabel={`GMO te anima: ${phrase}`}
-      style={[
-        {
-          alignItems: 'center',
-          gap: spacing.sm,
-          paddingVertical: spacing.xl,
-        },
-        style,
-      ]}
+      accessibilityLabel={`GMO dice: ${phrase}`}
+      style={[{ alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl }, style]}
     >
-      <Animated.View style={mascotStyle}>
-        <GmoMascot size={mascotSize} accessible={false} />
-      </Animated.View>
+      <GmoCharacter scene={scene} gains={gains} size={mascotSize} />
       <Text
         variant="body"
         weight="semibold"
@@ -82,6 +41,6 @@ export function RestMascotCoach({
       >
         {phrase}
       </Text>
-    </Animated.View>
+    </View>
   );
 }

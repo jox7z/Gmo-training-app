@@ -222,3 +222,49 @@ export function parseWorkoutPostMetadata(metadata: unknown): WorkoutPostMetadata
       : [],
   };
 }
+
+export interface WorkoutPostRow {
+  exerciseId?: string;
+  name: string;
+  workingSetCount?: number;
+  pr?: WorkoutPostPrMetadata;
+}
+
+const VISIBLE_ROWS = 3;
+
+/**
+ * Ejercicios visibles en el resumen social, en el orden de la sesión.
+ * Si no caben todos, los que tienen récord conservan su sitio primero.
+ */
+export function workoutPostRows(metadata: WorkoutPostMetadata): {
+  rows: WorkoutPostRow[];
+  hidden: number;
+} {
+  const pending = [...metadata.prs];
+  const all: WorkoutPostRow[] = metadata.exercises.map((exercise) => {
+    const index = pending.findIndex((pr) =>
+      pr.exerciseId && exercise.exerciseId
+        ? pr.exerciseId === exercise.exerciseId
+        : pr.exerciseName === exercise.name,
+    );
+    const pr = index >= 0 ? pending.splice(index, 1)[0] : undefined;
+    return {
+      exerciseId: exercise.exerciseId,
+      name: exercise.name,
+      workingSetCount: exercise.workingSetCount,
+      pr,
+    };
+  });
+  // Posts antiguos: récords sin lista de ejercicios.
+  pending.forEach((pr) => all.push({ exerciseId: pr.exerciseId, name: pr.exerciseName, pr }));
+
+  // Ocultar uno solo ocupa lo mismo que mostrarlo.
+  if (all.length <= VISIBLE_ROWS + 1) return { rows: all, hidden: 0 };
+  const chosen = new Set(
+    [...all.filter((row) => row.pr), ...all.filter((row) => !row.pr)].slice(0, VISIBLE_ROWS),
+  );
+  return {
+    rows: all.filter((row) => chosen.has(row)),
+    hidden: all.length - VISIBLE_ROWS,
+  };
+}

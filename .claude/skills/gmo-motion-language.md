@@ -5,7 +5,7 @@ description: Design or implement GMO Training native motion and feedback. Use fo
 
 # GMO motion language
 
-Target Reanimated 4 in Expo SDK 54 and preserve Expo Go compatibility. Motion
+Target Reanimated 4 in Expo SDK 58 and preserve Expo Go compatibility. Motion
 must explain state, preserve continuity, or confirm direct manipulation.
 
 ## Language
@@ -42,7 +42,7 @@ must explain state, preserve continuity, or confirm direct manipulation.
   the first frame of every cold start. Chain `ReduceMotion.System` instead, which
   is what the `motion.ts` helpers already do.
 - Stop skeleton pulses and decorative loops. Remove parallax, repeated bounce, and large spatial travel.
-- Active-workout phase transitions, the finite `RestMascotCoach` entrance,
+- Active-workout phase transitions, the finite `GmoCharacter` scenes,
   summary entrances, routine-editor entrances and PR autoplay must become static.
   Set splashes, rotating rest phrases, pulsing progress and PR glow are retired.
 - Keep essential progress and completion feedback perceivable without depending on animation.

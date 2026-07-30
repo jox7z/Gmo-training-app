@@ -129,6 +129,10 @@ export interface CompleteSignupParams {
   goal?: string;
   goals?: string[];
   weeklyGoalDays?: number;
+  /** AAAA-MM-DD. El servidor exige la edad mínima. */
+  birthDate: string;
+  /** Versión del texto de consentimiento que el usuario marcó. */
+  healthDataConsentVersion: string;
 }
 
 export async function completeSignup(params: CompleteSignupParams): Promise<void> {
@@ -146,6 +150,8 @@ export async function completeSignup(params: CompleteSignupParams): Promise<void
     goal: null,
     goals: params.goals?.length ? params.goals : null,
     weekly_goal_days: params.weeklyGoalDays ?? null,
+    birth_date: params.birthDate,
+    health_data_consent_version: params.healthDataConsentVersion,
   });
 
   if (error) {

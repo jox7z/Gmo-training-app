@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,6 +25,7 @@ import {
   type ExerciseSessionDetail,
   type ExerciseTrendMetric,
 } from '@/lib/exerciseDetails';
+import { instructionSteps } from '@/lib/instructionSteps';
 import { formatWeight, toDisplay } from '@/lib/units';
 import { useAppStore, type Unit } from '@/store/app';
 import { useWorkoutsStore } from '@/store/workouts';
@@ -192,7 +193,8 @@ function OverviewMetric({ value, label }: { value: string; label: string }) {
 
 function InformationTab({ exercise }: { exercise: Exercise }) {
   const externalDetail = exerciseDatasetDetail(exercise.id);
-  const instructions = externalDetail?.instructionsEs ?? exercise.instructions;
+  const steps = instructionSteps(externalDetail?.instructionsEs ?? exercise.instructions);
+  const router = useRouter();
 
   return (
     <View style={styles.section}>
@@ -202,19 +204,28 @@ function InformationTab({ exercise }: { exercise: Exercise }) {
         subtitle="Prioriza el control y una técnica consistente."
       />
       <Card variant="section" padding="lg" style={styles.instructionCard}>
-        <View style={styles.stepBadge}>
-          <Text tone="brand" weight="black">
-            01
+        {steps.map((step, index) => (
+          <View key={index} style={styles.stepRow}>
+            {steps.length > 1 ? (
+              <View style={styles.stepBadge}>
+                <Text tone="brand" weight="black">
+                  {index + 1}
+                </Text>
+              </View>
+            ) : null}
+            <Text style={[styles.instructionCopy, styles.instructionText]}>{step}</Text>
+          </View>
+        ))}
+        <Pressable
+          onPress={() => router.push('/profile/credits')}
+          accessibilityRole="link"
+          hitSlop={spacing.md}
+          style={styles.creditsLink}
+        >
+          <Text variant="caption" tone="muted">
+            Créditos y licencias
           </Text>
-        </View>
-        <View style={styles.instructionCopy}>
-          <Text style={styles.instructionText}>{instructions}</Text>
-          {externalDetail ? (
-            <Text variant="caption" tone="muted" style={styles.datasetSource}>
-              Instrucciones ampliadas desde exercises-dataset · metadata MIT · sin media externa
-            </Text>
-          ) : null}
-        </View>
+        </Pressable>
       </Card>
 
       <SectionTitle
@@ -736,7 +747,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lg,
   },
   hero: {
-    height: 220,
+    height: 340,
   },
   overviewStrip: {
     minHeight: 76,
@@ -778,6 +789,9 @@ const styles = StyleSheet.create({
     borderColor: colors.primary.glow,
   },
   instructionCard: {
+    gap: spacing.lg,
+  },
+  stepRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.md,
@@ -795,12 +809,10 @@ const styles = StyleSheet.create({
   },
   instructionCopy: {
     flex: 1,
-    gap: spacing.sm,
+    paddingTop: 5,
   },
-  datasetSource: {
-    paddingTop: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
+  creditsLink: {
+    alignSelf: 'flex-start',
   },
   chipRow: {
     flexDirection: 'row',

@@ -63,9 +63,9 @@ Ownership: Supabase + evidencia. No features nuevas.
 3. Reconciliar ledger en una ventana única; nunca `db push --include-all`.
 4. Auditar/aplicar `0051` y `0052`; verificar los tres archivos timestamped ya
    presentes live sin volver a ejecutarlos.
-5. Revocar `recalc_weekly_ranks()` a PUBLIC/anon/authenticated/service_role.
-6. Hacer el job idempotente y concurrente por semana; segunda ejecución = cero delta.
-7. Alinear nueve umbrales de `tokens.ts` y backfill sin celebraciones falsas.
+5. Puntos, rangos y ACL ya resueltos en `20261217152312`.
+6. Hacer idempotente por semana la racha de `recalc_weekly_ranks()`.
+7. Mantener los nueve umbrales iguales a `tokens.ts`.
 8. Ejecutar matriz owner/follower/stranger/anon y confirmar advisors.
 
 Gate: migration list limpio + SQL matrix + rollback plan + smoke Expo Go.

@@ -5,7 +5,7 @@ description: Prevent and diagnose React Native performance regressions in GMO Tr
 
 # React Native performance
 
-Target Expo SDK 54, React Native 0.81, React 19, Reanimated 4, and Expo Go unless a native build is explicitly required.
+Target Expo SDK 58, React Native 0.88, React 19, Reanimated 4, and Expo Go unless a native build is explicitly required.
 
 ## Measure
 

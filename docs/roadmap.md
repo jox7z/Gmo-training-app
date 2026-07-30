@@ -90,12 +90,12 @@ Priorizada por **retención**, comparado con Strong/Hevy/Fitbod/Strava.
 | ✅ Rendimiento real por ejercicio + historial navegable | P0 | M | Completado 2026-07-22 con carga, repeticiones y tiempo reales; cada punto abre la sesión exacta. Trabajo queda solo en ledger/social factual. Se retiraron máximos estimados, prescripciones, deltas y veredictos automáticos. |
 | Sentry (crash reporting) mínimo | P1 | S | Instrumentar antes de crecer. |
 | 🟡 Estabilidad pre-release | P0 | M | Checkpoint creado; perfil sin nested scroll, posts paginados y cache social coherente. Falta smoke físico, bundle final y reconciliar ledger Supabase. |
-| 🟡 Privacidad de entrenos | P0 | M | Cliente y migración `0052`: Público/Seguidores/Privado con enforcement RLS/RPC. Repo-only hasta reconciliar ledger live; media restringida bloqueada mientras bucket sea público. |
+| 🟡 Privacidad de entrenos | P0 | M | Cliente y migración `0052`: Público/Seguidores/Privado con enforcement RLS/RPC. Enforcement live (`20260806212157`); falta exponerlo en el compositor; media restringida bloqueada mientras bucket sea público. |
 | ✅ Dashboard personal | P1 | M | Perfil compacto con FlashList única, tabs sticky, FeedItem canónico, actividad factual, logros y menú Compartir/Ajustes. |
 | ✅ Mapa + GMO Rating | P1 | M | Editor/Rutinas muestran radial transparente de cobertura, volumen, frecuencia y estructura; Progreso usa calendario + hitos, no volumen. |
 | 🟡 Sprint C3 — hitos/perfil/crash | P0 | M | Código y gates completos: rangos reales, refresh fijo, calendario, hitos, selector, perfil compacto y editor estable. Falta smoke físico Expo Go. |
 | 🟡 Workout visual abierto | P1 | S | Peso/reps/tiempo comparten `WorkoutMetric`; progreso neutral, CTA rojo único y robot GMO en cada descanso. Crash Fabric con pesos decimales corregido. Falta smoke físico 360/390/430/768. |
-| 🔴 Bloqueador rangos live | P0 | M–L | `recalc_weekly_ranks()` es ejecutable desde Data API, no idempotente y usa seis tiers legacy. Reconciliar ledger antes de migrar, revocar ACLs y alinear nueve tiers. |
+| ✅ Puntos y rangos live | P0 | M–L | Diagnóstico 2026-12-17: `addPoints(10)` es solo local y la carga del perfil lo pisa; `recalc_weekly_ranks()` (lunes 06:00 UTC, solo `service_role`) usa otras reglas, seis tiers legacy y duplica puntos si se repite; `authenticated` puede escribir `rank_points`/`current_rank`. Resuelto con `20261217152312` (`0055`) + cliente; falta smoke en dispositivo. |
 | ✅ Objetivos múltiples | P1 | S | Live usa `profiles.goals`; principal en `goals[0]`, secundarios opcionales y retorno estable desde rutina personalizada. |
 
 ### Fase B2 — Diferenciadores (Sprint 3–5)
@@ -104,8 +104,9 @@ Priorizada por **retención**, comparado con Strong/Hevy/Fitbod/Strava.
 |---|---|---|---|
 | GIFs/videos de ejercicios | P1 | M (UI) + L (contenido/licencia) | `hasaneyldrm/exercises-dataset` fue auditado: metadata MIT, media Gym visual excluida. No copiar imágenes/GIFs sin licencia propia. |
 | Ejercicios personalizados | P1 | M | `exercises.is_custom`/`created_by` ya en schema, sin flujo de creación en UI. |
-| 🟡 Plate calculator, supersets, warm-up sets automáticos | P1 | S/M cada uno | Plate calculator y supersets completados; falta warm-up automático. |
+| 🟡 Plate calculator, supersets, warm-up sets automáticos | P1 | S/M cada uno | Plate calculator completado. Supersets: solo modelo y sync, falta UI. Falta warm-up automático. |
 | 🟡 Tarjeta social factual de workout | P0 | M | Compositor/Feed, texto externo y metadata real completados 2026-07-22. Falta plantilla exportable como imagen con mapa muscular. |
+| 🟡 Plan semanal | P1 | M | Días de la semana, pendientes y plantilla de 5 días completados 2026-12-17. `0054` desplegada. Falta permitir varias rutinas guardadas. |
 | Rutinas públicas / compartibles | P1 | M–L | `routines.is_public` existe sin UI; marketplace de rutinas después (P2). |
 | Exportación detallada a Strava | P1 | M–L | Desde 2026 Strava recibe ejercicios/series/reps/peso, genera muscle map y shareables. Hevy ya sincroniza el detalle completo; es un canal de distribución, no solo una integración decorativa. Requiere validar API y privacidad antes de implementar. |
 | OAuth Apple/Google real | P1 | M | Hoy es placeholder "Próximamente". Nota App Store: si hay login con Google, Apple exige Sign in with Apple. |
@@ -200,10 +201,8 @@ Estudio comparativo de UI/UX contra Strong, Hevy, Fitbod y Strava (benchmark de 
   botón robot; refresh con PNG transparente. Radios casi rectos, menos glow,
   jerarquía por espacio/tipo y `Stat` compartido. El calendario 6×7 usa gap de
   4 px. Sin dependencias, migraciones ni cambios Supabase.
-- **Bloqueador backend P0 — rangos semanales:** reconciliar ledger alojado; cerrar
-  `recalc_weekly_ranks()` al Data API; garantizar idempotencia/concurrencia por
-  semana; migrar a los 9 umbrales canónicos; backfill sin celebraciones falsas.
-  Gate: ACL, doble/concurrente, límites de rangos, cron y advisors.
+- **Rangos semanales resueltos:** premios únicos en servidor y 9 umbrales live
+  (`20261217152312`). Pendiente: hacer idempotente la racha semanal.
 - **Pre-release manda ahora:** estabilidad, smoke físico Expo Go, ledger Supabase y
   privacidad verificable preceden features nuevas.
 - **Expo Go se mantiene:** push/rest notifications y C4 nativo quedan aplazados; no

@@ -1,3 +1,4 @@
+import { deletePostPhoto } from '@/lib/storage/photos';
 import { supabase } from '@/lib/supabase';
 import { RankId } from '@/theme/tokens';
 import { resolveUserRank } from '@/lib/rankMilestone';
@@ -364,14 +365,14 @@ export async function publishStreak(caption?: string, photoUrl?: string): Promis
 }
 
 export async function deletePost(postId: string): Promise<void> {
-  const { error } = await supabase.from('posts').delete().eq('id', postId);
-  if (error) throw error;
-}
-
-export async function setPostPhoto(postId: string, photoUrl: string): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('posts')
-    .update({ photo_url: photoUrl })
-    .eq('id', postId);
+    .delete()
+    .eq('id', postId)
+    .select('photo_url')
+    .maybeSingle();
   if (error) throw error;
+  // La publicación ya no existe: un fallo aquí no debe mostrarse como error.
+  // El archivo que quede suelto se borra con la cuenta (`deleteUserFiles`).
+  if (data?.photo_url) await deletePostPhoto(data.photo_url).catch(() => {});
 }

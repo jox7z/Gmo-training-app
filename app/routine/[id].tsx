@@ -10,9 +10,10 @@ import { Input } from '@/components/ui/Input';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { colors, spacing, radius } from '@/theme/tokens';
 import { useRoutinesStore, Routine, RoutineDay, RoutineDayExercise, nid } from '@/store/routines';
-import { useAppStore, LOCAL_USER_ID } from '@/store/app';
-import { saveRoutine } from '@/lib/repos/routines';
-import { isSupabaseConfigured } from '@/lib/supabase';
+import { useAppStore } from '@/store/app';
+import { useStoreRoutine } from '@/lib/useStoreRoutine';
+import { assignWeekday, firstFreeWeekday, WEEKDAYS, withDefaultWeekdays } from '@/lib/weeklyPlan';
+import { WeekdaySelector } from '@/components/routines/WeekdaySelector';
 import { exerciseById } from '@/data/exercises';
 import { Icon } from '@/components/Icon';
 import { ExercisePicker } from '@/components/ExercisePicker';
@@ -26,7 +27,7 @@ const EMPTY_ROUTINE = (): Routine => ({
   id: nid(),
   name: 'Nueva rutina',
   splitType: 'custom',
-  days: [{ id: nid(), name: 'Día 1', exercises: [] }],
+  days: [{ id: nid(), name: 'Día 1', weekday: 0, exercises: [] }],
   createdAt: new Date().toISOString(),
 });
 
@@ -35,7 +36,7 @@ export default function RoutineEditor() {
   const router = useRouter();
   const requestMainTab = useMainTabsStore((state) => state.requestTab);
   const existing = useRoutinesStore((s) => s.routines.find((r) => r.id === id));
-  const upsert = useRoutinesStore((s) => s.upsertRoutine);
+  const storeRoutine = useStoreRoutine();
   const profile = useAppStore((s) => s.profile);
 
   const [routine, setRoutine] = useState<Routine>(existing ?? EMPTY_ROUTINE());
@@ -43,7 +44,13 @@ export default function RoutineEditor() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerGroup, setPickerGroup] = useState<string>('all');
 
+  // Los ids se regeneran al pegar para poder pegar el mismo día varias veces.
+  const [copiedDayId, setCopiedDayId] = useState<string | null>(null);
+
   const day = routine.days[activeDayIdx];
+  const copiedDay = routine.days.find((d) => d.id === copiedDayId);
+  const canPaste = !!copiedDay?.exercises.length && copiedDay.id !== day.id;
+  const hasExercises = routine.days.some((d) => d.exercises.length > 0);
   const plannedVolume = useMemo(
     () => calculatePlannedMuscleVolume(routine),
     [routine],
@@ -54,9 +61,25 @@ export default function RoutineEditor() {
   );
 
   const addDay = () => {
-    const newDay: RoutineDay = { id: nid(), name: `Día ${routine.days.length + 1}`, exercises: [] };
+    const newDay: RoutineDay = { id: nid(), name: `Día ${routine.days.length + 1}`, exercises: [], weekday: firstFreeWeekday(routine.days) };
     setRoutine({ ...routine, days: [...routine.days, newDay] });
     setActiveDayIdx(routine.days.length);
+  };
+
+  const applyWorkWeek = () => {
+    const days = Array.from({ length: 5 }, (_, i): RoutineDay =>
+      routine.days[i] ?? { id: nid(), name: `Día ${i + 1}`, exercises: [] },
+    );
+    setRoutine({ ...routine, days: withDefaultWeekdays(days) });
+  };
+
+  const pasteDay = () => {
+    if (!copiedDay) return;
+    const clones = copiedDay.exercises.map((e) => ({ ...e, id: nid() }));
+    const days = routine.days.map((d, i) =>
+      i === activeDayIdx ? { ...d, exercises: [...d.exercises, ...clones] } : d,
+    );
+    setRoutine({ ...routine, days });
   };
 
   const removeDay = (idx: number) => {
@@ -132,10 +155,11 @@ export default function RoutineEditor() {
   };
 
   const handleSave = () => {
-    upsert(routine);
-    if (isSupabaseConfigured && profile?.id && profile.id !== LOCAL_USER_ID) {
-      saveRoutine(profile.id, routine).catch(() => {});
+    if (!hasExercises) {
+      Alert.alert('Rutina vacía', 'Agrega al menos un ejercicio antes de guardar.');
+      return;
     }
+    storeRoutine(routine);
     if (origin === 'onboarding') {
       requestMainTab('routines');
       router.replace('/(tabs)');
@@ -188,6 +212,15 @@ export default function RoutineEditor() {
           value={routine.name}
           onChangeText={(name) => setRoutine({ ...routine, name })}
         />
+        {!hasExercises && routine.days.length < 5 ? (
+          <Button
+            title="Crear 5 días: lunes a viernes"
+            variant="secondary"
+            onPress={applyWorkWeek}
+            style={{ marginTop: spacing.lg }}
+            fullWidth
+          />
+        ) : null}
         {/* Tabs de días */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: spacing.xl }}>
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
@@ -225,6 +258,7 @@ export default function RoutineEditor() {
                       color: active ? colors.bg.base : colors.text.secondary,
                     }}
                   >
+                    {d.weekday !== undefined ? `${WEEKDAYS[d.weekday].short} · ` : ''}
                     {d.name}
                   </Text>
                 </PressableScale>
@@ -254,6 +288,35 @@ export default function RoutineEditor() {
 
         <View style={{ marginTop: spacing.lg }}>
           <Input label="Nombre del día" value={day.name} onChangeText={updateDayName} />
+          <View style={{ marginTop: spacing.lg }}>
+            <WeekdaySelector
+              days={routine.days}
+              activeDayId={day.id}
+              onChange={(weekday) =>
+                setRoutine({ ...routine, days: assignWeekday(routine.days, day.id, weekday) })
+              }
+            />
+          </View>
+          {routine.days.length > 1 ? (
+            <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg }}>
+              <Button
+                title={copiedDayId === day.id ? 'Día copiado' : 'Copiar día'}
+                variant="ghost"
+                size="sm"
+                disabled={day.exercises.length === 0}
+                onPress={() => setCopiedDayId(day.id)}
+                style={{ flex: 1 }}
+              />
+              <Button
+                title={canPaste && copiedDay ? `Pegar ${copiedDay.name}` : 'Pegar'}
+                variant="secondary"
+                size="sm"
+                disabled={!canPaste}
+                onPress={pasteDay}
+                style={{ flex: 1 }}
+              />
+            </View>
+          ) : null}
           {routine.days.length > 1 ? (
             <PressableScale
               accessibilityRole="button"

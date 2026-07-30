@@ -58,6 +58,8 @@ export interface UserProfile {
   level: Level;
   goals: Goal[];
   weeklyGoalDays: number;
+  /** Zona IANA guardada en el servidor; define el día local de los puntos. */
+  timeZone?: string;
   rankPoints: number;
   currentRank: RankId;
 }
@@ -80,7 +82,9 @@ interface AppState {
   setProfileComplete: (v: boolean | null) => void;
   addWorkoutDay: () => void;
   refreshWeeklyProgress: (now?: Date) => void;
+  /** Solo modo local: con cuenta, los puntos los calcula el servidor. */
   addPoints: (n: number) => void;
+  setRank: (userId: string, rankPoints: number, currentRank: UserProfile['currentRank']) => void;
   resetLocalData: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -240,6 +244,14 @@ export const useAppStore = create<AppState>((set, get) => ({
     const profile = get().profile;
     if (!profile) return;
     set({ profile: { ...profile, rankPoints: profile.rankPoints + n } });
+    persist(get());
+  },
+
+  setRank: (userId, rankPoints, currentRank) => {
+    const profile = get().profile;
+    if (!profile || profile.id !== userId) return;
+    if (profile.rankPoints === rankPoints && profile.currentRank === currentRank) return;
+    set({ profile: { ...profile, rankPoints, currentRank } });
     persist(get());
   },
 

@@ -4,7 +4,9 @@ import PagerView, { type PagerViewOnPageSelectedEvent } from 'react-native-pager
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useIsFocused } from 'expo-router';
 import { colors, radius, spacing } from '@/theme/tokens';
+import { IdleGmo } from '@/components/IdleGmo';
 import { TabIcon } from '@/components/TabIcon';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -28,12 +30,16 @@ const TABS: { key: MainTabName; label: string }[] = [
   { key: 'profile',  label: 'Perfil'   },
 ];
 
+const TAB_ROW_HEIGHT = spacing['4xl'] + spacing.md;
+
 export default function TabsLayout() {
   const pagerRef = useRef<PagerView>(null);
   const activeIndexRef = useRef(0);
   const tabPressTargetRef = useRef<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const insets = useSafeAreaInsets();
+  // Las pestañas siguen montadas debajo de un entrenamiento o un detalle.
+  const focused = useIsFocused();
   const requestedTab = useMainTabsStore((state) => state.requestedTab);
   const consumeTabRequest = useMainTabsStore((state) => state.consumeRequest);
 
@@ -70,69 +76,71 @@ export default function TabsLayout() {
 
   return (
     <View style={styles.root}>
-      <PagerView
-        ref={pagerRef}
-        style={styles.pager}
-        initialPage={0}
-        onPageSelected={handlePageSelected}
-      >
-        <View key="0" style={styles.page}><FeedScreen /></View>
-        <View key="1" style={styles.page}><GmupScreen /></View>
-        <View key="2" style={styles.page}><RoutinesScreen /></View>
-        <View key="3" style={styles.page}><ProgressScreen /></View>
-        <View key="4" style={styles.page}><ProfileScreen /></View>
-      </PagerView>
-
-      <View
-        style={[
-          styles.tabBar,
-          { paddingBottom: insets.bottom },
-        ]}
-      >
-        <BlurView
-          tint="dark"
-          intensity={40}
-          pointerEvents="none"
-          style={StyleSheet.absoluteFill}
-        />
-        <View
-          accessibilityRole="tablist"
-          accessibilityLabel="Navegación principal"
-          style={styles.tabRow}
+      <IdleGmo enabled={focused} bottom={insets.bottom + TAB_ROW_HEIGHT}>
+        <PagerView
+          ref={pagerRef}
+          style={styles.pager}
+          initialPage={0}
+          onPageSelected={handlePageSelected}
         >
-          {TABS.map((tab, i) => {
-            const active = activeIndex === i;
-            const color = active ? colors.primary.DEFAULT : colors.text.muted;
-            return (
-              <PressableScale
-                key={tab.key}
-                onPress={() => handleTabPress(i)}
-                accessibilityRole="tab"
-                accessibilityLabel={tab.label}
-                accessibilityState={{ selected: active }}
-                haptic={active ? false : Haptics.ImpactFeedbackStyle.Light}
-                pressScale={0.92}
-                style={styles.tabItem}
-              >
-                <View
-                  pointerEvents="none"
-                  style={[styles.iconShell, active && styles.iconShellActive]}
+          <View key="0" style={styles.page}><FeedScreen /></View>
+          <View key="1" style={styles.page}><GmupScreen /></View>
+          <View key="2" style={styles.page}><RoutinesScreen /></View>
+          <View key="3" style={styles.page}><ProgressScreen /></View>
+          <View key="4" style={styles.page}><ProfileScreen /></View>
+        </PagerView>
+
+        <View
+          style={[
+            styles.tabBar,
+            { paddingBottom: insets.bottom },
+          ]}
+        >
+          <BlurView
+            tint="dark"
+            intensity={40}
+            pointerEvents="none"
+            style={StyleSheet.absoluteFill}
+          />
+          <View
+            accessibilityRole="tablist"
+            accessibilityLabel="Navegación principal"
+            style={styles.tabRow}
+          >
+            {TABS.map((tab, i) => {
+              const active = activeIndex === i;
+              const color = active ? colors.primary.DEFAULT : colors.text.muted;
+              return (
+                <PressableScale
+                  key={tab.key}
+                  onPress={() => handleTabPress(i)}
+                  accessibilityRole="tab"
+                  accessibilityLabel={tab.label}
+                  accessibilityState={{ selected: active }}
+                  haptic={active ? false : Haptics.ImpactFeedbackStyle.Light}
+                  pressScale={0.92}
+                  style={styles.tabItem}
                 >
-                  <TabIcon name={tab.key} color={color} focused={active} />
-                </View>
-                <Text
-                  variant="caption"
-                  tone={active ? 'brand' : 'muted'}
-                  weight={active ? 'bold' : 'semibold'}
-                  numberOfLines={1}
-                >
-                  {tab.label}
-                </Text>
-              </PressableScale>
-            );
-          })}
+                  <View
+                    pointerEvents="none"
+                    style={[styles.iconShell, active && styles.iconShellActive]}
+                  >
+                    <TabIcon name={tab.key} color={color} focused={active} />
+                  </View>
+                  <Text
+                    variant="caption"
+                    tone={active ? 'brand' : 'muted'}
+                    weight={active ? 'bold' : 'semibold'}
+                    numberOfLines={1}
+                  >
+                    {tab.label}
+                  </Text>
+                </PressableScale>
+              );
+            })}
+          </View>
         </View>
-      </View>
+      </IdleGmo>
     </View>
   );
 }
@@ -159,7 +167,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   tabRow: {
-    minHeight: spacing['4xl'] + spacing.md,
+    minHeight: TAB_ROW_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.sm,

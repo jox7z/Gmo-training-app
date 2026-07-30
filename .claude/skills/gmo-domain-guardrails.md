@@ -66,8 +66,7 @@ Read `AGENTS.md` and the touched source before editing. Keep Spanish UI copy.
 - Never write `instagram_verified` or `instagram_user_id` from profile mapping.
 - Save workouts through the transactional `sync_workout_snapshot` contract. Never swallow duplicate-parent errors or accept partial child state.
 - Do not push or partially repair migrations before reconciling the complete
-  hosted ledger described in `AGENTS.md`. `0051`/`0052` are repo-only; the
+  hosted ledger described in `AGENTS.md`. `0051`/`0052` are live as `20260806*`; the
   timestamped multi-goal and account-delete files already exist live.
-- Treat live `recalc_weekly_ranks()` as a P0 until ledger-safe remediation:
-  Data API callers can execute it, repeated calls double-apply awards, and its
-  six legacy thresholds disagree with the nine client ranks.
+- Rank points are server-owned (live `20261217152312`): never write them from the
+  client. `recalc_weekly_ranks()` only maintains weekly stats and streaks.

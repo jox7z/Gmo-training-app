@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { View, KeyboardAvoidingView, Platform, ScrollView, Pressable, TextInput } from 'react-native';
+import { View, KeyboardAvoidingView, Platform, ScrollView, Pressable, TextInput, type TextInputInstance } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -7,7 +7,6 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PasswordInput } from '@/components/auth/PasswordInput';
-import { OAuthButtons } from '@/components/auth/OAuthButtons';
 import { colors, spacing } from '@/theme/tokens';
 import { useAppStore } from '@/store/app';
 import { getProfile } from '@/lib/repos/profile';
@@ -24,8 +23,8 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState({ email: false, password: false });
 
-  const passwordRef = useRef<TextInput | null>(null);
-  const emailRef = useRef<TextInput | null>(null);
+  const passwordRef = useRef<TextInputInstance | null>(null);
+  const emailRef = useRef<TextInputInstance | null>(null);
 
   useEffect(() => {
     // Slight delay so the screen mounts before requesting focus on Android.
@@ -145,8 +144,6 @@ export default function Login() {
             style={{ marginTop: spacing.xl }}
             fullWidth
           />
-
-          <OAuthButtons loading={loading} />
 
           <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: spacing.xl, gap: 4 }}>
             <Text variant="caption" tone="secondary">¿No tienes cuenta?</Text>

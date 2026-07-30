@@ -14,29 +14,18 @@ import { Button } from '@/components/ui/Button';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { famousRoutineOptions } from '@/data/routineTemplates';
 import { useRoutinesStore } from '@/store/routines';
-import { isSupabaseConfigured } from '@/lib/supabase';
-import { getCurrentUserId } from '@/lib/auth';
-import { saveRoutine } from '@/lib/repos/routines';
+import { useStoreRoutine } from '@/lib/useStoreRoutine';
 
 export default function TemplatesModal() {
   const router = useRouter();
+  const storeRoutine = useStoreRoutine();
   // Una sola generación con ids frescos; evita regenerar (y remontar) en cada render.
   const options = useMemo(() => famousRoutineOptions(), []);
 
-  const applyTemplate = async (idx: number) => {
+  const applyTemplate = (idx: number) => {
     const opt = options[idx];
     if (!opt) return;
-    const { upsertRoutine, setActiveRoutine } = useRoutinesStore.getState();
-    upsertRoutine(opt.routine);
-    setActiveRoutine(opt.routine.id);
-
-    if (isSupabaseConfigured) {
-      const userId = await getCurrentUserId();
-      if (userId) {
-        saveRoutine(userId, opt.routine).catch(() => {});
-      }
-    }
-
+    storeRoutine(opt.routine);
     router.back();
   };
 
@@ -45,7 +34,7 @@ export default function TemplatesModal() {
     if (!opt) return;
     const current = useRoutinesStore.getState().routines[0];
     if (!current || current.id === opt.routine.id) {
-      void applyTemplate(idx);
+      applyTemplate(idx);
       return;
     }
 
@@ -57,7 +46,7 @@ export default function TemplatesModal() {
         {
           text: 'Reemplazar',
           style: 'destructive',
-          onPress: () => void applyTemplate(idx),
+          onPress: () => applyTemplate(idx),
         },
       ],
     );

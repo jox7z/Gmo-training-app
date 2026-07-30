@@ -37,10 +37,17 @@ SOFTWARE.
 La licencia MIT anterior cubre código, tooling, estructura del dataset y
 texto/traducciones de instrucciones; no cubre la media.
 
-## yuhonas/free-exercise-db
+## Ilustraciones de ejercicios (CC BY-SA 4.0)
 
-Las imágenes WebP offline actuales se generan desde
-[yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db) mediante
-`scripts/fetch-exercise-images.mjs`. Ese proyecto declara sus contenidos bajo
-The Unlicense. Se conserva como fuente de media porque permite distribución
-offline sin depender de una licencia comercial.
+Los archivos de `assets/exercises/` son adaptaciones de:
+
+- [Workout Guide](https://github.com/bryllim/workout-guide), © 2026 Bryl Lim, con poses
+  originales de Everkinetic.
+- [Everkinetic](https://github.com/everkinetic/data), de Greg Priday.
+
+Ambos se publican bajo
+[Creative Commons Atribución-CompartirIgual 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Cambios: recorte al mismo encuadre, trazo más grueso, color crema y conversión a WebP.
+Las adaptaciones mantienen la licencia CC BY-SA 4.0. El origen de cada dibujo está en
+[assets/exercises/SOURCES.md](assets/exercises/SOURCES.md), y la app muestra los créditos
+en Ajustes → Créditos y licencias.

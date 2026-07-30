@@ -12,16 +12,18 @@ import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/Avatar';
 import { Icon, IconName } from '@/components/Icon';
 import { Loader } from '@/components/ui/Loader';
+import { LegalSheet } from '@/components/LegalSheet';
+import type { LegalDocId } from '@/lib/legalDocs';
 import { DeleteAccountModal } from '@/components/DeleteAccountModal';
 import { colors, spacing, radius } from '@/theme/tokens';
-import { useAppStore, Unit } from '@/store/app';
+import { useAppStore, LOCAL_USER_ID, Unit } from '@/store/app';
 import { useWorkoutsStore } from '@/store/workouts';
 import { useRoutinesStore } from '@/store/routines';
 import { useAchievementsStore } from '@/store/achievements';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { formatDuration } from '@/lib/units';
 import { labelGoals } from '@/lib/routineGenerator';
-import { deleteAccount } from '@/lib/repos/profile';
+import { deleteAccount, updateProfile } from '@/lib/repos/profile';
 import { shareUserDataExport } from '@/lib/downloadUserData';
 
 /** Traduce el error crudo del RPC/red a un mensaje accionable en español. */
@@ -49,6 +51,8 @@ export default function SettingsScreen() {
   const history = useWorkoutsStore((s) => s.history);
   const toast = useToast();
   const confirm = useConfirm();
+  const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(null);
+  const [savingUnit, setSavingUnit] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
@@ -56,9 +60,20 @@ export default function SettingsScreen() {
 
   if (!profile) return <Loader />;
 
-  const toggleUnit = () => {
-    const unit: Unit = profile.unit === 'kg' ? 'lb' : 'kg';
-    setProfile({ ...profile, unit });
+  // Se guarda también en la cuenta: al arrancar, el perfil remoto manda y una
+  // unidad solo local volvería a la anterior.
+  const toggleUnit = async () => {
+    if (savingUnit) return;
+    const next = { ...profile, unit: (profile.unit === 'kg' ? 'lb' : 'kg') as Unit };
+    setSavingUnit(true);
+    try {
+      if (isSupabaseConfigured && profile.id !== LOCAL_USER_ID) await updateProfile(next);
+      await setProfile(next);
+    } catch {
+      toast.show({ message: 'No se pudo cambiar la unidad. Inténtalo de nuevo.', tone: 'danger' });
+    } finally {
+      setSavingUnit(false);
+    }
   };
 
   const handleSignOut = async () => {
@@ -209,6 +224,31 @@ export default function SettingsScreen() {
         />
       </Card>
 
+      <SectionTitle>Comunidad</SectionTitle>
+      <Card padding={0}>
+        {isSupabaseConfigured ? (
+          <Row icon="lock" label="Usuarios bloqueados" onPress={() => router.push('/profile/blocked')} />
+        ) : null}
+        <Row
+          icon="users"
+          label="Normas de la comunidad"
+          onPress={() => setLegalDoc('guidelines')}
+          last
+        />
+      </Card>
+
+      <SectionTitle>Acerca de</SectionTitle>
+      <Card padding={0}>
+        <Row icon="info" label="Términos y condiciones" onPress={() => setLegalDoc('terms')} />
+        <Row icon="lock" label="Política de privacidad" onPress={() => setLegalDoc('privacy')} />
+        <Row
+          icon="info"
+          label="Créditos y licencias"
+          onPress={() => router.push('/profile/credits')}
+          last
+        />
+      </Card>
+
       {/* CUENTA — auth */}
       {isSupabaseConfigured && (
         <>
@@ -239,6 +279,8 @@ export default function SettingsScreen() {
       <Text variant="caption" tone="muted" style={{ marginTop: spacing.xl, textAlign: 'center' }}>
         Gmo Training App · v0.1.0
       </Text>
+
+      <LegalSheet doc={legalDoc} onClose={() => setLegalDoc(null)} />
 
       <DeleteAccountModal
         visible={showDeleteModal}

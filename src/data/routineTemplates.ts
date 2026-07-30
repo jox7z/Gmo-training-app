@@ -6,6 +6,7 @@
 import { nid } from '@/store/routines';
 import type { Routine, RoutineDay, RoutineDayExercise } from '@/store/routines';
 import type { RoutineOption } from '@/lib/routineGenerator';
+import { withDefaultWeekdays } from '@/lib/weeklyPlan';
 
 // Parámetros por defecto de hipertrofia
 const DEFAULT_SETS = 3;
@@ -61,7 +62,7 @@ function makeRoutine(
     splitType,
     isAiGenerated: false,
     createdAt: new Date().toISOString(),
-    days,
+    days: withDefaultWeekdays(days),
   };
 }
 
@@ -135,6 +136,41 @@ function buildUpperLower4(): RoutineOption {
     routine,
     label: 'Upper / Lower 4 días',
     summary: '4 días · upper a / lower a / upper b / lower b',
+  };
+}
+
+// ─── PPL + Upper / Lower 5 días ──────────────────────────────────────────────
+
+function buildPPLUpperLower5(): RoutineOption {
+  const days = [
+    makeDay('Push', [
+      'bench-press',
+      'overhead-press',
+      'incline-db-press',
+      'lateral-raise',
+      'triceps-pushdown',
+    ]),
+    makeDay('Pull', ['barbell-row', 'lat-pulldown', 'pull-up', 'face-pull', 'biceps-curl']),
+    makeDay('Legs', ['squat', 'romanian-deadlift', 'leg-press', 'leg-curl', 'standing-calf']),
+    makeDay('Upper', [
+      'incline-db-press',
+      'barbell-row',
+      'lateral-raise',
+      'hammer-curl',
+      'skull-crusher',
+    ]),
+    makeDay('Lower', ['deadlift', 'lunges', 'hip-thrust', 'leg-curl', 'plank']),
+  ];
+
+  return {
+    routine: makeRoutine(
+      'Lunes a viernes',
+      'Cinco sesiones entre semana: push, pull, legs, upper y lower, con el fin de semana libre.',
+      'ppl_upper_lower',
+      days,
+    ),
+    label: 'Lunes a viernes',
+    summary: '5 días · push / pull / legs / upper / lower',
   };
 }
 
@@ -249,12 +285,12 @@ function buildArnold6(): RoutineOption {
 // ─── Export principal ─────────────────────────────────────────────────────────
 
 /** IDs de splitType que corresponden a plantillas famosas. */
-export const FAMOUS_SPLIT_TYPES = new Set(['full_body', 'upper_lower', 'ppl', 'arnold']);
+export const FAMOUS_SPLIT_TYPES = new Set(['full_body', 'upper_lower', 'ppl_upper_lower', 'ppl', 'arnold']);
 
 /**
  * Genera y devuelve las opciones de rutinas famosas.
  * Se llama con FRESH ids en cada invocación (usa nid() internamente).
  */
 export function famousRoutineOptions(): RoutineOption[] {
-  return [buildFullBody3(), buildUpperLower4(), buildPPL6(), buildArnold6()];
+  return [buildFullBody3(), buildUpperLower4(), buildPPLUpperLower5(), buildPPL6(), buildArnold6()];
 }

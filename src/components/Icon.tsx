@@ -404,7 +404,7 @@ function renderIcon(name: IconName, c: string, filled = false) {
     case 'chat':
       return (
         <Path
-          d="M4 5a1 1 0 011-1h14a1 1 0 011 1v10a1 1 0 01-1 1H10l-4 4v-4H5a1 1 0 01-1-1V5z"
+          d="M7.9 20A9 9 0 104 16.1L2.5 21.5z"
           stroke={c}
           strokeWidth={2}
           strokeLinejoin="round"
@@ -518,10 +518,8 @@ function renderIcon(name: IconName, c: string, filled = false) {
     case 'share':
       return (
         <>
-          <Circle cx="18" cy="5" r="3" stroke={c} strokeWidth={2} />
-          <Circle cx="6" cy="12" r="3" stroke={c} strokeWidth={2} />
-          <Circle cx="18" cy="19" r="3" stroke={c} strokeWidth={2} />
-          <Path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4" stroke={c} strokeWidth={2} strokeLinecap="round" />
+          <Path d="M12 15V3.5M7.5 8L12 3.5 16.5 8" stroke={c} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M4 14v4.5A2.5 2.5 0 006.5 21h11a2.5 2.5 0 002.5-2.5V14" stroke={c} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
         </>
       );
 
