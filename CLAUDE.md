@@ -330,8 +330,7 @@ the only place that decides where the user goes. Key invariants there:
   1 px gaps and no outer margin.
   Feed refresh uses `StaticPullToRefresh`: only the optimized GMO mark descends,
   the list remains fixed, 72 px vertical intent triggers manual refresh, and
-  horizontal intent yields to `PagerView` through manual direction-dominance
-  activation. The mark makes one complete turn per refresh, finishes that turn
+  horizontal intent yields through manual direction-dominance activation. The mark makes one complete turn per refresh, finishes that turn
   after a fast response, never loops, and stays static under Reduce Motion. Use
   `assets/brand/gmo-mark-transparent.png`; never restore the icon's square
   background. The Social header contains its short title, Search and Notifications
@@ -446,14 +445,13 @@ the only place that decides where the user goes. Key invariants there:
   and `20260727223657` (account deletion); exact SQL mirrors now exist locally.
   Numeric `0051`/`0052` are superseded by their `20260806*` live versions. The retired `0053_profile_goals.sql` contract must not be deployed:
   live uses `profiles.goals`, not `profiles.secondary_goals`.
-- **Main tab bar:** `GlassTabBar` is a floating capsule over the persistent `PagerView`
-  (swipe stays). iOS 26+ uses real Liquid Glass via `expo-glass-effect`; Android, web and
-  older iOS use `BlurView` + `glass.tabBar.overlay`; Reduce Transparency gives an opaque
-  capsule and Reduce Motion makes the active `lens` jump. Keep the five labels and custom
-  `TabIcon`s; the pill shape is the component's real geometry. Do not switch to
-  `NativeTabs` without replacing the pager on purpose.
-- The persistent main `PagerView` consumes explicit external tab requests from
-  `src/store/mainTabs.ts`; a child pathname by itself does not select a page.
+- **Main tab bar:** `app/(tabs)/_layout.tsx` uses Expo Router `NativeTabs`
+  (`expo-router/native-tabs`): the system tab bar (Liquid Glass on iOS 26+, minimizes on
+  scroll down; Material on Android). Tabs change by tapping only; there is no pager
+  swipe. Icons are SF Symbols (iOS) and Material names (Android); keep the five labels.
+  Do not rebuild a custom/imitation glass bar.
+- Screens outside the tabs request a main tab through `src/store/mainTabs.ts`;
+  the tabs layout navigates to that tab route and consumes the request.
 
 ## MCP
 - If we have made any change on the Supabase data base, the supabase-fullstack-engineer agent needs to complete the changes

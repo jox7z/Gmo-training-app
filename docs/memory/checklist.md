@@ -782,4 +782,5 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [x] `GlassTabBar`: cápsula flotante con Liquid Glass en iOS 26+ y desenfoque en el resto
 - [x] Burbuja de pestaña activa con resorte; salta con Reducir movimiento; opaca con Reducir transparencia
 - [x] Typecheck, lint y Jest 208; forma revisada en web (sin cristal real)
-- [ ] Revisar en iPhone con iOS 26 y en Android
+- [x] Sustituida por `NativeTabs` (2026-12-18): la imitación no convencía en el iPhone
+- [ ] Revisar en iPhone con iOS 26 y en Android: cambio de pestaña, encogerse al bajar, asomo de GMO

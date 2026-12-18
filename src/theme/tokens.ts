@@ -320,8 +320,6 @@ export const glass = {
     tint: 'dark',
     overlay: 'rgba(6,6,8,0.58)',
     hairline: 'rgba(255,255,255,0.08)',
-    /** Burbuja de la pestaña activa dentro de la cápsula flotante. */
-    lens: 'rgba(255,255,255,0.10)',
   },
   sheet: {
     intensity: 32,

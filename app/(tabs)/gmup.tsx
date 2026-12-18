@@ -46,7 +46,7 @@ import { useGlobalLeaderboard } from '@/lib/queries/social';
  * Comunidad — el hub social de la app.
  *
  * Reúne comunidades, eventos, ranking global y atletas sugeridos. Es la
- * segunda página del PagerView principal. La búsqueda general vive fuera, en
+ * segunda pestaña principal. La búsqueda general vive fuera, en
  * `/discover`, que solo busca atletas y comunidades.
  */
 
