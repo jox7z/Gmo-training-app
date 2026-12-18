@@ -244,9 +244,9 @@ the only place that decides where the user goes. Key invariants there:
   and `applyAuthCallbackUrl` (`src/lib/auth`) stores the session from the fragment
   tokens or PKCE code, parsed only by `parseAuthCallbackUrl` (`auth/callbackUrl.ts`).
   `type=recovery` opens `/auth/reset-password`; expired or invalid links return to
-  `/auth/forgot-password?error=…`. Supabase Auth must allow `gmo://**` (and `exp://**`
-  only while testing in Expo Go) under Redirect URLs, otherwise links fall back to
-  the Site URL.
+  `/auth/forgot-password?error=…`. Supabase Auth allows `gmo://**` and, only while testing,
+  `exp://*.exp.direct/--/**`; it rejects `exp://` URLs with an IP host, so recovery in
+  Expo Go needs `npm run tunnel`. Rejected redirects fall back to the Site URL (`gmo://`).
 - **Leaving a workout:** `Terminar` is always available and saves completed sets;
   closing offers resume later or discard. Never make discard the only exit.
 - **Instagram:** the OAuth linking/verification flow was retired from the client —
