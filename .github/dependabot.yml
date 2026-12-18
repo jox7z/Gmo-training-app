@@ -1,0 +1,13 @@
+# Solo avisos de seguridad para npm: las versiones de Expo se actualizan con
+# `npx expo install --check`, no a ciegas. Las acciones de GitHub sí se mantienen al día.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

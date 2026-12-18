@@ -1,0 +1,22 @@
+name: Función
+description: Algo nuevo o una mejora
+labels: [feature]
+body:
+  - type: textarea
+    id: para-que
+    attributes:
+      label: Para qué sirve
+      description: Qué problema resuelve al usuario.
+    validations:
+      required: true
+  - type: textarea
+    id: hecho-cuando
+    attributes:
+      label: Hecho cuando
+      description: Cómo sabremos que está terminado.
+    validations:
+      required: true
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas, referencias o capturas
