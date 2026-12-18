@@ -26,3 +26,35 @@ Read this before changing ranks, rank emblems, rank-up posts and rank points. Ru
   `rank_points`/`current_rank` from the client; refresh them with
   `refreshRankPoints`. `addPoints` is offline-only. Failed workout uploads are retried
   on the next auth snapshot by `src/lib/workoutSync.ts`.
+
+## Weekly leagues and point feedback (approved 2026-12-18)
+
+Design approved by the user; built in phases (GitHub issues). Two scores coexist:
+
+- **Rank points** — lifetime, server-awarded, never drop. They move users from Rookie to Olympus.
+- **Weekly league** — resets every Monday (user's local week). Groups of about 20 users of the
+  **same rank**. League score = the rank points earned that week (+10 per training day, +30 for the
+  weekly goal). When the week closes the top 3 earn podium bonus rank points (+50 / +30 / +20) and a
+  podium medal. **Nobody is demoted**: ranks never drop and the last place loses nothing.
+
+Healthy-engagement guardrails (binding):
+
+- Reward consistency, not volume: one training day per local day; no extra for a 7th day beyond the goal.
+- Weekly streak (weeks meeting `weekly_goal_days`), never a daily streak; rest never breaks anything.
+- One **streak protector** earned every 4 consecutive goal weeks; it saves one missed week.
+- No loss-aversion copy ("vas a perderlo todo", "entrena hoy o pierdes"), no prescriptions, no promised results.
+- Private profiles can leave leagues; blocked users never share a league view.
+- Points stay server-side. A training day counts only with at least one completed, valid working set.
+- Every celebration respects Reduce Motion (static final state).
+
+Phases: 1) post-workout points card, progress to next rank, rank-up ceremony and the ranking info
+sheet (client only); 2) league tables, weekly close and podium bonus (live Supabase, staging first, #14);
+3) league screen and Monday recap; 4) streak protector. The ranking info sheet explains only what
+exists: league content is added in phase 3 (never "coming soon").
+- **Points feedback (phase 1, built):** `PointsSummary` in the workout summary shows only server-confirmed
+  gains (`rankChange(pointsBefore, live)` from `src/lib/rankProgress.ts`). States: pending ("Sumando
+  puntos…", at most 15 s, then "se actualizarán"), confirmed gain (count-up + bar to next rank), no gain,
+  unconfirmed, save failed. Rank-up shows `RankEmblem` after achievement modals close, with a Heavy impact
+  haptic (the finish haptic is `Success`). `refreshRankPoints` returns whether it applied the profile.
+- **Ranking info sheet:** the "i" in `GlobalRanking` opens `Sheet` with copy from `src/lib/rankingInfo.ts`
+  and ranks derived from `RANKS`. Extend that module when leagues exist; never hardcode thresholds.

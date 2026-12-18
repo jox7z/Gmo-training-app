@@ -1,4 +1,17 @@
-import { View, FlatList } from 'react-native';
+import { useRef, useState } from 'react';
+import { View, FlatList, type HostInstance } from 'react-native';
+import { Icon } from '@/components/Icon';
+import { RankEmblem } from '@/components/RankEmblem';
+import { Sheet } from '@/components/ui/Sheet';
+import {
+  RANKING_INFO_FASTER,
+  RANKING_INFO_NEVER_DROP,
+  RANKING_INFO_RANKS_TITLE,
+  RANKING_INFO_SECTIONS,
+  RANKING_INFO_TITLE,
+  rankingInfoRanks,
+  type RankingInfoSection,
+} from '@/lib/rankingInfo';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card } from '@/components/ui/Card';
@@ -28,6 +41,8 @@ function rankInfo(id: RankId) {
  */
 export function GlobalRanking({ bottomInset = 0 }: Props) {
   const router = useRouter();
+  const [infoOpen, setInfoOpen] = useState(false);
+  const infoReturnFocusTarget = useRef<HostInstance | number | null>(null);
   const insets = useSafeAreaInsets();
   const leaderboardQuery = useGlobalLeaderboard(50);
   const entries = leaderboardQuery.data ?? [];
@@ -36,6 +51,7 @@ export function GlobalRanking({ bottomInset = 0 }: Props) {
   const showStaleError = leaderboardQuery.isError && hasEntries;
 
   return (
+    <>
     <FlatList<GlobalRankEntry>
       data={entries}
       keyExtractor={(e) => e.id}
@@ -49,13 +65,31 @@ export function GlobalRanking({ bottomInset = 0 }: Props) {
         />
       )}
       ListHeaderComponent={
-        hasEntries || showStaleError ? (
+        (
           <View style={{ gap: spacing.sm, marginBottom: spacing.sm }}>
-            {hasEntries && (
-              <Text variant="label" tone="secondary">
-                TOP ATLETAS · POR PUNTOS
-              </Text>
-            )}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              {hasEntries ? (
+                <Text variant="label" tone="secondary" style={{ flex: 1 }}>
+                  TOP ATLETAS · POR PUNTOS
+                </Text>
+              ) : (
+                <View style={{ flex: 1 }} />
+              )}
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel="Cómo funciona el ranking"
+                accessibilityState={{ expanded: infoOpen }}
+                onPress={(event) => {
+                  infoReturnFocusTarget.current = event.currentTarget;
+                  setInfoOpen(true);
+                }}
+                haptic={false}
+                pressScale={0.92}
+                style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+              >
+                <Icon name="info" size={22} color={colors.text.secondary} />
+              </PressableScale>
+            </View>
             {showStaleError && (
               <SocialErrorState
                 compact
@@ -66,7 +100,7 @@ export function GlobalRanking({ bottomInset = 0 }: Props) {
               />
             )}
           </View>
-        ) : undefined
+        )
       }
       contentContainerStyle={{
         padding: spacing.lg,
@@ -98,6 +132,67 @@ export function GlobalRanking({ bottomInset = 0 }: Props) {
       }
       showsVerticalScrollIndicator={false}
     />
+    <RankingInfoSheet
+      visible={infoOpen}
+      onClose={() => setInfoOpen(false)}
+      returnFocusTarget={infoReturnFocusTarget.current}
+    />
+    </>
+  );
+}
+
+function RankingInfoSheet({
+  visible,
+  onClose,
+  returnFocusTarget,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  returnFocusTarget: HostInstance | number | null;
+}) {
+  const sections = [...RANKING_INFO_SECTIONS];
+  return (
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title={RANKING_INFO_TITLE}
+      scroll
+      returnFocusTarget={returnFocusTarget}
+    >
+      {sections.map((section) => (
+        <InfoBlock key={section.title} section={section} />
+      ))}
+
+      <View style={{ gap: spacing.sm }}>
+        <Text weight="bold">{RANKING_INFO_RANKS_TITLE}</Text>
+        {rankingInfoRanks().map((rank) => (
+          <View
+            key={rank.id}
+            accessible
+            accessibilityLabel={`${rank.label}, desde ${rank.min.toLocaleString()} puntos`}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 }}
+          >
+            <RankEmblem rankId={rank.id} size={32} halo={false} accessible={false} />
+            <Text weight="semibold" style={{ flex: 1 }}>{rank.label}</Text>
+            <Text tone="muted" numeric>{rank.min.toLocaleString()} pts</Text>
+          </View>
+        ))}
+        <Text tone="secondary">{RANKING_INFO_NEVER_DROP}</Text>
+      </View>
+
+      <InfoBlock section={RANKING_INFO_FASTER} />
+    </Sheet>
+  );
+}
+
+function InfoBlock({ section }: { section: RankingInfoSection }) {
+  return (
+    <View style={{ gap: spacing.xs }}>
+      <Text weight="bold">{section.title}</Text>
+      {section.lines.map((line) => (
+        <Text key={line} tone="secondary">{line}</Text>
+      ))}
+    </View>
   );
 }
 
