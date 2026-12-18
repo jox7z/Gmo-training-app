@@ -791,4 +791,5 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [x] Android: `expo-symbols` + `expo-font` instalados (los iconos `md` fallaban sin ellos)
 - [x] Espacio inferior por plataforma con `useTabBarClearance` / `useTabBarTop`
 - [x] Typecheck, Jest 208, export iOS + Android y expo-doctor 20/20
-- [ ] Confirmar en iPhone (iOS 26) y en un Android real: iconos, colores, encogido, asomo de GMO, final de listas
+- [x] iPhone (iOS 26) confirmado por el usuario el 2026-12-18: Liquid Glass real con lente al cambiar de pestaña
+- [ ] Confirmar en un Android real: iconos Material, pastilla roja, etiquetas, final de listas
