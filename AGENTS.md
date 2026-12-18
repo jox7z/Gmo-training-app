@@ -144,7 +144,8 @@ Full protocol: `.claude/skills/gmo-team-workflow/SKILL.md` (plain Markdown, tool
 - One short-lived branch per task, named `type/short-description`: `feat/`, `fix/`, `chore/`, `docs/`
   (for example `feat/ejercicios-personalizados`, `fix/recuperar-contrasena`). Delete it after merging.
 - No branches per sprint: the sprint lives in `docs/memory/sprint.md`.
-- Releases are tags on `main` (`v0.1.0`, `v0.2.0`…). Old branches are archived as `archivo/<name>` tags.
+- Releases are tags on `main` (`v0.1.0`, `v0.2.0`…). Closed or merged branches are deleted: GitHub keeps
+  each pull request's last commit (`refs/pull/<n>/head`) and offers "Restore branch".
 - Every pull request must pass the CI gate (`.github/workflows/ci.yml`: test, typecheck, lint).
 
 ## Definition of done
