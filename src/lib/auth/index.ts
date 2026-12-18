@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { humanizeAuthError } from '@/lib/authErrors';
+import { humanizeCallbackError, parseAuthCallbackUrl } from '@/lib/auth/callbackUrl';
 
 export enum AuthErrorCode {
   USERNAME_TAKEN = 'USERNAME_TAKEN',
@@ -179,6 +180,31 @@ export async function resetPasswordForEmail(email: string, redirectTo?: string):
   }
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
   if (error) throw new AuthError('UNKNOWN', humanizeAuthError(error), error);
+}
+
+/**
+ * Aplica el enlace con el que Supabase vuelve a la app: guarda la sesión
+ * temporal (recuperación) o la definitiva (confirmación de email).
+ * Devuelve `null` si la URL no es un retorno de auth.
+ */
+export async function applyAuthCallbackUrl(
+  url: string,
+): Promise<{ type: string | null; error?: string } | null> {
+  if (!isSupabaseConfigured) return null;
+  const callback = parseAuthCallbackUrl(url);
+  if (!callback) return null;
+  if (callback.kind === 'error') {
+    return { type: null, error: humanizeCallbackError(callback.code) };
+  }
+  const { error } =
+    callback.kind === 'tokens'
+      ? await supabase.auth.setSession({
+          access_token: callback.accessToken,
+          refresh_token: callback.refreshToken,
+        })
+      : await supabase.auth.exchangeCodeForSession(callback.code);
+  if (error) return { type: callback.type, error: humanizeCallbackError(null) };
+  return { type: callback.type };
 }
 
 export async function updatePassword(password: string): Promise<void> {

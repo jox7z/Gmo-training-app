@@ -22,7 +22,8 @@ import { getProfile, syncProfileTimeZone } from '@/lib/repos/profile';
 import { getWorkouts } from '@/lib/repos/workouts';
 import { uploadUnsyncedWorkouts } from '@/lib/workoutSync';
 import { reconcileRoutine } from '@/lib/routineSync';
-import { isProfileComplete } from '@/lib/auth';
+import { applyAuthCallbackUrl, isProfileComplete } from '@/lib/auth';
+import * as Linking from 'expo-linking';
 import { ToastProvider } from '@/components/ui/Toast';
 import { ConfirmProvider } from '@/components/ui/ConfirmDialog';
 
@@ -91,6 +92,29 @@ export default function RootLayout() {
   const [authChecked, setAuthChecked] = useState(!isSupabaseConfigured);
   const [hasSession, setHasSession] = useState(false);
   const [storesHydrated, setStoresHydrated] = useState(false);
+
+  // Enlaces de Supabase (recuperar contraseña, confirmar email): el cliente no
+  // lee la URL (`detectSessionInUrl: false`), así que la sesión se guarda aquí.
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    let cancelled = false;
+    const handleUrl = async (url: string | null) => {
+      if (!url) return;
+      const result = await applyAuthCallbackUrl(url);
+      if (cancelled || !result) return;
+      if (result.error) {
+        router.replace({ pathname: '/auth/forgot-password', params: { error: result.error } });
+      } else if (result.type === 'recovery') {
+        router.replace('/auth/reset-password');
+      }
+    };
+    void Linking.getInitialURL().then(handleUrl);
+    const subscription = Linking.addEventListener('url', ({ url }) => void handleUrl(url));
+    return () => {
+      cancelled = true;
+      subscription.remove();
+    };
+  }, [router]);
 
   // 1. Hydrate AsyncStorage (app + routines + workouts — local stores, not gated behind auth)
   useEffect(() => {

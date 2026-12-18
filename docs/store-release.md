@@ -20,6 +20,8 @@ No sustituye una revisión legal.
 - [ ] **Filtro de fotos y textos:** activo en live desde 2026-12-18 (`0058` = `20261218035552`, `upload_photo` v1).
       Probado en la base: texto normal pasa y texto ofensivo se bloquea (GMO01). Falta probar fotos desde el móvil.
       Las fotos anteriores al filtro no están revisadas.
+- [ ] **Recuperar contraseña:** en Supabase, Authentication → URL Configuration, añadir `gmo://**` en Redirect
+      URLs y cambiar el Site URL (hoy `http://localhost:3000`). Quitar `exp://**` antes de publicar.
 - [ ] **Contacto:** completar `LEGAL_CONTACT` en `src/lib/legalDocs.ts`.
 - [ ] **Web pública:** política de privacidad y página para pedir el borrado de cuenta (Google Play exige ambas).
 - [ ] **Revisión legal** de los tres textos y del consentimiento de salud.

@@ -239,6 +239,14 @@ the only place that decides where the user goes. Key invariants there:
   a new `HEALTH_DATA_CONSENT_VERSION`. Parse signup body weight through
   `parseBodyWeightInput`; unit changes persist remotely because the remote profile
   replaces local state on startup.
+- **Auth links (password recovery, email confirmation):** the Supabase client keeps
+  `detectSessionInUrl: false`; `app/_layout.tsx` reads incoming URLs with `expo-linking`
+  and `applyAuthCallbackUrl` (`src/lib/auth`) stores the session from the fragment
+  tokens or PKCE code, parsed only by `parseAuthCallbackUrl` (`auth/callbackUrl.ts`).
+  `type=recovery` opens `/auth/reset-password`; expired or invalid links return to
+  `/auth/forgot-password?error=…`. Supabase Auth must allow `gmo://**` (and `exp://**`
+  only while testing in Expo Go) under Redirect URLs, otherwise links fall back to
+  the Site URL.
 - **Leaving a workout:** `Terminar` is always available and saves completed sets;
   closing offers resume later or discard. Never make discard the only exit.
 - **Instagram:** the OAuth linking/verification flow was retired from the client —

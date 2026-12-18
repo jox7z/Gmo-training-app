@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Pressable, TextInput, type TextInputInstance } from 'react-native';
 import * as Linking from 'expo-linking';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Input } from '@/components/ui/Input';
@@ -13,10 +13,12 @@ import { isEmailValid } from '@/lib/passwordPolicy';
 
 export default function ForgotPassword() {
   const router = useRouter();
+  // Un enlace caducado o inválido vuelve aquí con el motivo.
+  const { error: linkError } = useLocalSearchParams<{ error?: string }>();
   const [email, setEmail] = useState('');
   const [touched, setTouched] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(linkError ?? null);
   const emailRef = useRef<TextInputInstance | null>(null);
 
   useEffect(() => {
