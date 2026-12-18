@@ -138,6 +138,15 @@ Work is split by ownership; one role per change, then review. Roles (Claude Code
 
 Full protocol: `.claude/skills/gmo-team-workflow/SKILL.md` (plain Markdown, tool-agnostic).
 
+## Branches and releases
+
+- `main` is the real app. Never commit to it directly; changes arrive through a pull request.
+- One short-lived branch per task, named `type/short-description`: `feat/`, `fix/`, `chore/`, `docs/`
+  (for example `feat/ejercicios-personalizados`, `fix/recuperar-contrasena`). Delete it after merging.
+- No branches per sprint: the sprint lives in `docs/memory/sprint.md`.
+- Releases are tags on `main` (`v0.1.0`, `v0.2.0`…). Old branches are archived as `archivo/<name>` tags.
+- Every pull request must pass the CI gate (`.github/workflows/ci.yml`: test, typecheck, lint).
+
 ## Definition of done
 
 - The change is complete, not a stub; unrelated work is preserved.

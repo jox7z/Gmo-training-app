@@ -808,3 +808,10 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [x] Skills en formato `.claude/skills/<nombre>/SKILL.md` + 7 `gmo-rules-*`; Claude los lista como disponibles
 - [x] Comandos `/siguiente`, `/verificar`, `/probar-movil`
 - [ ] Siguiente sesión: confirmar que Claude carga `@AGENTS.md` y usa los `gmo-rules-*` al tocar cada área
+
+## Orden de ramas — 2026-12-18
+
+- [x] Inventario de las ramas antiguas en `docs/memory/rescate-ramas-2026-12.md` (rescatado / pendiente / descartado)
+- [x] `eas.json` + `.easignore` rescatados sin `channel`; `npx expo config --type public` sin errores
+- [x] Reglas de ramas en `AGENTS.md`; CI en `.github/workflows/ci.yml`
+- [ ] Usuario: proteger `main` en GitHub (solo pull requests, CI obligatorio)

@@ -42,7 +42,7 @@ No sustituye una revisión legal.
       y cuenta de prueba para el revisor.
 - [ ] Google: seguridad de los datos, declaración de apps de salud, clasificación de contenido, público de 18+ y
       cuenta de prueba.
-- [ ] Compilación firmada de producción y prueba en dispositivos reales. No hay `eas.json` todavía.
+- [ ] Compilación firmada de producción y prueba en dispositivos reales. `eas.json` listo (development, preview, production); falta `eas init` con la cuenta Expo.
 - [ ] Apple: compilar con Xcode 26 o posterior y responder los descriptores de edad nuevos
       (obligatorios el 12 de enero de 2027).
 - [ ] Google: si la cuenta es personal y posterior al 13-11-2023, prueba cerrada con 12 personas
