@@ -824,3 +824,11 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [x] Plantillas de PR e issues (fallo, función), Dependabot (solo seguridad npm + acciones), reglas en `AGENTS.md`
 - [x] `scrum-master` lee issues; `sprint.md` referencia `#n`
 - [ ] Usuario (#29): proteger `main`, solo squash merge, borrar ramas al unir, borrar ramas viejas; crear tablero de Projects
+
+## Fichas y privacidad de tiendas (#12) — 2026-12-18
+
+- [x] `docs/store-listing.md`: ficha ES, etiquetas Apple, seguridad de datos Google, salud, clasificación, pendientes; cada dato cita su archivo
+- [x] Apple leído (app-privacy-details y guías 1.2, 5.1.1(v), 5.1.3, 1.4.1); páginas de Google y límites de Apple no verificados (`support.google.com` no resuelve; límites Apple 404)
+- [x] Sin SDK de analítica, anuncios ni rastreo en `package.json`/`src`/`app`
+- [ ] Hallazgo: la exportación (`src/lib/downloadUserData.ts`) es solo local y no cubre publicaciones, fotos ni medidas; `legalDocs.ts` promete "exportar tus datos". Falta `time_zone` en la política
+- [ ] Usuario: #24 contacto, #25 URLs públicas, #26 revisión legal; contrastar Google en Play Console

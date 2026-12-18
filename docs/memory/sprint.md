@@ -6,7 +6,7 @@ Objetivo: dejar GMO lista para la primera versión de prueba en tiendas
 Fuente de verdad: GitHub Issues. Este tablero es la vista corta del sprint.
 
 ## Ahora
-- [ ] #12 Borradores de ficha de tienda y respuestas de privacidad — dueño: release-engineer
+- [ ] Elegir con `/siguiente` (candidatos: #33 exportación, #34 textos de privacidad)
 
 ## Siguiente
 1. #13 Retirar `exp://*.exp.direct/--/**` de las Redirect URLs (tras el development build) — supabase-fullstack-engineer
@@ -26,6 +26,7 @@ Orden = lo que más desbloquea el lanzamiento:
 7. Sin issue: borrar 8 ramas viejas (`feat/roadmap-sprint1`…`7`, `chore/expo-sdk-58-oedysx`); #29 cerrado sin borrarlas
 
 ## Hecho (sprint)
+- 2026-12-18 #12 Borradores de ficha de tienda y privacidad en `docs/store-listing.md` (Google sin verificar: `support.google.com` bloqueado en la nube); abiertos #33 y #34
 - 2026-12-18 Barra nativa `NativeTabs` — iPhone confirmado por el usuario
 - 2026-12-18 Filtro de contenido activo en live (`0058`, `upload_photo` v1)
 - 2026-12-18 Recuperar contraseña: la app lee el enlace; URLs de Auth corregidas
