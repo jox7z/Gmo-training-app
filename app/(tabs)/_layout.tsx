@@ -4,9 +4,12 @@ import PagerView, { type PagerViewOnPageSelectedEvent } from 'react-native-pager
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
+import Animated, { useSharedValue } from 'react-native-reanimated';
 import { colors } from '@/theme/tokens';
 import { IdleGmo } from '@/components/IdleGmo';
 import { GLASS_TAB_BAR_HEIGHT, GlassTabBar, glassTabBarBottom } from '@/components/GlassTabBar';
+import { usePagerScrollHandler } from '@/components/ui/usePagerScrollHandler';
+import { useReduceMotion } from '@/components/ui/useReduceMotion';
 import { useMainTabsStore, type MainTabName } from '@/store/mainTabs';
 
 // Screens renderizadas directamente para habilitar PagerView swipe.
@@ -19,6 +22,8 @@ import ProfileScreen from './profile';
 
 // El orden define el índice del PagerView. Comunidad es la segunda página:
 // el hub queda a un swipe de Social.
+const AnimatedPagerView = Animated.createAnimatedComponent(PagerView);
+
 const TABS: { key: MainTabName; label: string }[] = [
   { key: 'feed',     label: 'Social'    },
   { key: 'gmup',     label: 'Comunidad' },
@@ -33,6 +38,15 @@ export default function TabsLayout() {
   const tabPressTargetRef = useRef<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReduceMotion();
+  // Página en coma flotante, en el hilo de UI: la burbuja de la barra la sigue.
+  const pageProgress = useSharedValue(0);
+  const pageScrollHandler = usePagerScrollHandler({
+    onPageScroll: (e) => {
+      'worklet';
+      pageProgress.value = e.position + e.offset;
+    },
+  });
   // Las pestañas siguen montadas debajo de un entrenamiento o un detalle.
   const focused = useIsFocused();
   const requestedTab = useMainTabsStore((state) => state.requestedTab);
@@ -56,9 +70,13 @@ export default function TabsLayout() {
     if (i === activeIndexRef.current) return;
     tabPressTargetRef.current = i;
     activeIndexRef.current = i;
-    pagerRef.current?.setPage(i);
+    if (reduceMotion) {
+      pagerRef.current?.setPageWithoutAnimation(i);
+    } else {
+      pagerRef.current?.setPage(i);
+    }
     setActiveIndex(i);
-  }, []);
+  }, [reduceMotion]);
 
   useEffect(() => {
     if (!requestedTab) return;
@@ -75,22 +93,24 @@ export default function TabsLayout() {
         enabled={focused}
         bottom={glassTabBarBottom(insets.bottom) + GLASS_TAB_BAR_HEIGHT}
       >
-        <PagerView
+        <AnimatedPagerView
           ref={pagerRef}
           style={styles.pager}
           initialPage={0}
           onPageSelected={handlePageSelected}
+          onPageScroll={pageScrollHandler}
         >
           <View key="0" style={styles.page}><FeedScreen /></View>
           <View key="1" style={styles.page}><GmupScreen /></View>
           <View key="2" style={styles.page}><RoutinesScreen /></View>
           <View key="3" style={styles.page}><ProgressScreen /></View>
           <View key="4" style={styles.page}><ProfileScreen /></View>
-        </PagerView>
+        </AnimatedPagerView>
 
         <GlassTabBar
           tabs={TABS}
           activeIndex={activeIndex}
+          progress={pageProgress}
           onTabPress={handleTabPress}
           insetBottom={insets.bottom}
         />
