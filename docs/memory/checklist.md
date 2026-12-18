@@ -815,5 +815,5 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [x] `eas.json` + `.easignore` rescatados sin `channel`; `npx expo config --type public` sin errores
 - [x] Reglas de ramas en `AGENTS.md`; CI en `.github/workflows/ci.yml`
 - [x] PR #9 unido a `main` (CI `verify` en verde); PR #1–#8 cerrados con nota
-- [ ] Usuario: etiquetas `archivo/*` y borrar ramas viejas (sin permiso desde la sesión en la nube)
+- [ ] Usuario: borrar ramas viejas en GitHub; las etiquetas no hacen falta porque `refs/pull/1..8/head` conservan cada rama (comprobado)
 - [ ] Usuario: proteger `main` en GitHub (solo pull requests, CI obligatorio)
