@@ -43,3 +43,6 @@ verify_jwt = false
 
 [functions.upload_photo]
 verify_jwt = true
+
+[functions.email-assets]
+verify_jwt = false

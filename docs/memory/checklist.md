@@ -793,3 +793,10 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [x] Typecheck, Jest 208, export iOS + Android y expo-doctor 20/20
 - [x] iPhone (iOS 26) confirmado por el usuario el 2026-12-18: Liquid Glass real con lente al cambiar de pestaña
 - [ ] Confirmar en un Android real: iconos Material, pastilla roja, etiquetas, final de listas
+
+## Correo de recuperación con la marca — 2026-12-18
+
+- [x] Plantilla `supabase/templates/recovery.html` con tokens de la app, GMO y "¿Cómo se te va a olvidar la contraseña? Pff."
+- [x] Imagen pública servida por la función `email-assets` (sin claves de Storage)
+- [x] Publicado en live 2026-12-18: `email-assets` v1 (200 image/png) y plantilla + asunto aplicados (lectura idéntica al repo)
+- [ ] Ver el correo real en Gmail/iPhone

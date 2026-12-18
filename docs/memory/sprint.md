@@ -7,7 +7,6 @@ Objetivo: dejar GMO lista para la primera versión de prueba en tiendas.
   (verificado 2026-12-18: no hay `eas.json`; `app.config.js` sin `owner`/`extra.eas.projectId`; `expo-dev-client` ya instalado)
 
 ## Siguiente
-1. [doing, otro agente] Publicar correo de recuperación (Edge Function `email-assets` + plantilla `supabase/templates/recovery.html`) y commitear; después ajustar lo que falle en Gmail — dueño: supabase-fullstack-engineer
 2. Retirar `exp://*.exp.direct/--/**` de Redirect URLs al pasar a development build — dueño: supabase-fullstack-engineer
 3. Prueba de regresión del enlace de recuperación (callback, caducado, PKCE) ya cubierta; añadir prueba del flujo en `_layout` si se extrae a un helper — dueño: test-engineer
 4. Borradores de ficha de tienda y respuestas de privacidad / seguridad de datos — dueño: release-engineer
@@ -24,6 +23,7 @@ Objetivo: dejar GMO lista para la primera versión de prueba en tiendas.
 - Cuenta Expo: `npx eas-cli login` y `npx eas-cli init` para vincular `projectId` (lo pide `eas.json`).
 
 ## Hecho (sprint)
+- 2026-12-18 Correo de recuperación con marca y GMO publicado (`email-assets` v1, plantilla aplicada)
 - 2026-12-18 Barra nativa `NativeTabs` — iPhone confirmado por el usuario (Liquid Glass)
 - 2026-12-18 Filtro de contenido activo en live (`0058` = `20261218035552`, `upload_photo` v1)
 - 2026-12-18 Recuperar contraseña: la app lee el enlace; URLs de Auth corregidas (`6fd8478`, `24ce545`)
