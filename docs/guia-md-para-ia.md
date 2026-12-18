@@ -134,9 +134,10 @@ Pregunta al agente scrum-master cuál es el siguiente paso de GMO,
 muéstrame su respuesta y espera a que yo apruebe antes de ejecutarlo.
 ```
 
-Después escribes `/siguiente` en el chat y listo. GMO todavía no tiene comandos.
-Buenos candidatos: `/siguiente`, `/verificar` (pruebas + tipos + lint) y `/probar-movil`
-(los pasos de Expo Go).
+Después escribes `/siguiente` en el chat y listo. GMO ya tiene `/siguiente`
+(`.claude/commands/siguiente.md`). Lo que escribas detrás se le pasa como contexto, por
+ejemplo `/siguiente prioriza Android`. Otros candidatos: `/verificar` (pruebas + tipos +
+lint) y `/probar-movil` (los pasos de Expo Go).
 
 ---
 
@@ -179,8 +180,8 @@ más de lo que ayudan.
 
 1. **Abre `.claude/agents/scrum-master.md`** y lee su `description`. Pide en el chat
    "¿cuál es el siguiente paso?" y fíjate en si lo usa.
-2. **Crea tu primer comando:** pide "crea el comando `/siguiente` que pregunte al
-   scrum-master". Pruébalo en la siguiente sesión.
+2. **Usa tu primer comando:** escribe `/siguiente` en una sesión nueva y mira cómo el
+   scrum-master revisa el tablero.
 3. **Añade una regla:** piensa en algo que hayas tenido que explicar dos veces y pide
    "añade a `CLAUDE.md` esta regla, con su porqué".
 4. **Mira el tablero:** abre `docs/memory/sprint.md` y mueve algo a "Bloqueado por el

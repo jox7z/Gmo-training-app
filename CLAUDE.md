@@ -50,7 +50,8 @@ supabase functions deploy generate_routine
 - **Team workflow:** `.claude/skills/gmo-team-workflow.md` defines roles, the board,
   the flow (scrum-master → test-engineer for bugs → owner → build-verify →
   code-quality-reviewer / mobile-visual-qa → board), the handoff format and the
-  user-only gates. Ask `scrum-master` "¿cuál es el siguiente paso?" to start a cycle.
+  user-only gates. Start a cycle with `/siguiente` (`.claude/commands/siguiente.md`), which asks
+  `scrum-master` for the next step and waits for approval.
 - **Caveman is permanent for every agent.** Start delegated prompts with `CAVEMAN`,
   require action-first concise reporting, strict ownership and no filler. The single
   source is `.claude/skills/caveman.md`.
