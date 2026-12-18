@@ -38,9 +38,13 @@ No sustituye una revisión legal.
 
 ## Formularios de las tiendas
 
-- [ ] Apple: privacidad de la app, clasificación por edad, capturas (incluye iPad: `supportsTablet` está activo)
+Borrador de fichas, privacidad (Apple), seguridad de los datos (Google) y clasificación: `docs/store-listing.md`
+(2026-12-18, issue #12). Faltan contacto (#24), URLs públicas (#25) y revisión legal (#26); la parte de Google no se
+pudo contrastar con la página oficial.
+
+- [ ] Apple: privacidad de la app (borrador listo en `docs/store-listing.md`), clasificación por edad, capturas (incluye iPad: `supportsTablet` está activo)
       y cuenta de prueba para el revisor.
-- [ ] Google: seguridad de los datos, declaración de apps de salud, clasificación de contenido, público de 18+ y
+- [ ] Google: seguridad de los datos (borrador sin verificar en `docs/store-listing.md`), declaración de apps de salud, clasificación de contenido, público de 18+ y
       cuenta de prueba.
 - [ ] Compilación firmada de producción y prueba en dispositivos reales. `eas.json` listo (development, preview, production); falta `eas init` con la cuenta Expo.
 - [ ] Apple: compilar con Xcode 26 o posterior y responder los descriptores de edad nuevos

@@ -6,7 +6,7 @@ Objetivo: dejar GMO lista para la primera versión de prueba en tiendas
 Fuente de verdad: GitHub Issues. Este tablero es la vista corta del sprint.
 
 ## Ahora
-- [ ] #12 Borradores de ficha de tienda y respuestas de privacidad — dueño: release-engineer
+- [ ] Elegir con `/siguiente` (candidatos: #33 exportación, #34 textos de privacidad)
 
 ## Siguiente
 1. #13 Retirar `exp://*.exp.direct/--/**` de las Redirect URLs (tras el development build) — supabase-fullstack-engineer
@@ -16,15 +16,22 @@ Fuente de verdad: GitHub Issues. Este tablero es la vista corta del sprint.
 5. #15 Ilustrar los 40 ejercicios que muestran icono — gmo-visual-director → react-native-ui-engineer
 
 ## Bloqueado por el usuario
-Issues con la etiqueta `bloqueado-usuario`: #20 Android, #21 recuperación de contraseña,
-#22 borrado de cuenta con fotos, #23 fotos con filtro, #24 contacto legal, #25 web pública,
-#26 revisión legal y denuncias, #27 cuenta Expo, #28 tiendas, #29 proteger `main`.
+Orden = lo que más desbloquea el lanzamiento:
+1. #27 cuenta Expo + `eas init` (abre development build, #13 y compilaciones firmadas)
+2. #28 cuentas Apple/Google (Google: prueba cerrada 12 personas × 14 días si es personal)
+3. #24 contacto legal (`LEGAL_CONTACT`) → alimenta #25 y #12
+4. #25 web pública: privacidad + borrado de cuenta
+5. #26 revisión legal y quién atiende denuncias
+6. Pruebas en móvil: #21 contraseña, #22 borrado con fotos, #23 filtro de fotos, #20 Android
+7. Sin issue: borrar 8 ramas viejas (`feat/roadmap-sprint1`…`7`, `chore/expo-sdk-58-oedysx`); #29 cerrado sin borrarlas
 
 ## Hecho (sprint)
+- 2026-12-18 #12 Borradores de ficha de tienda y privacidad en `docs/store-listing.md` (Google sin verificar: `support.google.com` bloqueado en la nube); abiertos #33 y #34
 - 2026-12-18 Barra nativa `NativeTabs` — iPhone confirmado por el usuario
 - 2026-12-18 Filtro de contenido activo en live (`0058`, `upload_photo` v1)
 - 2026-12-18 Recuperar contraseña: la app lee el enlace; URLs de Auth corregidas
 - 2026-12-18 Correo de recuperación con marca y GMO publicado
 - 2026-12-18 Equipo de agentes, `AGENTS.md` común y reglas en `docs/rules/`
 - 2026-12-18 `main` es la versión real (#9–#11); PR viejos #1–#8 cerrados; `eas.json` rescatado
+- 2026-12-18 #29 `main` protegida (ruleset `proteger-main`, solo squash, borrado automático de ramas); `feat/initial-app-foundation` borrada
 - 2026-12-18 GitHub profesional: etiquetas, hito v0.1.0, issues #12–#29, plantillas y Dependabot
