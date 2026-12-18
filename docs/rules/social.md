@@ -1,0 +1,64 @@
+# Social, privacy and moderation
+
+Read this before changing feed, posts, workout sharing, profiles seen by others, privacy, reports/blocks, legal texts and the content filter. Rules are binding; the code is authoritative when they disagree, and then this file must be fixed.
+
+- **Social workout metadata:** migration `0044` enriches `posts.metadata` without a
+  new table/column. Parse it only through `src/lib/workoutPostMetadata.ts`; legacy
+  `duration_min`/`muscle_group` posts remain supported. `WorkoutShareCard` is the
+  shared composer/feed visual. Successful publication must call
+  `markWorkoutPublished`, and published sessions stay out of the composer.
+  Migration `0046` gives PR baselines a total order over
+  `(started_at, coalesce(created_at, started_at), id)`; future sessions and equal
+  timestamps cannot create duplicate historical PRs.
+- **Workout privacy:** `Workout.visibility` and
+  `profiles.default_workout_visibility` use `public | followers | private`; legacy
+  data defaults to `public`. The workout is the source of truth. Restricted workout
+  posts must be filtered consistently by RLS and every `SECURITY DEFINER` social
+  RPC. `post-photos` remains public, so followers/private workouts cannot attach a
+  photo until media uses private storage and signed URLs.
+- **Social stream layout:** public/social surfaces opt into `Card variant="stream"`
+  and `SocialStreamColumn`: full width on phones, max 600 px centered on larger
+  screens, no lateral border/radius and 8 px between posts. Reusable social cards
+  default to `contained`, so Feed/community/discovery/profile call sites must pass
+  `layout="stream"` explicitly. Keep copy/actions inset 16 px, media full-bleed 4:5
+  and tap targets at least 44 px. Forms, modals, auth, routines, Progress, private
+  history and settings remain contained. Public profile galleries use 3 columns,
+  1 px gaps and no outer margin.
+  Feed refresh uses `StaticPullToRefresh`: only the optimized GMO mark descends,
+  the list remains fixed, 72 px vertical intent triggers manual refresh, and
+  horizontal intent yields through manual direction-dominance activation. The mark makes one complete turn per refresh, finishes that turn
+  after a fast response, never loops, and stays static under Reduce Motion. Use
+  `assets/brand/gmo-mark-transparent.png`; never restore the icon's square
+  background. The Social header contains its short title, Search and Notifications
+  only. Main labels are `Social · Comunidad · Ejercicio · Progreso · Perfil`;
+  internal tab keys remain unchanged.
+- **Post actions:** icon plus count only (`BicepIcon`, comment, share), no text labels,
+  separator or separate reaction summary. Accessible names stay complete.
+- **Workout post layout:** `WorkoutShareCard` has no boxes, rail or red: title, muted
+  muscles, one line of facts (time, sets, work, records) and up to four exercise rows
+  with bundled thumbnails. `workoutPostRows` picks the rows and keeps exercises with a
+  record visible. Gold is only for records; the author's rank is plain text in the meta line.
+- **Personal profile:** own profile is a factual dashboard over one FlashList root:
+  compact rank strip, overlapping 72 px avatar, identity/summary, sticky tabs,
+  canonical `FeedItem` posts with pagination, activity and achievements. The
+  three-dot menu owns Share Profile and Settings; no gear or Account card.
+  Settings alone owns sign-out.
+- **Moderation and store rules:** every surface with another person's content opens
+  `ModerationSheet` (report + block in one Sheet; never chain sibling Modals, iOS drops
+  them). Reasons mirror the `reports.reason` CHECK. Events and communities report their
+  creator as `user` with a reference in `details`. `list_event_comments` does not filter
+  blocks, so `EventCommentSheet` does. Legal texts live in `src/lib/legalDocs.ts` and open
+  with `LegalSheet`; update them whenever collected data or providers change. Never show
+  "coming soon" controls. Account deletion removes files through the Storage API first
+  (`deleteUserFiles`): Supabase rejects SQL deletes on `storage.objects`. Migration `0056`
+  (live as `20261217182258`) removed that delete from `delete_user_account`; never restore it.
+  Release blockers: `docs/store-release.md`.
+- **Content filter:** public text and photos are reviewed by OpenAI `omni-moderation-latest`
+  on the server and fail closed. Text: `private.moderate_text` triggers (migration `0058`,
+  errors `GMO01` blocked / `GMO02` unavailable). Photos: only the `upload_photo` Edge
+  Function writes to the buckets (`core.ts` is pure and tested); URL columns accept only the
+  author's own reviewed files. A new public text or photo column needs its trigger. The key
+  lives in Vault as `openai_api_key`; never in the client. `0057` is live as
+  `20261217211130`; `0058` is live as `20261218035552` and `upload_photo` is deployed with
+  JWT verification. Post files are deleted by the
+  client through the Storage API, never by a SQL trigger.

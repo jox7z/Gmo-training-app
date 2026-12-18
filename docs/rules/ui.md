@@ -1,0 +1,63 @@
+# UI, brand, mascot and navigation
+
+Read this before changing screens, components, theme tokens, motion, the GMO mascot, idle peek, tab bar and navigation between tabs. Rules are binding; the code is authoritative when they disagree, and then this file must be fixed.
+
+- **Brand identity:** `assets/icon.png` is the single runtime source for app icon,
+  splash and adaptive icon. The only in-app mascot is
+  `src/components/GmoCharacter.tsx`. Do not fork per-screen copies.
+- **GMO animado:** `src/components/GmoCharacter.tsx` draws GMO in SVG pieces moved by
+  native transforms; choreography, lines and arm sizes are pure data in
+  `src/lib/gmoScenes.ts`. Scenes `rest`, `record` and `end` play once per mount and hold
+  their final pose; never loop them or animate SVG props. One shared clock drives every
+  piece (`valueAt`), so dropped frames cannot desync limbs. Arms stay behind the body;
+  only the right forearm passes in front while eating the scoop. Arms grow with `streakWeeks`
+  (4/8/12). Lines are cocky but kind: no body or weight jokes, no rest advice, no
+  promised results. The summary scene waits (`play`) until achievement modals close.
+  Empty states use `MascotState`, where GMO waves once (`hello`). The static webp is gone.
+- **Idle GMO:** `IdleGmo` wraps the main tabs and makes GMO peek from alternating sides
+  after 20 s without touches: one eye and a waving arm, leaning from the edge, never the full face, legs or shadow. Policy lives in `src/lib/gmoPeek.ts` (5 min cooldown, 3 per
+  session). It observes touches without consuming them and stays silent with a screen
+  reader, open keyboard, background app or any screen covering the tabs (workouts).
+- **Section surfaces:** informational panels use `Card variant="section"`: square,
+  top/bottom separators only, no lateral border. `raised` remains for compact
+  selectable/navigable tiles, forms and controls. Inputs, buttons, state badges,
+  modals and genuine circles keep their own complete border geometry.
+- **Visual hierarchy:** use intentional space and shared `Stat`/workout metrics
+  instead of nested bordered cards. Keep ordinary surfaces free of decorative
+  glow, labels in sentence case, titles short, primary values cream and metadata
+  muted. Red belongs to actions, records and relevant states.
+- **Loading skeletons:** reuse `src/components/ui/Skeleton.tsx`; one
+  `SkeletonGroup` owns one pulse for all child bones. Skeletons replace only an
+  initial empty load, never cached data during refetch, pagination indicators,
+  pull-to-refresh or mutation feedback. Reduce Motion keeps them static.
+- **Motion preference:** `useReduceMotion` treats the initial unknown state as
+  reduced. Never start an entrance or native-modal animation before the system
+  preference resolves.
+- **Reduce Motion:** active-workout phase/rest-mascot/summary motion,
+  routine-editor entrances and repeating PR effects resolve to static state and
+  stop stale animations. Set splashes, rotating rest phrases and pulsing progress
+  are retired.
+- **Sheet focus:** new `Sheet` call sites provide `returnFocusTarget` when opened
+  from a concrete control. Use `initialFocusRef` when its title is not the best
+  first screen-reader target.
+- All UI colors/spacing/radii/ranks come from `src/theme/tokens.ts`; reusable UI
+  primitives are in `src/components/ui/`. The app is dark-mode only.
+- Surfaces use the almost-square radius tokens (2–4 px). Reserve `radius.full`
+  for genuine circles such as avatars, dots, rings and circular indicators.
+- **Press feedback:** use `src/components/ui/PressableScale.tsx` (Reanimated spring
+  scale + optional haptic) instead of bare `Pressable` for tappable cards/icons.
+  `Button` has its own built-in effect — don't wrap it. List items in the training
+  section animate with `FadeInDown` (stagger capped at `Math.min(i, 8)`) +
+  `LinearTransition`; never put `entering`/`layout` on FlashList items (recycler crash).
+- **Main tab bar:** `app/(tabs)/_layout.tsx` uses Expo Router `NativeTabs`
+  (`expo-router/native-tabs`): the system tab bar (Liquid Glass on iOS 26+, minimizes on
+  scroll down; Material 3 on Android with a tinted indicator pill). Tabs change by tapping
+  only; there is no pager swipe. Icons are SF Symbols (iOS) and Material Symbols via `md`
+  (Android, needs `expo-symbols` + `expo-font`). On iOS only `tintColor` is set so the
+  system draws glass and vibrancy; Android appearance lives in `ANDROID_APPEARANCE`.
+  Keep the five labels. Do not rebuild a custom/imitation glass bar.
+  Tab content reserves bottom space only through `useTabBarClearance` (iOS: inset + bar,
+  Android: 0 because Expo Router already insets content above the bar); full-screen
+  overlays such as `IdleGmo` use `useTabBarTop`. Tab screens using `Screen` pass `inTabs`.
+- Screens outside the tabs request a main tab through `src/store/mainTabs.ts`;
+  the tabs layout navigates to that tab route and consumes the request.

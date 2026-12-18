@@ -1,0 +1,99 @@
+# Workouts, progress and achievements
+
+Read this before changing active workout, numeric set editor, progress screens, charts, calendar, muscle milestones, muscle-volume map, history detail, achievements, exercise art and the exercise dataset. Rules are binding; the code is authoritative when they disagree, and then this file must be fixed.
+
+- **Weight unit:** the DB always stores **kg**; display converts to the user's unit.
+  Use `src/lib/units.ts` `formatWeight` for *exercise set* weights (treats `<= 0` as
+  bodyweight → "Peso corporal"); use the separate `formatWeight` in `src/lib/progress.ts`
+  for *body-weight* tracking. They are not interchangeable.
+- **Workout numeric editor:** `numericInput.ts` owns comma parsing, finite checks,
+  rounding and bounds. Reps stay integer 1–999 and stored weight 0–1000 kg.
+  Update active sets through stable entry/set IDs; stale mutations return `false`.
+  Commit both drafts before save, serialize valid changes through the persistence
+  queue, and never let haptic failure reject the mutation. Keep decimal
+  `TextInput.accessibilityValue` text-only; Fabric can crash while coercing
+  `now/min/max` values such as `22.5` into native integers. The next unedited
+  working set in the same exercise inherits the latest completed working-set
+  weight through `completeSetAndCarryWeightById`; completion and carry persist in
+  one snapshot. Warmups, other exercises and edited/completed targets never do.
+- **Active workout visual rhythm:** render weight, reps, elapsed rest and progress
+  facts through the open `WorkoutMetric` hierarchy. Normal progress stays
+  cream/neutral; primary red belongs to the phase CTA and explicit records or
+  relevant states. Every rest phase includes `RestMascotCoach` with one stable
+  phrase and one finite scene; Reduce Motion shows the final pose. `RestRing` is elapsed
+  time only and cannot claim recovery or prescribe minutes. Do not restore
+  rotating phrases, pulsing progress, set-start splash, ordinary glow or
+  decorative gradients; `ExerciseHero` keeps the name below the drawing, without scrim.
+- **Leaving a workout:** `Terminar` is always available and saves completed sets;
+  closing offers resume later or discard. Never make discard the only exit.
+- **Progress metrics:** use only completed, non-warmup sets. Exercise trends expose
+  only top load, total reps or recorded active time; body weight stays separate.
+  Work (`weightKg * reps`) is not a selectable progress metric or comparative
+  record; keep it only as factual `kg·rep`/`lb·rep` in session ledgers and social
+  workout summaries. Flat or falling trends are valid. Never add estimated max
+  formulas, rep prescriptions, opaque scores or automatic verdicts. Reuse
+  `hasValidSetPerformance` for the 1–999 reps / 0–1000 kg bounds.
+- **Muscle-volume map:** `src/lib/muscleVolume.ts` owns planned and completed
+  muscle-volume calculations. It exposes estimated equivalent sets: primary 1,
+  secondary 0.5, with optional per-exercise overrides. Reference zones are
+  0 none, <5 minimal, 5–9.5 effective, 10–20 productive and >20 very high.
+  `MuscleVolumeMap` is the shared interactive view in routine editor and active
+  routine, not Progress. Keep its estimation disclaimer and factual
+  exercise/frequency breakdown. The separate transparent routine score may consume
+  these bands; never infer recovery, diagnosis or automatic advice from them.
+- **Progress calendar and muscle milestones:** `trainingCalendar.ts` owns the fixed
+  Monday-first 6×7 monthly grid, current-month clamp, local civil dates and exact
+  workout drill-down. `muscleMilestones.ts` reuses the four strength tracks and
+  thresholds in `ACHIEVEMENTS`, accepts only completed non-warmup plausible sets,
+  retains load/reps/date/session evidence and lowers secondary muscles one level.
+  Never add estimated 1RM, population comparisons or duplicate thresholds. Its
+  stable searchable selector contains `Todos`, 12 muscles and hit/no-hit sections;
+  filtering changes only results and keyboard opening elevates/shrinks that region.
+- **Exercise progress picker:** `ExerciseProgressPicker` receives only exercises
+  already present in `buildExercisePerformance(history)`, never the full catalog.
+  Search runs over that complete trained list with diacritic-insensitive matching;
+  Recent shows the latest six, Most trained sorts by session count, and muscle /
+  equipment filters use catalog metadata. Unknown legacy IDs remain visible in
+  All and search. Keep selection local to the screen; do not add persistence,
+  Supabase aggregation, recommendations or progression verdicts. Picker rows reuse
+  bundled `exerciseImage(id)` assets through `expo-image`; missing/legacy IDs fall
+  back to the dumbbell icon. Never fetch exercise thumbnails remotely. Keep the
+  picker sheet at a stable height: filtering/search changes only the results region,
+  never the header, controls or sheet position. Muscle selection uses an internal
+  two-column grid with `Todos`.
+- **Workout history detail:** `WorkoutResultsModal` is a factual session ledger.
+  Keep duration, effective sets, reps, work and recorded set rows; never restore
+  congratulatory comparison cards, deltas or automatic improvement copy. Points in
+  `TimeSeriesChart` open the exact `workoutId` represented by the chart.
+- **Achievements (logros)** — Duolingo-style tiered system, **fully client-side & offline**
+  (no Supabase tables). `src/lib/achievements.ts` is the authoritative catalog + pure
+  engine: each track has escalating *tiers* and a `measure(ctx)` derived entirely from
+  local `Workout[]` history + streak. Categories: `strength` (all-time top-set weight per
+  big lift — bench-press/squat/deadlift/overhead-press — at standard kg milestones),
+  `streak` (consecutive weeks meeting `weeklyGoalDays`, computed from history with
+  grace for the current incomplete week), `consistency`
+  (workout count, lifetime reps), `variety` (distinct exercises). `src/store/achievements.ts`
+  persists unlocked tierIds+dates (`gmo:achievements:v1`, payload version 2) and `sync(ctx)` returns only the
+  *newly* unlocked for celebration. The `seeded` flag does a one-time **silent backfill at
+  startup** (`app/_layout.tsx`, after hydration) so existing history doesn't spam the
+  celebration. Version 2 silently re-seeds only legacy `streak-*` tiers after the
+  history-based rule change, preserving every other unlock date. `finalize()` in
+  `app/workout/active.tsx` calls `sync` after `finishWorkout` and
+  queues new unlocks into `AchievementUnlockModal` over the Summary. UI: full screen
+  `app/achievements.tsx` (whitelisted authed route), `AchievementMedal` + `AchievementUnlockModal`
+  in `src/components/achievements/`, and the profile "Logros" tab renders real engine data.
+  To add a track/tier, edit `ACHIEVEMENTS` only — UI and store pick it up automatically.
+- **Exercise art** is bundled (not remote) in `assets/exercises/` and generated by
+  `scripts/generate-exercise-art.mjs` from Workout Guide and Everkinetic at pinned
+  commits (CC BY-SA 4.0). Each drawn exercise has a thumbnail plus one or two
+  positions; the script also writes `src/data/exerciseImages.ts` and `SOURCES.md`.
+  Never edit outputs by hand, never map a different movement (no match → icon, 40
+  today), and never restore the old free-exercise-db photos: they were scraped without
+  rights. Attribution is mandatory: keep `src/lib/credits.ts`, `app/profile/credits.tsx`
+  and `THIRD_PARTY_NOTICES.md` in sync. `ExerciseDemo` swaps start/end positions with
+  no crossfade; Reduce Motion shows both side by side. See
+  `docs/memory/exercise-media-sources.md`.
+- **External exercise dataset:** `scripts/sync-exercises-dataset.mjs` pins
+  `hasaneyldrm/exercises-dataset` and imports only conservatively matched
+  instruction metadata. Never copy its `images/` or `videos/`: Gym visual owns
+  them and cloning grants no media license. See `THIRD_PARTY_NOTICES.md`.

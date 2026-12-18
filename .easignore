@@ -1,0 +1,30 @@
+# .easignore REEMPLAZA a .gitignore para lo que sube EAS (build/update).
+# Por eso replica primero todo .gitignore y después añade lo específico de EAS.
+# Las variables EXPO_PUBLIC_* de Supabase van como variables de entorno de EAS, no en .env.
+
+# --- espejo de .gitignore ---
+node_modules/
+.expo/
+dist/
+.codex-export/
+npm-debug.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web-build/
+android/
+ios/
+.env
+.env.local
+.DS_Store
+*.log
+expo-env.d.ts
+
+# --- solo EAS: nada de esto hace falta en el bundle JS/assets ---
+supabase/
+scripts/
+docs/
+.claude/
