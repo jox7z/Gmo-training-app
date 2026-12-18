@@ -817,3 +817,10 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [x] PR #9 unido a `main` (CI `verify` en verde); PR #1–#8 cerrados con nota
 - [ ] Usuario: borrar ramas viejas en GitHub; las etiquetas no hacen falta porque `refs/pull/1..8/head` conservan cada rama (comprobado)
 - [ ] Usuario: proteger `main` en GitHub (solo pull requests, CI obligatorio)
+
+## GitHub profesional — 2026-12-18
+
+- [x] Etiquetas (P0–P2, tipo, área, `bloqueado-usuario`), hito #1 `v0.1.0 – prueba en tiendas`, issues #12–#29 desde el tablero y `docs/store-release.md`
+- [x] Plantillas de PR e issues (fallo, función), Dependabot (solo seguridad npm + acciones), reglas en `AGENTS.md`
+- [x] `scrum-master` lee issues; `sprint.md` referencia `#n`
+- [ ] Usuario (#29): proteger `main`, solo squash merge, borrar ramas al unir, borrar ramas viejas; crear tablero de Projects

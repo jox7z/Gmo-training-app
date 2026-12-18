@@ -41,7 +41,7 @@ device for UI or lifecycle work. Expo Web is not a substitute for native runtime
 | Sign-up, profile, goals, settings, password recovery, auth emails, account deletion | `docs/rules/account.md` |
 | Screens, components, tokens, motion, GMO mascot, tab bar, navigation | `docs/rules/ui.md` |
 | Migrations, RPCs, Edge Functions, anything on the live Supabase project | `docs/rules/supabase.md` |
-| What to do next | `docs/memory/sprint.md` |
+| What to do next | GitHub Issues (milestone and priority) and `docs/memory/sprint.md` |
 | Store release blockers | `docs/store-release.md` |
 
 ## Rules that are never broken
@@ -130,7 +130,7 @@ the only place that decides where the user goes. Key invariants there:
 Work is split by ownership; one role per change, then review. Roles (Claude Code implements them as agents in
 `.claude/agents/`; other tools can follow the same split):
 
-- **Planner / scrum master** — keeps `docs/memory/sprint.md` (Ahora · Siguiente · Bloqueado por el usuario · Hecho), picks one next step.
+- **Planner / scrum master** — reads GitHub Issues, keeps `docs/memory/sprint.md` (Ahora · Siguiente · Hecho, with issue numbers), picks one next step.
 - **UI** — screens and shared components (`docs/rules/ui.md`). **Motion** — Reanimated, gestures, haptics.
 - **Backend** — domain logic, stores, repos, Supabase, auth (`docs/rules/supabase.md`).
 - **Tests** — failing test first for bugs. **Release** — EAS, app config, store metadata.
@@ -138,9 +138,17 @@ Work is split by ownership; one role per change, then review. Roles (Claude Code
 
 Full protocol: `.claude/skills/gmo-team-workflow/SKILL.md` (plain Markdown, tool-agnostic).
 
-## Branches and releases
+## Issues, branches and releases
 
-- `main` is the real app. Never commit to it directly; changes arrive through a pull request.
+- **Work lives in GitHub Issues.** Every bug, feature or blocker is an issue with labels: type
+  (`bug`, `feature`, `chore`), priority (`P0` production/data/privacy, `P1` blocks release or users,
+  `P2` nice to have), area (`area:workout`, `area:routines`, `area:ranks`, `area:social`,
+  `area:account`, `area:ui`, `area:supabase`, `area:release`) and `bloqueado-usuario` when only the
+  user can do it. Release scope uses milestones (`v0.1.0 – prueba en tiendas`).
+- Read them with `gh issue list` or `gh api repos/jox7z/Gmo-training-app/issues`.
+- Pull requests use `.github/pull_request_template.md` and say `Closes #<n>`.
+
+- `main` is the real app. Never commit to it directly; changes arrive through a pull request (squash merge).
 - One short-lived branch per task, named `type/short-description`: `feat/`, `fix/`, `chore/`, `docs/`
   (for example `feat/ejercicios-personalizados`, `fix/recuperar-contrasena`). Delete it after merging.
 - No branches per sprint: the sprint lives in `docs/memory/sprint.md`.

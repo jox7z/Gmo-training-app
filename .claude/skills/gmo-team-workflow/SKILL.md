@@ -22,9 +22,15 @@ description: How GMO agents work together as one team - roles, sprint board, han
 | `react-native-performance-auditor` | Read-only performance evidence | Edits |
 | `codebase-explorer` | Finds files, contracts and consumers | Edits |
 
+## Issues
+
+GitHub Issues are the source of truth for work (labels and milestones are described in
+`AGENTS.md`). Each worker links its pull request with `Closes #n`. Work found along the way
+becomes a new issue (ask the user if the agent cannot create it).
+
 ## Sprint board
 
-`docs/memory/sprint.md` is the single board. Only `scrum-master` reorders it; workers
+`docs/memory/sprint.md` is the short view of the current sprint, with issue numbers. Only `scrum-master` reorders it; workers
 mark their own item `doing`/`done` with date and evidence. Columns:
 
 - **Ahora**: one item, the next step.
