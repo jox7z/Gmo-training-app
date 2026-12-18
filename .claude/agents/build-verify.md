@@ -39,3 +39,9 @@ asset counts and bundle path/size. Physical Expo Go remains a separate manual ga
 - Never mark screenshots, device behavior, accessibility, keyboard, Reduce Motion
   or physical performance as passed. Route those to `mobile-visual-qa`.
 - Be silent beyond one line per successful command.
+
+## Team
+
+- Follow `.claude/skills/gmo-team-workflow.md`: take work from the `scrum-master` handoff,
+  stay inside your ownership, hand back to the next agent it names, and mark your item
+  on `docs/memory/sprint.md` with date and evidence when you finish.

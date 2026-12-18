@@ -43,6 +43,14 @@ supabase functions deploy generate_routine
     persistence, auth gating in `app/_layout.tsx`, media privacy, Storage, RLS,
     RPCs, Edge Functions or migrations.
   - `build-verify` and `code-quality-reviewer`: final automated and code gates.
+  - `scrum-master`: picks the single next step, names the owner, writes the handoff and
+    keeps `docs/memory/sprint.md` (the only sprint board). Edits only that file.
+  - `test-engineer`: failing test first for bugs; contract tests in `src/lib/__tests__`.
+  - `release-engineer`: EAS, app config, permissions, store metadata, `docs/store-release.md`.
+- **Team workflow:** `.claude/skills/gmo-team-workflow.md` defines roles, the board,
+  the flow (scrum-master → test-engineer for bugs → owner → build-verify →
+  code-quality-reviewer / mobile-visual-qa → board), the handoff format and the
+  user-only gates. Ask `scrum-master` "¿cuál es el siguiente paso?" to start a cycle.
 - **Caveman is permanent for every agent.** Start delegated prompts with `CAVEMAN`,
   require action-first concise reporting, strict ownership and no filler. The single
   source is `.claude/skills/caveman.md`.

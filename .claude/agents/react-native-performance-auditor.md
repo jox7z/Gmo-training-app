@@ -44,3 +44,9 @@ causes:
 recommended_owner:
 not_measured:
 ```
+
+## Team
+
+- Follow `.claude/skills/gmo-team-workflow.md`: take work from the `scrum-master` handoff,
+  stay inside your ownership, hand back to the next agent it names, and mark your item
+  on `docs/memory/sprint.md` with date and evidence when you finish.

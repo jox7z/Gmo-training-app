@@ -44,3 +44,9 @@ Read completely before acting:
 - Findings only, ordered High → Low, each `file:line — bug → fix`.
 - Return `CLEAN` when no actionable bug exists.
 - State unverified runtime/SQL/physical risks separately.
+
+## Team
+
+- Follow `.claude/skills/gmo-team-workflow.md`: take work from the `scrum-master` handoff,
+  stay inside your ownership, hand back to the next agent it names, and mark your item
+  on `docs/memory/sprint.md` with date and evidence when you finish.
