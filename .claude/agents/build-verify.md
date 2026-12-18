@@ -8,7 +8,7 @@ color: blue
 
 # Build Verify
 
-Read `.claude/skills/caveman.md`.
+Read `.claude/skills/caveman/SKILL.md`.
 
 ## Ownership
 
@@ -42,6 +42,6 @@ asset counts and bundle path/size. Physical Expo Go remains a separate manual ga
 
 ## Team
 
-- Follow `.claude/skills/gmo-team-workflow.md`: take work from the `scrum-master` handoff,
+- Follow `.claude/skills/gmo-team-workflow/SKILL.md`: take work from the `scrum-master` handoff,
   stay inside your ownership, hand back to the next agent it names, and mark your item
   on `docs/memory/sprint.md` with date and evidence when you finish.

@@ -1,7 +1,7 @@
 # Workflow multi-agente
 
 Todos los prompts empiezan con `CAVEMAN` y leen
-`.claude/skills/caveman.md`. Ownership explícito, acción primero, reporte corto.
+`.claude/skills/caveman/SKILL.md`. Ownership explícito, acción primero, reporte corto.
 
 ## Clasificar antes de delegar
 
@@ -40,7 +40,7 @@ presentación dentro de una allowlist; no inventa contratos de datos.
 
 1. Actualizar `docs/memory/checklist.md` con fecha, estado, verificación, riesgo y
    siguiente paso.
-2. Sincronizar roadmaps, overview/arquitectura, `AGENTS.md`, `CLAUDE.md` y skills
+2. Sincronizar roadmaps, overview/arquitectura, `docs/rules/*`, `AGENTS.md` (y `CLAUDE.md` solo para herramientas de Claude) y skills
    cuando cambien reglas.
 3. Ejecutar `npm test -- --runInBand`, `npm run typecheck`, `npm run lint` y
    `git diff --check`.

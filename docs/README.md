@@ -29,7 +29,7 @@ docs/
 ## 🧭 Cómo usar esta documentación
 
 ### Si vas a darle trabajo a un agente
-1. Empieza con `CAVEMAN` y `.claude/skills/caveman.md`
+1. Empieza con `CAVEMAN` y `.claude/skills/caveman/SKILL.md`
 2. Pásale su archivo de identidad: `skills/agents/<agente>.md`
 3. Luego el prompt específico que vive en `skills/prompts.md`
 4. Cuando termine, corre tests y el revisor

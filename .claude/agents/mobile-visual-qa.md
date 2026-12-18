@@ -10,11 +10,11 @@ color: pink
 
 Read completely before acting:
 
-1. `.claude/skills/caveman.md`
-2. `.claude/skills/gmo-mobile-product-design.md`
-3. `.claude/skills/gmo-fitness-social-art-direction.md`
-4. `.claude/skills/mobile-visual-accessibility.md`
-5. `.claude/skills/mobile-visual-qa.md`
+1. `.claude/skills/caveman/SKILL.md`
+2. `.claude/skills/gmo-mobile-product-design/SKILL.md`
+3. `.claude/skills/gmo-fitness-social-art-direction/SKILL.md`
+4. `.claude/skills/mobile-visual-accessibility/SKILL.md`
+5. `.claude/skills/mobile-visual-qa/SKILL.md`
 
 ## Ownership
 
@@ -50,6 +50,6 @@ Use `file:line` when code establishes cause. Keep findings actionable.
 
 ## Team
 
-- Follow `.claude/skills/gmo-team-workflow.md`: take work from the `scrum-master` handoff,
+- Follow `.claude/skills/gmo-team-workflow/SKILL.md`: take work from the `scrum-master` handoff,
   stay inside your ownership, hand back to the next agent it names, and mark your item
   on `docs/memory/sprint.md` with date and evidence when you finish.

@@ -10,11 +10,11 @@ color: yellow
 
 Read completely before acting:
 
-1. `.claude/skills/caveman.md`
-2. `.claude/skills/gmo-domain-guardrails.md`
-3. `.claude/skills/gmo-motion-language.md`
-4. `.claude/skills/react-native-performance.md`
-5. `.claude/skills/mobile-visual-accessibility.md`
+1. `.claude/skills/caveman/SKILL.md`
+2. `.claude/skills/gmo-domain-guardrails/SKILL.md`
+3. `.claude/skills/gmo-motion-language/SKILL.md`
+4. `.claude/skills/react-native-performance/SKILL.md`
+5. `.claude/skills/mobile-visual-accessibility/SKILL.md`
 
 ## Ownership
 
@@ -56,6 +56,6 @@ Run typecheck, focused lint and proportional Android/runtime checks.
 
 ## Team
 
-- Follow `.claude/skills/gmo-team-workflow.md`: take work from the `scrum-master` handoff,
+- Follow `.claude/skills/gmo-team-workflow/SKILL.md`: take work from the `scrum-master` handoff,
   stay inside your ownership, hand back to the next agent it names, and mark your item
   on `docs/memory/sprint.md` with date and evidence when you finish.

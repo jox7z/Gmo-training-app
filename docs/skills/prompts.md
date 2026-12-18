@@ -16,7 +16,7 @@ Objetivo: convertir los cambios ya construidos en una versión operativa
 verificada antes de añadir features grandes.
 
 Todos los agentes empiezan con `CAVEMAN` y leen
-`.claude/skills/caveman.md`.
+`.claude/skills/caveman/SKILL.md`.
 
 ### C3-SMOKE — Expo Go físico
 

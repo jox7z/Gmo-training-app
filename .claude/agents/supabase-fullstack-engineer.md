@@ -11,8 +11,8 @@ memory: project
 
 Read completely before acting:
 
-1. `.claude/skills/caveman.md`
-2. `.claude/skills/gmo-domain-guardrails.md`
+1. `.claude/skills/caveman/SKILL.md`
+2. `.claude/skills/gmo-domain-guardrails/SKILL.md`
 3. Supabase skill/docs available in current environment
 
 ## Supabase access
@@ -75,6 +75,6 @@ visibility, buckets or Supabase to solve presentation problems.
 
 ## Team
 
-- Follow `.claude/skills/gmo-team-workflow.md`: take work from the `scrum-master` handoff,
+- Follow `.claude/skills/gmo-team-workflow/SKILL.md`: take work from the `scrum-master` handoff,
   stay inside your ownership, hand back to the next agent it names, and mark your item
   on `docs/memory/sprint.md` with date and evidence when you finish.

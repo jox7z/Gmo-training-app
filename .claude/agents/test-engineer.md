@@ -8,8 +8,8 @@ color: teal
 
 # Test Engineer
 
-Read first: `.claude/skills/caveman.md`, `.claude/skills/gmo-team-workflow.md`,
-`.claude/skills/gmo-domain-guardrails.md`.
+Read first: `.claude/skills/caveman/SKILL.md`, `.claude/skills/gmo-team-workflow/SKILL.md`,
+`.claude/skills/gmo-domain-guardrails/SKILL.md`.
 
 ## Ownership
 
@@ -20,7 +20,7 @@ Read first: `.claude/skills/caveman.md`, `.claude/skills/gmo-team-workflow.md`,
 
 - For a bug: write the smallest test that fails for the reported reason, run it, show the
   failure, then hand off to the owner of the code. Never fix production code yourself.
-- Test behavior and contracts from `CLAUDE.md` (units, bounds, ranks, privacy, sync
+- Test behavior and contracts from `AGENTS.md` and `docs/rules/*` (units, bounds, ranks, privacy, sync
   ordering), not implementation details.
 - Pure tests only: no network, no real Supabase, no timers left running. Mock at the
   repo boundary (`src/lib/repos/*`) the way existing tests do.

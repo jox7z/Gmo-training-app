@@ -43,17 +43,17 @@ durante toda la conversación.
 - **Sin contradicciones.** Si dos reglas chocan, la IA elige una al azar. Al cambiar
   algo, borra la regla vieja.
 
-**Estado de GMO:** `CLAUDE.md` tiene 490 líneas (unas 4.600 palabras). Funciona, pero
-es largo. Muchas secciones (logros, mapa muscular, selector de progreso…) solo
-importan cuando se toca esa parte. Puedes moverlas a `docs/` y dejar en
-`CLAUDE.md` una línea que diga dónde están. Claude Code también permite importar otro
-archivo escribiendo `@docs/archivo.md` dentro de `CLAUDE.md`, pero lo importado se
-carga igual en cada sesión. Solo sirve para ordenar, no para ahorrar espacio.
+**Estado de GMO (reorganizado el 2026-12-18):**
+- `AGENTS.md` (148 líneas) es la fuente común para **cualquier IA** (Claude, Codex, Cursor,
+  Copilot, Gemini…): qué es GMO, comandos, arquitectura, reglas que nunca se rompen y una
+  tabla que dice qué archivo de `docs/rules/` leer según la parte que se toca.
+- `CLAUDE.md` (unas 45 líneas) empieza con `@AGENTS.md`, que lo importa entero, y añade solo
+  lo propio de Claude: agentes, skills, comandos y Supabase.
+- `docs/rules/*.md` (7 archivos: entrenamiento, rutinas, rangos, social, cuenta, UI y
+  Supabase) guarda las reglas detalladas. Se leen solo cuando hacen falta.
 
-**`AGENTS.md`** es el mismo tipo de archivo para otras herramientas de IA (Codex,
-Cursor, etc.). En GMO es casi una copia de `CLAUDE.md`, y dos copias acaban
-desincronizadas. Si solo usas Claude, puedes dejar `AGENTS.md` como una línea que
-apunte a `CLAUDE.md`.
+Regla para mantenerlo: lo que sirve a cualquier IA va en `AGENTS.md` o en `docs/rules/`;
+`CLAUDE.md` solo lleva herramientas de Claude.
 
 ---
 
@@ -117,10 +117,9 @@ description: Reglas de animación de GMO. Úsalo antes de crear o cambiar cualqu
 Con ese formato, Claude ve el nombre y la descripción de todos los skills y abre el que
 haga falta **solo cuando lo necesita**, así que no ocupan espacio hasta entonces.
 
-**Estado de GMO:** los skills están como archivos sueltos
-(`.claude/skills/caveman.md`), no en carpetas con `SKILL.md`. Así **no se descubren
-solos**: funcionan porque los agentes dicen "lee `.claude/skills/caveman.md`". Si los
-pasas al formato de carpeta, Claude también podrá usarlos sin que nadie se lo diga.
+**Estado de GMO:** los 11 skills ya tienen formato de carpeta con `SKILL.md`, y hay 7
+skills `gmo-rules-*` que apuntan a cada archivo de `docs/rules/`. Claude los descubre solo:
+al reorganizarlos aparecieron en su lista de habilidades disponibles.
 
 ---
 
@@ -134,10 +133,9 @@ Pregunta al agente scrum-master cuál es el siguiente paso de GMO,
 muéstrame su respuesta y espera a que yo apruebe antes de ejecutarlo.
 ```
 
-Después escribes `/siguiente` en el chat y listo. GMO ya tiene `/siguiente`
-(`.claude/commands/siguiente.md`). Lo que escribas detrás se le pasa como contexto, por
-ejemplo `/siguiente prioriza Android`. Otros candidatos: `/verificar` (pruebas + tipos +
-lint) y `/probar-movil` (los pasos de Expo Go).
+Después escribes `/siguiente` en el chat y listo. GMO tiene `/siguiente`,
+`/verificar` y `/probar-movil` (`.claude/commands/`). Lo que escribas detrás se le pasa como contexto, por
+ejemplo `/siguiente prioriza Android`.
 
 ---
 

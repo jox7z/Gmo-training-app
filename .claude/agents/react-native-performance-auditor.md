@@ -10,9 +10,9 @@ color: blue
 
 Read completely before acting:
 
-1. `.claude/skills/caveman.md`
-2. `.claude/skills/react-native-performance.md`
-3. `.claude/skills/gmo-motion-language.md`
+1. `.claude/skills/caveman/SKILL.md`
+2. `.claude/skills/react-native-performance/SKILL.md`
+3. `.claude/skills/gmo-motion-language/SKILL.md`
 
 ## Ownership
 
@@ -47,6 +47,6 @@ not_measured:
 
 ## Team
 
-- Follow `.claude/skills/gmo-team-workflow.md`: take work from the `scrum-master` handoff,
+- Follow `.claude/skills/gmo-team-workflow/SKILL.md`: take work from the `scrum-master` handoff,
   stay inside your ownership, hand back to the next agent it names, and mark your item
   on `docs/memory/sprint.md` with date and evidence when you finish.

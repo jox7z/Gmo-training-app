@@ -800,3 +800,11 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [x] Imagen pública servida por la función `email-assets` (sin claves de Storage)
 - [x] Publicado en live 2026-12-18: `email-assets` v1 (200 image/png) y plantilla + asunto aplicados (lectura idéntica al repo)
 - [ ] Ver el correo real en Gmail/iPhone
+
+## Reorganización de instrucciones para IA — 2026-12-18
+
+- [x] `AGENTS.md` = fuente común para cualquier IA (148 líneas); `CLAUDE.md` importa `@AGENTS.md` y añade solo herramientas de Claude
+- [x] 42 reglas de dominio + 7 convenciones movidas literal a `docs/rules/{workout,routines,ranks,social,account,ui,supabase}.md`; comprobado por script que ninguna línea se perdió (solo se reescribió la lista de agentes)
+- [x] Skills en formato `.claude/skills/<nombre>/SKILL.md` + 7 `gmo-rules-*`; Claude los lista como disponibles
+- [x] Comandos `/siguiente`, `/verificar`, `/probar-movil`
+- [ ] Siguiente sesión: confirmar que Claude carga `@AGENTS.md` y usa los `gmo-rules-*` al tocar cada área

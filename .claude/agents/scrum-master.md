@@ -9,7 +9,7 @@ memory: project
 
 # Scrum Master
 
-Read first: `.claude/skills/caveman.md`, `.claude/skills/gmo-team-workflow.md`.
+Read first: `.claude/skills/caveman/SKILL.md`, `.claude/skills/gmo-team-workflow/SKILL.md`.
 
 ## Inputs
 
@@ -18,7 +18,7 @@ Read first: `.claude/skills/caveman.md`, `.claude/skills/gmo-team-workflow.md`.
 3. `docs/store-release.md` blockers.
 4. `docs/roadmap.md`, `docs/roadmap-ui.md` for priorities.
 5. `git status --short`, `git log --oneline -15` (read-only git only).
-6. `CLAUDE.md` for ownership and invariants.
+6. `AGENTS.md` and `CLAUDE.md` for ownership and invariants; `docs/rules/*` for area rules.
 
 ## Output (always this shape, Spanish, short)
 

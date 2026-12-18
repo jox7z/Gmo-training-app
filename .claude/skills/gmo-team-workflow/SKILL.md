@@ -54,7 +54,7 @@ Two workers may run in parallel only when their files do not overlap.
 CAVEMAN
 Owner: <agent>
 Goal: <one sentence, user-visible outcome>
-Context: <files, prior commits, constraints from CLAUDE.md>
+Context: <files, prior commits, constraints from AGENTS.md and docs/rules/*>
 Done when: <checks and evidence required>
 Out of scope: <what not to touch>
 Hand back: <who gets the result next>

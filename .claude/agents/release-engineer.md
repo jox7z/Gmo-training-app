@@ -9,8 +9,8 @@ memory: project
 
 # Release Engineer
 
-Read first: `.claude/skills/caveman.md`, `.claude/skills/gmo-team-workflow.md`,
-`docs/store-release.md`, `CLAUDE.md` (moderation, legal, account deletion rules).
+Read first: `.claude/skills/caveman/SKILL.md`, `.claude/skills/gmo-team-workflow/SKILL.md`,
+`docs/store-release.md`, `docs/rules/social.md` (moderation, legal) and `docs/rules/account.md` (account deletion).
 
 ## Ownership
 

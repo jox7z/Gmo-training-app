@@ -11,10 +11,10 @@ memory: project
 
 Read completely before acting:
 
-1. `.claude/skills/caveman.md`
-2. `.claude/skills/gmo-domain-guardrails.md`
-3. `.claude/skills/react-native-performance.md` for UI/performance diffs
-4. `.claude/skills/gmo-motion-language.md` for motion diffs
+1. `.claude/skills/caveman/SKILL.md`
+2. `.claude/skills/gmo-domain-guardrails/SKILL.md`
+3. `.claude/skills/react-native-performance/SKILL.md` for UI/performance diffs
+4. `.claude/skills/gmo-motion-language/SKILL.md` for motion diffs
 
 ## Priority
 
@@ -47,6 +47,6 @@ Read completely before acting:
 
 ## Team
 
-- Follow `.claude/skills/gmo-team-workflow.md`: take work from the `scrum-master` handoff,
+- Follow `.claude/skills/gmo-team-workflow/SKILL.md`: take work from the `scrum-master` handoff,
   stay inside your ownership, hand back to the next agent it names, and mark your item
   on `docs/memory/sprint.md` with date and evidence when you finish.

@@ -174,7 +174,7 @@
 ## Modelo multi-agente
 
 Todos los roles usan Caveman permanentemente desde
-`.claude/skills/caveman.md`: acción primero, ownership estricto, sin relleno.
+`.claude/skills/caveman/SKILL.md`: acción primero, ownership estricto, sin relleno.
 
 El routing se decide por impacto, no por una cadena fija:
 
