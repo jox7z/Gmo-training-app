@@ -2,6 +2,7 @@ import { View, ScrollView, ViewStyle, ScrollViewProps, RefreshControl } from 're
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { colors, spacing } from '@/theme/tokens';
+import { useTabBarClearance } from '@/components/ui/useTabBarClearance';
 
 interface Props {
   children: React.ReactNode;
@@ -12,6 +13,8 @@ interface Props {
   refreshing?: boolean;
   onRefresh?: () => void;
   edges?: ScrollViewProps['style'];
+  /** Pantalla dentro de una pestaña principal: reserva solo lo que tapa la barra nativa. */
+  inTabs?: boolean;
 }
 
 export function Screen({
@@ -22,14 +25,17 @@ export function Screen({
   contentContainerStyle,
   refreshing,
   onRefresh,
+  inTabs = false,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const tabBarClearance = useTabBarClearance();
+  const bottomPadding = inTabs ? tabBarClearance + spacing.xl : insets.bottom + 100;
   const containerPadding = padded ? { padding: spacing.lg } : undefined;
 
   const content = scroll ? (
     <ScrollView
       style={{ flex: 1 }}
-      contentContainerStyle={[{ paddingBottom: insets.bottom + 100 }, containerPadding, contentContainerStyle]}
+      contentContainerStyle={[containerPadding, { paddingBottom: bottomPadding }, contentContainerStyle]}
       showsVerticalScrollIndicator={false}
       refreshControl={
         onRefresh ? (

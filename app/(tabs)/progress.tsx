@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { View, ScrollView, RefreshControl, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
@@ -32,9 +32,10 @@ import { useToast } from '@/components/ui/Toast';
 import { ProgressInsightsSection } from '@/components/progress/ProgressInsightsSection';
 import { MonthlyTrainingCalendar } from '@/components/progress/MonthlyTrainingCalendar';
 import { MuscleMilestoneMap } from '@/components/progress/MuscleMilestoneMap';
+import { useTabBarClearance } from '@/components/ui/useTabBarClearance';
 
 export default function ProgressScreen() {
-  const insets = useSafeAreaInsets();
+  const tabBarClearance = useTabBarClearance();
   const router = useRouter();
   const profile = useAppStore((s) => s.profile);
   const streakWeeks = useAppStore((s) => s.streakWeeks);
@@ -71,7 +72,7 @@ export default function ProgressScreen() {
       <ScrollView
         contentContainerStyle={{
           padding: spacing.lg,
-          paddingBottom: insets.bottom + 100,
+          paddingBottom: tabBarClearance + spacing.xl,
           gap: spacing.md,
         }}
         refreshControl={

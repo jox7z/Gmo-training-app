@@ -99,7 +99,7 @@ export default function Routines() {
   };
 
   return (
-    <Screen>
+    <Screen inTabs>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
         <Text variant="title">Mi rutina</Text>
       </View>

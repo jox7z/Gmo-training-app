@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Platform, StyleSheet, View } from 'react-native';
 import { useIsFocused, useRouter, type Href } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
-import { colors, spacing } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 import { IdleGmo } from '@/components/IdleGmo';
+import { useTabBarTop } from '@/components/ui/useTabBarClearance';
 import { useMainTabsStore, type MainTabName } from '@/store/mainTabs';
 
 /**
@@ -23,12 +23,28 @@ const TAB_ROUTES: Record<MainTabName, Href> = {
   profile: '/(tabs)/profile',
 };
 
-/** Alto aproximado de la barra nativa: el asomo de GMO sale por encima. */
-const NATIVE_TAB_BAR_HEIGHT = spacing['4xl'];
+/**
+ * Android: Material 3 como WhatsApp. Pastilla de color tras el icono activo,
+ * etiqueta activa clara y en negrita. En iOS el sistema pinta el cristal y la
+ * vibración de los iconos; solo se fija el color de acento.
+ */
+const ANDROID_APPEARANCE = {
+  backgroundColor: colors.bg.elevated,
+  indicatorColor: colors.primary.muted,
+  rippleColor: colors.primary.muted,
+  iconColor: { default: colors.text.muted, selected: colors.primary.DEFAULT },
+  labelStyle: {
+    default: { color: colors.text.muted, fontSize: 12, fontWeight: '500' as const },
+    selected: { color: colors.text.primary, fontSize: 12, fontWeight: '700' as const },
+  },
+  labelVisibilityMode: 'labeled' as const,
+  backBehavior: 'initialRoute' as const,
+};
 
 export default function TabsLayout() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  // El asomo de GMO sale por encima de la barra nativa.
+  const tabBarTop = useTabBarTop();
   // Las pestañas siguen montadas debajo de un entrenamiento o un detalle.
   const focused = useIsFocused();
   const requestedTab = useMainTabsStore((state) => state.requestedTab);
@@ -43,20 +59,11 @@ export default function TabsLayout() {
 
   return (
     <View style={styles.root}>
-      <IdleGmo enabled={focused} bottom={insets.bottom + NATIVE_TAB_BAR_HEIGHT}>
+      <IdleGmo enabled={focused} bottom={tabBarTop}>
         <NativeTabs
           minimizeBehavior="onScrollDown"
           tintColor={colors.primary.DEFAULT}
-          iconColor={{ default: colors.text.muted, selected: colors.primary.DEFAULT }}
-          labelStyle={{
-            default: { color: colors.text.muted },
-            selected: { color: colors.primary.DEFAULT },
-          }}
-          backgroundColor={colors.bg.elevated}
-          indicatorColor={colors.primary.muted}
-          rippleColor={colors.primary.muted}
-          labelVisibilityMode="labeled"
-          backBehavior="initialRoute"
+          {...(Platform.OS === 'android' ? ANDROID_APPEARANCE : null)}
         >
           <NativeTabs.Trigger name="index">
             <NativeTabs.Trigger.Label>Social</NativeTabs.Trigger.Label>

@@ -784,3 +784,11 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [x] Typecheck, lint y Jest 208; forma revisada en web (sin cristal real)
 - [x] Sustituida por `NativeTabs` (2026-12-18): la imitación no convencía en el iPhone
 - [ ] Revisar en iPhone con iOS 26 y en Android: cambio de pestaña, encogerse al bajar, asomo de GMO
+
+## Barra nativa en iPhone y Android — 2026-12-18
+
+- [x] `NativeTabs`: Liquid Glass en iOS 26 con encogido al bajar; Material 3 en Android
+- [x] Android: `expo-symbols` + `expo-font` instalados (los iconos `md` fallaban sin ellos)
+- [x] Espacio inferior por plataforma con `useTabBarClearance` / `useTabBarTop`
+- [x] Typecheck, Jest 208, export iOS + Android y expo-doctor 20/20
+- [ ] Confirmar en iPhone (iOS 26) y en un Android real: iconos, colores, encogido, asomo de GMO, final de listas

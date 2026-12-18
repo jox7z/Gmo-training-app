@@ -6,7 +6,7 @@ import {
   Share,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { FlashList } from '@shopify/flash-list';
 import { colors, radius, spacing } from '@/theme/tokens';
@@ -42,6 +42,10 @@ import { useUnreadCount } from '@/lib/queries/notifications';
 import { useToday } from '@/lib/useToday';
 import { describeSuggestion, suggestRoutineDay } from '@/lib/weeklyPlan';
 import { formatPostShareMessage } from '@/lib/postSharing';
+import { useTabBarClearance } from '@/components/ui/useTabBarClearance';
+
+/** Alto del CTA flotante de entrenamiento más aire: el final del feed no queda tapado. */
+const WORKOUT_CTA_SPACE = 118;
 
 function ComposerAction({
   icon,
@@ -164,7 +168,7 @@ function Composer({
 
 export default function FeedHome() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const tabBarClearance = useTabBarClearance();
   const toast = useToast();
   const profile = useAppStore((s) => s.profile);
   const history = useWorkoutsStore((s) => s.history);
@@ -506,7 +510,7 @@ export default function FeedHome() {
           style={{
             flex: 1,
             paddingTop: spacing.lg,
-            paddingBottom: insets.bottom + 200,
+            paddingBottom: tabBarClearance + WORKOUT_CTA_SPACE,
           }}
         >
           <Composer
@@ -552,7 +556,7 @@ export default function FeedHome() {
               )}
               contentContainerStyle={{
                 paddingTop: spacing.lg,
-                paddingBottom: insets.bottom + 200,
+                paddingBottom: tabBarClearance + WORKOUT_CTA_SPACE,
               }}
               ListHeaderComponent={
                 <Composer
@@ -594,7 +598,7 @@ export default function FeedHome() {
         active={workoutLaunch.active}
         title={workoutLaunch.title}
         detail={workoutLaunch.detail}
-        bottom={insets.bottom + 82}
+        bottom={tabBarClearance + spacing.md}
         onPress={goWorkout}
       />
 

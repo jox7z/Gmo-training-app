@@ -10,7 +10,7 @@ import { Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { AchievementMedal } from '@/components/achievements/AchievementMedal';
 import { Avatar } from '@/components/Avatar';
 import { CommentSheet } from '@/components/feed/CommentSheet';
@@ -46,6 +46,7 @@ import { useMainTabsStore } from '@/store/mainTabs';
 import { useWorkoutsStore, type Workout } from '@/store/workouts';
 import { RANK_IMAGES } from '@/theme/rankImages';
 import { colors, radius, rankFromPoints, spacing } from '@/theme/tokens';
+import { useTabBarClearance } from '@/components/ui/useTabBarClearance';
 
 type ProfileTab = 'posts' | 'activity' | 'achievements';
 
@@ -65,7 +66,7 @@ const STICKY_HEADER_INDICES = [0];
 
 export default function Profile() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const tabBarClearance = useTabBarClearance();
   const toast = useToast();
   const profile = useAppStore((state) => state.profile);
   const streakWeeks = useAppStore((state) => state.streakWeeks);
@@ -419,7 +420,7 @@ export default function Profile() {
             <View style={{ height: spacing.sm }} />
           )
         }
-        contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
+        contentContainerStyle={{ paddingBottom: tabBarClearance + spacing.xl }}
         refreshControl={
           activeTab === 'posts' ? (
             <RefreshControl

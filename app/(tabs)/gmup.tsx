@@ -41,6 +41,7 @@ import { useCommunities } from '@/lib/queries/communities';
 import { useEvents } from '@/lib/queries/events';
 import { useDiscover } from '@/lib/queries/feed';
 import { useGlobalLeaderboard } from '@/lib/queries/social';
+import { useTabBarClearance } from '@/components/ui/useTabBarClearance';
 
 /**
  * Comunidad — el hub social de la app.
@@ -60,7 +61,6 @@ const VIEWS: { value: GmupView; label: string }[] = [
 ];
 
 /** Alto aproximado de la barra de pestañas flotante sobre el contenido. */
-const TAB_BAR_CLEARANCE = 100;
 
 /** Máximo de tarjetas por carrusel: el hub resume, no lista. */
 const CAROUSEL_LIMIT = 10;
@@ -68,6 +68,9 @@ const CAROUSEL_LIMIT = 10;
 export default function GmupScreen() {
   const router = useRouter();
   const [view, setView] = useState<GmupView>('explore');
+  const insets = useSafeAreaInsets();
+  // Los exploradores ya suman el área segura; aquí solo se añade lo que tapa la barra.
+  const explorerBottomInset = useTabBarClearance() - insets.bottom;
   const [createOpen, setCreateOpen] = useState(false);
 
   const openCreate = useCallback((path: '/communities/new' | '/events/new') => {
@@ -134,9 +137,9 @@ export default function GmupScreen() {
       </View>
 
       {view === 'explore' && <ExploreView onChangeView={setView} />}
-      {view === 'communities' && <CommunitiesExplorer bottomInset={TAB_BAR_CLEARANCE} />}
-      {view === 'events' && <EventsExplorer bottomInset={TAB_BAR_CLEARANCE} />}
-      {view === 'ranking' && <GlobalRanking bottomInset={TAB_BAR_CLEARANCE} />}
+      {view === 'communities' && <CommunitiesExplorer bottomInset={explorerBottomInset} />}
+      {view === 'events' && <EventsExplorer bottomInset={explorerBottomInset} />}
+      {view === 'ranking' && <GlobalRanking bottomInset={explorerBottomInset} />}
 
       <Sheet
         visible={createOpen}
@@ -222,14 +225,14 @@ function CreateOption({
 // =====================================================
 
 function ExploreView({ onChangeView }: { onChangeView: (view: GmupView) => void }) {
-  const insets = useSafeAreaInsets();
+  const tabBarClearance = useTabBarClearance();
 
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{
         paddingTop: spacing.lg,
-        paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
+        paddingBottom: tabBarClearance + spacing.xl,
         gap: spacing.xl,
       }}
     >

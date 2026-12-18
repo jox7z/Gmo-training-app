@@ -447,9 +447,14 @@ the only place that decides where the user goes. Key invariants there:
   live uses `profiles.goals`, not `profiles.secondary_goals`.
 - **Main tab bar:** `app/(tabs)/_layout.tsx` uses Expo Router `NativeTabs`
   (`expo-router/native-tabs`): the system tab bar (Liquid Glass on iOS 26+, minimizes on
-  scroll down; Material on Android). Tabs change by tapping only; there is no pager
-  swipe. Icons are SF Symbols (iOS) and Material names (Android); keep the five labels.
-  Do not rebuild a custom/imitation glass bar.
+  scroll down; Material 3 on Android with a tinted indicator pill). Tabs change by tapping
+  only; there is no pager swipe. Icons are SF Symbols (iOS) and Material Symbols via `md`
+  (Android, needs `expo-symbols` + `expo-font`). On iOS only `tintColor` is set so the
+  system draws glass and vibrancy; Android appearance lives in `ANDROID_APPEARANCE`.
+  Keep the five labels. Do not rebuild a custom/imitation glass bar.
+  Tab content reserves bottom space only through `useTabBarClearance` (iOS: inset + bar,
+  Android: 0 because Expo Router already insets content above the bar); full-screen
+  overlays such as `IdleGmo` use `useTabBarTop`. Tab screens using `Screen` pass `inTabs`.
 - Screens outside the tabs request a main tab through `src/store/mainTabs.ts`;
   the tabs layout navigates to that tab route and consumes the request.
 
