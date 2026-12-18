@@ -446,6 +446,12 @@ the only place that decides where the user goes. Key invariants there:
   and `20260727223657` (account deletion); exact SQL mirrors now exist locally.
   Numeric `0051`/`0052` are superseded by their `20260806*` live versions. The retired `0053_profile_goals.sql` contract must not be deployed:
   live uses `profiles.goals`, not `profiles.secondary_goals`.
+- **Main tab bar:** `GlassTabBar` is a floating capsule over the persistent `PagerView`
+  (swipe stays). iOS 26+ uses real Liquid Glass via `expo-glass-effect`; Android, web and
+  older iOS use `BlurView` + `glass.tabBar.overlay`; Reduce Transparency gives an opaque
+  capsule and Reduce Motion makes the active `lens` jump. Keep the five labels and custom
+  `TabIcon`s; the pill shape is the component's real geometry. Do not switch to
+  `NativeTabs` without replacing the pager on purpose.
 - The persistent main `PagerView` consumes explicit external tab requests from
   `src/store/mainTabs.ts`; a child pathname by itself does not select a page.
 

@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import PagerView, { type PagerViewOnPageSelectedEvent } from 'react-native-pager-view';
-import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 import { IdleGmo } from '@/components/IdleGmo';
-import { TabIcon } from '@/components/TabIcon';
-import { PressableScale } from '@/components/ui/PressableScale';
-import { Text } from '@/components/ui/Text';
+import { GLASS_TAB_BAR_HEIGHT, GlassTabBar, glassTabBarBottom } from '@/components/GlassTabBar';
 import { useMainTabsStore, type MainTabName } from '@/store/mainTabs';
 
 // Screens renderizadas directamente para habilitar PagerView swipe.
@@ -29,8 +26,6 @@ const TABS: { key: MainTabName; label: string }[] = [
   { key: 'progress', label: 'Progreso' },
   { key: 'profile',  label: 'Perfil'   },
 ];
-
-const TAB_ROW_HEIGHT = spacing['4xl'] + spacing.md;
 
 export default function TabsLayout() {
   const pagerRef = useRef<PagerView>(null);
@@ -76,7 +71,10 @@ export default function TabsLayout() {
 
   return (
     <View style={styles.root}>
-      <IdleGmo enabled={focused} bottom={insets.bottom + TAB_ROW_HEIGHT}>
+      <IdleGmo
+        enabled={focused}
+        bottom={glassTabBarBottom(insets.bottom) + GLASS_TAB_BAR_HEIGHT}
+      >
         <PagerView
           ref={pagerRef}
           style={styles.pager}
@@ -90,56 +88,12 @@ export default function TabsLayout() {
           <View key="4" style={styles.page}><ProfileScreen /></View>
         </PagerView>
 
-        <View
-          style={[
-            styles.tabBar,
-            { paddingBottom: insets.bottom },
-          ]}
-        >
-          <BlurView
-            tint="dark"
-            intensity={40}
-            pointerEvents="none"
-            style={StyleSheet.absoluteFill}
-          />
-          <View
-            accessibilityRole="tablist"
-            accessibilityLabel="Navegación principal"
-            style={styles.tabRow}
-          >
-            {TABS.map((tab, i) => {
-              const active = activeIndex === i;
-              const color = active ? colors.primary.DEFAULT : colors.text.muted;
-              return (
-                <PressableScale
-                  key={tab.key}
-                  onPress={() => handleTabPress(i)}
-                  accessibilityRole="tab"
-                  accessibilityLabel={tab.label}
-                  accessibilityState={{ selected: active }}
-                  haptic={active ? false : Haptics.ImpactFeedbackStyle.Light}
-                  pressScale={0.92}
-                  style={styles.tabItem}
-                >
-                  <View
-                    pointerEvents="none"
-                    style={[styles.iconShell, active && styles.iconShellActive]}
-                  >
-                    <TabIcon name={tab.key} color={color} focused={active} />
-                  </View>
-                  <Text
-                    variant="caption"
-                    tone={active ? 'brand' : 'muted'}
-                    weight={active ? 'bold' : 'semibold'}
-                    numberOfLines={1}
-                  >
-                    {tab.label}
-                  </Text>
-                </PressableScale>
-              );
-            })}
-          </View>
-        </View>
+        <GlassTabBar
+          tabs={TABS}
+          activeIndex={activeIndex}
+          onTabPress={handleTabPress}
+          insetBottom={insets.bottom}
+        />
       </IdleGmo>
     </View>
   );
@@ -155,45 +109,5 @@ const styles = StyleSheet.create({
   },
   page: {
     flex: 1,
-  },
-  tabBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-    backgroundColor: colors.bg.overlay,
-    overflow: 'hidden',
-  },
-  tabRow: {
-    minHeight: TAB_ROW_HEIGHT,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm,
-  },
-  tabItem: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.xs / 2,
-  },
-  iconShell: {
-    // Con 5 pestañas cada ítem dispone de ~69 px en pantallas de 360: el shell
-    // se ciñe al icono para que las etiquetas largas ("Progreso") no trunquen.
-    minWidth: spacing['2xl'] + spacing.xs,
-    minHeight: spacing['2xl'],
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.md,
-  },
-  iconShellActive: {
-    backgroundColor: colors.primary.muted,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.primary.glow,
   },
 });

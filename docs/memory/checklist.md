@@ -776,3 +776,10 @@ base reutilizable sin añadir dependencias ni romper Expo Go.
 Seguir [workflow.md](../skills/workflow.md): actualizar este archivo en cada
 request con cambios, rotar [prompts.md](../skills/prompts.md), sincronizar los
 roadmaps afectados y registrar checks, riesgo y siguiente paso.
+
+## Barra de pestañas de cristal — 2026-12-18
+
+- [x] `GlassTabBar`: cápsula flotante con Liquid Glass en iOS 26+ y desenfoque en el resto
+- [x] Burbuja de pestaña activa con resorte; salta con Reducir movimiento; opaca con Reducir transparencia
+- [x] Typecheck, lint y Jest 208; forma revisada en web (sin cristal real)
+- [ ] Revisar en iPhone con iOS 26 y en Android
