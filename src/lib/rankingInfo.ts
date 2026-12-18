@@ -1,0 +1,41 @@
+/**
+ * Texto estático de la hoja "Cómo funciona el ranking".
+ *
+ * Solo explica lo que existe hoy. Cuando lleguen las ligas semanales se
+ * añade aquí su sección (nunca "próximamente").
+ */
+import { RANKS } from '@/theme/tokens';
+
+export const RANKING_INFO_TITLE = 'Cómo funciona el ranking';
+
+export interface RankingInfoSection {
+  title: string;
+  lines: readonly string[];
+}
+
+export const RANKING_INFO_SECTIONS: readonly RankingInfoSection[] = [
+  {
+    title: 'Cómo se ganan puntos',
+    lines: [
+      '+10 puntos por cada día que entrenas (cuenta uno por día).',
+      '+30 puntos al cumplir tu meta semanal.',
+    ],
+  },
+];
+
+export const RANKING_INFO_RANKS_TITLE = 'Los rangos';
+
+export const RANKING_INFO_NEVER_DROP = 'Tus puntos nunca bajan: no se pierde un rango.';
+
+export const RANKING_INFO_FASTER: RankingInfoSection = {
+  title: 'Cómo subir más rápido',
+  lines: [
+    'Cumple tu meta semanal cada semana: suma +30 además de tus días.',
+    'Entrena en días distintos: cada día cuenta una vez.',
+  ],
+};
+
+/** Rangos con su umbral, derivados de `RANKS` (fuente única). */
+export function rankingInfoRanks() {
+  return RANKS.map((rank) => ({ id: rank.id, label: rank.label, min: rank.min }));
+}

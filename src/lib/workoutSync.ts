@@ -23,12 +23,15 @@ export function findUnsyncedWorkouts(
   );
 }
 
-/** Trae del servidor los puntos y el rango; el cliente nunca los calcula. */
-export async function refreshRankPoints(userId: string): Promise<void> {
+/**
+ * Trae del servidor los puntos y el rango; el cliente nunca los calcula.
+ * Devuelve `true` solo si el perfil existía y se aplicó al usuario actual.
+ */
+export async function refreshRankPoints(userId: string): Promise<boolean> {
   const remote = await getProfile(userId);
-  if (remote) {
-    useAppStore.getState().setRank(userId, remote.rankPoints, remote.currentRank);
-  }
+  if (!remote) return false;
+  useAppStore.getState().setRank(userId, remote.rankPoints, remote.currentRank);
+  return useAppStore.getState().profile?.id === userId;
 }
 
 /** Reintenta las subidas que fallaron. Devuelve cuántas se completaron. */

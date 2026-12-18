@@ -832,3 +832,11 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [x] Sin SDK de analítica, anuncios ni rastreo en `package.json`/`src`/`app`
 - [ ] Hallazgo: la exportación (`src/lib/downloadUserData.ts`) es solo local y no cubre publicaciones, fotos ni medidas; `legalDocs.ts` promete "exportar tus datos". Falta `time_zone` en la política
 - [ ] Usuario: #24 contacto, #25 URLs públicas, #26 revisión legal; contrastar Google en Play Console
+
+## Puntos y ranking: fase 1 (#36) y botón de información (#37) — 2026-12-18
+
+- [x] `src/lib/rankProgress.ts` con 7 pruebas; `PointsSummary` en el resumen; hoja "Cómo funciona el ranking"
+- [x] Revisión de código: corregidos perfil ausente (→ "se actualizarán"), espera máxima de 15 s y doble vibración
+- [x] Jest 221, typecheck y lint sin avisos nuevos
+- [ ] En el móvil: contador, barra, ceremonia de rango tras los logros, vibración y hoja con lector de pantalla
+- Riesgo conocido: `pointsBefore` sale del perfil en caché; si se ganaron puntos en otro dispositivo, "ganados" puede incluirlos

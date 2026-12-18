@@ -49,7 +49,12 @@ import { runHapticSafely } from '@/lib/haptics';
 import { useReduceMotion } from '@/components/ui/useReduceMotion';
 import { RestMascotCoach } from '@/components/workout/RestMascotCoach';
 import { WorkoutMetric } from '@/components/workout/WorkoutMetric';
+import { PointsSummary, type PointsStatus } from '@/components/workout/PointsSummary';
+
 import { duration as motionDuration, spring as motionSpring } from '@/theme/motion';
+
+/** Tiempo máximo esperando a que el servidor confirme los puntos del entreno. */
+const POINTS_CONFIRM_TIMEOUT_MS = 15_000;
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -204,6 +209,8 @@ export default function ActiveWorkout() {
   const [swapOpen, setSwapOpen] = useState(false);
   const [summaryWorkout, setSummaryWorkout] = useState<Workout | null>(null);
   const [unlockQueue, setUnlockQueue] = useState<UnlockedAchievement[]>([]);
+  const [pointsBefore, setPointsBefore] = useState(0);
+  const [pointsStatus, setPointsStatus] = useState<PointsStatus>('pending');
   const [exIdx, setExIdx] = useState(initialResumePosition?.exIdx ?? 0);
   const [setIdx, setSetIdx] = useState(initialResumePosition?.setIdx ?? 0);
   const [restStartedAt, setRestStartedAt] = useState<number | null>(null);
@@ -643,6 +650,8 @@ export default function ActiveWorkout() {
     if (finished) {
       addWorkoutDay();
       const remote = isSupabaseConfigured && profile.id !== LOCAL_USER_ID;
+      setPointsBefore(useAppStore.getState().profile?.rankPoints ?? 0);
+      setPointsStatus(remote ? 'pending' : 'settled');
       if (!remote) addPoints(10);
       void runHapticSafely(() =>
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
@@ -658,13 +667,24 @@ export default function ActiveWorkout() {
       });
       if (newUnlocks.length) setUnlockQueue(newUnlocks);
       if (remote) {
+        // Si la red se cuelga, la tarjeta de puntos no puede quedarse en "Sumando puntos…":
+        // pasado el plazo se muestra "se actualizarán"; la subida sigue su curso.
+        const pointsTimer = setTimeout(
+          () => setPointsStatus((s) => (s === 'pending' ? 'unconfirmed' : s)),
+          POINTS_CONFIRM_TIMEOUT_MS,
+        );
         saveWorkout(profile.id, finished)
           .then(() => {
             // El entreno ya está guardado: si esto falla, se verá al reabrir.
-            refreshRankPoints(profile.id).catch(() => {});
+            refreshRankPoints(profile.id)
+              .then((applied) => setPointsStatus(applied ? 'settled' : 'unconfirmed'))
+              .catch(() => setPointsStatus('unconfirmed'))
+              .finally(() => clearTimeout(pointsTimer));
             queryClient.invalidateQueries({ queryKey: ['leaderboard'] });
           })
           .catch((e: unknown) => {
+            clearTimeout(pointsTimer);
+            setPointsStatus('failed');
             console.warn('[Workouts] Subida pendiente.', e);
             Alert.alert(
               'Guardado en este teléfono',
@@ -754,6 +774,8 @@ export default function ActiveWorkout() {
           workout={summaryWorkout}
           profile={profile}
           playMascot={unlockQueue.length === 0}
+          pointsBefore={pointsBefore}
+          pointsStatus={pointsStatus}
           onClose={() => router.replace('/(tabs)')}
           onPublishWithCaption={() =>
             router.replace({
@@ -1697,6 +1719,8 @@ function Summary({
   workout,
   profile,
   playMascot,
+  pointsBefore,
+  pointsStatus,
   onClose,
   onPublishWithCaption,
 }: {
@@ -1704,6 +1728,8 @@ function Summary({
   profile: ReturnType<typeof useAppStore.getState>['profile'];
   /** Espera a que se cierren los logros para que GMO no actúe detrás del modal. */
   playMascot: boolean;
+  pointsBefore: number;
+  pointsStatus: PointsStatus;
   onClose: () => void;
   onPublishWithCaption: () => void;
 }) {
@@ -1738,7 +1764,7 @@ function Summary({
   );
 
   const unit = profile?.unit ?? 'kg';
-
+  const pointsNow = useAppStore((s) => s.profile?.rankPoints ?? 0);
 
   const duration = formatDuration(workout.durationSeconds ?? 0);
 
@@ -1812,6 +1838,13 @@ function Summary({
               </View>
             )}
         </View>
+
+        <PointsSummary
+          pointsBefore={pointsBefore}
+          pointsNow={pointsNow}
+          status={pointsStatus}
+          ceremonyReady={playMascot}
+        />
 
         {/* ---- Per-exercise detail ---- */}
         {workout.exercises.map((ex) => {
