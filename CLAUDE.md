@@ -404,7 +404,8 @@ the only place that decides where the user goes. Key invariants there:
   Function writes to the buckets (`core.ts` is pure and tested); URL columns accept only the
   author's own reviewed files. A new public text or photo column needs its trigger. The key
   lives in Vault as `openai_api_key`; never in the client. `0057` is live as
-  `20261217211130`; `0058` is **not live yet**: order is secret, deploy `upload_photo`, `0058`. Post files are deleted by the
+  `20261217211130`; `0058` is live as `20261218035552` and `upload_photo` is deployed with
+  JWT verification. Post files are deleted by the
   client through the Storage API, never by a SQL trigger.
 - **Post actions:** icon plus count only (`BicepIcon`, comment, share), no text labels,
   separator or separate reaction summary. Accessible names stay complete.

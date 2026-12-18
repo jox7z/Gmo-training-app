@@ -17,8 +17,9 @@ No sustituye una revisión legal.
 
 - [ ] **Borrado de cuenta:** corregido en live con `0057` (`20261217211130`) y probado en la base con una cuenta
       ficticia. Falta probarlo desde el móvil con una cuenta de prueba que tenga fotos.
-- [ ] **Filtro de fotos y textos:** hecho en el código con OpenAI y declarado en la privacidad; falta activarlo
-      (ver abajo). Las fotos anteriores al filtro no están revisadas.
+- [ ] **Filtro de fotos y textos:** activo en live desde 2026-12-18 (`0058` = `20261218035552`, `upload_photo` v1).
+      Probado en la base: texto normal pasa y texto ofensivo se bloquea (GMO01). Falta probar fotos desde el móvil.
+      Las fotos anteriores al filtro no están revisadas.
 - [ ] **Contacto:** completar `LEGAL_CONTACT` en `src/lib/legalDocs.ts`.
 - [ ] **Web pública:** política de privacidad y página para pedir el borrado de cuenta (Google Play exige ambas).
 - [ ] **Revisión legal** de los tres textos y del consentimiento de salud.
@@ -26,13 +27,11 @@ No sustituye una revisión legal.
 
 ## Activar el filtro
 
-En este orden. Hasta el paso 3 la app nueva no puede subir fotos.
-
 1. Hecho: `0057` aplicada (`20261217211130`).
-2. Crear una clave en OpenAI y guardarla en Supabase, Vault, con el nombre `openai_api_key`.
-3. Desplegar la función `upload_photo` (con verificación de JWT).
-4. Aplicar `0058_content_moderation.sql`. Se niega a instalarse si falta la clave.
-5. Probar con una cuenta: foto normal, foto y texto prohibidos, comentario normal y registro nuevo.
+2. Hecho: clave `openai_api_key` en Vault (2026-12-18), probada con respuesta 200.
+3. Hecho: `upload_photo` desplegada con verificación de JWT (v1).
+4. Hecho: `0058` aplicada como `20261218035552`; 10 triggers y la clave solo accesible para service_role.
+5. Pendiente: probar desde el móvil una foto normal, una foto prohibida, un comentario normal y un registro nuevo.
 
 ## Formularios de las tiendas
 

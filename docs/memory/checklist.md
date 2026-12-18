@@ -747,8 +747,8 @@ base reutilizable sin añadir dependencias ni romper Expo Go.
 - [x] Textos y fotos públicas revisados en servidor con OpenAI; sin revisión no se publica
 - [x] Corregido en live (`20261217211130`) el borrado de publicaciones con foto (`0057`), que también rompía el borrado de cuenta
 - [x] Migraciones probadas en Postgres local con OpenAI simulado; Jest 208
-- [ ] Guardar la clave; desplegar `upload_photo`; aplicar `0058`
-- [ ] Probar con OpenAI real y revisar las fotos anteriores
+- [x] Clave en Vault; `upload_photo` v1 desplegada; `0058` live como `20261218035552` (texto ofensivo bloqueado en prueba con rollback)
+- [ ] Probar fotos desde el móvil y revisar las fotos anteriores al filtro
 
 ## Deuda conocida
 
