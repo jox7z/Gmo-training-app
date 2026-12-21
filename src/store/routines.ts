@@ -34,34 +34,56 @@ export interface Routine {
   createdAt: string;
 }
 
+/** Máximo de rutinas por usuario (la UI bloquea la siguiente). */
+export const MAX_ROUTINES = 10;
+
+export type UpsertRoutineResult =
+  | { ok: true; created: boolean }
+  | { ok: false; reason: 'limit' };
+
 interface State {
   routines: Routine[];
+  /** Rutina que manda en el plan semanal, la sugerencia y la puntuación. */
   activeRoutineId: string | null;
-  /** Hay cambios locales que aún no llegaron a Supabase. */
-  syncPending: boolean;
+  /** Rutinas con cambios locales que aún no llegaron a Supabase. */
+  pendingIds: string[];
+  /** Rutinas borradas en el dispositivo que faltan por borrar en Supabase. */
+  pendingDeleteIds: string[];
   hydrate: () => Promise<void>;
   /** Borra las rutinas del dispositivo (usado al eliminar la cuenta). */
   clearAll: () => Promise<void>;
-  upsertRoutine: (r: Routine) => void;
-  /** Carga la copia remota en un dispositivo sin rutina local. */
-  restoreRoutine: (r: Routine) => void;
+  /** `false` si ya hay MAX_ROUTINES rutinas. */
+  canAddRoutine: () => boolean;
+  /** Edita en sitio si el id existe; si no, la añade. Siempre queda activa. */
+  upsertRoutine: (r: Routine) => UpsertRoutineResult;
+  /** Carga las copias remotas en un dispositivo sin rutinas locales. */
+  restoreRoutines: (list: Routine[], activeId?: string | null) => void;
   /** Ignora la confirmación si la rutina cambió durante la subida. */
   markRoutineSynced: (r: Routine) => void;
-  deleteRoutine: (id: string) => void;
+  /** El borrado remoto de `id` terminó. */
+  markRoutineDeleted: (id: string) => void;
+  removeRoutine: (id: string) => void;
+  /** Copia con ids nuevos; no cambia la activa. `undefined` si no existe o hay límite. */
   duplicateRoutine: (id: string) => Routine | undefined;
   setActiveRoutine: (id: string) => void;
 }
+
+export const selectCanAddRoutine = (s: Pick<State, 'routines'>) =>
+  s.routines.length < MAX_ROUTINES;
 
 const KEY = 'gmo:routines:v1';
 let persistQueue: Promise<void> = Promise.resolve();
 let storageGeneration = 0;
 
-function persistSnapshot(
-  routines: Routine[],
-  activeRoutineId: string | null,
-  syncPending: boolean,
-) {
-  const snapshot = JSON.stringify({ routines, activeRoutineId, syncPending });
+interface Snapshot {
+  routines: Routine[];
+  activeRoutineId: string | null;
+  pendingIds: string[];
+  pendingDeleteIds: string[];
+}
+
+function persistSnapshot({ routines, activeRoutineId, pendingIds, pendingDeleteIds }: Snapshot) {
+  const snapshot = JSON.stringify({ routines, activeRoutineId, pendingIds, pendingDeleteIds });
   persistQueue = persistQueue
     .then(() => AsyncStorage.setItem(KEY, snapshot))
     .catch((error) => {
@@ -81,43 +103,92 @@ function withoutLegacyReasoning(
   return migrated;
 }
 
-export const useRoutinesStore = create<State>((set, get) => ({
+function isRoutineShape(value: unknown): value is Routine {
+  const r = value as Routine | null;
+  return (
+    !!r &&
+    typeof r === 'object' &&
+    typeof r.id === 'string' &&
+    typeof r.name === 'string' &&
+    Array.isArray(r.days)
+  );
+}
+
+function stringIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((id): id is string => typeof id === 'string'))];
+}
+
+function withId(ids: string[], id: string): string[] {
+  return ids.includes(id) ? ids : [...ids, id];
+}
+
+/** La más reciente por `createdAt`; si no hay fechas válidas, la primera. */
+function mostRecentId(routines: Routine[]): string | null {
+  let best: Routine | null = null;
+  for (const r of routines) {
+    if (!best || Date.parse(r.createdAt) > Date.parse(best.createdAt)) best = r;
+  }
+  return best?.id ?? null;
+}
+
+export const useRoutinesStore = create<State>((set, get) => {
+  const commit = (patch: Partial<Snapshot>) => {
+    set(patch);
+    const { routines, activeRoutineId, pendingIds, pendingDeleteIds } = get();
+    persistSnapshot({ routines, activeRoutineId, pendingIds, pendingDeleteIds });
+  };
+
+  return {
   routines: [],
   activeRoutineId: null,
-  syncPending: false,
+  pendingIds: [],
+  pendingDeleteIds: [],
 
   hydrate: async () => {
     const generation = storageGeneration;
     const raw = await AsyncStorage.getItem(KEY);
     if (generation !== storageGeneration) return;
-    let routines: Routine[] = [];
-    let activeRoutineId: string | null = null;
-    let syncPending = false;
-
+    let data: Record<string, unknown> | null = null;
     if (raw) {
-      const data = JSON.parse(raw);
-      routines = (data.routines ?? [])
-        .filter((r: Routine) => r.id !== 'seed-ppl')
-        .map(withoutLegacyReasoning);
-      activeRoutineId = data.activeRoutineId ?? null;
-      // Snapshots antiguos no llevan marca: se suben una vez y así se limpian
-      // los días y ejercicios eliminados que quedaron en el servidor.
-      syncPending = routines.length > 0 && data.syncPending !== false;
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') data = parsed as Record<string, unknown>;
+      } catch (error) {
+        console.warn('[Routines] Snapshot local ilegible; se ignora.', error);
+      }
     }
 
-    // Migration: if activeRoutineId was seed-ppl or no longer exists, pick first or null
-    if (activeRoutineId === 'seed-ppl' || !routines.find((r) => r.id === activeRoutineId)) {
-      activeRoutineId = routines.length > 0 ? routines[0].id : null;
+    const routines: Routine[] = (Array.isArray(data?.routines) ? data.routines : [])
+      .filter(isRoutineShape)
+      .filter((r: Routine) => r.id !== 'seed-ppl')
+      .map(withoutLegacyReasoning);
+    const ids = new Set(routines.map((r) => r.id));
+    let activeRoutineId =
+      typeof data?.activeRoutineId === 'string' ? data.activeRoutineId : null;
+    // Si la activa ya no existe (o era la semilla), se usa la primera o null.
+    if (!activeRoutineId || !ids.has(activeRoutineId)) {
+      activeRoutineId = routines[0]?.id ?? null;
     }
 
-    set({ routines, activeRoutineId, syncPending });
-    // Re-persist migrated result so seed never reappears
-    persistSnapshot(routines, activeRoutineId, syncPending);
+    let pendingIds: string[];
+    if (Array.isArray(data?.pendingIds)) {
+      pendingIds = stringIds(data.pendingIds).filter((id) => ids.has(id));
+    } else {
+      // Formato anterior con `syncPending` booleano. Snapshots aún más viejos
+      // no llevan marca: se suben una vez para limpiar lo borrado en el servidor.
+      pendingIds = data?.syncPending === false ? [] : [...ids];
+    }
+    const pendingDeleteIds = stringIds(data?.pendingDeleteIds).filter((id) => !ids.has(id));
+
+    set({ routines, activeRoutineId, pendingIds, pendingDeleteIds });
+    // Re-persiste el resultado migrado (sin semilla ni formato antiguo).
+    if (data) persistSnapshot({ routines, activeRoutineId, pendingIds, pendingDeleteIds });
   },
 
   clearAll: async () => {
     storageGeneration += 1;
-    set({ routines: [], activeRoutineId: null, syncPending: false });
+    set({ routines: [], activeRoutineId: null, pendingIds: [], pendingDeleteIds: [] });
     persistQueue = persistQueue
       .then(() => AsyncStorage.removeItem(KEY))
       .catch((error) => {
@@ -126,45 +197,78 @@ export const useRoutinesStore = create<State>((set, get) => ({
     await persistQueue;
   },
 
+  canAddRoutine: () => selectCanAddRoutine(get()),
+
   upsertRoutine: (r) => {
-    const existing = get().routines.some((x) => x.id === r.id);
-    // Una sola rutina por usuario: una rutina nueva reemplaza a la anterior;
-    // editar la existente (mismo id) la actualiza en sitio.
-    const routines = existing
-      ? get().routines.map((x) => (x.id === r.id ? r : x))
-      : [r];
-    set({ routines, activeRoutineId: r.id, syncPending: true });
-    persistSnapshot(routines, r.id, true);
+    const { routines, pendingIds, pendingDeleteIds } = get();
+    const existing = routines.some((x) => x.id === r.id);
+    if (!existing && routines.length >= MAX_ROUTINES) return { ok: false, reason: 'limit' };
+    commit({
+      routines: existing ? routines.map((x) => (x.id === r.id ? r : x)) : [...routines, r],
+      activeRoutineId: r.id,
+      pendingIds: withId(pendingIds, r.id),
+      pendingDeleteIds: pendingDeleteIds.filter((id) => id !== r.id),
+    });
+    return { ok: true, created: !existing };
   },
 
-  restoreRoutine: (r) => {
-    set({ routines: [r], activeRoutineId: r.id, syncPending: false });
-    persistSnapshot([r], r.id, false);
+  restoreRoutines: (list, activeId) => {
+    const routines = list.slice(0, MAX_ROUTINES);
+    const activeRoutineId =
+      activeId && routines.some((r) => r.id === activeId)
+        ? activeId
+        : (routines[0]?.id ?? null);
+    commit({ routines, activeRoutineId, pendingIds: [] });
   },
 
   markRoutineSynced: (r) => {
-    const { routines, activeRoutineId } = get();
-    if (!routines.includes(r)) return;
-    set({ syncPending: false });
-    persistSnapshot(routines, activeRoutineId, false);
+    const { routines, pendingIds } = get();
+    // Si la rutina cambió (o se borró) durante la subida, sigue pendiente.
+    if (!routines.includes(r) || !pendingIds.includes(r.id)) return;
+    commit({ pendingIds: pendingIds.filter((id) => id !== r.id) });
   },
 
-  deleteRoutine: (id) => {
-    const routines = get().routines.filter((r) => r.id !== id);
-    set({ routines });
-    persistSnapshot(routines, get().activeRoutineId, get().syncPending);
+  markRoutineDeleted: (id) => {
+    const { pendingDeleteIds } = get();
+    if (!pendingDeleteIds.includes(id)) return;
+    commit({ pendingDeleteIds: pendingDeleteIds.filter((x) => x !== id) });
+  },
+
+  removeRoutine: (id) => {
+    const { routines, activeRoutineId, pendingIds, pendingDeleteIds } = get();
+    if (!routines.some((r) => r.id === id)) return;
+    const rest = routines.filter((r) => r.id !== id);
+    commit({
+      routines: rest,
+      activeRoutineId: activeRoutineId === id ? mostRecentId(rest) : activeRoutineId,
+      pendingIds: pendingIds.filter((x) => x !== id),
+      pendingDeleteIds: withId(pendingDeleteIds, id),
+    });
   },
 
   duplicateRoutine: (id) => {
-    const r = get().routines.find((x) => x.id === id);
-    if (!r) return undefined;
-    const copy: Routine = { ...r, id: nid(), name: `${r.name} (copia)`, createdAt: new Date().toISOString() };
-    set({ routines: [copy, ...get().routines] });
+    const { routines, pendingIds } = get();
+    const r = routines.find((x) => x.id === id);
+    if (!r || routines.length >= MAX_ROUTINES) return undefined;
+    // Ids nuevos también en días y ejercicios: en Supabase son claves primarias.
+    const copy: Routine = {
+      ...r,
+      id: nid(),
+      name: `${r.name} (copia)`,
+      createdAt: new Date().toISOString(),
+      days: r.days.map((day) => ({
+        ...day,
+        id: nid(),
+        exercises: day.exercises.map((ex) => ({ ...ex, id: nid() })),
+      })),
+    };
+    commit({ routines: [...routines, copy], pendingIds: withId(pendingIds, copy.id) });
     return copy;
   },
 
   setActiveRoutine: (id) => {
-    set({ activeRoutineId: id });
-    persistSnapshot(get().routines, id, get().syncPending);
+    if (!get().routines.some((r) => r.id === id)) return;
+    commit({ activeRoutineId: id });
   },
-}));
+  };
+});

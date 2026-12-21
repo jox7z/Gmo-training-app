@@ -18,6 +18,18 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Varias rutinas por usuario — capa de datos (#45) — 2026-12-21
+
+- [x] Pruebas primero: `src/lib/__tests__/routinesStore.test.ts` (13) y `routineSync.test.ts` ampliado (11); fallaron antes de implementar
+- [x] Store: `MAX_ROUTINES = 10`, `upsertRoutine` añade o edita y devuelve resultado (`limit` sin descartar), `canAddRoutine`, `removeRoutine` con `pendingDeleteIds`, `restoreRoutines`, `markRoutineDeleted`, `duplicateRoutine` con ids nuevos; `pendingIds` por rutina reemplaza `syncPending` (migración del snapshot antiguo)
+- [x] Sync: sube cada pendiente y luego borra en remoto; `reconcileRoutine` restaura todas las remotas con días si no hay locales
+- [x] Hooks: `useStoreRoutine` devuelve el resultado y avisa del límite; nuevo `useRemoveRoutine`
+- [x] Live (solo lectura): sin unique en `routines.user_id`; RLS `routines write own` (ALL) permite insertar/borrar lo propio; días y ejercicios en cascada. Sin migración
+- [x] `npm test` 246/246 (38 suites), `npm run typecheck` limpio, `npm run lint` 0 errores (sin warnings en archivos tocados)
+- [ ] UI (react-native-ui-engineer): lista/selector de rutinas, crear otra, borrar, límite; `templates.tsx` aún dice "reemplazará" pero ahora añade
+- [ ] Probar en el móvil: crear 2 rutinas, cambiar la activa, borrar una, reinstalar y recuperar ambas
+- Riesgo: la rutina activa es solo local; al recuperar en otro dispositivo queda activa la más reciente. Rutinas remotas antiguas (de cuando se reemplazaba) solo vuelven en un dispositivo sin rutinas locales
+
 ## Recuperar contraseña con código (#42) — 2026-12-21
 
 - [x] `src/lib/auth/otpCode.ts` (`normalizeOtpCode`, `sanitizeOtpInput`) con prueba primero: `src/lib/__tests__/otpCode.test.ts` (8 tests)
@@ -850,3 +862,9 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [x] Jest 221, typecheck y lint sin avisos nuevos
 - [ ] En el móvil: contador, barra, ceremonia de rango tras los logros, vibración y hoja con lector de pantalla
 - Riesgo conocido: `pointsBefore` sale del perfil en caché; si se ganaron puntos en otro dispositivo, "ganados" puede incluirlos
+
+## 2026-12-21 · #45 UI Mis rutinas
+- [x] `MyRoutinesSheet` (activar, editar, duplicar, borrar con confirmación, nueva rutina con límite); plantillas y editor manejan `limit`
+- [x] Jest 246, typecheck y lint sin avisos nuevos en archivos tocados
+- [ ] En el móvil: hoja con lector de pantalla, objetivos de 44 px, límite de 10 y borrar la activa
+- Ajustes tras revisión (#45): la confirmación de borrado vive dentro de "Mis rutinas" (sin modal encima, que iOS descarta) y duplicar sincroniza al momento con `useDuplicateRoutine`

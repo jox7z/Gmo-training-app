@@ -1,5 +1,5 @@
-import { View, Alert } from 'react-native';
-import { useMemo } from 'react';
+import { View, type HostInstance } from 'react-native';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
@@ -23,6 +23,7 @@ import { calculatePlannedMuscleVolume } from '@/lib/muscleVolume';
 import { MuscleVolumeMap } from '@/components/MuscleVolumeMap';
 import { computeRoutineQualityScore } from '@/lib/routineQualityScore';
 import { RoutineQualityCard } from '@/components/routines/RoutineQualityCard';
+import { MyRoutinesSheet } from '@/components/routines/MyRoutinesSheet';
 
 export default function Routines() {
   const router = useRouter();
@@ -31,8 +32,9 @@ export default function Routines() {
   const history = useWorkoutsStore((s) => s.history);
   const activeWorkout = useWorkoutsStore((s) => s.active);
   const profile = useAppStore((s) => s.profile);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetTrigger, setSheetTrigger] = useState<HostInstance | null>(null);
 
-  // Una sola rutina por usuario.
   const activeRoutine = routines.find((r) => r.id === activeId) ?? routines[0] ?? null;
   const today = useToday();
   const suggestion = suggestRoutineDay(activeRoutine, history, today);
@@ -70,32 +72,6 @@ export default function Routines() {
       pathname: '/workout/active',
       params: { routineId: activeRoutine.id, dayId: nextDay.id },
     });
-  };
-
-  // "Cambiar rutina": como solo puede haber una, cambiar = editar la actual,
-  // elegir plantilla famosa o crear desde cero.
-  const handleChange = () => {
-    Alert.alert(
-      'Cambiar rutina',
-      'Solo puedes tener una rutina a la vez. ¿Qué quieres hacer?',
-      [
-        {
-          text: 'Editar la actual',
-          onPress: () =>
-            activeRoutine &&
-            router.push({ pathname: '/routine/[id]', params: { id: activeRoutine.id } }),
-        },
-        {
-          text: 'Elegir plantilla',
-          onPress: () => router.push('/routine/templates'),
-        },
-        {
-          text: 'Crear desde cero',
-          onPress: () => router.push({ pathname: '/routine/[id]', params: { id: 'new' } }),
-        },
-        { text: 'Cancelar', style: 'cancel' },
-      ],
-    );
   };
 
   return (
@@ -144,13 +120,15 @@ export default function Routines() {
                 style={{ marginTop: spacing.lg }}
               />
             )}
-            <Button
-              title="Cambiar rutina"
-              variant="ghost"
-              size="sm"
-              onPress={handleChange}
-              style={{ marginTop: spacing.md, alignSelf: 'flex-start' }}
-            />
+            <View ref={setSheetTrigger} collapsable={false} style={{ alignSelf: 'flex-start' }}>
+              <Button
+                title={`Mis rutinas (${routines.length})`}
+                variant="ghost"
+                onPress={() => setSheetOpen(true)}
+                accessibilityHint="Cambiar, editar, duplicar o crear rutinas"
+                style={{ marginTop: spacing.sm }}
+              />
+            </View>
           </Card>
 
           <WeekPlanCard
@@ -186,6 +164,11 @@ export default function Routines() {
           />
         </>
       )}
+      <MyRoutinesSheet
+        visible={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        returnFocusTarget={sheetTrigger}
+      />
     </Screen>
   );
 }

@@ -24,10 +24,28 @@ Read this before changing routine editor, quick builder, exercise picker, weekly
   `src/lib/weeklyPlan.ts` owns defaults, swaps, week status and the CTA suggestion:
   today, then missed this week, then next. Routines without weekdays keep the
   history rotation in `routineSchedule.ts`. Empty days are never suggested or started.
-- **Routine sync:** screens save through `useStoreRoutine`, never `saveRoutine`
-  directly. `syncPending` is persisted; `routineSync.ts` serializes uploads, retries
-  on the next auth snapshot and restores the newest remote routine only when the
-  device has none. `saveRoutine` deletes removed days/exercises last. Migration
+- **Multiple routines (#45):** a user keeps up to `MAX_ROUTINES = 10` routines
+  (`src/store/routines.ts`). `upsertRoutine` edits in place by id or appends; the saved
+  routine always becomes active and returns `{ ok: true, created }`, or
+  `{ ok: false, reason: 'limit' }` for an 11th (never dropped silently; `canAddRoutine()` /
+  `selectCanAddRoutine` let the UI block first). `activeRoutineId` is local-only (no DB
+  column) and drives the weekly plan, the CTA suggestion and the quality score.
+  `removeRoutine` falls back to the most recently created remaining routine, or null.
+  `duplicateRoutine` regenerates routine/day/exercise ids and does not change the active one.
+- **"Mis rutinas" UI:** the Routines tab opens `MyRoutinesSheet` (`src/components/routines/`): tap a row to activate, row actions Editar/Duplicar/Borrar (confirm), and template / from-scratch creation disabled with a helper at the limit. Templates and the editor stay on screen when saving returns `limit`.
+- **Routine sync:** screens save through `useStoreRoutine` and delete through
+  `useRemoveRoutine` (`src/lib/useStoreRoutine.ts`), never the repo directly. The store
+  persists `pendingIds` (routines to upload) and `pendingDeleteIds` (routines to delete
+  remotely); hydration migrates the old boolean `syncPending` (`true`/missing → every
+  routine pending, `false` → none) and drops malformed routines/ids. `routineSync.ts`
+  serializes: upload each pending routine (`markRoutineSynced` ignores a confirmation if the
+  routine object changed during upload), then `deleteRoutineRemote` each pending delete
+  (`markRoutineDeleted` on success); failures stay pending for the next auth snapshot.
+  `reconcileRoutine` flushes first; only when the device has no routines it restores every
+  remote routine with days (except pending deletes), active = newest by `created_at`.
+  Live `routines` has no unique constraint on `user_id` and RLS `routines write own`
+  (`ALL`, `auth.uid() = user_id`) covers insert/update/delete; days/exercises cascade.
+  `saveRoutine` deletes removed days/exercises last. Migration
   `0054` adds `routine_days.weekday` and is live as `20261217145303`; the client
   fallback covers databases without it. The eleven live
   migrations `20260806211650`–`20260806212532` are mirrored byte for byte.
