@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { View, ScrollView, Modal, FlatList } from 'react-native';
-import { Image } from 'expo-image';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { PressableScale } from '@/components/ui/PressableScale';
@@ -12,7 +11,7 @@ import {
   MUSCLE_GROUP_LABELS,
   EQUIPMENT_LABELS,
 } from '@/data/exercises';
-import { exerciseImage } from '@/data/exerciseImages';
+import { ExerciseThumb } from '@/components/ExerciseThumb';
 import { Icon } from '@/components/Icon';
 
 /**
@@ -101,7 +100,6 @@ export function ExercisePicker({
             style={{ marginTop: spacing.md, flex: 1 }}
             showsVerticalScrollIndicator={false}
             renderItem={({ item }) => {
-              const img = exerciseImage(item.id);
               return (
                 // Fila ejercicio del picker — escala 0.97
                 <PressableScale
@@ -113,30 +111,8 @@ export function ExercisePicker({
                 >
                   <Card padding="md" style={{ marginBottom: spacing.sm }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-                      {/* Imagen / fallback */}
-                      <View
-                        style={{
-                          width: 48,
-                          height: 48,
-                          borderRadius: radius.md,
-                          overflow: 'hidden',
-                          backgroundColor: colors.bg.elevated,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        {img !== undefined ? (
-                          <Image
-                            source={img}
-                            style={{ width: '100%', height: '100%' }}
-                            contentFit="cover"
-                            transition={120}
-                          />
-                        ) : (
-                          <Icon name="dumbbell" size={20} color={colors.text.muted} />
-                        )}
-                      </View>
+                      {/* Imagen / mapa muscular */}
+                      <ExerciseThumb exerciseId={item.id} size={48} />
                       {/* Nombre + músculo */}
                       <View style={{ flex: 1 }}>
                         <Text weight="semibold" numberOfLines={1}>{item.name}</Text>

@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Image } from 'expo-image';
 import {
   FlatList,
   Keyboard,
@@ -26,7 +25,7 @@ import {
   getExerciseProgressItemMetadata,
   type ExerciseProgressSortMode,
 } from '@/lib/exerciseProgressPicker';
-import { exerciseImage } from '@/data/exerciseImages';
+import { ExerciseThumb } from '@/components/ExerciseThumb';
 import type { ExercisePerformance } from '@/lib/progressInsights';
 import { colors, fontSize, radius, spacing } from '@/theme/tokens';
 import type { Equipment, MuscleGroup } from '@/data/exercises';
@@ -119,9 +118,9 @@ export function ExerciseProgressPicker({
         style={styles.selectedRow}
       >
         {selected ? (
-          <ExerciseThumbnail exerciseId={selected.exerciseId} size={56} />
+          <ExerciseThumb exerciseId={selected.exerciseId} size={56} decorative style={styles.thumbnail} />
         ) : (
-          <ExerciseThumbnail size={56} />
+          <ExerciseThumb size={56} decorative style={styles.thumbnail} />
         )}
         <View style={styles.selectedCopy}>
           <Text weight="bold" numberOfLines={1}>
@@ -313,7 +312,7 @@ export function ExerciseProgressPicker({
                           pressScale={0.98}
                           style={[styles.itemRow, isSelected && styles.itemRowSelected]}
                         >
-                          <ExerciseThumbnail exerciseId={item.exerciseId} size={52} />
+                          <ExerciseThumb exerciseId={item.exerciseId} size={52} decorative style={styles.thumbnail} />
                           <View style={styles.itemCopy}>
                             <Text weight="bold" numberOfLines={1}>
                               {item.name}
@@ -425,33 +424,6 @@ export function ExerciseProgressPicker({
   );
 }
 
-function ExerciseThumbnail({ exerciseId, size }: { exerciseId?: string; size: number }) {
-  const image = exerciseId ? exerciseImage(exerciseId) : undefined;
-
-  return (
-    <View
-      accessible={false}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={[styles.thumbnail, { width: size, height: size }]}
-    >
-      {image !== undefined ? (
-        <Image
-          source={image}
-          style={styles.thumbnailImage}
-          contentFit="cover"
-          cachePolicy="memory-disk"
-          recyclingKey={exerciseId}
-          transition={120}
-          accessible={false}
-        />
-      ) : (
-        <Icon name="dumbbell" size={Math.round(size * 0.42)} color={colors.text.muted} />
-      )}
-    </View>
-  );
-}
-
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <View style={styles.filterGroup}>
@@ -501,16 +473,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   thumbnail: {
-    flexShrink: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
     borderRadius: radius.sm,
-    backgroundColor: colors.bg.elevated,
-  },
-  thumbnailImage: {
-    width: '100%',
-    height: '100%',
   },
   modalRoot: {
     flex: 1,

@@ -1,7 +1,7 @@
 import { StyleProp, View, ViewStyle } from 'react-native';
 import { colors, fontSize, radius, spacing } from '@/theme/tokens';
 import { Text } from '@/components/ui/Text';
-import { Icon } from '@/components/Icon';
+import { ExerciseMuscleFigure } from '@/components/ExerciseThumb';
 import { exerciseFrames } from '@/data/exerciseImages';
 import { ExerciseDemo } from './ExerciseDemo';
 
@@ -35,9 +35,7 @@ export function ExerciseHero({ exerciseId, name, subtitle, style }: Props) {
         {frames ? (
           <ExerciseDemo key={exerciseId} frames={frames} name={name} />
         ) : (
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="dumbbell" size={48} color={colors.text.muted} />
-          </View>
+          <ExerciseMuscleFigure key={exerciseId} exerciseId={exerciseId} />
         )}
       </View>
 

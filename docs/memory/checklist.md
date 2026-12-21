@@ -869,3 +869,9 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [ ] En el móvil: hoja con lector de pantalla, objetivos de 44 px, límite de 10 y borrar la activa
 - Ajustes tras revisión (#45): la confirmación de borrado vive dentro de "Mis rutinas" (sin modal encima, que iOS descarta) y duplicar sincroniza al momento con `useDuplicateRoutine`
 - 2026-12-21: máximo de rutinas bajado a 2 por decisión del usuario (podría subir con suscripción); al restaurar se quedan las 2 más recientes; Jest 247
+
+## 2026-12-21 · Miniatura de mapa muscular para ejercicios sin dibujo
+- [x] `ExerciseThumb` / `ExerciseMuscleFigure` + `src/lib/exerciseThumb.ts` (5 pruebas, fallaron antes de implementar); aplicado en selector de rutinas, cambio de ejercicio y miniaturas del entreno activo, selector de progreso, tarjeta de entreno y ficha/hero. La mancuerna queda solo para ids sin datos musculares
+- [x] Jest 252, typecheck limpio, lint 0 errores (archivos tocados sin warnings nuevos frente a HEAD)
+- [ ] En el móvil: legibilidad a 40–56 px, tocar la silueta selecciona la fila, hero en pantalla pequeña, lector de pantalla y fluidez de las listas
+- Siguiente paso: revisión visual en Expo Go
