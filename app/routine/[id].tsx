@@ -159,7 +159,8 @@ export default function RoutineEditor() {
       Alert.alert('Rutina vacía', 'Agrega al menos un ejercicio antes de guardar.');
       return;
     }
-    storeRoutine(routine);
+    // Con el límite, el hook avisa con un toast y nos quedamos editando.
+    if (!storeRoutine(routine).ok) return;
     if (origin === 'onboarding') {
       requestMainTab('routines');
       router.replace('/(tabs)');

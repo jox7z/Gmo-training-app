@@ -1,8 +1,8 @@
 /**
  * Modal selector de rutinas famosas predefinidas.
- * Accesible desde el estado vacío de la pestaña Rutinas y desde el Alert "Cambiar rutina".
+ * Accesible desde el estado vacío de la pestaña Rutinas y desde la hoja "Mis rutinas".
  */
-import { Alert, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useMemo } from 'react';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
@@ -13,7 +13,6 @@ import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Button } from '@/components/ui/Button';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { famousRoutineOptions } from '@/data/routineTemplates';
-import { useRoutinesStore } from '@/store/routines';
 import { useStoreRoutine } from '@/lib/useStoreRoutine';
 
 export default function TemplatesModal() {
@@ -22,41 +21,19 @@ export default function TemplatesModal() {
   // Una sola generación con ids frescos; evita regenerar (y remontar) en cada render.
   const options = useMemo(() => famousRoutineOptions(), []);
 
-  const applyTemplate = (idx: number) => {
-    const opt = options[idx];
-    if (!opt) return;
-    storeRoutine(opt.routine);
-    router.back();
-  };
-
   const handleSelect = (idx: number) => {
     const opt = options[idx];
     if (!opt) return;
-    const current = useRoutinesStore.getState().routines[0];
-    if (!current || current.id === opt.routine.id) {
-      applyTemplate(idx);
-      return;
-    }
-
-    Alert.alert(
-      'Reemplazar rutina',
-      `“${opt.label}” reemplazará “${current.name}”. Tu historial no se borra y un entrenamiento en curso seguirá disponible.`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Reemplazar',
-          style: 'destructive',
-          onPress: () => applyTemplate(idx),
-        },
-      ],
-    );
+    // Con el límite, el hook avisa con un toast y nos quedamos en la pantalla.
+    const result = storeRoutine(opt.routine);
+    if (result.ok) router.back();
   };
 
   return (
     <Screen scroll={false} padded={false}>
       <ScreenHeader
         title="Plantillas famosas"
-        subtitle="Rutinas base que puedes copiar y editar a tu gusto"
+        subtitle="Se añadirá a tus rutinas y pasará a ser la activa"
         border
       />
 
@@ -126,7 +103,7 @@ export default function TemplatesModal() {
               </View>
 
               <Button
-                title="Elegir esta rutina"
+                title="Añadir rutina"
                 onPress={() => handleSelect(i)}
                 fullWidth
                 style={{ marginTop: spacing.sm }}
