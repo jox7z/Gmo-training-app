@@ -75,6 +75,8 @@ interface AppState {
   streakWeeks: number;
   /** Snapshot derivado; nunca es fuente de verdad ni se persiste. */
   daysThisWeek: number;
+  /** Protectores de racha disponibles; snapshot derivado, nunca se persiste. */
+  protectorsAvailable: number;
   hydrate: () => Promise<void>;
   setProfile: (p: UserProfile) => Promise<void>;
   completeOnboarding: () => Promise<void>;
@@ -94,12 +96,12 @@ let persistQueue: Promise<void> = Promise.resolve();
 let storageGeneration = 0;
 
 function progressFromCurrentHistory(profile: UserProfile | null, now?: Date) {
-  const { streakWeeks, daysThisWeek } = weeklyTrainingProgress(
+  const { streakWeeks, daysThisWeek, protectorsAvailable } = weeklyTrainingProgress(
     useWorkoutsStore.getState().history,
     profile?.weeklyGoalDays,
     now,
   );
-  return { streakWeeks, daysThisWeek };
+  return { streakWeeks, daysThisWeek, protectorsAvailable };
 }
 
 /**
@@ -145,6 +147,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   profileComplete: null,
   streakWeeks: 0,
   daysThisWeek: 0,
+  protectorsAvailable: 0,
 
   hydrate: async () => {
     const generation = storageGeneration;
@@ -235,7 +238,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     const progress = progressFromCurrentHistory(get().profile, now);
     if (
       progress.streakWeeks === get().streakWeeks &&
-      progress.daysThisWeek === get().daysThisWeek
+      progress.daysThisWeek === get().daysThisWeek &&
+      progress.protectorsAvailable === get().protectorsAvailable
     ) return;
     set(progress);
   },
@@ -263,6 +267,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       profileComplete: null,
       streakWeeks: 0,
       daysThisWeek: 0,
+      protectorsAvailable: 0,
     });
 
     persistQueue = persistQueue

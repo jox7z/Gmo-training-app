@@ -18,6 +18,17 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Protector de racha (#40) — 2026-12-21
+
+- [x] Pruebas primero: 12 casos nuevos en `src/lib/__tests__/weeklyStreak.test.ts` fallaron antes de implementar
+- [x] `weeklyTrainingProgress` (derivación pura, sin DB): 1 protector cada 4 semanas cumplidas seguidas, banco máx. 2; semana cerrada fallada consume uno y la racha sigue (no suma); sin protector se reinicia; semana actual con gracia. Nuevos campos `protectorsAvailable` y `protectedWeeks`
+- [x] `useAppStore.protectorsAvailable` derivado (no persistido); logro de racha, brazos de GMO y demás consumidores usan la racha protegida
+- [x] Logros: `ACHIEVEMENTS_STORAGE_VERSION` 3 resiembra en silencio los `streak-*` (sin celebraciones falsas)
+- [x] UI mínima: `StreakProtectorNote` en la cabecera del perfil ("Protector de racha: N" + cómo se gana)
+- [x] `npm test` 271/271 (39 suites), `npm run typecheck` limpio, `npm run lint` 0 errores / 118 warnings (sin warnings nuevos en archivos tocados)
+- [ ] Probar en el móvil: nota en el perfil con texto grande y lector de pantalla
+- Riesgo: los tiers de racha pierden su fecha original al resembrarse (igual que en la versión 2). Siguiente: revisión visual de `StreakProtectorNote` (react-native-ui-engineer / mobile-visual-qa)
+
 ## Protagonismo de GMO, fase 1 — 2026-12-21
 
 - [x] Resumen: hero `rankup` (subida de rango confirmada) > `gains` (brazos suben a las 4/8/12 semanas) > `end`; línea de meta semanal en `end` (`summaryHero`, probado)

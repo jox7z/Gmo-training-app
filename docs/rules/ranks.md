@@ -42,6 +42,18 @@ Healthy-engagement guardrails (binding):
 - Reward consistency, not volume: one training day per local day; no extra for a 7th day beyond the goal.
 - Weekly streak (weeks meeting `weekly_goal_days`), never a daily streak; rest never breaks anything.
 - One **streak protector** earned every 4 consecutive goal weeks; it saves one missed week.
+  **Built (phase 4, client-only, no DB):** `weeklyTrainingProgress` in `src/lib/weeklyStreak.ts`
+  walks closed weeks chronologically from the first trained week. Every `WEEKS_PER_STREAK_PROTECTOR`
+  (4) consecutive met weeks earn one protector, banked up to `MAX_STREAK_PROTECTORS` (2). A closed
+  unmet week consumes one protector and the streak continues; that week is "protected": it does not
+  add to `streakWeeks` (met weeks only) and resets the count toward the next protector. Without a
+  protector the streak, the count and the bank reset to 0. The current incomplete week keeps its
+  grace and never consumes a protector; once met it counts and can earn one. Output adds
+  `protectorsAvailable` and `protectedWeeks` (local Monday `YYYY-MM-DD` keys inside the current
+  streak). `useAppStore` exposes the derived `protectorsAvailable` (never persisted); achievements'
+  streak track, `gmoGainsForStreak` and every `streakWeeks` consumer read the protected streak.
+  Changing `weeklyGoalDays` re-evaluates all history. UI: `StreakProtectorNote` in the profile
+  header ("Protector de racha: N" + how it is earned), neutral copy.
 - No loss-aversion copy ("vas a perderlo todo", "entrena hoy o pierdes"), no prescriptions, no promised results.
 - Private profiles can leave leagues; blocked users never share a league view.
 - Points stay server-side. A training day counts only with at least one completed, valid working set.
