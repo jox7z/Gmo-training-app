@@ -18,6 +18,7 @@ import { FeedItem } from '@/components/feed/FeedItem';
 import { FeedSkeleton } from '@/components/feed/FeedSkeleton';
 import { Icon, type IconName } from '@/components/Icon';
 import { GmoGainsPanel } from '@/components/profile/GmoGainsPanel';
+import { StreakProtectorNote } from '@/components/profile/StreakProtectorNote';
 import { WorkoutResultsModal } from '@/components/WorkoutResultsModal';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -71,6 +72,7 @@ export default function Profile() {
   const toast = useToast();
   const profile = useAppStore((state) => state.profile);
   const streakWeeks = useAppStore((state) => state.streakWeeks);
+  const protectorsAvailable = useAppStore((state) => state.protectorsAvailable);
   const requestTab = useMainTabsStore((state) => state.requestTab);
   const workoutHistory = useWorkoutsStore((state) => state.history);
 
@@ -391,6 +393,7 @@ export default function Profile() {
             profile={profile}
             rank={rank}
             streakWeeks={streakWeeks}
+            protectorsAvailable={protectorsAvailable}
             followers={countersQuery.data?.followers}
             following={countersQuery.data?.following}
             posts={countersQuery.data?.posts}
@@ -476,6 +479,7 @@ type ProfileHeaderProps = {
   profile: NonNullable<ReturnType<typeof useAppStore.getState>['profile']>;
   rank: ReturnType<typeof rankFromPoints>;
   streakWeeks: number;
+  protectorsAvailable: number;
   followers?: number;
   following?: number;
   posts?: number;
@@ -489,6 +493,7 @@ function ProfileHeader({
   profile,
   rank,
   streakWeeks,
+  protectorsAvailable,
   followers,
   following,
   posts,
@@ -591,6 +596,7 @@ function ProfileHeader({
               </View>
             ) : null}
           </View>
+          <StreakProtectorNote protectorsAvailable={protectorsAvailable} />
         </View>
 
         <GmoGainsPanel

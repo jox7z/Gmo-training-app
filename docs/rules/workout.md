@@ -71,13 +71,15 @@ Read this before changing active workout, numeric set editor, progress screens, 
   local `Workout[]` history + streak. Categories: `strength` (all-time top-set weight per
   big lift — bench-press/squat/deadlift/overhead-press — at standard kg milestones),
   `streak` (consecutive weeks meeting `weeklyGoalDays`, computed from history with
-  grace for the current incomplete week), `consistency`
+  grace for the current incomplete week and streak protectors; protected weeks do not add), `consistency`
   (workout count, lifetime reps), `variety` (distinct exercises). `src/store/achievements.ts`
-  persists unlocked tierIds+dates (`gmo:achievements:v1`, payload version 2) and `sync(ctx)` returns only the
+  persists unlocked tierIds+dates (`gmo:achievements:v1`, payload version 3) and `sync(ctx)` returns only the
   *newly* unlocked for celebration. The `seeded` flag does a one-time **silent backfill at
   startup** (`app/_layout.tsx`, after hydration) so existing history doesn't spam the
   celebration. Version 2 silently re-seeds only legacy `streak-*` tiers after the
-  history-based rule change, preserving every other unlock date. `finalize()` in
+  history-based rule change, preserving every other unlock date. Version 3 repeats that
+  silent `streak-*` re-seed because the streak protector (`docs/rules/ranks.md`) can lengthen
+  past streaks; the streak track measures the protected streak. `finalize()` in
   `app/workout/active.tsx` calls `sync` after `finishWorkout` and
   queues new unlocks into `AchievementUnlockModal` over the Summary. UI: full screen
   `app/achievements.tsx` (whitelisted authed route), `AchievementMedal` + `AchievementUnlockModal`
