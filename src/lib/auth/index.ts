@@ -1,6 +1,7 @@
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { humanizeAuthError } from '@/lib/authErrors';
 import { humanizeCallbackError, parseAuthCallbackUrl } from '@/lib/auth/callbackUrl';
+import { normalizeOtpCode, OTP_CODE_LENGTH } from '@/lib/auth/otpCode';
 
 export enum AuthErrorCode {
   USERNAME_TAKEN = 'USERNAME_TAKEN',
@@ -180,6 +181,30 @@ export async function resetPasswordForEmail(email: string, redirectTo?: string):
   }
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
   if (error) throw new AuthError('UNKNOWN', humanizeAuthError(error), error);
+}
+
+/**
+ * Verifica el código de 6 cifras del email de recuperación. Si es válido,
+ * Supabase crea la sesión temporal (evento PASSWORD_RECOVERY) con la que
+ * `updatePassword` cambia la contraseña. No depende de abrir el enlace.
+ */
+export async function verifyRecoveryCode(email: string, code: string): Promise<void> {
+  if (!isSupabaseConfigured) {
+    throw new AuthError('UNKNOWN', 'Supabase no configurado');
+  }
+  const token = normalizeOtpCode(code);
+  if (!token) {
+    throw new AuthError('INVALID_OTP', `El código debe tener ${OTP_CODE_LENGTH} cifras.`);
+  }
+  const { data, error } = await supabase.auth.verifyOtp({
+    email: email.trim(),
+    token,
+    type: 'recovery',
+  });
+  if (error) throw new AuthError('UNKNOWN', humanizeAuthError(error), error);
+  if (!data.session) {
+    throw new AuthError('UNKNOWN', 'El código no es válido o caducó. Pide uno nuevo.');
+  }
 }
 
 /**

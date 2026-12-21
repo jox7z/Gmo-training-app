@@ -9,7 +9,7 @@
 </head>
 <body style="margin:0;padding:0;background-color:#000000;" bgcolor="#000000">
 <!-- Texto de vista previa en la bandeja de entrada -->
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Tranqui, te cubro. Crea una nueva en un toque.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Tranqui, te cubro. Tu código está dentro.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="background-color:#000000;">
   <tr>
     <td align="center" style="padding:32px 16px;">
@@ -34,26 +34,46 @@
               </tr>
               <tr>
                 <td align="center" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#A6A09A;padding-bottom:28px;">
-                  Tranqui, te cubro. Toca el botón y crea una nueva.
+                  Tranqui, te cubro. Escribe este código en GMO y crea una nueva.
                 </td>
               </tr>
               <tr>
-                <td align="center" style="padding-bottom:28px;">
+                <td align="center" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#85807B;padding-bottom:8px;">
+                  Tu código
+                </td>
+              </tr>
+              <tr>
+                <td align="center" style="padding-bottom:12px;">
                   <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                     <tr>
-                      <td bgcolor="#F5432B" style="background-color:#F5432B;border-radius:3px;">
-                        <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:15px 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#0A0503;text-decoration:none;border-radius:3px;">
-                          Crear nueva contraseña
-                        </a>
+                      <td bgcolor="#141314" style="background-color:#141314;border:1px solid #201E1F;border-radius:3px;padding:16px 20px 16px 30px;font-family:'SF Mono',Menlo,Consolas,'Roboto Mono','Courier New',monospace;font-size:34px;line-height:40px;font-weight:700;letter-spacing:10px;color:#F6F2EC;">
+                        {{ .Token }}
                       </td>
                     </tr>
                   </table>
                 </td>
               </tr>
               <tr>
-                <td align="center" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#85807B;">
-                  Ábrelo en el teléfono donde tienes GMO.<br>
-                  El enlace sirve una vez y caduca en 1 hora.
+                <td align="center" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#85807B;padding-bottom:28px;">
+                  El código sirve una vez y caduca en 1 hora.
+                </td>
+              </tr>
+              <tr>
+                <td align="center" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#85807B;padding-bottom:12px;">
+                  o abre el enlace en el teléfono donde tienes GMO
+                </td>
+              </tr>
+              <tr>
+                <td align="center">
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td style="border:1px solid #F5432B;border-radius:3px;">
+                        <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:11px 22px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:700;color:#F6F2EC;text-decoration:none;border-radius:3px;">
+                          Crear nueva contraseña
+                        </a>
+                      </td>
+                    </tr>
+                  </table>
                 </td>
               </tr>
             </table>

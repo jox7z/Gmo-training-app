@@ -29,6 +29,14 @@ export function humanizeAuthError(err: unknown): string {
   if (code === 'weak_password' || msg.includes('password should be at least')) {
     return 'La contraseña es demasiado débil. Cumple todos los requisitos.';
   }
+  if (
+    code === 'otp_expired' ||
+    code === 'invalid_otp' ||
+    msg.includes('token has expired or is invalid') ||
+    msg.includes('invalid otp')
+  ) {
+    return 'El código no es válido o caducó. Pide uno nuevo.';
+  }
   if (code === 'over_email_send_rate_limit' || msg.includes('rate limit')) {
     return 'Demasiados intentos. Espera unos minutos antes de volver a intentar.';
   }
