@@ -24,7 +24,7 @@ Read this before changing routine editor, quick builder, exercise picker, weekly
   `src/lib/weeklyPlan.ts` owns defaults, swaps, week status and the CTA suggestion:
   today, then missed this week, then next. Routines without weekdays keep the
   history rotation in `routineSchedule.ts`. Empty days are never suggested or started.
-- **Multiple routines (#45):** a user keeps up to `MAX_ROUTINES = 10` routines
+- **Multiple routines (#45):** a user keeps up to `MAX_ROUTINES = 2` routines (user decision 2026-12-21; may grow with a future subscription). Restoring from the server keeps only the newest `MAX_ROUTINES`; extra remote routines stay in the database untouched
   (`src/store/routines.ts`). `upsertRoutine` edits in place by id or appends; the saved
   routine always becomes active and returns `{ ok: true, created }`, or
   `{ ok: false, reason: 'limit' }` for an 11th (never dropped silently; `canAddRoutine()` /

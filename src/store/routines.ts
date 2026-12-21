@@ -35,7 +35,8 @@ export interface Routine {
 }
 
 /** Máximo de rutinas por usuario (la UI bloquea la siguiente). */
-export const MAX_ROUTINES = 10;
+/** Límite actual. Puede subir con una suscripción (pendiente de decidir). */
+export const MAX_ROUTINES = 2;
 
 export type UpsertRoutineResult =
   | { ok: true; created: boolean }
