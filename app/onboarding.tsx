@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Icon, IconName } from '@/components/Icon';
+import { GmoCharacter } from '@/components/GmoCharacter';
+import { gmoLine } from '@/lib/gmoScenes';
 import { colors, spacing, radius } from '@/theme/tokens';
 import { useAppStore, Goal, Level, Unit, Sex, LOCAL_USER_ID } from '@/store/app';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -276,6 +278,17 @@ export default function Onboarding() {
 
         {step === 'welcome' && (
           <View>
+            <View
+              accessible
+              accessibilityRole="text"
+              accessibilityLabel={`GMO dice: ${gmoLine('onboardingWelcome', 0)}`}
+              style={{ alignItems: 'center', gap: spacing.sm, marginBottom: spacing.lg }}
+            >
+              <GmoCharacter scene="hello" gains={0} size={160} />
+              <Text weight="semibold" tone="secondary" style={{ textAlign: 'center' }}>
+                {gmoLine('onboardingWelcome', 0)}
+              </Text>
+            </View>
             <Text variant="display" tone="brand">GMO</Text>
             <Text variant="title" style={{ marginTop: 4 }}>Entrena. Compite. Evoluciona.</Text>
             <Text variant="body" tone="secondary" style={{ marginTop: spacing.md }}>
@@ -487,6 +500,17 @@ export default function Onboarding() {
 
         {step === 'final' && (
           <Section title="¡Todo listo!" subtitle="Tu primer paso comienza ahora.">
+            <View
+              accessible
+              accessibilityRole="text"
+              accessibilityLabel={`GMO dice: ${gmoLine('onboardingFinal', 0)}`}
+              style={{ alignItems: 'center', gap: spacing.sm, marginTop: spacing.lg }}
+            >
+              <GmoCharacter scene="end" gains={0} size={120} />
+              <Text weight="semibold" tone="secondary" style={{ textAlign: 'center' }}>
+                {gmoLine('onboardingFinal', 0)}
+              </Text>
+            </View>
             <Card
               variant="section"
               padding="xl"

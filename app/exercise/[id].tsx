@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
+import { MascotState } from '@/components/MascotState';
 import { ExerciseHero } from '@/components/workout/ExerciseHero';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -308,13 +309,16 @@ function HistoryTab({
 }) {
   if (sessions.length === 0) {
     return (
-      <EmptyState
-        icon="calendar"
-        title="Tu historial empieza aquí"
-        body="Completa este ejercicio en una sesión para ver tus cargas, repeticiones y trabajo total."
-        action="Elegir una rutina"
-        onAction={onChooseRoutine}
-      />
+      <Card variant="section" padding="xl" style={styles.emptyCard}>
+        <MascotState
+          title="Tu historial empieza aquí"
+          description="Completa este ejercicio en una sesión para ver tus cargas, repeticiones y trabajo total."
+          mascotSize={120}
+          style={styles.mascotEmpty}
+        >
+          <Button title="Elegir una rutina" onPress={onChooseRoutine} fullWidth />
+        </MascotState>
+      </Card>
     );
   }
 
@@ -933,6 +937,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     marginTop: spacing.sm,
+  },
+  mascotEmpty: {
+    alignSelf: 'stretch',
   },
   emptyIcon: {
     width: 64,

@@ -56,5 +56,7 @@ exists: league content is added in phase 3 (never "coming soon").
   puntos…", at most 15 s, then "se actualizarán"), confirmed gain (count-up + bar to next rank), no gain,
   unconfirmed, save failed. Rank-up shows `RankEmblem` after achievement modals close, with a Heavy impact
   haptic (the finish haptic is `Success`). `refreshRankPoints` returns whether it applied the profile.
+  The summary hero GMO also switches to the `rankup` scene on that confirmed promotion (see
+  `docs/rules/ui.md`); it adds no haptic and no second announcement.
 - **Ranking info sheet:** the "i" in `GlobalRanking` opens `Sheet` with copy from `src/lib/rankingInfo.ts`
   and ranks derived from `RANKS`. Extend that module when leagues exist; never hardcode thresholds.

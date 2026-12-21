@@ -43,7 +43,9 @@ import {
 } from '@/lib/workoutValidation';
 import { PlateCalculatorModal } from '@/components/workout/PlateCalculatorModal';
 import { GmoCharacter } from '@/components/GmoCharacter';
-import { gmoGainsForStreak, gmoLine } from '@/lib/gmoScenes';
+import { gmoGainsForStreak, gmoLine, summaryHero } from '@/lib/gmoScenes';
+import { rankChange } from '@/lib/rankProgress';
+import { weeklyTrainingProgress, type WeeklyTrainingProgress } from '@/lib/weeklyStreak';
 import { runHapticSafely } from '@/lib/haptics';
 import { useReduceMotion } from '@/components/ui/useReduceMotion';
 import { RestMascotCoach } from '@/components/workout/RestMascotCoach';
@@ -185,6 +187,7 @@ export default function ActiveWorkout() {
   const [unlockQueue, setUnlockQueue] = useState<UnlockedAchievement[]>([]);
   const [pointsBefore, setPointsBefore] = useState(0);
   const [pointsStatus, setPointsStatus] = useState<PointsStatus>('pending');
+  const [weeklyBefore, setWeeklyBefore] = useState<WeeklyTrainingProgress | null>(null);
   const [exIdx, setExIdx] = useState(initialResumePosition?.exIdx ?? 0);
   const [setIdx, setSetIdx] = useState(initialResumePosition?.setIdx ?? 0);
   const [restStartedAt, setRestStartedAt] = useState<number | null>(null);
@@ -620,11 +623,26 @@ export default function ActiveWorkout() {
       return;
     }
     if (phase === 'rest') captureRest();
+    // Solo lectura: la semana tal como estaba antes de este entreno.
+    const historyBefore = useWorkoutsStore.getState().history;
+    const goalDays = useAppStore.getState().profile?.weeklyGoalDays;
+    const startedAt = useWorkoutsStore.getState().active?.startedAt;
+    // La racha "antes" se mide en la semana en que empezó el entreno: si cruza el
+    // domingo a medianoche, medirla al terminar daría una subida de brazos falsa.
+    const progressBefore: WeeklyTrainingProgress = {
+      ...weeklyTrainingProgress(historyBefore, goalDays),
+      streakWeeks: weeklyTrainingProgress(
+        historyBefore,
+        goalDays,
+        startedAt ? new Date(startedAt) : undefined,
+      ).streakWeeks,
+    };
     const finished = finishWorkout({ feeling: 'good' });
     if (finished) {
       addWorkoutDay();
       const remote = isSupabaseConfigured && profile.id !== LOCAL_USER_ID;
       setPointsBefore(useAppStore.getState().profile?.rankPoints ?? 0);
+      setWeeklyBefore(progressBefore);
       setPointsStatus(remote ? 'pending' : 'settled');
       if (!remote) addPoints(10);
       void runHapticSafely(() =>
@@ -750,6 +768,7 @@ export default function ActiveWorkout() {
           playMascot={unlockQueue.length === 0}
           pointsBefore={pointsBefore}
           pointsStatus={pointsStatus}
+          weeklyBefore={weeklyBefore}
           onClose={() => router.replace('/(tabs)')}
           onPublishWithCaption={() =>
             router.replace({
@@ -1672,6 +1691,7 @@ function Summary({
   playMascot,
   pointsBefore,
   pointsStatus,
+  weeklyBefore,
   onClose,
   onPublishWithCaption,
 }: {
@@ -1681,6 +1701,7 @@ function Summary({
   playMascot: boolean;
   pointsBefore: number;
   pointsStatus: PointsStatus;
+  weeklyBefore: WeeklyTrainingProgress | null;
   onClose: () => void;
   onPublishWithCaption: () => void;
 }) {
@@ -1688,10 +1709,10 @@ function Summary({
   const [publishing] = useState(false);
   const reduceMotion = useReduceMotion();
 
-  const gains = gmoGainsForStreak(useAppStore((s) => s.streakWeeks));
-  const [phrase] = useState(() =>
-    gmoLine('end', useWorkoutsStore.getState().history.length),
-  );
+  const streakWeeks = useAppStore((s) => s.streakWeeks);
+  const daysThisWeek = useAppStore((s) => s.daysThisWeek);
+  const gains = gmoGainsForStreak(streakWeeks);
+  const [lineSeed] = useState(() => useWorkoutsStore.getState().history.length);
   const textOpacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -1716,6 +1737,22 @@ function Summary({
 
   const unit = profile?.unit ?? 'kg';
   const pointsNow = useAppStore((s) => s.profile?.rankPoints ?? 0);
+  // Si los puntos llegan después del plazo, GMO ya no cambia de escena.
+  const [pointsExpired, setPointsExpired] = useState(false);
+  if (pointsStatus === 'unconfirmed' && !pointsExpired) setPointsExpired(true);
+
+  const hero = summaryHero({
+    promoted:
+      !pointsExpired &&
+      pointsStatus === 'settled' &&
+      rankChange(pointsBefore, pointsNow).promoted,
+    gainsUp: weeklyBefore !== null && gmoGainsForStreak(weeklyBefore.streakWeeks) < gains,
+    goalMet:
+      weeklyBefore !== null &&
+      weeklyBefore.daysThisWeek < weeklyBefore.weeklyGoalDays &&
+      daysThisWeek >= weeklyBefore.weeklyGoalDays,
+  });
+  const phrase = gmoLine(hero.line, lineSeed);
 
   const duration = formatDuration(workout.durationSeconds ?? 0);
 
@@ -1731,7 +1768,16 @@ function Summary({
         {/* ---- Hero header ---- */}
         <View style={{ alignItems: 'center', marginBottom: spacing['2xl'] }}>
           <View accessible accessibilityRole="text" accessibilityLabel={`GMO dice: ${phrase}`}>
-            <GmoCharacter scene="end" gains={gains} size={168} play={playMascot} />
+            {/* La clave reinicia la pose al cambiar de escena. */}
+            <GmoCharacter
+              key={hero.scene}
+              scene={hero.scene}
+              gains={gains}
+              size={168}
+              // Espera a que el servidor confirme los puntos: si hay subida de rango,
+              // GMO entra directo con `rankup` en vez de encadenar dos escenas.
+              play={playMascot && pointsStatus !== 'pending'}
+            />
             <Text
               weight="semibold"
               tone="secondary"

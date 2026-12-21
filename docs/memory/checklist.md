@@ -18,6 +18,15 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Protagonismo de GMO, fase 1 — 2026-12-21
+
+- [x] Resumen: hero `rankup` (subida de rango confirmada) > `gains` (brazos suben a las 4/8/12 semanas) > `end`; línea de meta semanal en `end` (`summaryHero`, probado)
+- [x] Perfil: `GmoGainsPanel` (quieto, `rest` al tocar); onboarding `welcome`/`final`; hoja de info del ranking (quieto); historial vacío del ejercicio
+- [x] Frase de descanso "Respira. Yo me admiro."; guardarraíles en `docs/rules/ui.md`
+- [x] `npm test`, `npm run typecheck`, `npm run lint` — 260/260 tests (39 suites), typecheck limpio, lint 0 errores y sin warnings nuevos en archivos tocados
+- [ ] Probar en el móvil: escenas `rankup`/`gains` tras los modales de logros, Reducir movimiento, texto grande (panel de perfil, hoja de ranking, onboarding), VoiceOver/TalkBack
+- Riesgo: el asomo de `IdleGmo` puede coincidir en las pestañas con el GMO del panel de perfil
+
 ## Varias rutinas por usuario — capa de datos (#45) — 2026-12-21
 
 - [x] Pruebas primero: `src/lib/__tests__/routinesStore.test.ts` (13) y `routineSync.test.ts` ampliado (11); fallaron antes de implementar
@@ -875,3 +884,4 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [x] Jest 252, typecheck limpio, lint 0 errores (archivos tocados sin warnings nuevos frente a HEAD)
 - [ ] En el móvil: legibilidad a 40–56 px, tocar la silueta selecciona la fila, hero en pantalla pequeña, lector de pantalla y fluidez de las listas
 - Siguiente paso: revisión visual en Expo Go
+- 2026-12-21 revisión: GMO espera a que el servidor confirme los puntos antes de animarse (sin encadenar escenas) y la racha "antes" se mide en la semana de inicio del entreno
