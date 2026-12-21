@@ -1,11 +1,10 @@
 import { StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 
 import { Icon } from '@/components/Icon';
 import type { SocialLayout } from '@/components/social/SocialStreamColumn';
 import { Text } from '@/components/ui/Text';
 import { MUSCLE_GROUP_LABELS } from '@/data/exercises';
-import { exerciseImage } from '@/data/exerciseImages';
+import { ExerciseThumb } from '@/components/ExerciseThumb';
 import {
   workoutPostRows,
   type WorkoutPostMetadata,
@@ -94,16 +93,16 @@ export function WorkoutShareCard({ title, subtitle, metadata, layout = 'containe
 }
 
 function ExerciseRow({ row, unit }: { row: WorkoutPostRow; unit: 'kg' | 'lb' }) {
-  const image = row.exerciseId ? exerciseImage(row.exerciseId) : undefined;
   return (
     <View style={styles.row}>
-      <View style={styles.thumb}>
-        {image ? (
-          <Image source={image} contentFit="contain" accessible={false} style={styles.thumbImage} />
-        ) : (
-          <Icon name="dumbbell" size={16} color={colors.text.muted} />
-        )}
-      </View>
+      <ExerciseThumb
+        exerciseId={row.exerciseId}
+        size={THUMB}
+        imageSize={THUMB - spacing.sm}
+        contentFit="contain"
+        transition={0}
+        style={styles.thumb}
+      />
       <View style={styles.rowCopy}>
         <Text numberOfLines={1}>{row.name}</Text>
         {row.workingSetCount || row.pr ? (
@@ -159,16 +158,7 @@ const styles = StyleSheet.create({
   statValue: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   exercises: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  thumb: {
-    width: THUMB,
-    height: THUMB,
-    borderRadius: radius.full,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surfaceVeil,
-  },
-  thumbImage: { width: THUMB - spacing.sm, height: THUMB - spacing.sm },
+  thumb: { borderRadius: radius.full, backgroundColor: colors.surfaceVeil },
   rowCopy: { flex: 1, minWidth: 0 },
   rowMeta: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.sm },
   record: { color: colors.metal.gold.DEFAULT, flexShrink: 1 },

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, View, Pressable, Alert, Dimensions, ScrollView, Keyboard, KeyboardAvoidingView, Platform, InputAccessoryView, Modal, FlatList } from 'react-native';
-import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -15,7 +14,7 @@ import { useAppStore, LOCAL_USER_ID } from '@/store/app';
 import { useAchievementsStore, type UnlockedAchievement } from '@/store/achievements';
 import { AchievementUnlockModal } from '@/components/achievements/AchievementUnlockModal';
 import { exerciseById, EXERCISES, MUSCLE_FILTER_GROUPS, MUSCLE_GROUP_LABELS, EQUIPMENT_LABELS } from '@/data/exercises';
-import { exerciseImage } from '@/data/exerciseImages';
+import { ExerciseThumb } from '@/components/ExerciseThumb';
 import { formatDuration, toDisplay, fromDisplay, formatWeight } from '@/lib/units';
 import { Icon } from '@/components/Icon';
 import { useQueryClient } from '@tanstack/react-query';
@@ -144,31 +143,6 @@ function getResumePosition(active: Workout): {
     (active.exercises[lastExerciseIndex]?.sets.length ?? 1) - 1,
   );
   return { exIdx: lastExerciseIndex, setIdx: lastSetIndex, phase: 'rest' };
-}
-
-// Miniatura cuadrada del ejercicio con fallback a icono dumbbell.
-function ExerciseThumb({ exerciseId, size = 44 }: { exerciseId: string; size?: number }) {
-  const img = exerciseImage(exerciseId);
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: radius.md,
-        overflow: 'hidden',
-        backgroundColor: colors.bg.elevated,
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexShrink: 0,
-      }}
-    >
-      {img !== undefined ? (
-        <Image source={img} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={120} />
-      ) : (
-        <Icon name="dumbbell" size={Math.round(size * 0.45)} color={colors.text.muted} />
-      )}
-    </View>
-  );
 }
 
 export default function ActiveWorkout() {
@@ -1320,7 +1294,6 @@ function SwapExerciseModal({
             style={{ marginTop: spacing.md, flex: 1 }}
             showsVerticalScrollIndicator={false}
             renderItem={({ item }) => {
-              const img = exerciseImage(item.id);
               const sameMuscle = current && item.muscle === current.muscle;
               return (
                 <Pressable onPress={() => onSelect(item.id)}>
@@ -1335,29 +1308,7 @@ function SwapExerciseModal({
                       borderBottomColor: colors.border,
                     }}
                   >
-                      <View
-                        style={{
-                          width: 48,
-                          height: 48,
-                          borderRadius: radius.md,
-                          overflow: 'hidden',
-                          backgroundColor: colors.bg.elevated,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        {img !== undefined ? (
-                          <Image
-                            source={img}
-                            style={{ width: '100%', height: '100%' }}
-                            contentFit="cover"
-                            transition={120}
-                          />
-                        ) : (
-                          <Icon name="dumbbell" size={20} color={colors.text.muted} />
-                        )}
-                      </View>
+                      <ExerciseThumb exerciseId={item.id} size={48} />
                       <View style={{ flex: 1 }}>
                         <Text weight="semibold" numberOfLines={1}>{item.name}</Text>
                         <Text variant="caption" tone="muted" style={{ marginTop: 2 }}>

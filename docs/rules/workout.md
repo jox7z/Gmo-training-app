@@ -56,8 +56,8 @@ Read this before changing active workout, numeric set editor, progress screens, 
   equipment filters use catalog metadata. Unknown legacy IDs remain visible in
   All and search. Keep selection local to the screen; do not add persistence,
   Supabase aggregation, recommendations or progression verdicts. Picker rows reuse
-  bundled `exerciseImage(id)` assets through `expo-image`; missing/legacy IDs fall
-  back to the dumbbell icon. Never fetch exercise thumbnails remotely. Keep the
+  the shared `ExerciseThumb` (bundled art, else muscle map; unknown/legacy IDs keep
+  the dumbbell icon). Never fetch exercise thumbnails remotely. Keep the
   picker sheet at a stable height: filtering/search changes only the results region,
   never the header, controls or sheet position. Muscle selection uses an internal
   two-column grid with `Todos`.
@@ -87,12 +87,19 @@ Read this before changing active workout, numeric set editor, progress screens, 
   `scripts/generate-exercise-art.mjs` from Workout Guide and Everkinetic at pinned
   commits (CC BY-SA 4.0). Each drawn exercise has a thumbnail plus one or two
   positions; the script also writes `src/data/exerciseImages.ts` and `SOURCES.md`.
-  Never edit outputs by hand, never map a different movement (no match → icon, 40
-  today), and never restore the old free-exercise-db photos: they were scraped without
+  Never edit outputs by hand, never map a different movement (no match → muscle map,
+  32 today), and never restore the old free-exercise-db photos: they were scraped without
   rights. Attribution is mandatory: keep `src/lib/credits.ts`, `app/profile/credits.tsx`
   and `THIRD_PARTY_NOTICES.md` in sync. `ExerciseDemo` swaps start/end positions with
   no crossfade; Reduce Motion shows both side by side. See
   `docs/memory/exercise-media-sources.md`.
+- **Exercise thumbnail fallback:** every exercise image goes through
+  `src/components/ExerciseThumb.tsx` (`ExerciseThumb` in rows, `ExerciseMuscleFigure`
+  large with the caption "Músculos que trabaja"). View and labels come from
+  `src/lib/exerciseThumb.ts`: primary muscles `primary.DEFAULT`, secondary
+  `primary.dark`; `full_body` highlights its listed muscles. The dumbbell is only for
+  IDs without catalog muscle data. Keep it static and memoized (list rows), and keep
+  `pointerEvents="none"` on the silhouette: the SVG library puts `onPress` on every path.
 - **External exercise dataset:** `scripts/sync-exercises-dataset.mjs` pins
   `hasaneyldrm/exercises-dataset` and imports only conservatively matched
   instruction metadata. Never copy its `images/` or `videos/`: Gym visual owns

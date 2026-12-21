@@ -297,7 +297,7 @@ await writeFile(join(ROOT, 'src', 'data', 'exerciseImages.ts'), `/**
  *
  * Mapa estático de ilustraciones offline: Metro solo resuelve \`require()\` con
  * rutas literales. Las claves son Exercise.id; los ejercicios sin dibujo fiel
- * no aparecen y la interfaz muestra el icono de mancuerna.
+ * no aparecen y la interfaz muestra un mapa muscular.
  *
  * Arte CC BY-SA 4.0 de Workout Guide y Everkinetic: assets/exercises/SOURCES.md.
  */
