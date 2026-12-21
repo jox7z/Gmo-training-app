@@ -1,11 +1,15 @@
 import {
   BASE_POSE,
+  EYES,
   GMO_LINES,
   GMO_SCENES,
+  MOUTH,
   SPARKS_START_MS,
   finalPose,
   gmoGainsForStreak,
   gmoLine,
+  nextGmoGainWeeks,
+  summaryHero,
   sceneDuration,
   trackFor,
   valueAt,
@@ -61,14 +65,113 @@ describe('escenas de GMO', () => {
   });
 });
 
+describe('escenas de protagonismo', () => {
+  const at = (scene: GmoScene, key: keyof GmoPose, time: number) =>
+    valueAt(trackFor(scene, key), BASE_POSE[key], time, linear);
+
+  it.each([
+    ['rankup', 2600],
+    ['gains', 2800],
+  ] as const)('%s es finita y mantiene la pose final', (scene, ms) => {
+    const total = sceneDuration(scene);
+    expect(total).toBe(ms);
+    // La pose final es la que se muestra con Reducir movimiento.
+    const end = finalPose(scene);
+    for (const key of keys) {
+      expect(at(scene, key, total)).toBe(end[key]);
+      expect(at(scene, key, total + 1000)).toBe(end[key]);
+      expect(at(scene, key, 399)).toBe(BASE_POSE[key]);
+    }
+  });
+
+  it('en el cambio de rango salta y acaba señalando hacia arriba, sin scoop', () => {
+    expect(Math.min(...trackFor('rankup', 'y').map((f) => f.to))).toBe(-28);
+    expect(finalPose('rankup')).toMatchObject({
+      y: 0,
+      scaleX: 1,
+      scaleY: 1,
+      rShoulder: -120,
+      rElbow: -10,
+      rHand: 1.4,
+      lShoulder: -30,
+      lElbow: 78,
+      lookX: 8,
+      lookY: -6,
+      antenna: 0,
+      eyes: EYES.smug,
+      mouth: MOUTH.smirk,
+    });
+  });
+
+  it('en las ganancias acaba en doble bíceps', () => {
+    const end = finalPose('gains');
+    expect(end).toMatchObject({ eyes: EYES.happy, mouth: MOUTH.grin, antenna: 0 });
+    expect(end.lShoulder).toBe(end.rShoulder);
+    expect(end.lElbow).toBe(end.rElbow);
+    expect(end.lFlex).toBe(end.rFlex);
+    expect(end.rFlex).toBeGreaterThan(1);
+  });
+
+  it('las bandas solo revientan en el récord', () => {
+    for (const scene of ['rankup', 'gains'] as const) {
+      for (const key of ['bands', 'scoop', 'front'] as const) {
+        expect(trackFor(scene, key)).toEqual([]);
+      }
+    }
+  });
+});
+
+describe('frases nuevas de GMO', () => {
+  const pools = [
+    'rankup',
+    'gains',
+    'goal',
+    'onboardingWelcome',
+    'onboardingFinal',
+    'rankingInfo',
+  ] as const;
+
+  it('existen y no hablan de cuerpo, peso, descanso ni promesas', () => {
+    for (const pool of pools) {
+      expect(GMO_LINES[pool].length).toBeGreaterThan(0);
+      for (const line of GMO_LINES[pool]) {
+        expect(line).not.toMatch(/peso|kilos|gordo|flaco|descansa|garantiz|perder|pierdes|\{/i);
+      }
+    }
+  });
+});
+
 it('los brazos crecen a las 4, 8 y 12 semanas', () => {
   expect([0, 3, 4, 7, 8, 11, 12, 60, NaN, -2].map(gmoGainsForStreak)).toEqual([
     0, 0, 1, 1, 2, 2, 3, 3, 0, 0,
   ]);
 });
 
+it('dice cuántas semanas faltan para el siguiente nivel de brazos', () => {
+  expect([0, 3, 4, 8, 11, 12, 60, NaN].map(nextGmoGainWeeks)).toEqual([
+    4, 4, 8, 12, 12, null, null, 4,
+  ]);
+});
+
+it('el resumen elige un solo momento: rango, brazos, meta y choque', () => {
+  const none = { promoted: false, gainsUp: false, goalMet: false };
+  expect(summaryHero({ promoted: true, gainsUp: true, goalMet: true })).toEqual({
+    scene: 'rankup',
+    line: 'rankup',
+  });
+  expect(summaryHero({ ...none, gainsUp: true, goalMet: true })).toEqual({
+    scene: 'gains',
+    line: 'gains',
+  });
+  expect(summaryHero({ ...none, goalMet: true })).toEqual({ scene: 'end', line: 'goal' });
+  expect(summaryHero(none)).toEqual({ scene: 'end', line: 'end' });
+});
+
 it('las frases no se repiten seguidas y toleran una semilla inválida', () => {
   for (const moment of Object.keys(GMO_LINES) as (keyof typeof GMO_LINES)[]) {
+    expect(GMO_LINES[moment].length).toBeGreaterThan(0);
+    // Los momentos de una sola frase no pueden alternar.
+    if (GMO_LINES[moment].length < 2) continue;
     for (let seed = 0; seed < 20; seed += 1) {
       expect(gmoLine(moment, seed)).not.toBe(gmoLine(moment, seed + 1));
     }

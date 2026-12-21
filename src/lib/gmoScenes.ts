@@ -5,7 +5,15 @@
  * `GmoCharacter` la convierte en animaciones; aquí no hay React ni Reanimated.
  * Todas son finitas: se reproducen una vez y terminan en una pose estable.
  */
-export type GmoScene = 'idle' | 'rest' | 'record' | 'end' | 'peek' | 'hello';
+export type GmoScene =
+  | 'idle'
+  | 'rest'
+  | 'record'
+  | 'end'
+  | 'peek'
+  | 'hello'
+  | 'rankup'
+  | 'gains';
 /** 0 = brazos de principiante … 3 = máximo. */
 export type GmoGains = 0 | 1 | 2 | 3;
 export type GmoEase = 'bounce' | 'soft' | 'drop' | 'launch';
@@ -140,6 +148,26 @@ export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
     { ms: 900, pose: {} },
     { ms: 350, pose: { lShoulder: -30, lElbow: 78, eyes: EYES.smug, mouth: MOUTH.smirk, tilt: -20 } },
   ],
+  // Nuevo rango: se agacha, salta con los brazos en V y señala hacia arriba.
+  rankup: [
+    { ms: 400, pose: {} },
+    { ms: 200, pose: { scaleY: 0.9, scaleX: 1.05 }, ease: 'soft' },
+    { ms: 360, pose: { y: -28, scaleY: 1, scaleX: 1, rShoulder: -135, rElbow: -20, lShoulder: -135, lElbow: -20, eyes: EYES.happy, mouth: MOUTH.grin, antenna: -10 }, move: 280, ease: 'launch' },
+    { ms: 170, pose: { y: 0, scaleY: 0.93, scaleX: 1.04 }, ease: 'drop' },
+    { ms: 270, pose: { scaleY: 1, scaleX: 1 } },
+    { ms: 500, pose: { ...HAND_ON_HIP, rShoulder: -120, rElbow: -10, rHand: 1.4, lookX: 8, lookY: -6 } },
+    { ms: 700, pose: { eyes: EYES.smug, mouth: MOUTH.smirk, antenna: 0 } },
+  ],
+  // Se mira un brazo, luego el otro, y presume con doble bíceps.
+  gains: [
+    { ms: 400, pose: {} },
+    { ms: 400, pose: { lookX: 12, lookY: 3, mouth: MOUTH.open, antenna: 10 }, move: 260, ease: 'soft' },
+    { ms: 400, pose: { lookX: -12 }, move: 260, ease: 'soft' },
+    { ms: 500, pose: { ...FLEX, lShoulder: FLEX.rShoulder, lElbow: FLEX.rElbow, rFlex: 1.2, lFlex: 1.2, scaleY: 1.02, lookX: 0, lookY: 0, mouth: MOUTH.smirk } },
+    { ms: 280, pose: { rFlex: 0.7, lFlex: 0.7, rElbow: -84, lElbow: -84, scaleY: 1 }, move: 220, ease: 'soft' },
+    { ms: 320, pose: { rFlex: 1.25, lFlex: 1.25, rElbow: -102, lElbow: -102, scaleY: 1.02 } },
+    { ms: 500, pose: { rElbow: FLEX.rElbow, lElbow: FLEX.rElbow, rFlex: 1.2, lFlex: 1.2, scaleY: 1, eyes: EYES.happy, mouth: MOUTH.grin, antenna: 0 } },
+  ],
 };
 
 export function finalPose(scene: GmoScene): GmoPose {
@@ -211,11 +239,33 @@ export function sceneDuration(scene: GmoScene): number {
   return scene === 'record' ? Math.max(steps, SPARKS_START_MS + SPARKS_MS) : steps;
 }
 
-/** Los brazos crecen con las semanas de racha: 4, 8 y 12. */
+/** Semanas seguidas en las que crecen los brazos. */
+export const GMO_GAIN_WEEKS = [4, 8, 12] as const;
+
 export function gmoGainsForStreak(streakWeeks: number): GmoGains {
-  if (!Number.isFinite(streakWeeks) || streakWeeks < 4) return 0;
-  if (streakWeeks < 8) return 1;
-  return streakWeeks < 12 ? 2 : 3;
+  if (!Number.isFinite(streakWeeks)) return 0;
+  return GMO_GAIN_WEEKS.filter((weeks) => streakWeeks >= weeks).length as GmoGains;
+}
+
+/** Racha que da el siguiente nivel de brazos; `null` si ya están al máximo. */
+export function nextGmoGainWeeks(streakWeeks: number): number | null {
+  const thresholds: readonly number[] = GMO_GAIN_WEEKS;
+  return thresholds[gmoGainsForStreak(streakWeeks)] ?? null;
+}
+
+/** Un solo momento por resumen: rango, brazos, meta semanal y, si no, el choque. */
+export function summaryHero({
+  promoted,
+  gainsUp,
+  goalMet,
+}: {
+  promoted: boolean;
+  gainsUp: boolean;
+  goalMet: boolean;
+}): { scene: 'rankup' | 'gains' | 'end'; line: 'rankup' | 'gains' | 'goal' | 'end' } {
+  if (promoted) return { scene: 'rankup', line: 'rankup' };
+  if (gainsUp) return { scene: 'gains', line: 'gains' };
+  return { scene: 'end', line: goalMet ? 'goal' : 'end' };
 }
 
 /**
@@ -224,7 +274,7 @@ export function gmoGainsForStreak(streakWeeks: number): GmoGains {
  */
 export const GMO_LINES = {
   rest: [
-    'Descansa. Yo me admiro.',
+    'Respira. Yo me admiro.',
     'Tú respira. Yo poso.',
     'Mira este bíceps. De nada.',
     'Serie guardada. Ahora mírame a mí.',
@@ -257,6 +307,22 @@ export const GMO_LINES = {
     'Te vi.',
     'Sabía que volverías.',
   ],
+  rankup: [
+    'Nuevo rango. Me lo apunto en el chasis.',
+    'Subiste. Yo ya estaba arriba, pero bienvenido.',
+    'Ya decía yo que este rango te sentaba bien.',
+  ],
+  gains: [
+    'Mira esto. Mangas nuevas, por tu culpa.',
+    'Semanas seguidas y se nota en mis brazos.',
+  ],
+  goal: [
+    'Meta de la semana cumplida. Yo nunca dudé.',
+    'Semana cerrada. Choca, con cuidado.',
+  ],
+  onboardingWelcome: ['Soy GMO. Tú pones la constancia, yo los brazos.'],
+  onboardingFinal: ['Trato hecho. Te espero en el primer entreno.'],
+  rankingInfo: ['Puntos por constancia. Ni yo puedo hacer trampa.'],
 } as const;
 
 /** Frase estable para una misma semilla; semillas seguidas nunca repiten. */

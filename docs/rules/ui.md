@@ -7,13 +7,24 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   `src/components/GmoCharacter.tsx`. Do not fork per-screen copies.
 - **GMO animado:** `src/components/GmoCharacter.tsx` draws GMO in SVG pieces moved by
   native transforms; choreography, lines and arm sizes are pure data in
-  `src/lib/gmoScenes.ts`. Scenes `rest`, `record` and `end` play once per mount and hold
-  their final pose; never loop them or animate SVG props. One shared clock drives every
+  `src/lib/gmoScenes.ts`. Scenes `rest`, `record`, `end`, `rankup` and `gains` play once per
+  mount and hold their final pose; never loop them or animate SVG props. One shared clock drives every
   piece (`valueAt`), so dropped frames cannot desync limbs. Arms stay behind the body;
   only the right forearm passes in front while eating the scoop. Arms grow with `streakWeeks`
   (4/8/12). Lines are cocky but kind: no body or weight jokes, no rest advice, no
   promised results. The summary scene waits (`play`) until achievement modals close.
   Empty states use `MascotState`, where GMO waves once (`hello`). The static webp is gone.
+- **GMO moments:** summary hero (one of `rankup` > `gains` > `end`, never chained; the weekly goal
+  only changes the `end` line, via `summaryHero`), "Tus brazos de GMO" in Profile
+  (`GmoGainsPanel`, static, one `rest` per tap), onboarding `welcome` and `final`, the ranking
+  info sheet (static) and the empty exercise history.
+- **GMO guardrails (binding):** one GMO per screen (the transient idle peek is the only overlay);
+  he reacts only to confirmed facts; no GMO in errors, offline, no-results, moderation or legal
+  screens; static on reading screens; no haptics of his own; when a streak breaks the arms drop
+  silently (no message). His line is visible text and `accessibilityLabel` "GMO dice: …", without
+  its own live region. Frequencies: `rankup` only on a real promotion (server points settled; no
+  scene switch after the 15 s timeout), `gains` at most 3 times per streak (4/8/12 weeks), the
+  weekly-goal line once per week.
 - **Idle GMO:** `IdleGmo` wraps the main tabs and makes GMO peek from alternating sides
   after 20 s without touches: one eye and a waving arm, leaning from the edge, never the full face, legs or shadow. Policy lives in `src/lib/gmoPeek.ts` (5 min cooldown, 3 per
   session). It observes touches without consuming them and stays silent with a screen

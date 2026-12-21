@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { View, FlatList, type HostInstance } from 'react-native';
+import { GmoCharacter } from '@/components/GmoCharacter';
 import { Icon } from '@/components/Icon';
 import { RankEmblem } from '@/components/RankEmblem';
 import { Sheet } from '@/components/ui/Sheet';
@@ -12,6 +13,8 @@ import {
   rankingInfoRanks,
   type RankingInfoSection,
 } from '@/lib/rankingInfo';
+import { gmoGainsForStreak, gmoLine } from '@/lib/gmoScenes';
+import { useAppStore } from '@/store/app';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card } from '@/components/ui/Card';
@@ -151,6 +154,8 @@ function RankingInfoSheet({
   returnFocusTarget: HostInstance | number | null;
 }) {
   const sections = [...RANKING_INFO_SECTIONS];
+  const gains = gmoGainsForStreak(useAppStore((s) => s.streakWeeks));
+  const line = gmoLine('rankingInfo', 0);
   return (
     <Sheet
       visible={visible}
@@ -159,6 +164,17 @@ function RankingInfoSheet({
       scroll
       returnFocusTarget={returnFocusTarget}
     >
+      <View
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={`GMO dice: ${line}`}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}
+      >
+        {/* Pantalla de lectura: GMO quieto. */}
+        <GmoCharacter gains={gains} size={80} play={false} />
+        <Text weight="semibold" tone="secondary" style={{ flex: 1 }}>{line}</Text>
+      </View>
+
       {sections.map((section) => (
         <InfoBlock key={section.title} section={section} />
       ))}

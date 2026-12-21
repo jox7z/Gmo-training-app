@@ -26,6 +26,7 @@ Orden = lo que más desbloquea el lanzamiento:
 7. Sin issue: borrar 8 ramas viejas (`feat/roadmap-sprint1`…`7`, `chore/expo-sdk-58-oedysx`); #29 cerrado sin borrarlas
 
 ## Hecho (sprint)
+- 2026-12-21 Protagonismo de GMO fase 1: 7 momentos (ver checklist; falta probar en el móvil) — react-native-ui-engineer
 - 2026-12-21 #45 Varias rutinas: capa de datos (store con máximo 10, sync por rutina y borrados remotos, restauración de todas; 246 tests; DB live sin bloqueo). Siguiente: UI — react-native-ui-engineer
 - 2026-12-21 #42 Recuperar contraseña con código de 6 cifras (live: `mailer_otp_length` 6 y plantilla con `{{ .Token }}`, PATCH/GET 200; 229 tests; falta probar en el móvil) — supabase-fullstack-engineer
 - 2026-12-18 #36 tarjeta de puntos y ceremonia de rango, #37 botón de información del ranking (falta probar en el móvil)

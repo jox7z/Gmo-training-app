@@ -17,6 +17,7 @@ import { CommentSheet } from '@/components/feed/CommentSheet';
 import { FeedItem } from '@/components/feed/FeedItem';
 import { FeedSkeleton } from '@/components/feed/FeedSkeleton';
 import { Icon, type IconName } from '@/components/Icon';
+import { GmoGainsPanel } from '@/components/profile/GmoGainsPanel';
 import { WorkoutResultsModal } from '@/components/WorkoutResultsModal';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -591,6 +592,11 @@ function ProfileHeader({
             ) : null}
           </View>
         </View>
+
+        <GmoGainsPanel
+          streakWeeks={streakWeeks}
+          style={{ marginTop: spacing.md, marginHorizontal: -spacing.lg }}
+        />
 
         <View
           style={{
