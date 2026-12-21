@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Pressable, TextInput, type TextInputInstance } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Pressable, type TextInputInstance } from 'react-native';
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
@@ -65,7 +65,7 @@ export default function ForgotPassword() {
 
           <Text variant="title">Recuperar contraseña</Text>
           <Text variant="body" tone="secondary" style={{ marginTop: spacing.sm, marginBottom: spacing['2xl'] }}>
-            Introduce el email asociado a tu cuenta. Te enviaremos un enlace para crear una nueva contraseña.
+            Introduce el email asociado a tu cuenta. Te enviaremos un código de 6 cifras para crear una nueva contraseña.
           </Text>
 
           <Input
@@ -99,7 +99,7 @@ export default function ForgotPassword() {
           )}
 
           <Button
-            title="Enviar enlace"
+            title="Enviar código"
             onPress={handleSend}
             loading={loading}
             disabled={!canSubmit}

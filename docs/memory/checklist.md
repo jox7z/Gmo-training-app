@@ -18,6 +18,16 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Recuperar contraseña con código (#42) — 2026-12-21
+
+- [x] `src/lib/auth/otpCode.ts` (`normalizeOtpCode`, `sanitizeOtpInput`) con prueba primero: `src/lib/__tests__/otpCode.test.ts` (8 tests)
+- [x] `verifyRecoveryCode` → `verifyOtp({ type: 'recovery' })`; `otp_expired`/código inválido → "El código no es válido o caducó. Pide uno nuevo."
+- [x] `auth/check-email` (reset): campo de 6 cifras (`oneTimeCode`, teclado numérico), "Continuar" solo con código válido, reenviar código; éxito → `/auth/reset-password`. El enlace sigue como respaldo
+- [x] Live (Management API): `mailer_otp_length` 8 → 6 y `mailer_templates_recovery_content` = `supabase/templates/recovery.html`; PATCH 200, GET 200, lectura igual al archivo con `{{ .Token }}` y `{{ .ConfirmationURL }}`
+- [x] `npm test` 229/229 (37 suites), `npm run typecheck` limpio, `npm run lint` 0 errores (118 warnings previos, ninguno en archivos tocados)
+- [ ] Probar en el móvil: pedir código, escribirlo, crear contraseña y entrar (también con el email abierto en el PC)
+- Riesgo: el límite del SMTP integrado sigue en 2 emails/hora; el correo de reautenticación por defecto también pasa a 6 cifras (la app no lo usa)
+
 ## GMO con vida — 2026-12-17
 
 - [x] Propuesta por piezas en `docs/gmo-demo.html`: descanso, récord, final y 4 tamaños de brazo

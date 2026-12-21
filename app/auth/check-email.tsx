@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { View, Pressable, Linking as RNLinking, Platform } from 'react-native';
+import { View, Pressable, Linking as RNLinking, Platform, KeyboardAvoidingView } from 'react-native';
 import * as Linking from 'expo-linking';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { colors, radius, spacing } from '@/theme/tokens';
-import { resendConfirmationEmail, resetPasswordForEmail, AuthError } from '@/lib/auth';
+import { Input } from '@/components/ui/Input';
+import { colors, radius, spacing, fontSize } from '@/theme/tokens';
+import { resendConfirmationEmail, resetPasswordForEmail, verifyRecoveryCode, AuthError } from '@/lib/auth';
+import { normalizeOtpCode, sanitizeOtpInput, OTP_CODE_LENGTH } from '@/lib/auth/otpCode';
 
 export default function CheckEmail() {
   const router = useRouter();
@@ -18,6 +20,29 @@ export default function CheckEmail() {
   const [resending, setResending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [verifying, setVerifying] = useState(false);
+
+  const isReset = purpose === 'reset';
+  const validCode = normalizeOtpCode(code);
+  const canVerify = !!validCode && !!email && !verifying;
+
+  // El código crea la sesión temporal de recuperación; _layout deja al usuario
+  // en auth/* (inPasswordRecovery) y aquí pasamos a crear la contraseña.
+  const handleVerify = async () => {
+    if (!validCode || !email || verifying) return;
+    setError(null);
+    setMessage(null);
+    setVerifying(true);
+    try {
+      await verifyRecoveryCode(email, validCode);
+      router.replace('/auth/reset-password');
+    } catch (e: unknown) {
+      setError(e instanceof AuthError ? e.message : 'Ha ocurrido un error inesperado.');
+    } finally {
+      setVerifying(false);
+    }
+  };
 
   const handleResend = async () => {
     setError(null);
@@ -30,7 +55,12 @@ export default function CheckEmail() {
         const redirectTo = Linking.createURL('/auth/reset-password');
         await resetPasswordForEmail(email, redirectTo);
       }
-      setMessage('Te enviamos un nuevo enlace. Revisa tu bandeja de entrada.');
+      setMessage(
+        purpose === 'signup'
+          ? 'Te enviamos un nuevo enlace. Revisa tu bandeja de entrada.'
+          : 'Te enviamos un código nuevo. Usa el del último email.',
+      );
+      if (purpose === 'reset') setCode('');
     } catch (e: unknown) {
       setError(e instanceof AuthError ? e.message : 'Ha ocurrido un error inesperado.');
     } finally {
@@ -47,11 +77,14 @@ export default function CheckEmail() {
   const description =
     purpose === 'signup'
       ? `Te enviamos un email de confirmación a ${email}. Haz click en el enlace para activar tu cuenta.`
-      : `Te enviamos un enlace de recuperación a ${email}. Haz click en él para crear una nueva contraseña.`;
+      : `Te enviamos un código de ${OTP_CODE_LENGTH} cifras a ${email}. Escríbelo aquí.`;
 
   return (
     <Screen>
-      <View style={{ flex: 1, justifyContent: 'center' }}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1, justifyContent: 'center' }}
+      >
         <View style={{ alignItems: 'center', marginBottom: spacing['2xl'] }}>
           <View
             style={{
@@ -83,10 +116,54 @@ export default function CheckEmail() {
           </Card>
         )}
 
-        <Button title="Abrir app de email" onPress={openMailApp} fullWidth />
+        {isReset ? (
+          <>
+            <Input
+              label="Código"
+              accessibilityLabel={`Código de ${OTP_CODE_LENGTH} cifras`}
+              placeholder="000000"
+              value={code}
+              onChangeText={(v) => {
+                setCode(sanitizeOtpInput(v));
+                if (error) setError(null);
+              }}
+              keyboardType="number-pad"
+              inputMode="numeric"
+              textContentType="oneTimeCode"
+              autoComplete="one-time-code"
+              autoCorrect={false}
+              returnKeyType="go"
+              onSubmitEditing={handleVerify}
+              editable={!verifying}
+              style={{
+                fontSize: fontSize['2xl'],
+                letterSpacing: 8,
+                textAlign: 'center',
+                fontVariant: ['tabular-nums'],
+              }}
+            />
+            <Button
+              title="Continuar"
+              onPress={handleVerify}
+              loading={verifying}
+              disabled={!canVerify}
+              style={{ marginTop: spacing.md }}
+              fullWidth
+            />
+            <Button
+              title="Abrir app de email"
+              variant="ghost"
+              onPress={openMailApp}
+              style={{ marginTop: spacing.sm }}
+              fullWidth
+            />
+          </>
+        ) : (
+          <Button title="Abrir app de email" onPress={openMailApp} fullWidth />
+        )}
 
         <Button
-          title={resending ? 'Reenviando…' : 'Reenviar enlace'}
+          title={resending ? 'Reenviando…' : isReset ? 'Reenviar código' : 'Reenviar enlace'}
           variant="ghost"
           onPress={handleResend}
           loading={resending}
@@ -101,7 +178,7 @@ export default function CheckEmail() {
         >
           <Text variant="caption" tone="brand" weight="semibold">Volver a iniciar sesión</Text>
         </Pressable>
-      </View>
+      </KeyboardAvoidingView>
     </Screen>
   );
 }
