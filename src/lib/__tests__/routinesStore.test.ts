@@ -48,14 +48,14 @@ describe('routines store (varias rutinas)', () => {
     expect(store().activeRoutineId).toBe('a');
   });
 
-  it('bloquea la rutina 11 sin descartarla en silencio', () => {
+  it('bloquea una rutina más allá del máximo sin descartarla en silencio', () => {
     for (let i = 0; i < MAX_ROUTINES; i += 1) store().upsertRoutine(make(`r${i}`));
-    expect(MAX_ROUTINES).toBe(10);
+    expect(MAX_ROUTINES).toBe(2);
     expect(store().canAddRoutine()).toBe(false);
     const result = store().upsertRoutine(make('extra'));
     expect(result).toEqual({ ok: false, reason: 'limit' });
     expect(store().routines).toHaveLength(MAX_ROUTINES);
-    expect(store().activeRoutineId).toBe('r9');
+    expect(store().activeRoutineId).toBe(`r${MAX_ROUTINES - 1}`);
     // Editar sigue permitido con el máximo alcanzado.
     expect(store().upsertRoutine({ ...make('r0'), name: 'x' }).ok).toBe(true);
   });
@@ -71,26 +71,28 @@ describe('routines store (varias rutinas)', () => {
     expect(store().activeRoutineId).toBe('a');
   });
 
+  it('restoreRoutines respeta el máximo local', () => {
+    store().restoreRoutines([make('a'), make('b'), make('c')], 'c');
+    expect(store().routines).toHaveLength(MAX_ROUTINES);
+    expect(store().activeRoutineId).toBe('a');
+  });
+
   it('removeRoutine registra el borrado y elige la siguiente activa', async () => {
     store().upsertRoutine(make('a', '2026-07-01T00:00:00.000Z'));
     store().upsertRoutine(make('b', '2026-07-03T00:00:00.000Z'));
-    store().upsertRoutine(make('c', '2026-07-02T00:00:00.000Z'));
-    store().removeRoutine('c');
-    expect(store().routines.map((r) => r.id)).toEqual(['a', 'b']);
-    expect(store().activeRoutineId).toBe('b');
-    expect(store().pendingIds).toEqual(['a', 'b']);
-    expect(store().pendingDeleteIds).toEqual(['c']);
-    await flush();
-    expect(lastPersisted().pendingDeleteIds).toEqual(['c']);
-
-    store().setActiveRoutine('a');
     store().removeRoutine('b');
+    expect(store().routines.map((r) => r.id)).toEqual(['a']);
     expect(store().activeRoutineId).toBe('a');
+    expect(store().pendingIds).toEqual(['a']);
+    expect(store().pendingDeleteIds).toEqual(['b']);
+    await flush();
+    expect(lastPersisted().pendingDeleteIds).toEqual(['b']);
+
     store().removeRoutine('a');
     expect(store().activeRoutineId).toBeNull();
-    expect(store().pendingDeleteIds).toEqual(['c', 'b', 'a']);
+    expect(store().pendingDeleteIds).toEqual(['b', 'a']);
     store().removeRoutine('desconocida');
-    expect(store().pendingDeleteIds).toEqual(['c', 'b', 'a']);
+    expect(store().pendingDeleteIds).toEqual(['b', 'a']);
   });
 
   it('markRoutineDeleted limpia solo ese borrado', () => {

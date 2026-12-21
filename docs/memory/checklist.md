@@ -868,3 +868,4 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [x] Jest 246, typecheck y lint sin avisos nuevos en archivos tocados
 - [ ] En el móvil: hoja con lector de pantalla, objetivos de 44 px, límite de 10 y borrar la activa
 - Ajustes tras revisión (#45): la confirmación de borrado vive dentro de "Mis rutinas" (sin modal encima, que iOS descarta) y duplicar sincroniza al momento con `useDuplicateRoutine`
+- 2026-12-21: máximo de rutinas bajado a 2 por decisión del usuario (podría subir con suscripción); al restaurar se quedan las 2 más recientes; Jest 247
