@@ -25,7 +25,7 @@ Read this before changing active workout, numeric set editor, progress screens, 
   rotating phrases, pulsing progress, set-start splash, ordinary glow or
   decorative gradients; `ExerciseHero` keeps the name below the drawing, without scrim.
 - **Exercise always visible:** the set phase is a poster with the exercise drawing as its main image
-  (`ExerciseDemo` tinted `onEmber`; muscle map on a dark panel when there is no drawing), and the log phase
+  (`ExerciseDemo` in its own cream; muscle map when there is no drawing), and the log phase
   keeps the moving drawing beside the name above the weight and reps fields. The user asked for it: never
   reduce either phase to name and numbers.
 - **Ruta (rest puzzle):** original GMO path puzzle (own name, art and generated

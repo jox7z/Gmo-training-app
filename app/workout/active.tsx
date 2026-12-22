@@ -1177,7 +1177,7 @@ function SetPhase({
           backgroundColor: colors.poster,
         }}
       >
-        <Text weight="bold" style={{ color: colors.onEmber }}>
+        <Text weight="bold" tone="secondary">
           Serie {setNumber} de {totalSets}
           {subtitle ? ` · ${subtitle}` : ''}
         </Text>
@@ -1188,7 +1188,6 @@ function SetPhase({
           maxFontSizeMultiplier={1.2}
           style={{
             marginTop: spacing.xs,
-            color: colors.onEmber,
             fontSize: exerciseName.length > 22 ? 22 : 28,
             lineHeight: exerciseName.length > 22 ? 28 : 34,
           }}
@@ -1197,17 +1196,9 @@ function SetPhase({
         </Text>
         <View style={{ flex: 1, minHeight: 0, marginVertical: spacing.md }}>
           {frames ? (
-            <ExerciseDemo
-              key={exerciseId}
-              frames={frames}
-              name={exerciseName}
-              tintColor={colors.onEmber}
-            />
+            <ExerciseDemo key={exerciseId} frames={frames} name={exerciseName} />
           ) : (
-            // El mapa de músculos necesita fondo oscuro para leerse.
-            <View style={{ flex: 1, padding: spacing.md, backgroundColor: colors.onEmber }}>
-              <ExerciseMuscleFigure key={exerciseId} exerciseId={exerciseId} />
-            </View>
+            <ExerciseMuscleFigure key={exerciseId} exerciseId={exerciseId} />
           )}
         </View>
         <LastTime value={previousSet} unit={unit} />
@@ -1252,18 +1243,15 @@ function SetPhase({
 function LastTime({
   value,
   unit,
-  onDark = false,
 }: {
   value: PreviousSetValue | null;
   unit: 'kg' | 'lb';
-  onDark?: boolean;
 }) {
   return (
     <Text
       weight="semibold"
-      tone={onDark ? 'secondary' : 'primary'}
+      tone="secondary"
       numeric
-      style={onDark ? undefined : { color: colors.onEmber }}
     >
       {value
         ? `${value.usedFallback ? 'Tu última serie' : 'La última vez'}: ${formatWeight(value.weightKg, unit)} × ${value.reps}`
@@ -1519,7 +1507,7 @@ function LogPhase({
           >
             {exerciseName}
           </Text>
-          <LastTime value={previousSet} unit={unit} onDark />
+          <LastTime value={previousSet} unit={unit} />
         </View>
       </View>
 

@@ -27,7 +27,8 @@
 - [x] `dayFocus`: el cartel nombra los músculos reales del día aunque se llame "Día 1"
 - [x] 349 pruebas, typecheck limpio, lint 0 errores; recorrido en Chrome a 390×844 y 360×640 (inicio, calentamiento, serie, anotar, descanso)
 - [x] El teclado tapaba la caja y el botón de enviar en comentarios (captura del usuario en iPhone): `CommentsModal` compartido por publicaciones y eventos; medidas comprobadas en una maqueta, falta confirmarlo en el iPhone
-- [ ] Sin probar en dispositivo: barra de estado oscura sobre naranja, fluidez de GMO, teclado al escribir el peso, feed con publicaciones reales y texto grande del sistema
+- [x] Fondo carbón liso y titular en dos colores, tras ver el usuario el naranja en su iPhone (GMO se perdía) y descartar degradados
+- [ ] Sin probar en dispositivo: fluidez de GMO, teclado al escribir el peso, feed con publicaciones reales y texto grande del sistema
 
 ## Publicar entrenos y GMO en el descanso — 2026-12-22
 

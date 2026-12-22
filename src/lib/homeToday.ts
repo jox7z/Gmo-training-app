@@ -12,6 +12,8 @@ import type { Workout } from '@/store/workouts';
 export interface HomeToday {
   kind: 'active' | 'done' | 'today' | 'missed' | 'upcoming' | 'rotation' | 'empty';
   title: string;
+  /** Final del titular que va en color; siempre termina `title`. */
+  accent: string;
   detail: string;
   action: string;
   routineId: string | null;
@@ -121,6 +123,7 @@ export function homeToday({
     return {
       kind: 'active',
       title: 'Sigue donde lo dejaste.',
+      accent: 'dejaste.',
       detail: `Llevas ${done} de ${plural(sets.length, 'serie', 'series')}.`,
       action: 'Continuar',
       routineId: owner?.id ?? null,
@@ -135,6 +138,7 @@ export function homeToday({
     return {
       kind: 'empty',
       title: routine ? 'Llena tu rutina.' : 'Elige tu rutina.',
+      accent: 'rutina.',
       detail: routine
         ? 'Le faltan ejercicios. Ponle alguno y arrancamos.'
         : 'Tú pones las ganas. Yo ya puse los bíceps.',
@@ -152,6 +156,7 @@ export function homeToday({
     return {
       kind: 'done',
       title: 'Hoy ya cumpliste.',
+      accent: 'cumpliste.',
       detail: `Lo próximo: ${dayTitle(day)}${weekday ? `, ${weekday}` : ''}.`,
       action: 'Entrenar más',
       ...target,
@@ -161,6 +166,7 @@ export function homeToday({
     return {
       kind: 'missed',
       title: `Te espera ${dayTitle(day)}.`,
+      accent: `${dayTitle(day)}.`,
       detail: `Pendiente del ${weekday}. ${describeDay(day)}`,
       action: 'Empezar',
       ...target,
@@ -170,6 +176,7 @@ export function homeToday({
     return {
       kind: 'upcoming',
       title: 'Hoy no toca.',
+      accent: 'no toca.',
       detail: `Lo próximo: ${dayTitle(day)}, ${weekday}.`,
       action: 'Adelantarlo',
       ...target,
@@ -178,6 +185,7 @@ export function homeToday({
   return {
     kind: reason,
     title: `${reason === 'today' ? 'Hoy' : 'Ahora'} toca ${dayTitle(day)}.`,
+    accent: `${dayTitle(day)}.`,
     detail: describeDay(day),
     action: 'Empezar',
     ...target,

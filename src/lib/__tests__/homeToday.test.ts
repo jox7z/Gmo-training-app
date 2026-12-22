@@ -122,7 +122,9 @@ describe('qué se entrena de verdad, se llame como se llame', () => {
     for (const [name, shown] of [
       ['Upper A', 'upper A'], ['Pecho y espalda', 'pecho y espalda'], ['PPL', 'PPL'],
     ]) {
-      expect(title(day(name, ['bench-press', 4]))).toBe(`Hoy toca ${shown}.`);
+      const shownDay = today(at(13), [], [{ ...routine, days: [day(name, ['bench-press', 4])] }]);
+      expect(shownDay.title).toBe(`Hoy toca ${shown}.`);
+      expect(shownDay.accent).toBe(`${shown}.`);
     }
   });
 

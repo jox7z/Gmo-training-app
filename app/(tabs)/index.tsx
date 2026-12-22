@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from 'react';
-import { ScrollView, View, useWindowDimensions } from 'react-native';
+import { ScrollView, Text as NativeText, View, useWindowDimensions } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -111,14 +110,13 @@ export default function HomeScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.base }}>
-      {focused ? <StatusBar style="dark" /> : null}
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ paddingBottom: tabBarClearance + spacing.xl }}
       >
         <View style={{ backgroundColor: colors.poster, paddingTop: insets.top, overflow: 'visible' }}>
-          {/* Al estirar hacia abajo, el cartel sigue siendo naranja. */}
+          {/* Al estirar hacia abajo, el cartel sigue del mismo color. */}
           <View
             pointerEvents="none"
             style={{
@@ -140,7 +138,7 @@ export default function HomeScreen() {
                 paddingRight: spacing.xs,
               }}
             >
-              <Text weight="bold" style={{ flex: 1, color: colors.onEmber }}>
+              <Text weight="bold" style={{ flex: 1, color: colors.text.primary }}>
                 {dateLabel(now)}
               </Text>
               <HeaderIcon
@@ -169,12 +167,13 @@ export default function HomeScreen() {
               style={{
                 marginTop: spacing.sm,
                 marginHorizontal: spacing.lg,
-                color: colors.onEmber,
+                color: colors.text.primary,
                 fontSize,
                 lineHeight: Math.round(fontSize * 1.08),
               }}
             >
-              {today.title}
+              {today.title.slice(0, -today.accent.length)}
+              <NativeText style={{ color: colors.posterAccent }}>{today.accent}</NativeText>
             </Text>
 
             <View style={{ height: GMO_HEIGHT, overflow: 'hidden' }}>
@@ -194,7 +193,7 @@ export default function HomeScreen() {
                   width: Math.max(104, width - 284),
                   marginTop: spacing.md,
                   marginLeft: spacing.lg,
-                  color: colors.onEmber,
+                  color: colors.text.primary,
                 }}
               >
                 {today.detail}
@@ -319,7 +318,7 @@ function HeaderIcon({
       haptic={false}
       style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Icon name={icon} size={22} color={colors.onEmber} />
+      <Icon name={icon} size={22} color={colors.text.primary} />
       {dot ? (
         <View
           style={{
@@ -331,7 +330,7 @@ function HeaderIcon({
             borderRadius: radius.full,
             borderWidth: 2,
             borderColor: colors.poster,
-            backgroundColor: colors.onEmber,
+            backgroundColor: colors.posterAccent,
           }}
         />
       ) : null}
@@ -340,9 +339,9 @@ function HeaderIcon({
 }
 
 const DOT_STYLE: Record<HomeDayStatus, { fill: string; border: string; ink: string }> = {
-  trained: { fill: colors.poster, border: colors.poster, ink: colors.onEmber },
+  trained: { fill: colors.emberFill, border: colors.emberFill, ink: colors.onEmber },
   today: { fill: colors.text.primary, border: colors.text.primary, ink: colors.onEmber },
-  planned: { fill: 'transparent', border: colors.poster, ink: colors.text.primary },
+  planned: { fill: 'transparent', border: colors.emberFill, ink: colors.text.primary },
   free: { fill: colors.bg.raised, border: colors.bg.raised, ink: colors.text.secondary },
 };
 

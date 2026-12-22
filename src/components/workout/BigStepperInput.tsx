@@ -36,11 +36,11 @@ interface Props {
   max: number;
   onChange: (value: number) => void;
   accessoryId?: string;
-  /** `poster` y `cream`: bloque de color a sangre con tinta oscura. */
-  tone?: 'poster' | 'cream';
+  /** `ember` y `cream`: bloque de color a sangre con tinta oscura. */
+  tone?: 'ember' | 'cream';
 }
 
-const FIELD = { poster: colors.poster, cream: colors.text.primary } as const;
+const FIELD = { ember: colors.emberFill, cream: colors.text.primary } as const;
 
 export interface BigStepperInputHandle {
   commit: () => boolean;
@@ -105,7 +105,7 @@ export const BigStepperInput = forwardRef<BigStepperInputHandle, Props>(
       max,
       onChange,
       accessoryId,
-      tone = 'poster',
+      tone = 'ember',
     },
     ref,
   ) {

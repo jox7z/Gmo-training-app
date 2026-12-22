@@ -42,8 +42,12 @@ export const colors = {
     overlay: 'rgba(0,0,0,0.72)',
   },
   ember,
-  /** Cartel: campo naranja a sangre con tinta oscura (inicio y serie en curso). */
-  poster: ember[300],
+  /** Cartel: campo carbón liso con tinta crema (inicio y serie en curso). */
+  poster: '#14161D',
+  /** Palabra clave del titular sobre el cartel. */
+  posterAccent: ember[400],
+  /** Relleno naranja con tinta `onEmber`: días entrenados y bloque de peso. */
+  emberFill: ember[300],
   /** Texto/icono sobre un relleno ember sólido. */
   onEmber: '#0A0503',
   primary: {

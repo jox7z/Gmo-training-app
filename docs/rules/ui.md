@@ -18,15 +18,16 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   promised results. The summary scene waits (`play`) until achievement modals close.
   Empty states use `MascotState`, where GMO waves once (`hello`). The static webp is gone.
 - **Poster look ("Cartel", chosen by the user):** Inicio and the active set use a full-bleed
-  `colors.poster` field with `colors.onEmber` ink, `PosterButton` pills and round controls. This is the
-  only exception to the square radii; do not spread it to lists, forms or reading screens. Orange text
-  colors never go on the field: only `onEmber`.
+  flat `colors.poster` charcoal field (user's choice: no gradient or glow; the orange field hid GMO) with cream
+  ink, one headline fragment in `colors.posterAccent`, `PosterButton` pills and round controls. This is the
+  only exception to the square radii; do not spread it to lists, forms or reading screens. Orange fills
+  (`emberFill`: trained days, weight block) always carry `onEmber` ink.
 - **Inicio (`app/(tabs)/index.tsx`):** first is the user's day. `src/lib/homeToday.ts` (tested) decides
   headline, detail, button and week dots; no copy lives in the screen. Users name
   days freely, so `dayFocus` reads the real exercises: the detail lists the muscles and a vague name
   ("Día 1", "B") is replaced by them in the headline; any other name is respected. GMO plays `homeLoop` (double biceps,
   then a scoop: both requested by the user) only while the tab is focused; Reduce Motion shows the final
-  `gains` pose. The orange strip over the status bar keeps its dark text legible while scrolling.
+  `gains` pose. The strip over the status bar matches the field while scrolling.
 - **Typeface:** headlines and numbers use Unbounded (`displayFont`, 700/900), applied only by `Text` for
   `display`, `title`, `headline`, `metric`, `timer` and `metricLg` (or `display`). Never set `fontWeight`
   next to it (fake bold) and size it about 20 % below the system font: it is much wider. Body text stays
