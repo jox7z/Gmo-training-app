@@ -28,5 +28,14 @@ Read this before changing migrations, the live migration ledger, RPCs, workout s
   area rule file it affects.
 - **Data export:** live `export_my_data()` is format_version 2 (`20261221234254_0059_complete_data_export`,
   applied 2026-12-22 with `apply_migration`; SECURITY DEFINER, every subquery filters by `auth.uid()`,
-  EXECUTE only for `authenticated`). New tables with user data must be added to it. Next free number: `0060`.
+  EXECUTE only for `authenticated`). New tables with user data must be added to it. `0061_export_leagues`
+  (live `20261222003450`) adds the additive key `league_memberships` (still format_version 2).
+- **Weekly leagues:** `0060_weekly_leagues` (live `20261222003100`, applied 2026-12-22 after a rolled-back
+  live test): tables `league_groups`/`league_members` (RLS on, no client grants, read only through RPCs),
+  `profiles.league_opt_out` (no column grant; trigger `trg_protect_league_opt_out` ignores direct client
+  writes), award kind `league_podium`, trigger `trg_join_league_on_award`, private
+  `join_league`/`league_standings`/`close_league_weeks`/`league_closes_at`/`local_week_start`, public
+  `get_my_league()`, `get_my_last_league_result()`, `set_league_opt_out(boolean)` (EXECUTE only
+  `authenticated`) and pg_cron job `weekly-league-close` (`15 12 * * 1`). Contract in `docs/rules/ranks.md`.
+  Next free number: `0062`.
 - Supabase changes are owned by the Supabase/backend role (`supabase-fullstack-engineer` in Claude Code).
