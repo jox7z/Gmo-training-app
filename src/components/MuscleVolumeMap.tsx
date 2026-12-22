@@ -27,11 +27,11 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 
 const ZONE_COLORS: Readonly<Record<MuscleVolumeZone, string>> = {
-  none: '#3F3F46',
-  minimal: '#FACC15',
-  effective: '#A3E635',
-  productive: colors.success,
-  very_high: colors.danger,
+  none: colors.borderStrong,
+  minimal: colors.heat[1],
+  effective: colors.heat[3],
+  productive: colors.heat[5],
+  very_high: colors.heat[6],
 };
 
 const ZONE_PRIORITY: Readonly<Record<MuscleVolumeZone, number>> = {

@@ -455,14 +455,14 @@ function RecordsTab({
         />
         <RecordCard
           icon="chart"
-          accent={colors.accent.DEFAULT}
+          accent={colors.primary.DEFAULT}
           label="Reps en sesión"
           value={`${details.maxRepsSession?.totalReps ?? 0} reps`}
           detail={formatShortDate(details.maxRepsSession?.startedAt)}
         />
         <RecordCard
           icon="props"
-          accent={colors.success}
+          accent={colors.primary.DEFAULT}
           label="Reps en una serie"
           value={`${details.maxReps?.reps ?? 0} reps`}
           detail={
@@ -475,7 +475,7 @@ function RecordsTab({
         details.maxActiveSession?.activeSeconds !== undefined ? (
           <RecordCard
             icon="clock"
-            accent={colors.info.DEFAULT}
+            accent={colors.primary.DEFAULT}
             label="Tiempo activo"
             value={formatActiveSeconds(details.maxActiveSession.activeSeconds)}
             detail={`${details.maxActiveSession.setCount} series · ${formatShortDate(details.maxActiveSession.startedAt)}`}

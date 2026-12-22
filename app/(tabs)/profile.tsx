@@ -556,7 +556,7 @@ function ProfileHeader({
             variant="primary"
             size="sm"
             flat
-            leftIcon={<Icon name="edit" size={15} color={colors.text.primary} />}
+            leftIcon={<Icon name="edit" size={15} color={colors.ink} />}
             onPress={onEdit}
             style={{ minHeight: 44, minWidth: 136, marginTop: spacing.sm }}
           />
@@ -590,7 +590,7 @@ function ProfileHeader({
             </Text>
             {streakWeeks > 0 ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-                <Icon name="fire" size={14} color={colors.accent.DEFAULT} />
+                <Icon name="fire" size={14} color={colors.primary.DEFAULT} />
                 <Text variant="caption" tone="accent" weight="bold">
                   {streakWeeks} {streakWeeks === 1 ? 'semana' : 'semanas'}
                 </Text>
@@ -725,7 +725,7 @@ function ProfileHeader({
                 marginTop: spacing.sm,
               }}
             >
-              <Icon name="fire" size={14} color={colors.accent.DEFAULT} />
+              <Icon name="fire" size={14} color={colors.primary.DEFAULT} />
               <Text variant="caption" tone="accent" weight="bold">
                 {streakWeeks} {streakWeeks === 1 ? 'semana seguida' : 'semanas seguidas'}
               </Text>
@@ -737,9 +737,9 @@ function ProfileHeader({
                   paddingHorizontal: spacing.sm,
                   paddingVertical: 4,
                   borderRadius: radius.sm,
-                  backgroundColor: colors.accent.soft,
+                  backgroundColor: colors.primary.muted,
                   borderWidth: 1,
-                  borderColor: colors.accent.DEFAULT,
+                  borderColor: colors.primary.DEFAULT,
                 }}
               >
                 <Text variant="caption" tone="accent" weight="bold">Compartir</Text>
@@ -773,8 +773,8 @@ function ProfileHeader({
                 borderColor: 'rgba(225,48,108,0.4)',
               }}
             >
-              <Icon name="instagram" size={14} color="#E1306C" />
-              <Text variant="caption" weight="semibold" style={{ color: '#E1306C' }}>
+              <Icon name="instagram" size={14} color={colors.text.secondary} />
+              <Text variant="caption" weight="semibold" style={{ color: colors.text.secondary }}>
                 @{profile.instagramUsername}
               </Text>
             </PressableScale>
@@ -851,12 +851,12 @@ function ProfileHeader({
                     width: 44,
                     height: 44,
                     borderRadius: radius.sm,
-                    backgroundColor: colors.accent.soft,
+                    backgroundColor: colors.primary.muted,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
-                  <Icon name="trophy" size={22} color={colors.accent.DEFAULT} />
+                  <Icon name="trophy" size={22} color={colors.primary.DEFAULT} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text weight="bold">Todos los logros</Text>

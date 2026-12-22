@@ -154,14 +154,14 @@ export default function SettingsScreen() {
                   width: 24,
                   height: 24,
                   borderRadius: radius.full,
-                  backgroundColor: colors.primary.DEFAULT,
+                  backgroundColor: colors.action.DEFAULT,
                   borderWidth: 2,
                   borderColor: colors.bg.elevated,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                <Icon name="camera" size={12} color="#FFFFFF" />
+                <Icon name="camera" size={12} color={colors.ink} />
               </View>
             </View>
             <View style={{ flex: 1 }}>

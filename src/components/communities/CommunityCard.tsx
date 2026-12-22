@@ -97,7 +97,7 @@ export function CommunityCard({ community, onPress, layout = 'contained' }: Prop
                   backgroundColor: accentColor + 'CC',
                 }}
               >
-                <Text variant="label" style={{ fontSize: 11, color: '#fff' }}>
+                <Text variant="label" style={{ fontSize: 11, color: colors.ink }}>
                   {ROLE_LABEL[community.myRole]}
                 </Text>
               </View>

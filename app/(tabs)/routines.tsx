@@ -114,7 +114,7 @@ export default function Routines() {
               <Button
                 title={activeWorkout ? 'Continuar entrenamiento' : 'Empezar'}
                 size="lg"
-                leftIcon={<Icon name="dumbbell" size={18} color={colors.text.primary} />}
+                leftIcon={<Icon name="dumbbell" size={18} color={colors.ink} />}
                 onPress={openWorkout}
                 fullWidth
                 style={{ marginTop: spacing.lg }}

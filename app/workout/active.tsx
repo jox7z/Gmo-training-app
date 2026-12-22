@@ -966,12 +966,12 @@ function DayChip({ label, active, onPress }: { label: string; active: boolean; o
           paddingVertical: 10,
           paddingHorizontal: 18,
           borderRadius: radius.sm,
-          backgroundColor: active ? colors.primary.DEFAULT : colors.bg.elevated,
+          backgroundColor: active ? colors.action.DEFAULT : colors.bg.elevated,
           borderWidth: 1,
-          borderColor: active ? colors.primary.DEFAULT : colors.border,
+          borderColor: active ? colors.action.DEFAULT : colors.border,
         }}
       >
-        <Text weight="bold" tone={active ? 'primary' : 'secondary'}>
+        <Text weight="bold" tone={active ? 'ink' : 'secondary'}>
           {label}
         </Text>
       </Pressable>
@@ -1174,7 +1174,7 @@ function SetPhase({
           marginHorizontal: -spacing.lg,
           marginTop: -spacing.xl,
           padding: spacing.lg,
-          backgroundColor: colors.poster,
+          backgroundColor: colors.bg.card,
         }}
       >
         <Text weight="bold" tone="secondary">
@@ -1343,12 +1343,12 @@ function SwapExerciseModal({
                     paddingVertical: 8,
                     paddingHorizontal: 14,
                     borderRadius: radius.sm,
-                    backgroundColor: active ? colors.primary.DEFAULT : colors.bg.elevated,
+                    backgroundColor: active ? colors.action.DEFAULT : colors.bg.elevated,
                     borderWidth: 1,
-                    borderColor: active ? colors.primary.DEFAULT : colors.border,
+                    borderColor: active ? colors.action.DEFAULT : colors.border,
                   }}
                 >
-                  <Text variant="caption" weight="bold" tone={active ? 'primary' : 'secondary'}>
+                  <Text variant="caption" weight="bold" tone={active ? 'ink' : 'secondary'}>
                     {g.label}
                   </Text>
                 </Pressable>

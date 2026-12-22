@@ -21,9 +21,9 @@ const BREAKDOWN: readonly {
   weight: number;
 }[] = [
   { key: 'coverage', label: 'Cobertura', color: colors.primary.DEFAULT, weight: 35 },
-  { key: 'volume', label: 'Volumen', color: colors.accent.DEFAULT, weight: 30 },
-  { key: 'frequency', label: 'Frecuencia', color: colors.info.DEFAULT, weight: 20 },
-  { key: 'structure', label: 'Estructura', color: colors.lime, weight: 15 },
+  { key: 'volume', label: 'Volumen', color: colors.primary.DEFAULT, weight: 30 },
+  { key: 'frequency', label: 'Frecuencia', color: colors.primary.DEFAULT, weight: 20 },
+  { key: 'structure', label: 'Estructura', color: colors.primary.DEFAULT, weight: 15 },
 ];
 
 const RING_SIZE = 168;
@@ -153,10 +153,7 @@ export function RoutineQualityCard({ result, style }: Props) {
 }
 
 function scoreColor(score: number): string {
-  if (score < 40) return colors.danger;
-  if (score < 60) return colors.warning;
-  if (score < 80) return colors.lime;
-  return colors.success;
+  return score < 40 ? colors.text.secondary : colors.primary.DEFAULT;
 }
 
 const styles = StyleSheet.create({

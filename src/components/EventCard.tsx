@@ -67,18 +67,18 @@ export function EventCard({ event, onPress, layout = 'contained' }: Props) {
               borderRadius: radius.md,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: isChallenge ? colors.primary.muted : colors.info.soft,
+              backgroundColor: isChallenge ? colors.primary.muted : colors.bg.raised,
             }}
           >
             <Icon
               name={isChallenge ? 'trophy' : 'map-pin'}
               size={22}
-              color={isChallenge ? colors.primary.DEFAULT : colors.info.DEFAULT}
+              color={isChallenge ? colors.primary.DEFAULT : colors.text.secondary}
             />
           </View>
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-              <Badge label={isChallenge ? 'RETO' : 'QUEDADA'} tone={isChallenge ? 'brand' : 'info'} />
+              <Badge label={isChallenge ? 'RETO' : 'QUEDADA'} tone={isChallenge ? 'brand' : 'muted'} />
               {event.isJoined && <Badge label="INSCRITO" tone="success" />}
             </View>
             <Text weight="bold" numberOfLines={1} style={{ marginTop: 4 }}>

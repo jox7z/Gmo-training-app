@@ -192,7 +192,7 @@ export default function EventDetailScreen() {
 
           <View style={{ paddingHorizontal: spacing.lg, gap: spacing.md }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' }}>
-              <Badge label={isChallenge ? 'RETO' : 'QUEDADA'} tone={isChallenge ? 'brand' : 'info'} />
+              <Badge label={isChallenge ? 'RETO' : 'QUEDADA'} tone={isChallenge ? 'brand' : 'muted'} />
               {event.isJoined && <Badge label="INSCRITO" tone="success" />}
               {event.communityName && event.communityId && (
                 <Pressable
@@ -255,7 +255,7 @@ export default function EventDetailScreen() {
               fullWidth
               leftIcon={
                 !event.isJoined ? (
-                  <Icon name={isChallenge ? 'trophy' : 'check'} size={18} color="#fff" />
+                  <Icon name={isChallenge ? 'trophy' : 'check'} size={18} color={colors.ink} />
                 ) : undefined
               }
             />
@@ -358,9 +358,9 @@ function ParticipantRow({
 }) {
   const info = rankInfo(participant.currentRank);
   const posColor =
-    position === 1 ? '#FFD700'
-    : position === 2 ? '#C0C0C0'
-    : position === 3 ? '#CD7F32'
+    position === 1 ? colors.metal.gold.DEFAULT
+    : position === 2 ? colors.metal.silver.DEFAULT
+    : position === 3 ? colors.metal.bronze.DEFAULT
     : colors.text.muted;
 
   return (

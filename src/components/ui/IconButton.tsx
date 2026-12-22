@@ -61,9 +61,9 @@ export function IconButton({
   const foreground =
     iconColor ??
     (variant === 'primary'
-      ? colors.text.primary
+      ? colors.ink
       : selected
-        ? colors.primary.DEFAULT
+        ? colors.text.primary
         : colors.text.secondary);
 
   return (
@@ -113,12 +113,12 @@ const styles = {
     borderColor: colors.border,
   },
   primary: {
-    backgroundColor: colors.primary.DEFAULT,
+    backgroundColor: colors.action.DEFAULT,
   },
   selected: {
-    backgroundColor: colors.primary.muted,
+    backgroundColor: colors.bg.raised,
     borderWidth: 1,
-    borderColor: colors.primary.glow,
+    borderColor: colors.borderStrong,
   },
   disabled: {
     opacity: 0.45,

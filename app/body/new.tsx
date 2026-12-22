@@ -177,7 +177,7 @@ export default function NewBodyMeasurement() {
                 padding: spacing.md,
                 borderRadius: radius.lg,
                 borderWidth: 1,
-                borderColor: advanced ? colors.primary.DEFAULT : colors.border,
+                borderColor: advanced ? colors.action.DEFAULT : colors.border,
                 backgroundColor: advanced ? colors.primary.muted : colors.bg.elevated,
               },
               pressed && { opacity: 0.8 },
@@ -189,13 +189,13 @@ export default function NewBodyMeasurement() {
                 height: 22,
                 borderRadius: radius.sm,
                 borderWidth: 2,
-                borderColor: advanced ? colors.primary.DEFAULT : colors.border,
-                backgroundColor: advanced ? colors.primary.DEFAULT : 'transparent',
+                borderColor: advanced ? colors.action.DEFAULT : colors.border,
+                backgroundColor: advanced ? colors.action.DEFAULT : 'transparent',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              {advanced && <Icon name="check" size={14} color="#fff" />}
+              {advanced && <Icon name="check" size={14} color={colors.ink} />}
             </View>
             <Text weight="semibold" style={{ flex: 1 }}>Mostrar avanzado</Text>
             <Text variant="caption" tone="muted">% grasa, músculo, agua</Text>

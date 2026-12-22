@@ -7,7 +7,7 @@ import {
   type TypographyVariant,
 } from '@/theme/tokens';
 
-type Tone = 'primary' | 'secondary' | 'muted' | 'accent' | 'brand' | 'info' | 'danger' | 'success';
+type Tone = 'primary' | 'ink' | 'secondary' | 'muted' | 'accent' | 'brand' | 'danger' | 'success';
 
 interface Props extends TextProps {
   variant?: TypographyVariant;
@@ -29,11 +29,12 @@ const DISPLAY_VARIANTS: ReadonlySet<TypographyVariant> = new Set([
 
 const toneColors: Record<Tone, string> = {
   primary: colors.text.primary,
+  /** Sobre un relleno crema o naranja. */
+  ink: colors.ink,
   secondary: colors.text.secondary,
   muted: colors.text.muted,
-  accent: colors.accent.DEFAULT,
+  accent: colors.primary.DEFAULT,
   brand: colors.primary.DEFAULT,
-  info: colors.info.DEFAULT,
   danger: colors.danger,
   success: colors.success,
 };

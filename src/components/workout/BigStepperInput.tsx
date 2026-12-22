@@ -40,7 +40,7 @@ interface Props {
   tone?: 'ember' | 'cream';
 }
 
-const FIELD = { ember: colors.emberFill, cream: colors.text.primary } as const;
+const FIELD = { ember: colors.primary.DEFAULT, cream: colors.text.primary } as const;
 
 export interface BigStepperInputHandle {
   commit: () => boolean;
@@ -73,7 +73,7 @@ function StepperButton({
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: colors.onEmber,
+        backgroundColor: colors.ink,
         alignItems: 'center',
         justifyContent: 'center',
         opacity: disabled ? 0.42 : 1,
@@ -206,7 +206,7 @@ export const BigStepperInput = forwardRef<BigStepperInputHandle, Props>(
           style={{
             fontSize: fontSize.base,
             fontWeight: '700',
-            color: colors.onEmber,
+            color: colors.ink,
             textAlign: 'center',
           }}
         >
@@ -249,7 +249,7 @@ export const BigStepperInput = forwardRef<BigStepperInputHandle, Props>(
             style={{
               flex: 1,
               minWidth: 0,
-              color: colors.onEmber,
+              color: colors.ink,
               fontFamily: displayFont.black,
               fontSize: text.length > 4 ? inputFontSize * 0.72 : inputFontSize,
               letterSpacing: -2,
@@ -273,7 +273,7 @@ export const BigStepperInput = forwardRef<BigStepperInputHandle, Props>(
             variant="caption"
             weight="bold"
             accessibilityLiveRegion="polite"
-            style={{ marginTop: spacing.xs, textAlign: 'center', color: colors.onEmber }}
+            style={{ marginTop: spacing.xs, textAlign: 'center', color: colors.ink }}
           >
             Introduce un número válido
           </Text>

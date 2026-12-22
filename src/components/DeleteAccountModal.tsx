@@ -100,7 +100,7 @@ export function DeleteAccountModal({
                 borderRadius: radius.xl,
                 borderWidth: 1,
                 borderColor: colors.danger,
-                backgroundColor: 'rgba(239, 68, 68, 0.12)',
+                backgroundColor: colors.dangerSoft,
               }}
             >
               <View

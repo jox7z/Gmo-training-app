@@ -260,13 +260,8 @@ function contributionLabel(result: MuscleMilestoneResult): string {
 
 function badgeTone(
   level: MuscleMilestoneResult['level'],
-): 'muted' | 'info' | 'success' | 'warning' | 'accent' | 'brand' {
-  if (level === 0) return 'muted';
-  if (level <= 2) return 'info';
-  if (level <= 4) return 'success';
-  if (level === 5) return 'warning';
-  if (level === 6) return 'accent';
-  return 'brand';
+): 'muted' | 'brand' {
+  return level === 0 ? 'muted' : 'brand';
 }
 
 const styles = StyleSheet.create({

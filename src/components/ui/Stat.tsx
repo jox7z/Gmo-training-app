@@ -14,7 +14,7 @@ import { colors, spacing, type TypographyVariant } from '@/theme/tokens';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
-type StatTone = 'default' | 'brand' | 'accent' | 'info' | 'success' | 'danger';
+type StatTone = 'default' | 'brand' | 'accent' | 'success' | 'danger';
 type StatSize = 'sm' | 'md' | 'lg';
 
 interface Props {
@@ -45,11 +45,10 @@ const LABEL_VARIANT: Record<StatSize, TypographyVariant> = {
   lg: 'label',
 };
 
-const TONE_MAP: Record<StatTone, 'primary' | 'brand' | 'accent' | 'info' | 'success' | 'danger'> = {
+const TONE_MAP: Record<StatTone, 'primary' | 'brand' | 'accent' | 'success' | 'danger'> = {
   default: 'primary',
   brand: 'brand',
   accent: 'accent',
-  info: 'info',
   success: 'success',
   danger: 'danger',
 };

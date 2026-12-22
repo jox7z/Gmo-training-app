@@ -18,7 +18,7 @@ Read this before changing active workout, numeric set editor, progress screens, 
   one snapshot. Warmups, other exercises and edited/completed targets never do.
 - **Active workout visual rhythm:** render weight, reps, elapsed rest and progress
   facts through the open `WorkoutMetric` hierarchy. Normal progress stays
-  cream/neutral (except the set poster and the `BigStepperInput` color fields); primary red belongs to the phase CTA and explicit records or
+  cream/neutral (except the set poster and the `BigStepperInput` color fields); orange belongs to explicit records or
   relevant states. Every rest phase includes `RestMascotCoach` with one stable
   phrase and `restLoop`/`recordLoop` (GMO keeps posing until the next set); Reduce Motion shows one static pose. `RestRing` is elapsed
   time only and cannot claim recovery or prescribe minutes. Do not restore

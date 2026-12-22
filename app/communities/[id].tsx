@@ -359,12 +359,12 @@ export default function CommunityDetailScreen() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderRadius: radius.md,
-                    backgroundColor: active ? colors.primary.DEFAULT : 'transparent',
+                    backgroundColor: active ? colors.action.DEFAULT : 'transparent',
                   }}
                 >
                   <Text
                     weight="bold"
-                    style={{ fontSize: 13, color: active ? '#fff' : colors.text.secondary }}
+                    style={{ fontSize: 13, color: active ? colors.ink : colors.text.secondary }}
                   >
                     {t.label}
                   </Text>
@@ -700,7 +700,7 @@ function EventosTab({
         <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.lg }}>
           <Button
             title="Crear evento"
-            leftIcon={<Icon name="plus" size={16} color="#fff" />}
+            leftIcon={<Icon name="plus" size={16} color={colors.ink} />}
             onPress={() =>
               router.push({
                 pathname: '/events/new',
@@ -906,10 +906,10 @@ function MembersTab({
                     paddingHorizontal: spacing.md,
                     paddingVertical: 7,
                     borderRadius: radius.md,
-                    backgroundColor: colors.success,
+                    backgroundColor: colors.action.DEFAULT,
                   }}
                 >
-                  <Text weight="bold" style={{ color: '#fff', fontSize: 13 }}>Aprobar</Text>
+                  <Text weight="bold" style={{ color: colors.ink, fontSize: 13 }}>Aprobar</Text>
                 </Pressable>
                 <Pressable
                   onPress={() =>

@@ -368,7 +368,7 @@ function Board({
                     borderWidth: 1,
                     borderColor: colors.borderStrong,
                     borderRadius: radius.sm,
-                    backgroundColor: traced ? colors.accent.soft : colors.bg.sunken,
+                    backgroundColor: traced ? colors.primary.muted : colors.bg.base,
                   },
                 ]}
               />
@@ -394,7 +394,7 @@ function Board({
                     width: Math.abs(a.x - b.x) + thickness,
                     height: Math.abs(a.y - b.y) + thickness,
                     borderRadius: radius.sm,
-                    backgroundColor: colors.accent.DEFAULT,
+                    backgroundColor: colors.primary.DEFAULT,
                   }}
                 />
               );

@@ -8,15 +8,13 @@ import { Text } from './Text';
 interface Props {
   title: string;
   onPress: () => void;
-  /** `cream` sobre el cartel naranja; `primary` sobre negro. */
-  tone?: 'cream' | 'primary';
   disabled?: boolean;
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
 }
 
 /** Botón principal de las pantallas cartel: pastilla ancha con la letra de GMO. */
-export function PosterButton({ title, onPress, tone = 'primary', disabled, accessibilityHint, style }: Props) {
+export function PosterButton({ title, onPress, disabled, accessibilityHint, style }: Props) {
   return (
     <PressableScale
       onPress={onPress}
@@ -35,7 +33,7 @@ export function PosterButton({ title, onPress, tone = 'primary', disabled, acces
           justifyContent: 'center',
           paddingHorizontal: 20,
           borderRadius: radius.pill,
-          backgroundColor: tone === 'cream' ? colors.text.primary : colors.primary.DEFAULT,
+          backgroundColor: colors.action.DEFAULT,
         },
         disabled && { opacity: 0.45 },
         style,
@@ -46,7 +44,7 @@ export function PosterButton({ title, onPress, tone = 'primary', disabled, acces
         numberOfLines={1}
         adjustsFontSizeToFit
         maxFontSizeMultiplier={1.4}
-        style={{ color: colors.onEmber }}
+        style={{ color: colors.ink }}
       >
         {title}
       </Text>

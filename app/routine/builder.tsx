@@ -133,24 +133,24 @@ export default function RoutineBuilder() {
                   paddingVertical: 10,
                   paddingHorizontal: 16,
                   borderRadius: radius.full,
-                  backgroundColor: active ? colors.primary.DEFAULT : colors.bg.elevated,
+                  backgroundColor: active ? colors.action.DEFAULT : colors.bg.elevated,
                   borderWidth: 1,
                   borderColor: active
-                    ? colors.primary.DEFAULT
+                    ? colors.action.DEFAULT
                     : isSource
-                    ? colors.info.DEFAULT
+                    ? colors.primary.DEFAULT
                     : colors.border,
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: 6,
                 }}
               >
-                <Text weight="bold" tone={active ? 'primary' : 'secondary'}>
+                <Text weight="bold" tone={active ? 'ink' : 'secondary'}>
                   {d.weekday !== undefined ? `${WEEKDAYS[d.weekday].short} · ` : ''}
                   {d.name}
                 </Text>
                 {d.exercises.length > 0 && (
-                  <Text variant="caption" tone={active ? 'primary' : 'muted'} numeric>
+                  <Text variant="caption" tone={active ? 'ink' : 'muted'} numeric>
                     {d.exercises.length}
                   </Text>
                 )}
@@ -218,9 +218,9 @@ export default function RoutineBuilder() {
                           borderRadius: 18,
                           alignItems: 'center',
                           justifyContent: 'center',
-                          backgroundColor: 'rgba(239,68,68,0.12)',
+                          backgroundColor: colors.dangerSoft,
                           borderWidth: 1,
-                          borderColor: 'rgba(239,68,68,0.35)',
+                          borderColor: colors.danger,
                         }}
                       >
                         <Icon name="close" size={20} color={colors.danger} />
@@ -265,7 +265,7 @@ export default function RoutineBuilder() {
         />
         <Button
           title="Guardar rutina"
-          variant="accent"
+          variant="primary"
           onPress={handleSave}
           disabled={totalExercises === 0}
           fullWidth

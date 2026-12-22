@@ -157,9 +157,9 @@ function strengthTrack(
 export const ACHIEVEMENTS: AchievementDef[] = [
   // ── Fuerza: hitos de peso en los levantamientos grandes ──
   strengthTrack('bench-press', 'Press de banca', 'barbell', colors.primary.DEFAULT, [40, 60, 80, 100, 120, 140]),
-  strengthTrack('squat', 'Sentadilla', 'barbell', colors.accent.DEFAULT, [60, 80, 100, 120, 160, 200]),
-  strengthTrack('deadlift', 'Peso muerto', 'barbell', '#FFD700', [60, 100, 140, 180, 220, 260]),
-  strengthTrack('overhead-press', 'Press militar', 'barbell', colors.info.DEFAULT, [30, 40, 50, 60, 70, 80]),
+  strengthTrack('squat', 'Sentadilla', 'barbell', colors.primary.DEFAULT, [60, 80, 100, 120, 160, 200]),
+  strengthTrack('deadlift', 'Peso muerto', 'barbell', colors.primary.DEFAULT, [60, 100, 140, 180, 220, 260]),
+  strengthTrack('overhead-press', 'Press militar', 'barbell', colors.primary.DEFAULT, [30, 40, 50, 60, 70, 80]),
 
   // ── Constancia semanal: rachas de seguir la rutina ──
   {
@@ -168,7 +168,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'Racha semanal',
     description: 'Semanas seguidas cumpliendo tu rutina',
     icon: 'fire',
-    color: colors.accent.DEFAULT,
+    color: colors.primary.DEFAULT,
     unit: 'sem',
     tiers: [
       { id: 'streak-2', threshold: 2, label: '2 semanas' },
@@ -207,7 +207,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'Reps totales',
     description: 'Repeticiones acumuladas de por vida',
     icon: 'muscle',
-    color: colors.accent.DEFAULT,
+    color: colors.primary.DEFAULT,
     unit: '',
     tiers: [
       { id: 'reps-1000', threshold: 1000, label: '1.000 reps' },
@@ -227,7 +227,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'Explorador',
     description: 'Ejercicios distintos entrenados',
     icon: 'target',
-    color: colors.info.DEFAULT,
+    color: colors.primary.DEFAULT,
     unit: '',
     tiers: [
       { id: 'variety-5', threshold: 5, label: '5 ejercicios' },

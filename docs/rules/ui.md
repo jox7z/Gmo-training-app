@@ -17,11 +17,17 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   (4/8/12). Lines are cocky but kind: no body or weight jokes, no rest advice, no
   promised results. The summary scene waits (`play`) until achievement modals close.
   Empty states use `MascotState`, where GMO waves once (`hello`). The static webp is gone.
-- **Poster look ("Cartel", chosen by the user):** Inicio and the active set use a full-bleed
-  flat `colors.poster` charcoal field (user's choice: no gradient or glow; the orange field hid GMO) with cream
-  ink, one headline fragment in `colors.posterAccent`, `PosterButton` pills and round controls. This is the
-  only exception to the square radii; do not spread it to lists, forms or reading screens. Orange fills
-  (`emberFill`: trained days, weight block) always carry `onEmber` ink.
+- **Palette, "Crema manda" (chosen by the user, contrast and stray hex tested in `palette.test.ts`):**
+  one job per color. Cream `colors.action` fills buttons and whatever is selected (chips, checkboxes), always
+  with `colors.ink` on top (`tone="ink"`). Orange `colors.primary` is the only accent: key word, progress, today,
+  links; never a button. Backgrounds are black plus three cool charcoals (`colors.bg`). GMO keeps his own red
+  (`colors.ember[500]`), used nowhere else in the UI. Green means "correct", pink-red means error or delete,
+  gold means record or medal, and each rank keeps its color. Intensity (muscle maps, calendars) uses
+  `colors.heat`. Blue, lime and amber are retired. Olympic plate colors stay real because they carry meaning.
+- **Poster look ("Cartel", chosen by the user):** Inicio and the active set use a full-bleed flat
+  `colors.bg.card` field (no gradient or glow) with cream ink, one headline fragment in orange, `PosterButton`
+  pills and round controls. This is the only exception to the square radii; do not spread it to lists, forms
+  or reading screens.
 - **Inicio (`app/(tabs)/index.tsx`):** first is the user's day. `src/lib/homeToday.ts` (tested) decides
   headline, detail, button and week dots; no copy lives in the screen. Users name
   days freely, so `dayFocus` reads the real exercises: the detail lists the muscles and a vague name

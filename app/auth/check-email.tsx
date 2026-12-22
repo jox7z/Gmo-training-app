@@ -91,7 +91,7 @@ export default function CheckEmail() {
               width: 88,
               height: 88,
               borderRadius: radius.sm,
-              backgroundColor: colors.accent.soft,
+              backgroundColor: colors.primary.muted,
               alignItems: 'center',
               justifyContent: 'center',
               marginBottom: spacing.lg,

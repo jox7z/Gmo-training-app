@@ -115,7 +115,7 @@ export default function HomeScreen() {
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ paddingBottom: tabBarClearance + spacing.xl }}
       >
-        <View style={{ backgroundColor: colors.poster, paddingTop: insets.top, overflow: 'visible' }}>
+        <View style={{ backgroundColor: colors.bg.card, paddingTop: insets.top, overflow: 'visible' }}>
           {/* Al estirar hacia abajo, el cartel sigue del mismo color. */}
           <View
             pointerEvents="none"
@@ -125,7 +125,7 @@ export default function HomeScreen() {
               left: 0,
               right: 0,
               height: 600,
-              backgroundColor: colors.poster,
+              backgroundColor: colors.bg.card,
             }}
           />
           <View style={{ width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' }}>
@@ -173,7 +173,7 @@ export default function HomeScreen() {
               }}
             >
               {today.title.slice(0, -today.accent.length)}
-              <NativeText style={{ color: colors.posterAccent }}>{today.accent}</NativeText>
+              <NativeText style={{ color: colors.primary.DEFAULT }}>{today.accent}</NativeText>
             </Text>
 
             <View style={{ height: GMO_HEIGHT, overflow: 'hidden' }}>
@@ -212,7 +212,6 @@ export default function HomeScreen() {
         >
           <PosterButton
             title={today.action}
-            tone="cream"
             onPress={start}
             style={{ minHeight: BUTTON_HEIGHT, marginTop: -BUTTON_HEIGHT / 2 }}
           />
@@ -288,7 +287,7 @@ export default function HomeScreen() {
           left: 0,
           right: 0,
           height: insets.top,
-          backgroundColor: colors.poster,
+          backgroundColor: colors.bg.card,
         }}
       />
     </View>
@@ -329,8 +328,8 @@ function HeaderIcon({
             height: 11,
             borderRadius: radius.full,
             borderWidth: 2,
-            borderColor: colors.poster,
-            backgroundColor: colors.posterAccent,
+            borderColor: colors.bg.card,
+            backgroundColor: colors.primary.DEFAULT,
           }}
         />
       ) : null}
@@ -339,9 +338,9 @@ function HeaderIcon({
 }
 
 const DOT_STYLE: Record<HomeDayStatus, { fill: string; border: string; ink: string }> = {
-  trained: { fill: colors.emberFill, border: colors.emberFill, ink: colors.onEmber },
-  today: { fill: colors.text.primary, border: colors.text.primary, ink: colors.onEmber },
-  planned: { fill: 'transparent', border: colors.emberFill, ink: colors.text.primary },
+  trained: { fill: colors.primary.DEFAULT, border: colors.primary.DEFAULT, ink: colors.ink },
+  today: { fill: colors.text.primary, border: colors.text.primary, ink: colors.ink },
+  planned: { fill: 'transparent', border: colors.primary.DEFAULT, ink: colors.text.primary },
   free: { fill: colors.bg.raised, border: colors.bg.raised, ink: colors.text.secondary },
 };
 

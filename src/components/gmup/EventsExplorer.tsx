@@ -64,7 +64,7 @@ export function EventsExplorer({ bottomInset = 0 }: Props) {
         >
           <Button
             title="Crear evento"
-            leftIcon={<Icon name="plus" size={spacing.lg} color={colors.text.primary} />}
+            leftIcon={<Icon name="plus" size={spacing.lg} color={colors.ink} />}
             onPress={() => router.push('/events/new')}
             fullWidth
           />

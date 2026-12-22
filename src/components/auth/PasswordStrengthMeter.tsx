@@ -10,8 +10,8 @@ interface Props {
 const SCORE_COLORS = [
   colors.danger,    // 0 - muy débil
   colors.danger,    // 1 - débil
-  colors.warning,   // 2 - aceptable
-  colors.info.DEFAULT,    // 3 - buena
+  colors.primary.DEFAULT, // 2 - aceptable
+  colors.primary.DEFAULT,    // 3 - buena
   colors.success,   // 4 - excelente
 ];
 

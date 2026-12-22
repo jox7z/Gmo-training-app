@@ -149,7 +149,7 @@ function WorkoutBody({ post, layout }: { post: Post; layout: SocialLayout }) {
   );
 }
 
-const GOLD = '#FFD700';
+const GOLD = colors.metal.gold.DEFAULT;
 
 export function PrGoldenWrapper({
   children,
@@ -292,7 +292,7 @@ function RankUpBody({
       }}
     >
       <LinearGradient
-        colors={[colors.bg.cardEdge, colors.bg.base, colors.bg.cardEdge]}
+        colors={[colors.bg.elevated, colors.bg.base, colors.bg.elevated]}
         start={{ x: 0, y: 0.2 }}
         end={{ x: 1, y: 0.8 }}
         style={{
@@ -500,10 +500,10 @@ function StreakBody({ post }: { post: Post }) {
           borderRadius: radius.sm,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: colors.accent.soft,
+          backgroundColor: colors.primary.muted,
         }}
       >
-        <Icon name="fire" size={22} color={colors.accent.DEFAULT} />
+        <Icon name="fire" size={22} color={colors.primary.DEFAULT} />
       </View>
       <View style={{ flex: 1 }}>
         <Text variant="heading" tone="accent" numberOfLines={2} style={{ flexShrink: 1 }}>
@@ -527,15 +527,15 @@ function AchievementBody({ post }: { post: Post }) {
           borderRadius: radius.sm,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: colors.info.soft,
+          backgroundColor: colors.primary.muted,
           borderWidth: 1,
-          borderColor: colors.info.DEFAULT,
+          borderColor: colors.primary.DEFAULT,
         }}
       >
-        <Icon name="target" size={22} color={colors.info.DEFAULT} />
+        <Icon name="target" size={22} color={colors.primary.DEFAULT} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text variant="label" tone="info">Logro desbloqueado</Text>
+        <Text variant="label" tone="accent">Logro desbloqueado</Text>
         <Text variant="heading" style={{ marginTop: 2 }}>{post.title}</Text>
         {post.subtitle ? (
           <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>{post.subtitle}</Text>
@@ -611,7 +611,7 @@ export function FeedItem({
     onDelete(post);
   };
 
-  const reactColor = isActive ? colors.accent.DEFAULT : colors.text.secondary;
+  const reactColor = isActive ? colors.primary.DEFAULT : colors.text.secondary;
   const reactionCount = totalReactions(post.reactions);
 
   const cardInner = (

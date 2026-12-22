@@ -38,15 +38,15 @@ export function WeekdaySelector({ days, activeDayId, onChange }: Props) {
                 justifyContent: 'center',
                 borderRadius: radius.sm,
                 borderWidth: 1,
-                borderColor: selected ? colors.primary.DEFAULT : colors.border,
+                borderColor: selected ? colors.action.DEFAULT : colors.border,
                 backgroundColor: selected
-                  ? colors.primary.DEFAULT
+                  ? colors.action.DEFAULT
                   : owner
                   ? colors.bg.elevated
                   : 'transparent',
               }}
             >
-              <Text weight="bold" tone={selected ? 'primary' : owner ? 'secondary' : 'muted'}>
+              <Text weight="bold" tone={selected ? 'ink' : owner ? 'secondary' : 'muted'}>
                 {short}
               </Text>
             </PressableScale>

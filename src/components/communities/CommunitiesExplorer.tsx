@@ -122,7 +122,7 @@ export function CommunitiesExplorer({ bottomInset = 0 }: Props) {
                       paddingVertical: 8,
                       borderRadius: radius.sm,
                       borderWidth: 1,
-                      borderColor: active ? colors.primary.DEFAULT : colors.border,
+                      borderColor: active ? colors.action.DEFAULT : colors.border,
                       backgroundColor: active ? colors.primary.muted : colors.bg.elevated,
                     }}
                   >
@@ -142,7 +142,7 @@ export function CommunitiesExplorer({ bottomInset = 0 }: Props) {
           {/* Botón crear */}
           <Button
             title="Crear comunidad"
-            leftIcon={<Icon name="plus" size={18} color="#fff" />}
+            leftIcon={<Icon name="plus" size={18} color={colors.ink} />}
             onPress={() => router.push('/communities/new')}
             fullWidth
           />

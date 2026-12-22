@@ -30,6 +30,13 @@
 - [x] Fondo carbón liso y titular en dos colores, tras ver el usuario el naranja en su iPhone (GMO se perdía) y descartar degradados
 - [ ] Sin probar en dispositivo: fluidez de GMO, teclado al escribir el peso, feed con publicaciones reales y texto grande del sistema
 
+## Paleta "Crema manda" — 2026-12-22
+
+- [x] El usuario eligió la C entre tres: botones y selección en crema, naranja como único acento, tres carbones de fondo, rojo solo en GMO
+- [x] Fuera azul, lima, ámbar, segundo naranja y rosa de Instagram; mapas y calendario en tonos de brasa (`colors.heat`)
+- [x] `palette.test.ts`: contraste AA y ningún hex suelto en pantallas; 352 pruebas, typecheck limpio, lint 0 errores; recorrido en Chrome por 14 pantallas
+- [ ] Sin probar en dispositivo; el correo de recuperación (live) conserva el rojo anterior
+
 ## Publicar entrenos y GMO en el descanso — 2026-12-22
 
 - [x] Causa del fallo: `publish_workout` en live lanza `column reference "workout_id" is ambiguous` (5 de 5 intentos en los registros del 2026-12-22). Reproducido y corregido en un Postgres 16 local con tablas mínimas: antes falla, después publica y respeta `followers`

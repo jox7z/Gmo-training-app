@@ -1,4 +1,5 @@
 import type { IconName } from '@/components/Icon';
+import { colors } from '@/theme/tokens';
 import type { ReactionKind } from '@/lib/repos/posts';
 
 export interface ReactionConfig {
@@ -18,7 +19,7 @@ export interface ReactionConfig {
  * en FeedItem, no con emoji.
  */
 export const REACTIONS: ReactionConfig[] = [
-  { key: 'muscle', emoji: '💪', icon: 'muscle', color: '#ff8000', label: 'Bíceps', shortLabel: 'Bíceps' },
+  { key: 'muscle', emoji: '💪', icon: 'muscle', color: colors.primary.DEFAULT, label: 'Bíceps', shortLabel: 'Bíceps' },
 ];
 
 export const REACTION_BY_KEY: Record<ReactionKind, ReactionConfig> = REACTIONS.reduce(

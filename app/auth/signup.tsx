@@ -226,15 +226,15 @@ function TermsCheckbox({
           height: 22,
           borderRadius: radius.sm,
           borderWidth: 1.5,
-          borderColor: checked ? colors.primary.DEFAULT : colors.border,
-          backgroundColor: checked ? colors.primary.DEFAULT : 'transparent',
+          borderColor: checked ? colors.action.DEFAULT : colors.border,
+          backgroundColor: checked ? colors.action.DEFAULT : 'transparent',
           alignItems: 'center',
           justifyContent: 'center',
           marginTop: 2,
         }}
       >
         {checked && (
-          <Text style={{ color: '#fff', fontSize: 14, fontWeight: '900' }}>✓</Text>
+          <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '900' }}>✓</Text>
         )}
       </View>
       <Text variant="caption" tone="secondary" style={{ flex: 1, lineHeight: 18 }}>

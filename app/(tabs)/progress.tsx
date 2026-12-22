@@ -211,7 +211,7 @@ function BodySection({
 
       <Button
         title="Registrar peso de hoy"
-        leftIcon={<Icon name="scale" size={18} color={colors.text.primary} />}
+        leftIcon={<Icon name="scale" size={18} color={colors.ink} />}
         onPress={onAdd}
         fullWidth
       />

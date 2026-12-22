@@ -56,7 +56,7 @@ export function AchievementMedal({ icon, color, level, maxLevel, size = 72, hide
       >
         {/* Anillo exterior con degradado */}
         <LinearGradient
-          colors={unlocked ? [shade(color, 1), shade(color, 0.55)] : [colors.border, colors.bg.cardEdge]}
+          colors={unlocked ? [shade(color, 1), shade(color, 0.55)] : [colors.border, colors.bg.elevated]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={{

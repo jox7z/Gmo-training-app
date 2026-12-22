@@ -29,13 +29,13 @@ import { colors, radius, spacing } from '@/theme/tokens';
 
 const LEVEL_COLORS: Readonly<Record<MilestoneLevel, string>> = {
   0: colors.borderStrong,
-  1: colors.text.muted,
-  2: colors.info.DEFAULT,
-  3: colors.lime,
-  4: colors.success,
-  5: colors.warning,
-  6: colors.accent.DEFAULT,
-  7: colors.primary.DEFAULT,
+  1: colors.heat[0],
+  2: colors.heat[1],
+  3: colors.heat[2],
+  4: colors.heat[3],
+  5: colors.heat[4],
+  6: colors.heat[5],
+  7: colors.heat[6],
 };
 
 interface Props {

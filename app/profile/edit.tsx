@@ -258,14 +258,14 @@ export default function EditProfile() {
                     width: 36,
                     height: 36,
                     borderRadius: radius.full,
-                    backgroundColor: colors.primary.DEFAULT,
+                    backgroundColor: colors.action.DEFAULT,
                     borderWidth: 3,
                     borderColor: colors.bg.base,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
-                  <Icon name="camera" size={16} color="#FFFFFF" />
+                  <Icon name="camera" size={16} color={colors.ink} />
                 </View>
               </View>
             </PressableScale>
@@ -349,7 +349,7 @@ export default function EditProfile() {
               {/* Instagram manual (no verificado) */}
               <View style={{ gap: spacing.sm }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                  <Icon name="instagram" size={15} color="#E1306C" />
+                  <Icon name="instagram" size={15} color={colors.text.secondary} />
                   <Text variant="label" tone="secondary">Instagram</Text>
                 </View>
                 <Input
@@ -387,12 +387,12 @@ export default function EditProfile() {
                           paddingVertical: 10,
                           borderRadius: radius.sm,
                           alignItems: 'center',
-                          backgroundColor: active ? colors.primary.DEFAULT : colors.bg.elevated,
+                          backgroundColor: active ? colors.action.DEFAULT : colors.bg.elevated,
                           borderWidth: 1,
-                          borderColor: active ? colors.primary.DEFAULT : colors.border,
+                          borderColor: active ? colors.action.DEFAULT : colors.border,
                         }}
                       >
-                        <Text variant="caption" weight="bold" tone={active ? 'primary' : 'secondary'}>
+                        <Text variant="caption" weight="bold" tone={active ? 'ink' : 'secondary'}>
                           {v === 'male' ? 'Hombre' : 'Mujer'}
                         </Text>
                       </PressableScale>

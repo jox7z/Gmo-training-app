@@ -248,23 +248,23 @@ export function CommentSheet({
                 height: 44,
                 borderRadius: radius.full,
                 backgroundColor:
-                  !body.trim() || overLimit ? colors.bg.elevated : colors.primary.DEFAULT,
+                  !body.trim() || overLimit ? colors.bg.elevated : colors.action.DEFAULT,
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderWidth: 1,
                 borderColor:
-                  !body.trim() || overLimit ? colors.border : colors.primary.DEFAULT,
+                  !body.trim() || overLimit ? colors.border : colors.action.DEFAULT,
               },
               pressed && { opacity: 0.7 },
             ]}
           >
             {addComment.isPending ? (
-              <ActivityIndicator size="small" color="#fff" />
+              <ActivityIndicator size="small" color={colors.ink} />
             ) : (
               <Icon
                 name="send"
                 size={16}
-                color={!body.trim() || overLimit ? colors.text.muted : '#fff'}
+                color={!body.trim() || overLimit ? colors.text.muted : colors.ink}
               />
             )}
           </Pressable>

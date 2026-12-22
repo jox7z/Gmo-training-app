@@ -3,7 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { colors, fontSize, radius, spacing, depth } from '@/theme/tokens';
 import { Text } from './Text';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'accent';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
 interface Props {
@@ -160,14 +160,9 @@ const variantStyles: Record<
   { container: ViewStyle; textColor: string; edgeColor?: string }
 > = {
   primary: {
-    container: { backgroundColor: colors.primary.DEFAULT },
-    textColor: colors.text.primary,
-    edgeColor: colors.primary.dark,
-  },
-  accent: {
-    container: { backgroundColor: colors.accent.DEFAULT },
-    textColor: colors.bg.base,
-    edgeColor: colors.accent.dark,
+    container: { backgroundColor: colors.action.DEFAULT },
+    textColor: colors.ink,
+    edgeColor: colors.action.edge,
   },
   secondary: {
     container: {

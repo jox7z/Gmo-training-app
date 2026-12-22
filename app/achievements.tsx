@@ -67,12 +67,12 @@ export default function AchievementsScreen() {
                 width: 52,
                 height: 52,
                 borderRadius: radius.sm,
-                backgroundColor: colors.accent.soft,
+                backgroundColor: colors.primary.muted,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <Icon name="trophy" size={26} color={colors.accent.DEFAULT} />
+              <Icon name="trophy" size={26} color={colors.primary.DEFAULT} />
             </View>
             <View style={{ flex: 1 }}>
               <Text weight="bold" style={{ fontSize: 16 }}>
@@ -83,7 +83,7 @@ export default function AchievementsScreen() {
               </Text>
             </View>
           </View>
-          <ProgressBar value={pct / 100} color={colors.accent.DEFAULT} style={{ marginTop: spacing.md }} />
+          <ProgressBar value={pct / 100} color={colors.primary.DEFAULT} style={{ marginTop: spacing.md }} />
         </Card>
 
         {groups.map((group) => (

@@ -24,8 +24,8 @@ interface Props {
  */
 export function EventSpotlightCard({ event, onPress }: Props) {
   const isChallenge = event.kind === 'challenge';
-  const accent = isChallenge ? colors.primary.DEFAULT : colors.info.DEFAULT;
-  const accentSoft = isChallenge ? colors.primary.muted : colors.info.soft;
+  const accent = isChallenge ? colors.primary.DEFAULT : colors.text.secondary;
+  const accentSoft = isChallenge ? colors.primary.muted : colors.bg.raised;
   const when = formatEventWhen(event.startsAt, event.endsAt);
 
   const start = new Date(event.startsAt);
@@ -80,7 +80,7 @@ export function EventSpotlightCard({ event, onPress }: Props) {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
               <Badge
                 label={isChallenge ? 'RETO' : 'QUEDADA'}
-                tone={isChallenge ? 'brand' : 'info'}
+                tone={isChallenge ? 'brand' : 'muted'}
               />
               {event.isJoined ? <Badge label="INSCRITO" tone="success" /> : null}
             </View>

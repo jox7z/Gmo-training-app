@@ -121,7 +121,7 @@ function Silhouette({ map, width }: { map: ExerciseMuscleMap; width: number }) {
   const fills: Partial<Record<MuscleKey, string>> = {};
   const priority: Partial<Record<MuscleKey, number>> = {};
   for (const muscle of map.secondary) {
-    fills[muscle] = colors.primary.dark;
+    fills[muscle] = colors.heat[2];
     priority[muscle] = 1;
   }
   for (const muscle of map.primary) {
