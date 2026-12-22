@@ -21,7 +21,7 @@
 ## Publicar entrenos y GMO en el descanso — 2026-12-22
 
 - [x] Causa del fallo: `publish_workout` en live lanza `column reference "workout_id" is ambiguous` (5 de 5 intentos en los registros del 2026-12-22). Reproducido y corregido en un Postgres 16 local con tablas mínimas: antes falla, después publica y respeta `followers`
-- [ ] Aplicar `0062_fix_publish_workout_ambiguous_id` en live: pendiente del permiso del usuario
+- [x] 2026-12-22 `0062_fix_publish_workout_ambiguous_id` aplicada en live con permiso del usuario (versión `20261222155008`, cuerpo idéntico al del repo por md5). Evidencia: en una transacción revertida, `publish_workout_with_visibility(..., 'private')` como `authenticated` falla antes del cambio con el error ambiguo y después publica (7 ejercicios, 23 series, `visibility` private); sin restos (6 publicaciones y 1 entreno publicado, igual que antes); `authenticated` con EXECUTE, `anon` sin EXECUTE; `get_advisors security` sin hallazgos nuevos
 - [x] Fase `save` con `SaveWorkoutForm`, compartida con `/publish?mode=workout`; Seguidores y Privado activados; errores en español (`publishError.ts`)
 - [x] `restLoop`/`recordLoop`: GMO posa, respira y parpadea sin parar; revisado en Chrome durante más de una ronda
 - [ ] Sin probar en dispositivo: teclado sobre el formulario, foto, publicación real, fluidez de GMO en el descanso

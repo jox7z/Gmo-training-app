@@ -6,7 +6,7 @@ Objetivo: dejar GMO lista para la primera versión de prueba en tiendas
 Fuente de verdad: GitHub Issues. Este tablero es la vista corta del sprint.
 
 ## Ahora
-- [ ] Publicar entrenos: aplicar `0062_fix_publish_workout_ambiguous_id` en live (espera permiso del usuario) — supabase-fullstack-engineer
+- [ ] Elegir con `/siguiente`
 
 ## Siguiente
 1. #13 Retirar `exp://*.exp.direct/--/**` de las Redirect URLs (tras el development build) — supabase-fullstack-engineer
@@ -26,6 +26,7 @@ Orden = lo que más desbloquea el lanzamiento:
 7. Sin issue: borrar 8 ramas viejas (`feat/roadmap-sprint1`…`7`, `chore/expo-sdk-58-oedysx`); #29 cerrado sin borrarlas
 
 ## Hecho (sprint)
+- 2026-12-22 Publicar entrenos corregido en el servidor: live `20261222155008_0062_fix_publish_workout_ambiguous_id` (prueba revertida en live correcta, permisos sin cambios); falta publicar uno real desde el móvil — supabase-fullstack-engineer
 - 2026-12-22 Pantalla "Guardar entreno" tras terminar (nombre, foto, descripción, visibilidad) y GMO que no se congela en el descanso; falta probar en el móvil
 - 2026-12-22 #39 Pantalla de liga, resumen semanal y salida voluntaria; texto de ranking y privacidad (ver checklist; falta probar en el móvil) — react-native-ui-engineer
 - 2026-12-22 #38 Ligas semanales en el servidor: live `20261222003100_0060_weekly_leagues` + `20261222003450_0061_export_leagues` (prueba revertida en live, cierre idempotente, cron `15 12 * * 1`); repo/hooks `leagues.ts`, 301 tests. Siguiente: fase 3 UI y texto legal — react-native-ui-engineer
