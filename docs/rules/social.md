@@ -2,6 +2,9 @@
 
 Read this before changing feed, posts, workout sharing, profiles seen by others, privacy, reports/blocks, legal texts and the content filter. Rules are binding; the code is authoritative when they disagree, and then this file must be fixed.
 
+- **Where posts live:** the feed is `src/components/feed/SocialFeed.tsx`, first section (`Publicaciones`) of
+  Comunidad (`app/(tabs)/gmup.tsx`). Inicio only previews up to 3 posts from other people and links there;
+  never move the composer or the full feed back to Inicio.
 - **Social workout metadata:** migration `0044` enriches `posts.metadata` without a
   new table/column. Parse it only through `src/lib/workoutPostMetadata.ts`; legacy
   `duration_min`/`muscle_group` posts remain supported. `WorkoutShareCard` is the
@@ -36,7 +39,7 @@ Read this before changing feed, posts, workout sharing, profiles seen by others,
   after a fast response, never loops, and stays static under Reduce Motion. Use
   `assets/brand/gmo-mark-transparent.png`; never restore the icon's square
   background. The Social header contains its short title, Search and Notifications
-  only. Main labels are `Social · Comunidad · Ejercicio · Progreso · Perfil`;
+  only. Main labels are `Inicio · Comunidad · Ejercicio · Progreso · Perfil`;
   internal tab keys remain unchanged.
 - **Post actions:** icon plus count only (`BicepIcon`, comment, share), no text labels,
   separator or separate reaction summary. Accessible names stay complete.

@@ -42,6 +42,8 @@ export const colors = {
     overlay: 'rgba(0,0,0,0.72)',
   },
   ember,
+  /** Cartel: campo naranja a sangre con tinta oscura (inicio y serie en curso). */
+  poster: ember[300],
   /** Texto/icono sobre un relleno ember sólido. */
   onEmber: '#0A0503',
   primary: {
@@ -164,25 +166,39 @@ export const fontWeight = {
   black: '900' as const,
 };
 
+/**
+ * Letra de GMO (Unbounded, OFL) para titulares y números. Es una familia por peso:
+ * Android no elige el peso de una fuente cargada con `fontWeight`.
+ * Solo la aplica `Text`; el resto del texto usa la del sistema.
+ */
+export const displayFont = {
+  bold: 'Unbounded_700Bold',
+  black: 'Unbounded_900Black',
+} as const;
+
+/**
+ * `display`, `title`, `headline`, `metric`, `timer` y `metricLg` usan `displayFont`.
+ * Es un 25 % más ancha que la del sistema: sus tamaños ya lo compensan.
+ */
 export const typography = {
   display: {
-    fontSize: fontSize['4xl'],
-    lineHeight: 54,
-    letterSpacing: -1.2,
+    fontSize: 38,
+    lineHeight: 46,
+    letterSpacing: -1.6,
     fontWeight: fontWeight.black,
     textTransform: 'none',
   },
   title: {
-    fontSize: fontSize['2xl'],
-    lineHeight: 36,
-    letterSpacing: -0.75,
+    fontSize: 24,
+    lineHeight: 32,
+    letterSpacing: -1,
     fontWeight: fontWeight.bold,
     textTransform: 'none',
   },
   headline: {
-    fontSize: fontSize.xl,
-    lineHeight: 30,
-    letterSpacing: -0.3,
+    fontSize: 19,
+    lineHeight: 26,
+    letterSpacing: -0.6,
     fontWeight: fontWeight.extrabold,
     textTransform: 'none',
   },
@@ -229,23 +245,23 @@ export const typography = {
     textTransform: 'uppercase',
   },
   metric: {
-    fontSize: fontSize['3xl'],
-    lineHeight: 44,
-    letterSpacing: -0.5,
+    fontSize: 30,
+    lineHeight: 38,
+    letterSpacing: -1,
     fontWeight: fontWeight.black,
     textTransform: 'none',
   },
   timer: {
-    fontSize: 64,
-    lineHeight: 68,
+    fontSize: 50,
+    lineHeight: 60,
     letterSpacing: -2,
     fontWeight: fontWeight.black,
     textTransform: 'none',
   },
   metricLg: {
-    fontSize: fontSize['6xl'],
-    lineHeight: 78,
-    letterSpacing: -2,
+    fontSize: 56,
+    lineHeight: 68,
+    letterSpacing: -2.4,
     fontWeight: fontWeight.black,
     textTransform: 'none',
   },

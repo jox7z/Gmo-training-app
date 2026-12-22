@@ -39,4 +39,12 @@ export const CREDITS: readonly Credit[] = [
     license: 'Licencia MIT',
     licenseUrl: 'https://opensource.org/license/mit',
   },
+  {
+    title: 'Unbounded',
+    author: 'The Unbounded Project Authors',
+    use: 'Letra de los titulares y los números.',
+    url: 'https://github.com/w3f/unbounded',
+    license: 'SIL Open Font License 1.1',
+    licenseUrl: 'https://openfontlicense.org',
+  },
 ];

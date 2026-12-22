@@ -66,8 +66,11 @@ export default function TabsLayout() {
           {...(Platform.OS === 'android' ? ANDROID_APPEARANCE : null)}
         >
           <NativeTabs.Trigger name="index">
-            <NativeTabs.Trigger.Label>Social</NativeTabs.Trigger.Label>
-            <NativeTabs.Trigger.Icon sf="globe" md="public" />
+            <NativeTabs.Trigger.Label>Inicio</NativeTabs.Trigger.Label>
+            <NativeTabs.Trigger.Icon
+              sf={{ default: 'house', selected: 'house.fill' }}
+              md="home"
+            />
           </NativeTabs.Trigger>
           <NativeTabs.Trigger name="gmup">
             <NativeTabs.Trigger.Label>Comunidad</NativeTabs.Trigger.Label>

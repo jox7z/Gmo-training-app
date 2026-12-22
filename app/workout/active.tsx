@@ -8,6 +8,7 @@ import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { Button } from '@/components/ui/Button';
+import { PosterButton } from '@/components/ui/PosterButton';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { colors, spacing, radius } from '@/theme/tokens';
 import { useRoutinesStore, RoutineDay } from '@/store/routines';
@@ -16,7 +17,7 @@ import { useAppStore, LOCAL_USER_ID } from '@/store/app';
 import { useAchievementsStore, type UnlockedAchievement } from '@/store/achievements';
 import { AchievementUnlockModal } from '@/components/achievements/AchievementUnlockModal';
 import { exerciseById, EXERCISES, MUSCLE_FILTER_GROUPS, MUSCLE_GROUP_LABELS, EQUIPMENT_LABELS } from '@/data/exercises';
-import { ExerciseThumb } from '@/components/ExerciseThumb';
+import { ExerciseMuscleFigure, ExerciseThumb } from '@/components/ExerciseThumb';
 import { formatDuration, toDisplay, fromDisplay, formatWeight } from '@/lib/units';
 import { Icon } from '@/components/Icon';
 import { useQueryClient } from '@tanstack/react-query';
@@ -31,14 +32,14 @@ import {
 } from '@/lib/workoutCompare';
 import { WorkoutHeader } from '@/components/workout/WorkoutHeader';
 import { SetProgressPills } from '@/components/workout/SetProgressPills';
-import { ExerciseHero } from '@/components/workout/ExerciseHero';
+import { ExerciseDemo } from '@/components/workout/ExerciseDemo';
+import { exerciseFrames } from '@/data/exerciseImages';
 import { RestRing } from '@/components/workout/RestRing';
 import { RestPuzzle } from '@/components/workout/RestPuzzle';
 import {
   BigStepperInput,
   type BigStepperInputHandle,
 } from '@/components/workout/BigStepperInput';
-import { PreviousSetCompact } from '@/components/workout/PreviousSetCompact';
 import { LivePrBanner } from '@/components/workout/LivePrBanner';
 import {
   validateSetForCompletion,
@@ -760,7 +761,10 @@ export default function ActiveWorkout() {
 
   // ---- header context text ----
   let headerContext = routine?.name ?? active?.routineName ?? 'Entrenamiento';
-  if (phase === 'set' || phase === 'log' || phase === 'rest') {
+  if (phase === 'set' || phase === 'log') {
+    // El nombre ya va en grande en el cartel.
+    headerContext = `Ejercicio ${exIdx + 1} de ${totalEx}`;
+  } else if (phase === 'rest') {
     headerContext = `${currentEx?.exerciseName ?? ''} · ${exIdx + 1}/${totalEx}`;
   }
 
@@ -1120,14 +1124,7 @@ function WarmupPhase({
           Este día no tiene ejercicios. Elige otro o agrégalos en tu rutina.
         </Text>
       ) : null}
-      <Button
-        title="Empezar"
-        variant="primary"
-        size="lg"
-        fullWidth
-        disabled={isEmptyDay}
-        onPress={onDone}
-      />
+      <PosterButton title="Empezar" disabled={isEmptyDay} onPress={onDone} />
     </>
   );
 }
@@ -1159,79 +1156,119 @@ function SetPhase({
   onSwap: () => void;
   onOpenDetails: () => void;
 }) {
+  const frames = exerciseFrames(exerciseId);
+
   return (
     <>
-      {/* Arriba: serie actual + pills de progreso */}
-      <View>
-        <Text
-          variant="heading"
-          style={{
-            textAlign: 'center',
-            marginBottom: spacing.md,
-          }}
-        >
+      {/* Cartel: el ejercicio que toca, a sangre y con el dibujo en grande. */}
+      <PressableScale
+        onPress={onOpenDetails}
+        accessibilityRole="button"
+        accessibilityLabel={`${exerciseName}. Serie ${setNumber} de ${totalSets}. Abrir información e historial`}
+        accessibilityHint="Muestra instrucciones, sesiones y récords del ejercicio"
+        haptic={false}
+        pressScale={0.99}
+        style={{
+          flex: 1,
+          minHeight: 0,
+          marginHorizontal: -spacing.lg,
+          marginTop: -spacing.xl,
+          padding: spacing.lg,
+          backgroundColor: colors.poster,
+        }}
+      >
+        <Text weight="bold" style={{ color: colors.onEmber }}>
           Serie {setNumber} de {totalSets}
+          {subtitle ? ` · ${subtitle}` : ''}
         </Text>
-        <SetProgressPills total={totalSets} current={setNumber - 1} completedCount={completedCount} />
-        <View style={{ marginTop: spacing.md }}>
-          <PreviousSetCompact value={previousSet} unit={unit} />
-        </View>
-      </View>
-
-      {/* Centro: hero con imagen del ejercicio + chip del cronómetro */}
-      <View style={{ flex: 1, justifyContent: 'center', gap: spacing.lg, paddingVertical: spacing.lg }}>
-        <PressableScale
-          onPress={onOpenDetails}
-          accessibilityRole="button"
-          accessibilityLabel={`Abrir información e historial de ${exerciseName}`}
-          accessibilityHint="Muestra instrucciones, sesiones y récords del ejercicio"
-          haptic={false}
-          pressScale={0.985}
-          style={{ flex: 1, flexShrink: 1, maxHeight: SCREEN_HEIGHT * 0.42, minHeight: 160 }}
-        >
-          <ExerciseHero
-            exerciseId={exerciseId}
-            name={exerciseName}
-            subtitle={subtitle}
-            style={{ flex: 1 }}
-          />
-        </PressableScale>
-
-        <WorkoutMetric
-          label="Tiempo"
-          value={formatClock(elapsed)}
-          align="center"
-          prominent
-        />
-
-        {/* ¿Máquina ocupada? Cambia el ejercicio solo por hoy */}
-        <PressableScale
-          onPress={onSwap}
-          accessibilityRole="button"
-          accessibilityLabel="Cambiar ejercicio"
-          accessibilityHint="Elige otro ejercicio solo para esta sesión"
-          hitSlop={8}
-          haptic={false}
-          pressScale={0.97}
+        <Text
+          variant="title"
+          weight="black"
+          numberOfLines={3}
+          maxFontSizeMultiplier={1.2}
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            alignSelf: 'center',
-            gap: spacing.sm,
-            minHeight: 44,
-            paddingVertical: spacing.sm,
-            paddingHorizontal: spacing.lg,
+            marginTop: spacing.xs,
+            color: colors.onEmber,
+            fontSize: exerciseName.length > 22 ? 22 : 28,
+            lineHeight: exerciseName.length > 22 ? 28 : 34,
           }}
         >
-          <Icon name="swap" size={14} color={colors.text.secondary} />
-          <Text variant="caption" weight="semibold" tone="secondary">
-            Cambiar ejercicio
-          </Text>
-        </PressableScale>
-      </View>
+          {exerciseName}
+        </Text>
+        <View style={{ flex: 1, minHeight: 0, marginVertical: spacing.md }}>
+          {frames ? (
+            <ExerciseDemo
+              key={exerciseId}
+              frames={frames}
+              name={exerciseName}
+              tintColor={colors.onEmber}
+            />
+          ) : (
+            // El mapa de músculos necesita fondo oscuro para leerse.
+            <View style={{ flex: 1, padding: spacing.md, backgroundColor: colors.onEmber }}>
+              <ExerciseMuscleFigure key={exerciseId} exerciseId={exerciseId} />
+            </View>
+          )}
+        </View>
+        <LastTime value={previousSet} unit={unit} />
+      </PressableScale>
 
-      <Button title="Registrar" variant="primary" size="lg" fullWidth onPress={onDone} />
+      <View style={{ gap: spacing.md, paddingTop: spacing.lg }}>
+        <SetProgressPills total={totalSets} current={setNumber - 1} completedCount={completedCount} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View accessible accessibilityLabel={`Tiempo de la serie: ${formatClock(elapsed)}`}>
+            <Text variant="metric" numeric maxFontSizeMultiplier={1.3}>
+              {formatClock(elapsed)}
+            </Text>
+          </View>
+          {/* ¿Máquina ocupada? Cambia el ejercicio solo por hoy */}
+          <PressableScale
+            onPress={onSwap}
+            accessibilityRole="button"
+            accessibilityLabel="Cambiar ejercicio"
+            accessibilityHint="Elige otro ejercicio solo para esta sesión"
+            hitSlop={8}
+            haptic={false}
+            pressScale={0.97}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44 }}
+          >
+            <Icon name="swap" size={16} color={colors.text.secondary} />
+            <Text weight="semibold" tone="secondary">
+              Cambiar ejercicio
+            </Text>
+          </PressableScale>
+        </View>
+        <PosterButton
+          title="Serie hecha"
+          accessibilityHint="Pasa a anotar el peso y las repeticiones"
+          onPress={onDone}
+        />
+      </View>
     </>
+  );
+}
+
+/** Lo que hiciste la última vez en esta misma serie, en una sola línea. */
+function LastTime({
+  value,
+  unit,
+  onDark = false,
+}: {
+  value: PreviousSetValue | null;
+  unit: 'kg' | 'lb';
+  onDark?: boolean;
+}) {
+  return (
+    <Text
+      weight="semibold"
+      tone={onDark ? 'secondary' : 'primary'}
+      numeric
+      style={onDark ? undefined : { color: colors.onEmber }}
+    >
+      {value
+        ? `${value.usedFallback ? 'Tu última serie' : 'La última vez'}: ${formatWeight(value.weightKg, unit)} × ${value.reps}`
+        : 'Primera vez con esta serie'}
+    </Text>
   );
 }
 
@@ -1384,6 +1421,7 @@ function SwapExerciseModal({
 }
 
 const LOG_ACCESSORY_ID = 'log-keyboard-accessory';
+const LOG_ART_SIZE = Math.round(Math.max(88, Math.min(128, SCREEN_HEIGHT * 0.15)));
 
 function LogPhase({
   set,
@@ -1414,6 +1452,7 @@ function LogPhase({
   const [plateCalculatorOpen, setPlateCalculatorOpen] = useState(false);
   const weightInputRef = useRef<BigStepperInputHandle>(null);
   const repsInputRef = useRef<BigStepperInputHandle>(null);
+  const frames = exerciseFrames(exerciseId);
   const supportsPlateCalculator =
     exerciseById(exerciseId)?.equipment === 'barbell';
   const saveLatestDrafts = () => {
@@ -1458,50 +1497,61 @@ function LogPhase({
         </InputAccessoryView>
       )}
 
-      {/* Contexto compacto: qué ejercicio y qué serie se está registrando */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-        <ExerciseThumb exerciseId={exerciseId} size={44} />
+      {/* El ejercicio sigue a la vista mientras se anota la serie. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: -spacing.sm }}>
+        <View style={{ width: LOG_ART_SIZE, height: LOG_ART_SIZE }}>
+          {frames ? (
+            <ExerciseDemo key={exerciseId} frames={frames} name={exerciseName} />
+          ) : (
+            <ExerciseThumb exerciseId={exerciseId} size={LOG_ART_SIZE} />
+          )}
+        </View>
         <View style={{ flex: 1, gap: spacing.xs, minWidth: 0 }}>
-          <Text variant="heading" numberOfLines={2}>
-            {exerciseName}
-          </Text>
-          <Text
-            variant="caption"
-            tone="secondary"
-            maxFontSizeMultiplier={1.4}
-            numeric
-          >
+          <Text variant="caption" weight="bold" tone="secondary" maxFontSizeMultiplier={1.4} numeric>
             Serie {setNumber} de {totalSets}
           </Text>
+          <Text
+            variant="headline"
+            weight="black"
+            numberOfLines={3}
+            maxFontSizeMultiplier={1.2}
+            style={{ fontSize: 17, lineHeight: 22 }}
+          >
+            {exerciseName}
+          </Text>
+          <LastTime value={previousSet} unit={unit} onDark />
         </View>
-      </View>
-
-      <View style={{ marginTop: spacing.md }}>
-        <PreviousSetCompact value={previousSet} unit={unit} />
       </View>
 
       {/* Steppers gigantes de peso y reps */}
       <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          flexGrow: 1,
-          justifyContent: 'center',
-          gap: spacing.lg,
-          paddingVertical: spacing.lg,
-        }}
+        style={{ flex: 1, marginHorizontal: -spacing.lg, marginTop: spacing.md }}
+        contentContainerStyle={{ flexGrow: 1 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         showsVerticalScrollIndicator={false}
       >
         <BigStepperInput
           ref={weightInputRef}
-          label={`Peso · ${unit}`}
+          label={unit === 'kg' ? 'Kilos' : 'Libras'}
           value={displayWeight}
           step={unit === 'kg' ? 2.5 : 5}
           decimals={unit === 'kg' ? 1 : 0}
           min={0}
           max={toDisplay(1000, unit)}
           onChange={onWeightChange}
+          accessoryId={LOG_ACCESSORY_ID}
+        />
+        <BigStepperInput
+          ref={repsInputRef}
+          label="Repeticiones"
+          tone="cream"
+          value={set.reps}
+          step={1}
+          decimals={0}
+          min={1}
+          max={999}
+          onChange={onRepsChange}
           accessoryId={LOG_ACCESSORY_ID}
         />
         {supportsPlateCalculator ? (
@@ -1518,11 +1568,8 @@ function LogPhase({
               alignItems: 'center',
               gap: spacing.md,
               minHeight: 44,
-              paddingHorizontal: spacing.sm,
+              paddingHorizontal: spacing.lg,
               paddingVertical: spacing.md,
-              borderTopWidth: 1,
-              borderBottomWidth: 1,
-              borderColor: colors.border,
             }}
           >
             <View
@@ -1552,26 +1599,9 @@ function LogPhase({
             />
           </PressableScale>
         ) : null}
-        <BigStepperInput
-          ref={repsInputRef}
-          label="Reps"
-          value={set.reps}
-          step={1}
-          decimals={0}
-          min={1}
-          max={999}
-          onChange={onRepsChange}
-          accessoryId={LOG_ACCESSORY_ID}
-        />
       </ScrollView>
 
-      <Button
-        title="Guardar"
-        variant="primary"
-        size="lg"
-        fullWidth
-        onPress={saveLatestDrafts}
-      />
+      <PosterButton title="Guardar" onPress={saveLatestDrafts} style={{ marginTop: spacing.md }} />
       <PlateCalculatorModal
         visible={plateCalculatorOpen}
         unit={unit}
@@ -1729,7 +1759,7 @@ function RestPhase({
         </View>
       </ScrollView>
 
-      <Button title={nextLabel} variant="primary" size="lg" fullWidth onPress={onConfirm} />
+      <PosterButton title={nextLabel} onPress={onConfirm} />
 
       <RestPuzzle
         visible={puzzleOpen}

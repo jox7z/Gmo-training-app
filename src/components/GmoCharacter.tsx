@@ -618,7 +618,7 @@ export const GmoCharacter = memo(function GmoCharacter({
   // Al asomarse, el borde de la pantalla le tapa medio cuerpo: no hay suelo.
   const hasLegs = scene !== 'peek';
   const isRecord = scene === 'record' || scene === 'recordLoop';
-  const eats = isRecord || scene === 'tapScoop';
+  const eats = isRecord || scene === 'homeLoop' || scene === 'tapScoop';
 
   const tracks = useMemo(
     () =>

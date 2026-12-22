@@ -1,6 +1,7 @@
 import { StyleSheet, Text as RNText, TextProps, type TextStyle } from 'react-native';
 import {
   colors,
+  displayFont,
   fontWeight,
   typography,
   type TypographyVariant,
@@ -13,7 +14,18 @@ interface Props extends TextProps {
   tone?: Tone;
   weight?: keyof typeof fontWeight;
   numeric?: boolean;
+  /** Fuerza (o quita) la letra de GMO; por defecto la llevan titulares y números. */
+  display?: boolean;
 }
+
+const DISPLAY_VARIANTS: ReadonlySet<TypographyVariant> = new Set([
+  'display',
+  'title',
+  'headline',
+  'metric',
+  'timer',
+  'metricLg',
+]);
 
 const toneColors: Record<Tone, string> = {
   primary: colors.text.primary,
@@ -26,7 +38,7 @@ const toneColors: Record<Tone, string> = {
   success: colors.success,
 };
 
-export function Text({ variant = 'body', tone = 'primary', weight, numeric, style, ...rest }: Props) {
+export function Text({ variant = 'body', tone = 'primary', weight, numeric, display, style, ...rest }: Props) {
   const variantStyle = typography[variant];
   const flattenedStyle = StyleSheet.flatten(style) as TextStyle | undefined;
   const overridesFontSizeWithoutLineHeight =
@@ -35,6 +47,9 @@ export function Text({ variant = 'body', tone = 'primary', weight, numeric, styl
     ? { ...variantStyle, lineHeight: undefined }
     : variantStyle;
 
+  const resolvedWeight = weight ? fontWeight[weight] : variantStyle.fontWeight;
+  const usesDisplay = display ?? DISPLAY_VARIANTS.has(variant);
+
   return (
     <RNText
       {...rest}
@@ -42,10 +57,15 @@ export function Text({ variant = 'body', tone = 'primary', weight, numeric, styl
         {
           ...resolvedVariantStyle,
           color: toneColors[tone],
-          fontWeight: weight ? fontWeight[weight] : variantStyle.fontWeight,
+          fontWeight: resolvedWeight,
           fontVariant: numeric ? ['tabular-nums'] : undefined,
         },
         style,
+        // Al final: un `fontWeight` heredado haría una negrita falsa sobre la fuente.
+        usesDisplay && {
+          fontFamily: Number(resolvedWeight) >= 800 ? displayFont.black : displayFont.bold,
+          fontWeight: 'normal',
+        },
       ]}
     />
   );

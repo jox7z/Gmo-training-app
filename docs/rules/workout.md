@@ -18,12 +18,16 @@ Read this before changing active workout, numeric set editor, progress screens, 
   one snapshot. Warmups, other exercises and edited/completed targets never do.
 - **Active workout visual rhythm:** render weight, reps, elapsed rest and progress
   facts through the open `WorkoutMetric` hierarchy. Normal progress stays
-  cream/neutral; primary red belongs to the phase CTA and explicit records or
+  cream/neutral (except the set poster and the `BigStepperInput` color fields); primary red belongs to the phase CTA and explicit records or
   relevant states. Every rest phase includes `RestMascotCoach` with one stable
   phrase and `restLoop`/`recordLoop` (GMO keeps posing until the next set); Reduce Motion shows one static pose. `RestRing` is elapsed
   time only and cannot claim recovery or prescribe minutes. Do not restore
   rotating phrases, pulsing progress, set-start splash, ordinary glow or
   decorative gradients; `ExerciseHero` keeps the name below the drawing, without scrim.
+- **Exercise always visible:** the set phase is a poster with the exercise drawing as its main image
+  (`ExerciseDemo` tinted `onEmber`; muscle map on a dark panel when there is no drawing), and the log phase
+  keeps the moving drawing beside the name above the weight and reps fields. The user asked for it: never
+  reduce either phase to name and numbers.
 - **Ruta (rest puzzle):** original GMO path puzzle (own name, art and generated
   boards; never copy another product's). Only the rest phase offers it, through a
   subtle 44-point button that does not move the clock or the phase CTA. Rules and

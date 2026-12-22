@@ -9,7 +9,7 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   native transforms; choreography, lines and arm sizes are pure data in
   `src/lib/gmoScenes.ts`. Scenes `rest`, `record`, `end`, `rankup` and `gains` play once per
   mount and hold their final pose; never loop them or animate SVG props. Only the rest phase loops
-  (`restLoop`, `recordLoop`): after the first pose GMO breathes, blinks and changes pose until the next
+  (`restLoop`, `recordLoop`) and the home poster (`homeLoop`, see below): after the first pose GMO breathes, blinks and changes pose until the next
   set (the user rejected a frozen final pose). Every pose there ends in `SETTLE` so `loopStart` repeats
   without a jump, and nothing may stay still for more than 1.5 s (tested). One shared clock drives every
   piece (`valueAt`), so dropped frames cannot desync limbs. Arms stay behind the body;
@@ -17,7 +17,21 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   (4/8/12). Lines are cocky but kind: no body or weight jokes, no rest advice, no
   promised results. The summary scene waits (`play`) until achievement modals close.
   Empty states use `MascotState`, where GMO waves once (`hello`). The static webp is gone.
-- **GMO moments:** summary hero (one of `rankup` > `gains` > `end`, never chained; the weekly goal
+- **Poster look ("Cartel", chosen by the user):** Inicio and the active set use a full-bleed
+  `colors.poster` field with `colors.onEmber` ink, `PosterButton` pills and round controls. This is the
+  only exception to the square radii; do not spread it to lists, forms or reading screens. Orange text
+  colors never go on the field: only `onEmber`.
+- **Inicio (`app/(tabs)/index.tsx`):** first is the user's day. `src/lib/homeToday.ts` (tested) decides
+  headline, detail, button and week dots; no copy lives in the screen. Users name
+  days freely, so `dayFocus` reads the real exercises: the detail lists the muscles and a vague name
+  ("Día 1", "B") is replaced by them in the headline; any other name is respected. GMO plays `homeLoop` (double biceps,
+  then a scoop: both requested by the user) only while the tab is focused; Reduce Motion shows the final
+  `gains` pose. The orange strip over the status bar keeps its dark text legible while scrolling.
+- **Typeface:** headlines and numbers use Unbounded (`displayFont`, 700/900), applied only by `Text` for
+  `display`, `title`, `headline`, `metric`, `timer` and `metricLg` (or `display`). Never set `fontWeight`
+  next to it (fake bold) and size it about 20 % below the system font: it is much wider. Body text stays
+  on the system font. `app/_layout.tsx` waits at most 3 s for it, then falls back.
+- **GMO moments:** home poster, summary hero (one of `rankup` > `gains` > `end`, never chained; the weekly goal
   only changes the `end` line, via `summaryHero`), "Tus brazos de GMO" in Profile
   (`GmoGainsPanel`, static until tapped, then a tap reaction), onboarding `welcome` and `final`, the ranking
   info sheet (static), the empty exercise history and the league view (static line, or `hello` when not

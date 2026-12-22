@@ -25,7 +25,7 @@ import {
   parseNumericInput,
   stepNumericValue,
 } from '@/lib/numericInput';
-import { colors, fontSize, radius, spacing } from '@/theme/tokens';
+import { colors, displayFont, fontSize, spacing } from '@/theme/tokens';
 
 interface Props {
   label: string;
@@ -36,7 +36,11 @@ interface Props {
   max: number;
   onChange: (value: number) => void;
   accessoryId?: string;
+  /** `poster` y `cream`: bloque de color a sangre con tinta oscura. */
+  tone?: 'poster' | 'cream';
 }
+
+const FIELD = { poster: colors.poster, cream: colors.text.primary } as const;
 
 export interface BigStepperInputHandle {
   commit: () => boolean;
@@ -69,7 +73,7 @@ function StepperButton({
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: colors.bg.raised,
+        backgroundColor: colors.onEmber,
         alignItems: 'center',
         justifyContent: 'center',
         opacity: disabled ? 0.42 : 1,
@@ -101,13 +105,14 @@ export const BigStepperInput = forwardRef<BigStepperInputHandle, Props>(
       max,
       onChange,
       accessoryId,
+      tone = 'poster',
     },
     ref,
   ) {
     const { width, fontScale } = useWindowDimensions();
     const compact = width <= 390 || fontScale > 1.2;
-    const buttonSize = compact ? 52 : 64;
-    const inputFontSize = compact ? 48 : 60;
+    const buttonSize = compact ? 52 : 60;
+    const inputFontSize = compact ? 52 : 60;
     const bounds = { min, max, decimals };
     const initialValue = normalizeNumericValue(value, bounds);
     const currentValue = useRef(initialValue);
@@ -188,25 +193,21 @@ export const BigStepperInput = forwardRef<BigStepperInputHandle, Props>(
     return (
       <View
         style={{
-          alignSelf: 'center',
-          maxWidth: 520,
-          width: '100%',
-          borderRadius: radius.md,
-          backgroundColor: colors.bg.elevated,
+          flexGrow: 1,
+          justifyContent: 'center',
+          backgroundColor: FIELD[tone],
           paddingHorizontal: spacing.lg,
-          paddingVertical: spacing.xl,
+          paddingVertical: spacing.lg,
         }}
       >
         <Text
           numberOfLines={2}
           maxFontSizeMultiplier={1.5}
           style={{
-            fontSize: fontSize.sm,
-            fontWeight: '600',
-            color: colors.text.muted,
-            letterSpacing: 0.2,
+            fontSize: fontSize.base,
+            fontWeight: '700',
+            color: colors.onEmber,
             textAlign: 'center',
-            marginBottom: spacing.md,
           }}
         >
           {label}
@@ -247,9 +248,11 @@ export const BigStepperInput = forwardRef<BigStepperInputHandle, Props>(
             maxFontSizeMultiplier={1.3}
             style={{
               flex: 1,
-              color: invalid ? colors.danger : colors.text.primary,
-              fontSize: inputFontSize,
-              fontWeight: '900',
+              minWidth: 0,
+              color: colors.onEmber,
+              fontFamily: displayFont.black,
+              fontSize: text.length > 4 ? inputFontSize * 0.72 : inputFontSize,
+              letterSpacing: -2,
               textAlign: 'center',
               fontVariant: ['tabular-nums'],
               paddingVertical: 0,
@@ -268,9 +271,9 @@ export const BigStepperInput = forwardRef<BigStepperInputHandle, Props>(
         {invalid ? (
           <Text
             variant="caption"
-            tone="danger"
+            weight="bold"
             accessibilityLiveRegion="polite"
-            style={{ marginTop: spacing.sm, textAlign: 'center' }}
+            style={{ marginTop: spacing.xs, textAlign: 'center', color: colors.onEmber }}
           >
             Introduce un número válido
           </Text>

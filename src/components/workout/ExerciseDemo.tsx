@@ -11,6 +11,8 @@ const SETTLE_MS = 300;
 interface Props {
   frames: readonly number[];
   name: string;
+  /** Color de la línea; por defecto, el crema del dibujo. */
+  tintColor?: string;
 }
 
 /**
@@ -20,7 +22,7 @@ interface Props {
  *
  * Montar con `key={exerciseId}` para empezar siempre por la posición inicial.
  */
-export function ExerciseDemo({ frames, name }: Props) {
+export function ExerciseDemo({ frames, name, tintColor }: Props) {
   const reduceMotion = useReduceMotion();
   const [index, setIndex] = useState(0);
   const [settled, setSettled] = useState(false);
@@ -53,6 +55,7 @@ export function ExerciseDemo({ frames, name }: Props) {
           source={source}
           accessible={false}
           contentFit="contain"
+          tintColor={tintColor}
           cachePolicy="memory-disk"
           style={
             sideBySide

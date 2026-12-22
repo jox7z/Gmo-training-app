@@ -18,6 +18,16 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Identidad "Cartel": letra, Inicio y serie en curso — 2026-12-22
+
+- [x] El usuario eligió el diseño C entre tres, con GMO en doble bíceps o comiendo scoop y el ejercicio visible al entrenar
+- [x] Letra Unbounded (OFL) en titulares y números; carga con límite de 3 s y créditos en la app
+- [x] Inicio: `homeToday.ts` con pruebas (hoy, pendiente, próximo, ya entrenado, sin rutina, entreno abierto); `homeLoop` se repite sin saltos
+- [x] El feed pasa entero a Comunidad → Publicaciones; los avisos de publicaciones abren esa pestaña
+- [x] `dayFocus`: el cartel nombra los músculos reales del día aunque se llame "Día 1"
+- [x] 349 pruebas, typecheck limpio, lint 0 errores; recorrido en Chrome a 390×844 y 360×640 (inicio, calentamiento, serie, anotar, descanso)
+- [ ] Sin probar en dispositivo: barra de estado oscura sobre naranja, fluidez de GMO, teclado al escribir el peso, feed con publicaciones reales y texto grande del sistema
+
 ## Publicar entrenos y GMO en el descanso — 2026-12-22
 
 - [x] Causa del fallo: `publish_workout` en live lanza `column reference "workout_id" is ambiguous` (5 de 5 intentos en los registros del 2026-12-22). Reproducido y corregido en un Postgres 16 local con tablas mínimas: antes falla, después publica y respeta `followers`

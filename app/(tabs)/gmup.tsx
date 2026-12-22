@@ -14,6 +14,7 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Icon, type IconName } from '@/components/Icon';
+import { SocialFeed } from '@/components/feed/SocialFeed';
 import { SocialErrorState } from '@/components/social/SocialErrorState';
 import { CommunitiesExplorer } from '@/components/communities/CommunitiesExplorer';
 import { isEventFinished } from '@/components/EventCard';
@@ -47,14 +48,15 @@ import { useTabBarClearance } from '@/components/ui/useTabBarClearance';
 /**
  * Comunidad — el hub social de la app.
  *
- * Reúne comunidades, eventos, ranking global, liga semanal y atletas sugeridos.
+ * Reúne publicaciones, comunidades, eventos, ranking global, liga semanal y atletas sugeridos.
  * Es la segunda pestaña principal. La búsqueda general vive fuera, en
  * `/discover`, que solo busca atletas y comunidades.
  */
 
-type GmupView = 'explore' | 'communities' | 'events' | 'ranking' | 'league';
+type GmupView = 'feed' | 'explore' | 'communities' | 'events' | 'ranking' | 'league';
 
 const VIEWS: { value: GmupView; label: string }[] = [
+  { value: 'feed',        label: 'Publicaciones' },
   { value: 'explore',     label: 'Explorar'    },
   { value: 'communities', label: 'Comunidades' },
   { value: 'events',      label: 'Eventos'     },
@@ -69,7 +71,7 @@ const CAROUSEL_LIMIT = 10;
 
 export default function GmupScreen() {
   const router = useRouter();
-  const [view, setView] = useState<GmupView>('explore');
+  const [view, setView] = useState<GmupView>('feed');
   const insets = useSafeAreaInsets();
   // Los exploradores ya suman el área segura; aquí solo se añade lo que tapa la barra.
   const explorerBottomInset = useTabBarClearance() - insets.bottom;
@@ -100,7 +102,6 @@ export default function GmupScreen() {
               variant="title"
               weight="black"
               accessibilityRole="header"
-              style={{ letterSpacing: -1.4 }}
             >
               Comunidad
             </Text>
@@ -139,6 +140,7 @@ export default function GmupScreen() {
         />
       </View>
 
+      {view === 'feed' && <SocialFeed />}
       {view === 'explore' && <ExploreView onChangeView={setView} />}
       {view === 'communities' && <CommunitiesExplorer bottomInset={explorerBottomInset} />}
       {view === 'events' && <EventsExplorer bottomInset={explorerBottomInset} />}

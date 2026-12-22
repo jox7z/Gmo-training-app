@@ -3,8 +3,9 @@
  *
  * Cada escena es una lista de pasos con los valores que cambian. El componente
  * `GmoCharacter` la convierte en animaciones; aquí no hay React ni Reanimated.
- * Son finitas: se reproducen una vez y terminan en una pose estable. La excepción
- * es el descanso (`restLoop`, `recordLoop`), que dura lo que tarde el usuario.
+ * Son finitas: se reproducen una vez y terminan en una pose estable. Las excepciones
+ * son el descanso (`restLoop`, `recordLoop`), que dura lo que tarde el usuario, y el
+ * cartel del inicio (`homeLoop`).
  */
 export type GmoScene =
   | 'idle'
@@ -12,6 +13,7 @@ export type GmoScene =
   | 'restLoop'
   | 'record'
   | 'recordLoop'
+  | 'homeLoop'
   | 'end'
   | 'peek'
   | 'hello'
@@ -162,13 +164,16 @@ const breathe = (lookX: number): readonly GmoStep[] => [
   { ms: 1100, pose: { scaleY: 1, scaleX: 1, antenna: 0 }, ease: 'soft' },
 ];
 
-/** Ronda del descanso. Empieza y acaba en reposo para repetirse sin saltos. */
-const REST_ROUTINE: readonly GmoStep[] = [
-  ...breathe(8),
-  // Doble bíceps.
+const DOUBLE_BICEPS: readonly GmoStep[] = [
   { ms: 480, pose: { ...FLEX, lShoulder: FLEX.rShoulder, lElbow: FLEX.rElbow, rFlex: 1.1, lFlex: 1.1, mouth: MOUTH.smirk, eyes: EYES.smug } },
   { ms: 280, pose: { rFlex: 0.7, lFlex: 0.7, rElbow: -84, lElbow: -84 }, ease: 'soft' },
   { ms: 900, pose: { rFlex: 1.25, lFlex: 1.25, rElbow: -102, lElbow: -102, scaleY: 1.02 }, move: 320 },
+];
+
+/** Ronda del descanso. Empieza y acaba en reposo para repetirse sin saltos. */
+const REST_ROUTINE: readonly GmoStep[] = [
+  ...breathe(8),
+  ...DOUBLE_BICEPS,
   SETTLE,
   ...breathe(-8),
   // Se estira hacia un lado y hacia el otro.
@@ -192,12 +197,32 @@ const REST_ROUTINE: readonly GmoStep[] = [
   SETTLE,
 ];
 
+/** Ronda del inicio: presume de doble bíceps y luego se come un scoop. */
+const HOME_ROUTINE: readonly GmoStep[] = [
+  // La cara cambia de golpe: un respiro para repetirse sin salto.
+  { ms: 40, pose: {} },
+  ...DOUBLE_BICEPS,
+  { ms: 320, pose: { rFlex: 0.7, lFlex: 0.7, rElbow: -84, lElbow: -84 }, ease: 'soft' },
+  { ms: 1100, pose: { rFlex: 1.25, lFlex: 1.25, rElbow: -102, lElbow: -102, eyes: EYES.happy, mouth: MOUTH.grin }, move: 320 },
+  SETTLE,
+  ...breathe(8),
+  { ms: 520, pose: { rShoulder: -20, rElbow: 115, front: 1, scoop: 1, lookX: 4, lookY: 7, mouth: MOUTH.smirk, antenna: 8 } },
+  { ms: 420, pose: { rShoulder: 2, rElbow: 120, lookX: 0, lookY: 0, tilt: -3, mouth: MOUTH.wide }, move: 340, ease: 'soft' },
+  { ms: 320, pose: { powder: 0, crumbs: 1, tilt: -7 }, move: 240, ease: 'soft' },
+  { ms: 900, pose: { rShoulder: -14, rElbow: 60, tilt: 0, scaleX: 1.04, scaleY: 0.97, eyes: EYES.happy, mouth: MOUTH.smile, antenna: 0 }, move: 360, ease: 'soft' },
+  SETTLE,
+  // El scoop ya no se ve: se rellena para la próxima vuelta.
+  { ms: 40, pose: { powder: 1 }, move: 0 },
+  ...breathe(-8),
+];
+
 export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
   idle: [],
   rest: REST,
   restLoop: [...REST, SETTLE, ...REST_ROUTINE],
   record: RECORD,
   recordLoop: [...RECORD, { ms: 1400, pose: {} }, SETTLE, ...REST_ROUTINE],
+  homeLoop: [{ ms: 300, pose: {} }, ...HOME_ROUTINE],
   // Choca el puño hacia la pantalla y guiña un ojo.
   end: [
     { ms: 450, pose: {} },
@@ -388,11 +413,17 @@ export function sceneDuration(scene: GmoScene): number {
 
 /**
  * Dónde vuelve a empezar una escena que se repite; `null` si se reproduce una vez.
- * La primera pose (o el récord) no se repite: solo la ronda del descanso.
+ * La primera pose (o el récord) no se repite: solo la ronda.
  */
 export function loopStart(scene: GmoScene): number | null {
-  if (scene !== 'restLoop' && scene !== 'recordLoop') return null;
-  return sceneDuration(scene) - REST_ROUTINE.reduce((total, step) => total + step.ms, 0);
+  const routine =
+    scene === 'homeLoop'
+      ? HOME_ROUTINE
+      : scene === 'restLoop' || scene === 'recordLoop'
+        ? REST_ROUTINE
+        : null;
+  if (!routine) return null;
+  return sceneDuration(scene) - routine.reduce((total, step) => total + step.ms, 0);
 }
 
 /** Semanas seguidas en las que crecen los brazos. */
