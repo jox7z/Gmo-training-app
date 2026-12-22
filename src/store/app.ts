@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { clearPathPuzzleStats } from '@/lib/pathPuzzleStats';
 import { RankId } from '@/theme/tokens';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { weeklyTrainingProgress } from '@/lib/weeklyStreak';
@@ -281,6 +282,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       useWorkoutsStore.getState().clearAll(),
       useRoutinesStore.getState().clearAll(),
       useAchievementsStore.getState().reset(),
+      clearPathPuzzleStats(),
     ]);
   },
 
