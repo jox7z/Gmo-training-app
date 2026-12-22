@@ -20,7 +20,7 @@ Read this before changing active workout, numeric set editor, progress screens, 
   facts through the open `WorkoutMetric` hierarchy. Normal progress stays
   cream/neutral; primary red belongs to the phase CTA and explicit records or
   relevant states. Every rest phase includes `RestMascotCoach` with one stable
-  phrase and one finite scene; Reduce Motion shows the final pose. `RestRing` is elapsed
+  phrase and `restLoop`/`recordLoop` (GMO keeps posing until the next set); Reduce Motion shows one static pose. `RestRing` is elapsed
   time only and cannot claim recovery or prescribe minutes. Do not restore
   rotating phrases, pulsing progress, set-start splash, ordinary glow or
   decorative gradients; `ExerciseHero` keeps the name below the drawing, without scrim.

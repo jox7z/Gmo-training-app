@@ -1,4 +1,5 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { GmoCharacter } from '@/components/GmoCharacter';
 import { Text } from '@/components/ui/Text';
@@ -16,7 +17,8 @@ interface RestMascotCoachProps {
 }
 
 /**
- * GMO durante el descanso: una animación finita y una sola frase.
+ * GMO durante el descanso: posa, respira y vuelve a posar hasta la siguiente
+ * serie, con una sola frase. Con Reducir movimiento se queda en la primera pose.
  * No comunica información necesaria; el récord lo anuncia `LivePrBanner`.
  */
 export function RestMascotCoach({
@@ -27,6 +29,7 @@ export function RestMascotCoach({
   style,
 }: RestMascotCoachProps) {
   const accessories = useGmoAccessories();
+  const still = useReducedMotion();
 
   return (
     <View
@@ -35,7 +38,12 @@ export function RestMascotCoach({
       accessibilityLabel={`GMO dice: ${phrase}`}
       style={[{ alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl }, style]}
     >
-      <GmoCharacter scene={scene} gains={gains} size={mascotSize} accessories={accessories} />
+      <GmoCharacter
+        scene={still ? scene : `${scene}Loop`}
+        gains={gains}
+        size={mascotSize}
+        accessories={accessories}
+      />
       <Text
         variant="body"
         weight="semibold"

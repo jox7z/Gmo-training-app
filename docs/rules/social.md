@@ -16,6 +16,12 @@ Read this before changing feed, posts, workout sharing, profiles seen by others,
   posts must be filtered consistently by RLS and every `SECURITY DEFINER` social
   RPC. `post-photos` remains public, so followers/private workouts cannot attach a
   photo until media uses private storage and signed URLs.
+- **Saving and publishing a workout:** finishing stores the session first, then the `save` phase shows
+  `SaveWorkoutForm` ("Guardar entreno": prefilled name, facts, description, visibility, photo) and only
+  after it the summary with GMO and points. `/publish?mode=workout` reuses the same form. "Ahora no" keeps
+  the workout unpublished; leaving never loses it. The three visibilities are active because
+  live RPCs and RLS filter through `can_view_post`/`can_view_workout`. Errors go through
+  `src/lib/publishError.ts`: never show a raw Postgres message.
 - **Social stream layout:** public/social surfaces opt into `Card variant="stream"`
   and `SocialStreamColumn`: full width on phones, max 600 px centered on larger
   screens, no lateral border/radius and 8 px between posts. Reusable social cards

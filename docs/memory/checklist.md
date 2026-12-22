@@ -18,6 +18,14 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Publicar entrenos y GMO en el descanso — 2026-12-22
+
+- [x] Causa del fallo: `publish_workout` en live lanza `column reference "workout_id" is ambiguous` (5 de 5 intentos en los registros del 2026-12-22). Reproducido y corregido en un Postgres 16 local con tablas mínimas: antes falla, después publica y respeta `followers`
+- [ ] Aplicar `0062_fix_publish_workout_ambiguous_id` en live: pendiente del permiso del usuario
+- [x] Fase `save` con `SaveWorkoutForm`, compartida con `/publish?mode=workout`; Seguidores y Privado activados; errores en español (`publishError.ts`)
+- [x] `restLoop`/`recordLoop`: GMO posa, respira y parpadea sin parar; revisado en Chrome durante más de una ronda
+- [ ] Sin probar en dispositivo: teclado sobre el formulario, foto, publicación real, fluidez de GMO en el descanso
+
 ## GMO: accesorios por rango y reacciones al toque (#53) — 2026-12-22
 
 - [x] `src/lib/gmoAccessories.ts` + prop `accessories` en `GmoCharacter`; escenas `tap*` y `pickTapReaction` en `gmoScenes.ts`; reglas en `docs/rules/ui.md`

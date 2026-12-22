@@ -37,5 +37,9 @@ Read this before changing migrations, the live migration ledger, RPCs, workout s
   `join_league`/`league_standings`/`close_league_weeks`/`league_closes_at`/`local_week_start`, public
   `get_my_league()`, `get_my_last_league_result()`, `set_league_opt_out(boolean)` (EXECUTE only
   `authenticated`) and pg_cron job `weekly-league-close` (`15 12 * * 1`). Contract in `docs/rules/ranks.md`.
-  Next free number: `0062`.
+  Next free number: `0063`.
+- **Publishing fix (pending on live):** `20261222160000_0062_fix_publish_workout_ambiguous_id` qualifies
+  `workout_id` in `publish_workout`. Until it is applied, every workout publication on live fails with
+  `column reference "workout_id" is ambiguous`. In PL/pgSQL always qualify parameters that share a
+  column name (`publish_workout.workout_id`).
 - Supabase changes are owned by the Supabase/backend role (`supabase-fullstack-engineer` in Claude Code).
