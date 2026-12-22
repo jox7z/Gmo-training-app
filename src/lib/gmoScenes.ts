@@ -13,7 +13,14 @@ export type GmoScene =
   | 'peek'
   | 'hello'
   | 'rankup'
-  | 'gains';
+  | 'gains'
+  | TapReaction
+  | typeof TAP_SECRET;
+/** Reacciones a un toque del usuario. Nunca se lanzan solas. */
+export const TAP_REACTIONS = ['tapWave', 'tapFlex', 'tapSpin', 'tapSleep', 'tapScoop'] as const;
+export type TapReaction = (typeof TAP_REACTIONS)[number];
+/** Escondida: para 5 toques rápidos seguidos. No entra en el sorteo. */
+export const TAP_SECRET = 'tapSecret';
 /** 0 = brazos de principiante … 3 = máximo. */
 export type GmoGains = 0 | 1 | 2 | 3;
 export type GmoEase = 'bounce' | 'soft' | 'drop' | 'launch';
@@ -87,6 +94,10 @@ const DISCRETE: readonly (keyof GmoPose)[] = ['eyes', 'mouth', 'front'];
 
 const FLEX = { rShoulder: -100, rElbow: -96 };
 const HAND_ON_HIP = { lShoulder: -30, lElbow: 78 };
+/** Vuelta a la pose neutra al terminar una reacción. */
+const REST_R = { rShoulder: -14, rElbow: -12 };
+const REST_L = { lShoulder: -14, lElbow: -12 };
+const NEUTRAL_FACE = { eyes: EYES.normal, mouth: MOUTH.smile };
 
 export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
   idle: [],
@@ -168,6 +179,64 @@ export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
     { ms: 320, pose: { rFlex: 1.25, lFlex: 1.25, rElbow: -102, lElbow: -102, scaleY: 1.02 } },
     { ms: 500, pose: { rElbow: FLEX.rElbow, lElbow: FLEX.rElbow, rFlex: 1.2, lFlex: 1.2, scaleY: 1, eyes: EYES.happy, mouth: MOUTH.grin, antenna: 0 } },
   ],
+  // Reacciones al toque: 1,6 s como mucho y acaban en la pose neutra.
+  // Saludo corto.
+  tapWave: [
+    { ms: 150, pose: { scaleY: 0.95, scaleX: 1.03 }, ease: 'soft' },
+    { ms: 280, pose: { scaleY: 1, scaleX: 1, rShoulder: -120, rElbow: -40, eyes: EYES.happy, mouth: MOUTH.grin, antenna: -8 }, move: 240, ease: 'launch' },
+    { ms: 190, pose: { rElbow: -82 }, ease: 'soft' },
+    { ms: 190, pose: { rElbow: -30 }, ease: 'soft' },
+    { ms: 190, pose: { rElbow: -82 }, ease: 'soft' },
+    { ms: 400, pose: { ...REST_R, ...NEUTRAL_FACE, antenna: 0 }, move: 340, ease: 'soft' },
+  ],
+  // Un solo apretón de bíceps.
+  tapFlex: [
+    { ms: 260, pose: { rShoulder: -96, rElbow: -50, lookX: 10 }, ease: 'soft' },
+    { ms: 280, pose: { ...FLEX, rFlex: 1.2, tilt: 4, eyes: EYES.smug, antenna: -10 } },
+    { ms: 200, pose: { rFlex: 0.7, rElbow: -84 }, ease: 'soft' },
+    { ms: 260, pose: { rFlex: 1.25, rElbow: -102, scaleY: 1.02 } },
+    { ms: 500, pose: { ...REST_R, ...NEUTRAL_FACE, rFlex: 0, tilt: 0, scaleY: 1, lookX: 0, antenna: 0 }, move: 360, ease: 'soft' },
+  ],
+  // La antena da una vuelta entera y guiña un ojo.
+  tapSpin: [
+    { ms: 150, pose: { scaleY: 0.96 }, ease: 'soft' },
+    { ms: 600, pose: { scaleY: 1, antenna: 360, lookY: -4, mouth: MOUTH.open }, move: 560, ease: 'soft' },
+    // 360° y 0° se ven igual: vuelve sin desandar el giro.
+    { ms: 80, pose: { antenna: 0 }, move: 0 },
+    { ms: 400, pose: { eyes: EYES.wink, mouth: MOUTH.grin, lookY: 0 }, move: 200, ease: 'soft' },
+    { ms: 300, pose: NEUTRAL_FACE },
+  ],
+  // Se queda dormido, ronca dos veces y abre un ojo.
+  tapSleep: [
+    { ms: 250, pose: { tilt: 6, antenna: 35, rShoulder: -6, rElbow: -6, lShoulder: -6, lElbow: -6 }, ease: 'soft' },
+    { ms: 250, pose: { eyes: EYES.happy, mouth: MOUTH.open, scaleY: 0.96, scaleX: 1.02 }, ease: 'soft' },
+    { ms: 250, pose: { mouth: MOUTH.smile, scaleY: 1, scaleX: 1 }, ease: 'soft' },
+    { ms: 250, pose: { mouth: MOUTH.open, scaleY: 0.96, scaleX: 1.02 }, ease: 'soft' },
+    { ms: 300, pose: { eyes: EYES.wink, mouth: MOUTH.smirk, scaleY: 1, scaleX: 1, tilt: 2, antenna: 10 } },
+    { ms: 300, pose: { ...REST_R, ...REST_L, ...NEUTRAL_FACE, tilt: 0, antenna: 0 }, move: 240, ease: 'soft' },
+  ],
+  // Un bocado rápido de scoop, sin chispas ni bandas rotas.
+  tapScoop: [
+    // Las capas cambian de golpe: un respiro para que no salten en el instante 0.
+    { ms: 40, pose: {} },
+    { ms: 300, pose: { rShoulder: -20, rElbow: 115, front: 1, scoop: 1, lookY: 7, mouth: MOUTH.smirk }, ease: 'soft' },
+    { ms: 280, pose: { rShoulder: 2, rElbow: 120, lookY: 0, tilt: -3, mouth: MOUTH.wide }, move: 240, ease: 'soft' },
+    { ms: 220, pose: { powder: 0, crumbs: 1, tilt: -7 }, move: 160, ease: 'soft' },
+    { ms: 340, pose: { rElbow: 60, tilt: 0, eyes: EYES.happy, mouth: MOUTH.smile }, move: 280, ease: 'soft' },
+    { ms: 320, pose: { ...REST_R, ...NEUTRAL_FACE, front: 0, scoop: 0, crumbs: 0 }, move: 260, ease: 'soft' },
+    // El scoop ya no se ve: se rellena para la próxima vez.
+    { ms: 40, pose: { powder: 1 }, move: 0 },
+  ],
+  // Secreto: bailecito de lado a lado.
+  tapSecret: [
+    { ms: 150, pose: { scaleY: 0.92, scaleX: 1.05 }, ease: 'soft' },
+    { ms: 220, pose: { y: -22, scaleY: 1.03, scaleX: 0.98, tilt: -8, rShoulder: -120, rElbow: -30, eyes: EYES.happy, mouth: MOUTH.grin, antenna: -12 }, move: 200, ease: 'launch' },
+    { ms: 150, pose: { y: 0, scaleY: 0.94, scaleX: 1.04 }, ease: 'drop' },
+    { ms: 220, pose: { y: -22, scaleY: 1.03, scaleX: 0.98, tilt: 8, ...REST_R, lShoulder: -120, lElbow: -30, antenna: 12 }, move: 200, ease: 'launch' },
+    { ms: 150, pose: { y: 0, scaleY: 0.94, scaleX: 1.04 }, ease: 'drop' },
+    { ms: 260, pose: { scaleY: 1, scaleX: 1, tilt: 0, rShoulder: -130, rElbow: -20, lShoulder: -130, lElbow: -20, eyes: EYES.wink, antenna: -10 } },
+    { ms: 400, pose: { ...REST_R, ...REST_L, ...NEUTRAL_FACE, antenna: 0 }, move: 340, ease: 'soft' },
+  ],
 };
 
 export function finalPose(scene: GmoScene): GmoPose {
@@ -227,6 +296,12 @@ export function valueAt(
     return frame.from + (frame.to - frame.from) * easings[frame.ease](progress);
   }
   return value;
+}
+
+/** Reacción al azar que nunca repite la anterior. `rng` devuelve [0, 1). */
+export function pickTapReaction(previous: GmoScene | null, rng: () => number): TapReaction {
+  const pool = TAP_REACTIONS.filter((reaction) => reaction !== previous);
+  return pool[Math.min(pool.length - 1, Math.max(0, Math.floor(rng() * pool.length)))];
 }
 
 /** Las chispas del récord saltan justo cuando revientan las bandas. */
@@ -323,6 +398,13 @@ export const GMO_LINES = {
   onboardingWelcome: ['Soy GMO. Tú pones la constancia, yo los brazos.'],
   onboardingFinal: ['Trato hecho. Te espero en el primer entreno.'],
   rankingInfo: ['Puntos por constancia. Ni yo puedo hacer trampa.'],
+  // Respuesta al toque con Reducir movimiento: sustituye a la animación.
+  tap: [
+    'Aquí estoy.',
+    '¿Me llamabas?',
+    'Cuidado, que soy caro.',
+    'Sí, sigo siendo yo.',
+  ],
 } as const;
 
 /** Frase estable para una misma semilla; semillas seguidas nunca repiten. */

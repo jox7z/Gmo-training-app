@@ -1,4 +1,4 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Icon, type IconName } from '@/components/Icon';
 import { colors, radius, spacing } from '@/theme/tokens';
@@ -22,6 +22,8 @@ export interface SegmentedControlProps<T extends string> {
   disabled?: boolean;
   haptic?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** Cada segmento mide según su texto y la fila se desplaza si no caben. */
+  fitContent?: boolean;
   testID?: string;
 }
 
@@ -33,6 +35,7 @@ export function SegmentedControl<T extends string>({
   disabled = false,
   haptic = true,
   style,
+  fitContent = false,
   testID,
 }: SegmentedControlProps<T>) {
   const select = (nextValue: T) => {
@@ -43,12 +46,17 @@ export function SegmentedControl<T extends string>({
     onValueChange(nextValue);
   };
 
-  return (
+  const control = (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={accessibilityLabel}
       testID={testID}
-      style={[styles.container, disabled && styles.disabledContainer, style]}
+      style={[
+        styles.container,
+        disabled && styles.disabledContainer,
+        fitContent && styles.fitContainer,
+        style,
+      ]}
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -68,6 +76,7 @@ export function SegmentedControl<T extends string>({
             pressScale={0.97}
             style={[
               styles.segment,
+              fitContent && styles.fitSegment,
               selected && styles.selected,
               segmentDisabled && styles.disabledSegment,
             ]}
@@ -93,6 +102,18 @@ export function SegmentedControl<T extends string>({
       })}
     </View>
   );
+
+  if (!fitContent) return control;
+
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.fitContent}
+    >
+      {control}
+    </ScrollView>
+  );
 }
 
 const styles = {
@@ -116,6 +137,18 @@ const styles = {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.md,
+  },
+  fitContent: {
+    flexGrow: 1,
+  },
+  fitContainer: {
+    flexGrow: 1,
+  },
+  fitSegment: {
+    flexGrow: 1,
+    flexShrink: 0,
+    flexBasis: 'auto',
+    paddingHorizontal: spacing.xs,
   },
   selected: {
     backgroundColor: colors.primary.muted,

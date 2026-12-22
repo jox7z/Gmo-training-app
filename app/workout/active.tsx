@@ -44,6 +44,7 @@ import {
 } from '@/lib/workoutValidation';
 import { PlateCalculatorModal } from '@/components/workout/PlateCalculatorModal';
 import { GmoCharacter } from '@/components/GmoCharacter';
+import { useGmoAccessories } from '@/components/useGmoAccessories';
 import { gmoGainsForStreak, gmoLine, summaryHero } from '@/lib/gmoScenes';
 import { rankChange } from '@/lib/rankProgress';
 import { weeklyTrainingProgress, type WeeklyTrainingProgress } from '@/lib/weeklyStreak';
@@ -1747,6 +1748,8 @@ function Summary({
   const streakWeeks = useAppStore((s) => s.streakWeeks);
   const daysThisWeek = useAppStore((s) => s.daysThisWeek);
   const gains = gmoGainsForStreak(streakWeeks);
+  // Sigue al rango confirmado: tras subir, `rankup` ya estrena el accesorio nuevo.
+  const accessories = useGmoAccessories();
   const [lineSeed] = useState(() => useWorkoutsStore.getState().history.length);
   const textOpacity = useRef(new Animated.Value(0)).current;
 
@@ -1808,6 +1811,7 @@ function Summary({
               key={hero.scene}
               scene={hero.scene}
               gains={gains}
+              accessories={accessories}
               size={168}
               // Espera a que el servidor confirme los puntos: si hay subida de rango,
               // GMO entra directo con `rankup` en vez de encadenar dos escenas.

@@ -5,10 +5,13 @@ import {
   GMO_SCENES,
   MOUTH,
   SPARKS_START_MS,
+  TAP_REACTIONS,
+  TAP_SECRET,
   finalPose,
   gmoGainsForStreak,
   gmoLine,
   nextGmoGainWeeks,
+  pickTapReaction,
   summaryHero,
   sceneDuration,
   trackFor,
@@ -117,6 +120,34 @@ describe('escenas de protagonismo', () => {
       for (const key of ['bands', 'scoop', 'front'] as const) {
         expect(trackFor(scene, key)).toEqual([]);
       }
+    }
+  });
+});
+
+describe('reacciones al toque', () => {
+  const taps: GmoScene[] = [...TAP_REACTIONS, TAP_SECRET];
+
+  it.each(taps)('%s es corta y vuelve a la pose neutra', (scene) => {
+    const total = sceneDuration(scene);
+    expect(total).toBeGreaterThan(0);
+    expect(total).toBeLessThanOrEqual(1600);
+    // La pose final es la que se muestra con Reducir movimiento.
+    expect(finalPose(scene)).toEqual(BASE_POSE);
+    for (const key of keys) {
+      expect(valueAt(trackFor(scene, key), BASE_POSE[key], total, linear)).toBe(BASE_POSE[key]);
+    }
+  });
+
+  it('el sorteo nunca repite la anterior ni saca la secreta', () => {
+    for (const previous of [null, ...taps]) {
+      const seen = new Set<GmoScene>();
+      for (const value of [0, 0.19, 0.2, 0.39, 0.5, 0.74, 0.75, 0.999999, 1]) {
+        const next = pickTapReaction(previous, () => value);
+        expect(TAP_REACTIONS).toContain(next);
+        expect(next).not.toBe(previous);
+        seen.add(next);
+      }
+      expect(seen.size).toBe(TAP_REACTIONS.filter((tap) => tap !== previous).length);
     }
   });
 });

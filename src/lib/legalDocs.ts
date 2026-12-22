@@ -15,7 +15,7 @@ interface LegalDoc {
 /** Obligatorio antes de publicar: responsable y correo públicos de soporte. */
 export const LEGAL_CONTACT: { owner: string; email: string } = { owner: '', email: '' };
 
-export const LEGAL_UPDATED = '21 de diciembre de 2026';
+export const LEGAL_UPDATED = '22 de diciembre de 2026';
 
 const CONTACT_SECTIONS = LEGAL_CONTACT.email
   ? [{ title: 'Contacto', body: `${LEGAL_CONTACT.owner}: ${LEGAL_CONTACT.email}` }]
@@ -94,6 +94,10 @@ export const LEGAL_DOCS: Record<LegalDocId, LegalDoc> = {
       {
         title: 'Quién ve lo que haces',
         body: 'Tu perfil es visible para otras personas de GMO. Cada entrenamiento puede ser público, solo para seguidores o privado. Las fotos que publicas pueden abrirse con su enlace directo, así que no subas nada que deba ser privado.',
+      },
+      {
+        title: 'Ligas semanales',
+        body: 'Si participas, las personas de tu grupo (hasta 20 de tu mismo rango) ven tu nombre, usuario, foto y puntos de la semana. Puedes salir cuando quieras en Comunidad, Liga.',
       },
       {
         title: 'Revisión automática',

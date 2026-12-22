@@ -18,6 +18,25 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## GMO: accesorios por rango y reacciones al toque (#53) — 2026-12-22
+
+- [x] `src/lib/gmoAccessories.ts` + prop `accessories` en `GmoCharacter`; escenas `tap*` y `pickTapReaction` en `gmoScenes.ts`; reglas en `docs/rules/ui.md`
+- [x] Las piezas sin movimiento en una escena vuelven a la pose base al cambiar de escena
+- [x] Conectado (UI, 2026-12-22): panel de Perfil (toque, 5 toques en 2 s, frase con Reducir movimiento, texto "Lleva: …"), héroe del resumen, descanso, estados vacíos y peek vía `useGmoAccessories`
+- [ ] Falta la hoja "Cómo funciona el ranking" (`src/components/gmup/GlobalRanking.tsx`), sin tocar por trabajo en paralelo en ligas
+- [ ] Sin probar en dispositivo: encaje de cada accesorio, giro de antena por delante de la frente, escenas en Android e iOS y Reducir movimiento
+- Siguiente paso: revisión visual en Expo Go (toques en Perfil, subida de rango, descanso, peek)
+- Evidencia: Jest 315/315 (44 suites), typecheck limpio, lint de los archivos tocados sin errores (2 avisos previos `react-hooks/immutability` en `GmoCharacter`); render estático del SVG en Chrome para revisar encaje de accesorios y poses (no sustituye al móvil)
+
+## "Ruta", rompecabezas del descanso (#52) — 2026-12-22
+
+- [x] Botón discreto (44 px, "Jugar a Ruta") solo en la fase de descanso; `src/components/workout/RestPuzzle.tsx` en la `Sheet` compartida: reloj de descanso, límite de 3 min, tableros propios 5×5/6×6, arrastre y toque, Deshacer/Reiniciar/Nuevo; se cierra al salir del descanso o de la pantalla; sin puntos
+- [x] Mejor tiempo local por tamaño (`gmo:ruta:v1`, `src/lib/pathPuzzleStats.ts` + test)
+- [x] `npm test` 305/305 (43 suites), `npm run typecheck` limpio, `npm run lint` 0 errores; los archivos nuevos sin warnings y `active.tsx` sin warnings nuevos
+- [ ] Sin probar en dispositivo: arrastre dentro del Modal (Android e iOS), texto grande/pantalla pequeña, lector de pantalla, retorno de foco
+- Riesgo: el mejor tiempo no se borra al cerrar sesión ni entra en la exportación (es local al teléfono)
+- Siguiente paso: smoke en Expo Go durante un descanso real
+
 ## Exportación de datos (#33) y textos de privacidad (#34) — 2026-12-21
 
 - [x] Lectura live (solo lectura): `export_my_data()` es format_version 1; `complete_signup`/`record_health_data_consent` validan la versión con `private.consent_version` (regex, sin lista): la nueva versión no requiere cambio de servidor
@@ -909,3 +928,22 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [ ] En el móvil: legibilidad a 40–56 px, tocar la silueta selecciona la fila, hero en pantalla pequeña, lector de pantalla y fluidez de las listas
 - Siguiente paso: revisión visual en Expo Go
 - 2026-12-21 revisión: GMO espera a que el servidor confirme los puntos antes de animarse (sin encadenar escenas) y la racha "antes" se mide en la semana de inicio del entreno
+
+## 2026-12-22 · #38 Ligas semanales en el servidor
+- [x] Live `20261222003100_0060_weekly_leagues`: `league_groups`/`league_members` (RLS sin grants), `profiles.league_opt_out` (sin grant de columna + trigger que ignora escrituras del cliente), premio `league_podium`, trigger de inscripción en `rank_point_awards`, cierre `private.close_league_weeks()`, RPC `get_my_league`, `get_my_last_league_result`, `set_league_opt_out`; pg_cron `weekly-league-close` `15 12 * * 1`
+- [x] Live `20261222003450_0061_export_leagues`: `export_my_data()` añade `league_memberships` (copia literal de 0059 verificada por md5 antes)
+- [x] Prueba en live con transacción revertida (25 usuarios de prueba): grupos 20+5; una inscripción por semana; opt-out quita y bloquea la inscripción, escritura directa del cliente ignorada, volver reinscribe; bloqueo oculto en ambos sentidos (19 visibles); semana cerrada no admite altas; cierre ×2 = 1 grupo y luego 0; podio 50/30/20 con desempate por quién llegó antes; `rank_points` = suma de premios; anon sin EXECUTE; authenticated sin SELECT en tablas ni en la columna
+- [x] Advisors security: solo avisos esperados (RLS sin políticas en las 2 tablas por diseño; RPC definer para authenticated como el resto)
+- [x] Antitrampas ya vigente en `award_workout_points` (≥1 serie completada, no calentamiento, reps ≥ 1); sin cambios
+- [x] `src/lib/repos/leagues.ts` + `src/lib/queries/leagues.ts`; 4 pruebas nuevas; Jest 301, typecheck limpio, lint 0 errores (archivos nuevos sin avisos)
+- [ ] Primer cierre real: lunes 2026-12-28 12:15 UTC (revisar `cron.job_run_details`)
+- [ ] Fase 3 (UI): pantalla de liga, resumen del lunes, interruptor de salida, texto en `rankingInfo.ts`; invalidar `leagueKeys.all` tras confirmar puntos
+- [ ] Política de privacidad (`legalDocs.ts`) debe nombrar las ligas (nombre, foto y puntos semanales visibles para tu grupo; se puede salir)
+- Riesgo: el grupo se elige con el rango al inscribirse; el desempate usa `created_at` del premio (hora de subida), no la hora del entreno
+
+## 2026-12-22 · #39 Pantalla de liga (fase 3)
+- [x] Vista "Liga" en Comunidad, resumen semanal descartable, salida y vuelta con confirmación, textos de ranking y privacidad; `SegmentedControl` con `fitContent` para que quepan cinco vistas
+- [x] Helpers puros `leagueText.ts` y `leagueRecap.ts` con pruebas; `resetLocalData` borra `gmo:league-recap:v1`
+- [ ] En el móvil: cinco pestañas en pantalla pequeña y con letra grande, tirar para actualizar, lector de pantalla, confirmaciones, resumen del lunes y GMO
+- [ ] Revisión legal del párrafo "Ligas semanales" (#26)
+- Siguiente paso: revisión visual en Expo Go con una cuenta con liga (primer cierre real 2026-12-28)

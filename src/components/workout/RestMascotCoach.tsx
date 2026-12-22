@@ -2,6 +2,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { GmoCharacter } from '@/components/GmoCharacter';
 import { Text } from '@/components/ui/Text';
+import { useGmoAccessories } from '@/components/useGmoAccessories';
 import type { GmoGains } from '@/lib/gmoScenes';
 import { spacing } from '@/theme/tokens';
 
@@ -25,6 +26,8 @@ export function RestMascotCoach({
   mascotSize = 120,
   style,
 }: RestMascotCoachProps) {
+  const accessories = useGmoAccessories();
+
   return (
     <View
       accessible
@@ -32,7 +35,7 @@ export function RestMascotCoach({
       accessibilityLabel={`GMO dice: ${phrase}`}
       style={[{ alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl }, style]}
     >
-      <GmoCharacter scene={scene} gains={gains} size={mascotSize} />
+      <GmoCharacter scene={scene} gains={gains} size={mascotSize} accessories={accessories} />
       <Text
         variant="body"
         weight="semibold"

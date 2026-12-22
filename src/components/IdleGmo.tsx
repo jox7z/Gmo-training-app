@@ -17,6 +17,7 @@ import Animated, {
 import { GmoCharacter } from '@/components/GmoCharacter';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
+import { useGmoAccessories } from '@/components/useGmoAccessories';
 import {
   PEEK_FOUND_MS,
   PEEK_VISIBLE_MS,
@@ -157,6 +158,7 @@ function Visit({
   const { reduce, spring } = useMotion();
   const [found, setFound] = useState(false);
   const gains = gmoGainsForStreak(useAppStore((s) => s.streakWeeks));
+  const accessories = useGmoAccessories();
   const progress = useSharedValue(0);
   const fromRight = peek.side === 'right';
   const line = gmoLine(found ? 'found' : 'peek', peek.id - 1);
@@ -204,7 +206,12 @@ function Visit({
             accessibilityLabel={`GMO pregunta: ${line}`}
           >
             <View style={fromRight ? undefined : styles.mirror}>
-              <GmoCharacter scene="peek" gains={gains} size={GMO_SIZE} />
+              <GmoCharacter
+                scene="peek"
+                gains={gains}
+                size={GMO_SIZE}
+                accessories={accessories}
+              />
             </View>
           </PressableScale>
         </Animated.View>

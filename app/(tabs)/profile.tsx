@@ -43,6 +43,7 @@ import {
 } from '@/lib/queries/feed';
 import { useProfileCounters } from '@/lib/queries/profile';
 import { useUserPosts } from '@/lib/queries/social';
+import { resolveUserRank } from '@/lib/rankMilestone';
 import { useAppStore } from '@/store/app';
 import { useMainTabsStore } from '@/store/mainTabs';
 import { useWorkoutsStore, type Workout } from '@/store/workouts';
@@ -601,6 +602,7 @@ function ProfileHeader({
 
         <GmoGainsPanel
           streakWeeks={streakWeeks}
+          rank={resolveUserRank(profile.currentRank, profile.rankPoints)}
           style={{ marginTop: spacing.md, marginHorizontal: -spacing.lg }}
         />
 
