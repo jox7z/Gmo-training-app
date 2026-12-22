@@ -18,6 +18,19 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Exportación de datos (#33) y textos de privacidad (#34) — 2026-12-21
+
+- [x] Lectura live (solo lectura): `export_my_data()` es format_version 1; `complete_signup`/`record_health_data_consent` validan la versión con `private.consent_version` (regex, sin lista): la nueva versión no requiere cambio de servidor
+- [x] `src/lib/repos/dataExport.ts` (`fetchServerDataExport`, `parseServerDataExport`); `downloadUserData.ts` usa el servidor + logros del dispositivo y cae a la copia local marcada (`source`, `aviso`); `userDataExportFileName`
+- [x] `src/lib/__tests__/dataExport.test.ts` (15 casos)
+- [x] `legalDocs.ts`: "Qué guardamos" detallado (zona horaria, % grasa/músculo/agua, notas, nivel, objetivos, preferencias, consentimiento, bloqueos, denuncias, avisos); "Tus derechos" enumera lo que descarga la v1; `LEGAL_UPDATED` 21-12-2026
+- [x] `legal.ts`: consentimiento con mediciones concretas; `HEALTH_DATA_CONSENT_VERSION` `2026-12-21`
+- [x] `npm test` 286/286 (40 suites), `npm run typecheck` limpio, `npm run lint` 0 errores / 118 warnings previos (ninguno en archivos tocados)
+- [x] 2026-12-22 `0059_complete_data_export` aplicada en live con `apply_migration` (versión `20261221234254`, espejo exacto en `supabase/migrations/`). Evidencia: `list_migrations` la muestra; llamada con `auth.uid()` simulado en transacción revertida devuelve `format_version` 2 y las 25 claves (incluye `reactions`, `custom_exercises`, `rank_point_awards`, `communities_created`, `community_memberships`, `events_created`, `event_participations`, `event_comments`, `notifications`, `routines[].days`, `workouts[].photos`); `anon` sin EXECUTE, `authenticated` con EXECUTE; `get_advisors security` sin hallazgos nuevos (solo el aviso genérico de SECURITY DEFINER para `authenticated`, igual que la v1)
+- [x] "Tus derechos" y la descripción larga enumeran la exportación completa
+- [ ] Probar en el móvil la exportación (Configuración > Borrar cuenta > Exportar mis datos)
+- Riesgo: `Share.share` envía el JSON como texto; con historiales muy grandes Android puede rechazar el intent (límite de ~1 MB). Usuarios existentes conservan el consentimiento `2026-12-17` (sin flujo de re-consentimiento; decisión #26). Siguiente: probar la exportación en el móvil
+
 ## Protector de racha (#40) — 2026-12-21
 
 - [x] Pruebas primero: 12 casos nuevos en `src/lib/__tests__/weeklyStreak.test.ts` fallaron antes de implementar

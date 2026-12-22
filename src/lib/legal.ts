@@ -5,7 +5,7 @@
  *
  * PENDIENTE: revisión legal del texto y publicación de la política de privacidad.
  */
-export const HEALTH_DATA_CONSENT_VERSION = '2026-12-17';
+export const HEALTH_DATA_CONSENT_VERSION = '2026-12-21';
 
 export const HEALTH_DATA_CONSENT_TEXT =
-  'Acepto que GMO guarde en mi cuenta mi peso, altura, sexo y medidas corporales para mostrar mi progreso. Puedo borrarlos eliminando mi cuenta en Ajustes.';
+  'Acepto que GMO guarde en mi cuenta mi peso, altura y sexo, y las mediciones corporales que registre (peso, % de grasa, % de músculo, % de agua y notas), para mostrar mi progreso. Puedo borrarlos eliminando mi cuenta en Configuración.';

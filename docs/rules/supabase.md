@@ -26,4 +26,7 @@ Read this before changing migrations, the live migration ledger, RPCs, workout s
   (`0001..00NN`) are history, timestamped files mirror what is live. Never push a numeric file that has a
   timestamped live version. Every live change must be mirrored in the repo and documented here or in the
   area rule file it affects.
+- **Data export:** live `export_my_data()` is format_version 2 (`20261221234254_0059_complete_data_export`,
+  applied 2026-12-22 with `apply_migration`; SECURITY DEFINER, every subquery filters by `auth.uid()`,
+  EXECUTE only for `authenticated`). New tables with user data must be added to it. Next free number: `0060`.
 - Supabase changes are owned by the Supabase/backend role (`supabase-fullstack-engineer` in Claude Code).

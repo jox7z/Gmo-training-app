@@ -25,6 +25,7 @@ import { formatDuration } from '@/lib/units';
 import { labelGoals } from '@/lib/routineGenerator';
 import { deleteAccount, updateProfile } from '@/lib/repos/profile';
 import { shareUserDataExport } from '@/lib/downloadUserData';
+import { fetchServerDataExport } from '@/lib/repos/dataExport';
 
 /** Traduce el error crudo del RPC/red a un mensaje accionable en español. */
 function deleteErrorMessage(e: unknown): string {
@@ -91,9 +92,16 @@ export default function SettingsScreen() {
 
   const handleExportData = async () => {
     await shareUserDataExport(
-      profile,
-      useRoutinesStore.getState().routines,
-      useWorkoutsStore.getState().history,
+      {
+        profile,
+        routines: useRoutinesStore.getState().routines,
+        history: useWorkoutsStore.getState().history,
+        achievements: useAchievementsStore.getState().unlocked,
+      },
+      {
+        canUseServer: isSupabaseConfigured && profile.id !== LOCAL_USER_ID,
+        fetchServer: fetchServerDataExport,
+      },
     );
   };
 

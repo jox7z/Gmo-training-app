@@ -6,7 +6,7 @@ Objetivo: dejar GMO lista para la primera versión de prueba en tiendas
 Fuente de verdad: GitHub Issues. Este tablero es la vista corta del sprint.
 
 ## Ahora
-- [ ] Elegir con `/siguiente` (candidatos: #33 exportación, #34 textos de privacidad)
+- [ ] Elegir con `/siguiente`
 
 ## Siguiente
 1. #13 Retirar `exp://*.exp.direct/--/**` de las Redirect URLs (tras el development build) — supabase-fullstack-engineer
@@ -26,6 +26,8 @@ Orden = lo que más desbloquea el lanzamiento:
 7. Sin issue: borrar 8 ramas viejas (`feat/roadmap-sprint1`…`7`, `chore/expo-sdk-58-oedysx`); #29 cerrado sin borrarlas
 
 ## Hecho (sprint)
+- 2026-12-22 #33 Exportación completa: `0059_complete_data_export` live (`20261221234254`, format_version 2, verificado con transacción revertida; advisors sin hallazgos nuevos); "Tus derechos" ampliado; falta probar en el móvil — supabase-fullstack-engineer
+- 2026-12-21 #34 Política y consentimiento nombran zona horaria, % grasa/músculo/agua, notas y demás datos guardados; consentimiento `2026-12-21` (servidor acepta la versión sin cambios). #33 parcial: la exportación usa `export_my_data()` live + logros del dispositivo, copia local offline; 286 tests — supabase-fullstack-engineer
 - 2026-12-21 #40 Protector de racha, derivación local sin DB (1 cada 4 semanas, máx. 2; logros v3 resiembra en silencio; nota en el perfil; 271 tests; falta revisión visual y probar en el móvil) — supabase-fullstack-engineer
 - 2026-12-21 Protagonismo de GMO fase 1: 7 momentos (ver checklist; falta probar en el móvil) — react-native-ui-engineer
 - 2026-12-21 #45 Varias rutinas: capa de datos (store con máximo 10, sync por rutina y borrados remotos, restauración de todas; 246 tests; DB live sin bloqueo). Siguiente: UI — react-native-ui-engineer
