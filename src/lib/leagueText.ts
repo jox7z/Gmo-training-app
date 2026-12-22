@@ -30,13 +30,12 @@ export function weekRangeText(weekStart: string, weekEnd: string): string {
   return `semana del ${from} al ${end.getDate()} de ${MONTHS[end.getMonth()]}`;
 }
 
-/** Día y hora locales del cierre; en casi todo el mundo cae en lunes. */
-export function closesAtText(closesAt: string): string {
-  const date = new Date(closesAt);
-  if (Number.isNaN(date.getTime())) return 'Cierra el lunes';
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  return `Cierra el ${WEEKDAYS[date.getDay()]} a las ${hours}:${minutes}`;
+/**
+ * Cuándo deja de sumar la semana. La puntuación se cuenta por semana local (lunes a
+ * domingo); `closesAt` es solo cuándo el servidor reparte el podio, ya entrado el lunes.
+ */
+export function closesAtText(_closesAt?: string): string {
+  return 'La semana termina el domingo a medianoche · podio el lunes';
 }
 
 export function pointsText(points: number): string {
@@ -64,7 +63,7 @@ export function recapTitle(result: LeagueResult, now: Date = new Date()): string
 /** Frases estáticas de GMO en la liga. */
 export const LEAGUE_GMO_LINES = {
   podium: 'Podio. Lo sabía.',
-  near: (gap: number) => `A ${pointsText(gap)} del podio.`,
+  near: (gap: number) => `A ${pointsText(gap)} del 3.º.`,
 } as const;
 
 const NEAR_LAST_POSITION = 6;

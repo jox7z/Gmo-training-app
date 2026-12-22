@@ -145,6 +145,8 @@ const styles = {
     flexGrow: 1,
   },
   fitSegment: {
+    // `flex: 1` de `segment` daría base 0 en Yoga: ancho igual para todos y etiquetas cortadas.
+    flex: 0,
     flexGrow: 1,
     flexShrink: 0,
     flexBasis: 'auto',

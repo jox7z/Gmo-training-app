@@ -947,3 +947,4 @@ roadmaps afectados y registrar checks, riesgo y siguiente paso.
 - [ ] En el móvil: cinco pestañas en pantalla pequeña y con letra grande, tirar para actualizar, lector de pantalla, confirmaciones, resumen del lunes y GMO
 - [ ] Revisión legal del párrafo "Ligas semanales" (#26)
 - Siguiente paso: revisión visual en Expo Go con una cuenta con liga (primer cierre real 2026-12-28)
+- 2026-12-22 revisión de #39: selector de Comunidad con anchos por contenido en Yoga (flex 0), "la semana termina el domingo a medianoche", "A N puntos del 3.º", aviso de error de salida aunque cambies de vista, sin estado de reincorporación pegado; GMO de la hoja del ranking con accesorios

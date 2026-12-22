@@ -35,8 +35,8 @@ describe('leagueText', () => {
 
   it('dice día y hora locales del cierre', () => {
     const local = new Date(2026, 11, 28, 7, 5);
-    expect(closesAtText(local.toISOString())).toBe('Cierra el lunes a las 07:05');
-    expect(closesAtText('nada')).toBe('Cierra el lunes');
+    expect(closesAtText(local.toISOString())).toBe('La semana termina el domingo a medianoche · podio el lunes');
+    expect(closesAtText('nada')).toBe('La semana termina el domingo a medianoche · podio el lunes');
   });
 
   it('solo dice "Semana pasada" si el resultado es de la semana anterior', () => {
@@ -52,7 +52,7 @@ describe('leagueText', () => {
   });
 
   it('GMO cuenta la distancia al podio solo entre 4.º y 6.º y hasta 30 puntos', () => {
-    expect(leagueGmoLine([member(3, 50), member(4, 20, true)])).toBe('A 30 puntos del podio.');
+    expect(leagueGmoLine([member(3, 50), member(4, 20, true)])).toBe('A 30 puntos del 3.º.');
     expect(leagueGmoLine([member(3, 60), member(4, 20, true)])).toBeNull();
     expect(leagueGmoLine([member(3, 20), member(4, 20, true)])).toBeNull();
     expect(leagueGmoLine([member(3, 30), member(7, 20, true)])).toBeNull();

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { View, FlatList, type HostInstance } from 'react-native';
 import { GmoCharacter } from '@/components/GmoCharacter';
+import { useGmoAccessories } from '@/components/useGmoAccessories';
 import { Icon } from '@/components/Icon';
 import { RankEmblem } from '@/components/RankEmblem';
 import { Sheet } from '@/components/ui/Sheet';
@@ -155,6 +156,7 @@ function RankingInfoSheet({
 }) {
   const sections = [...RANKING_INFO_SECTIONS];
   const gains = gmoGainsForStreak(useAppStore((s) => s.streakWeeks));
+  const accessories = useGmoAccessories();
   const line = gmoLine('rankingInfo', 0);
   return (
     <Sheet
@@ -171,7 +173,7 @@ function RankingInfoSheet({
         style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}
       >
         {/* Pantalla de lectura: GMO quieto. */}
-        <GmoCharacter gains={gains} size={80} play={false} />
+        <GmoCharacter gains={gains} size={80} play={false} accessories={accessories} />
         <Text weight="semibold" tone="secondary" style={{ flex: 1 }}>{line}</Text>
       </View>
 
