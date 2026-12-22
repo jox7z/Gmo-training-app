@@ -40,9 +40,7 @@
       "Bash(git -C /d/Gmo/Gmo-training-app diff --stat)",
       "PowerShell(npm run *)",
       "Bash(npx eslint *)",
-      "PowerShell(git *)",
-      "mcp__Supabase",
-      "mcp__supabase"
+      "PowerShell(git *)"
     ]
   }
 }
