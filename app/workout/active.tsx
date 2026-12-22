@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, View, Pressable, Alert, Dimensions, ScrollView, Keyboard, KeyboardAvoidingView, Platform, InputAccessoryView, Modal, FlatList } from 'react-native';
-import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, View, Pressable, Alert, Dimensions, ScrollView, Keyboard, KeyboardAvoidingView, Platform, InputAccessoryView, Modal, FlatList, type HostInstance } from 'react-native';
+import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Screen } from '@/components/ui/Screen';
@@ -31,6 +31,7 @@ import { WorkoutHeader } from '@/components/workout/WorkoutHeader';
 import { SetProgressPills } from '@/components/workout/SetProgressPills';
 import { ExerciseHero } from '@/components/workout/ExerciseHero';
 import { RestRing } from '@/components/workout/RestRing';
+import { RestPuzzle } from '@/components/workout/RestPuzzle';
 import {
   BigStepperInput,
   type BigStepperInputHandle,
@@ -1594,21 +1595,48 @@ function RestPhase({
     return { scene, phrase: gmoLine(scene, completedSets) };
   });
   const gains = gmoGainsForStreak(useAppStore((s) => s.streakWeeks));
+  // "Ruta" vive dentro de la fase: al terminar el descanso se desmonta y se cierra.
+  const [puzzleOpen, setPuzzleOpen] = useState(false);
+  const [puzzleTrigger, setPuzzleTrigger] = useState<HostInstance | number | null>(null);
+  // Y si la pantalla pierde el foco (otra ruta encima), también se cierra.
+  useFocusEffect(useCallback(() => () => setPuzzleOpen(false), []));
 
   return (
     <>
       {/* Arriba: label + pills de la serie que viene */}
       <View>
-        <Text
-          variant="heading"
-          tone="muted"
-          style={{
-            textAlign: 'center',
-            marginBottom: spacing.md,
-          }}
-        >
-          Descanso
-        </Text>
+        <View>
+          <Text
+            variant="heading"
+            tone="muted"
+            style={{
+              textAlign: 'center',
+              marginBottom: spacing.md,
+            }}
+          >
+            Descanso
+          </Text>
+          {/* Flotante: no desplaza el reloj ni el botón de fase. */}
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel="Jugar a Ruta"
+            onPress={(event) => {
+              setPuzzleTrigger(event.currentTarget);
+              setPuzzleOpen(true);
+            }}
+            style={{
+              position: 'absolute',
+              top: -spacing.sm,
+              right: 0,
+              width: 44,
+              height: 44,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="route" size={22} color={colors.text.secondary} />
+          </PressableScale>
+        </View>
         <SetProgressPills total={pillsTotal} current={pillsCurrent} completedCount={pillsCompleted} />
         {livePr && (
           <View style={{ marginTop: spacing.md }}>
@@ -1679,6 +1707,13 @@ function RestPhase({
       </ScrollView>
 
       <Button title={nextLabel} variant="primary" size="lg" fullWidth onPress={onConfirm} />
+
+      <RestPuzzle
+        visible={puzzleOpen}
+        onClose={() => setPuzzleOpen(false)}
+        restElapsed={elapsed}
+        returnFocusTarget={puzzleTrigger}
+      />
     </>
   );
 }

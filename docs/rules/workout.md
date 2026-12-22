@@ -24,6 +24,15 @@ Read this before changing active workout, numeric set editor, progress screens, 
   time only and cannot claim recovery or prescribe minutes. Do not restore
   rotating phrases, pulsing progress, set-start splash, ordinary glow or
   decorative gradients; `ExerciseHero` keeps the name below the drawing, without scrim.
+- **Ruta (rest puzzle):** original GMO path puzzle (own name, art and generated
+  boards; never copy another product's). Only the rest phase offers it, through a
+  subtle 44-point button that does not move the clock or the phase CTA. Rules and
+  generator live in `src/lib/pathPuzzle.ts`; `RestPuzzle` is presentation in the
+  shared `Sheet`. Each game is capped at 3 minutes (closing the sheet or
+  restarting the path does not reset the clock), the rest clock stays visible, and
+  the sheet closes when the rest phase or screen is left. No points, ranks,
+  achievements or server writes; only best time per board size is kept on the
+  device (`gmo:ruta:v1`, `src/lib/pathPuzzleStats.ts`). No path or win animation.
 - **Leaving a workout:** `Terminar` is always available and saves completed sets;
   closing offers resume later or discard. Never make discard the only exit.
 - **Progress metrics:** use only completed, non-warmup sets. Exercise trends expose
