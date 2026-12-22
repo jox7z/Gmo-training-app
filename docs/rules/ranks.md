@@ -60,7 +60,8 @@ Healthy-engagement guardrails (binding):
 - Every celebration respects Reduce Motion (static final state).
 
 Phases: 1) post-workout points card, progress to next rank, rank-up ceremony and the ranking info
-sheet (client only); 2) league tables, weekly close and podium bonus (live Supabase, staging first, #14);
+sheet (client only); 2) league tables, weekly close and podium bonus (live Supabase, #38; no staging exists, so it shipped
+additive and tested in a rolled-back live transaction with the user's permission);
 3) league screen and Monday recap; 4) streak protector. The ranking info sheet explains only what
 exists: league content is added in phase 3 (never "coming soon").
 - **Points feedback (phase 1, built):** `PointsSummary` in the workout summary shows only server-confirmed
@@ -70,5 +71,30 @@ exists: league content is added in phase 3 (never "coming soon").
   haptic (the finish haptic is `Success`). `refreshRankPoints` returns whether it applied the profile.
   The summary hero GMO also switches to the `rankup` scene on that confirmed promotion (see
   `docs/rules/ui.md`); it adds no haptic and no second announcement.
+- **Leagues server (phase 2, built 2026-12-22, #38):** migration `0060` (live `20261222003100`).
+  - A user joins when their first `training_day`/`weekly_goal` award of a local week (Monday-based,
+    bucketed by the award's local `period_start`) is inserted: newest open group of their current rank with
+    fewer than 20 members, else a new group. Rank is fixed for that week. Weeks already past their close
+    deadline never get new members (late uploads still add rank points, not league score).
+  - League score = that week's `training_day` + `weekly_goal` awards; podium awards never count.
+  - Close: pg_cron `weekly-league-close` at `15 12 * * 1` runs `private.close_league_weeks()` for every
+    open group whose deadline passed (`week_start + 7 days + 12 h` UTC, the end of Sunday in UTC-12). Ties:
+    earlier last award (reached the score first), then `user_id`. Positions 1–3 with points > 0 get
+    `league_podium` awards +50/+30/+20 (key `(user, 'league_podium', week_start)`, idempotent), then
+    `rank_points` is re-summed and `rank_history` gets `league podium` on promotion. Result is frozen in
+    `league_members` (`week_points`, `final_position`, `bonus_points`). Nobody loses points.
+  - Opt-out: `set_league_opt_out(true)` removes the user from open groups and stops new joins;
+    `false` rejoins immediately if they already have awards this local week. Read it from
+    `get_my_league().opt_out` (also in `get_my_profile()`); never write the column from the client.
+  - Privacy: `get_my_league()` hides users who blocked the caller or whom the caller blocked; positions
+    stay the real ones (gaps possible). Only username, display name, avatar and week points are exposed.
+  - Anti-cheat: a training day is awarded only when the workout is finished and has at least one completed,
+    non-warmup set with `reps >= 1` (`private.award_workout_points`, `0055`); live CHECKs also require
+    `reps > 0` when completed and `weight_kg >= 0`. Workouts older than 14 days or more than 1 h in the
+    future earn nothing.
+  - Client API: `src/lib/repos/leagues.ts` (`getMyLeague`, `getMyLastLeagueResult`, `setLeagueOptOut`,
+    mappers) and `src/lib/queries/leagues.ts` (`leagueKeys`, `useMyLeague`, `useMyLastLeagueResult`,
+    `useSetLeagueOptOut`, `invalidateLeague`). Phase 3 (screen, recap, opt-out toggle, ranking info copy)
+    is UI work.
 - **Ranking info sheet:** the "i" in `GlobalRanking` opens `Sheet` with copy from `src/lib/rankingInfo.ts`
   and ranks derived from `RANKS`. Extend that module when leagues exist; never hardcode thresholds.
