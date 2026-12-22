@@ -98,20 +98,26 @@ export function LeagueView({ bottomInset = 0 }: Props) {
       participate
         ? {
             title: 'Participar en las ligas',
-            message: `Entrarás en un grupo de hasta 20 personas de tu mismo rango. ${VISIBILITY_NOTE}`,
+            message: `Con tu primer día de entreno de la semana entrarás en un grupo de hasta 20 personas de tu mismo rango. ${VISIBILITY_NOTE}`,
             confirmLabel: 'Participar',
           }
         : {
             title: 'Salir de las ligas',
-            message: `Dejarás las ligas abiertas y no entrarás en nuevas. Al participar, tu grupo ve tu nombre, usuario, foto y puntos de la semana. Tus puntos de rango no cambian.`,
+            message: `Saldrás de tu grupo actual y no entrarás en nuevos. Al participar, tu grupo ve tu nombre, usuario, foto y puntos de la semana. Tus puntos de rango no cambian.`,
             confirmLabel: 'Salir',
           },
     );
     if (!accepted) return;
-    optOutMutation.mutate(!participate, {
-      onError: () =>
-        toast.show({ message: 'No pudimos guardar el cambio. Inténtalo de nuevo.', tone: 'danger' }),
-    });
+    try {
+      // `mutateAsync`: el aviso de error llega aunque el usuario cambie de vista.
+      await optOutMutation.mutateAsync(!participate);
+      await leagueQuery.refetch();
+    } catch {
+      toast.show({ message: 'No pudimos guardar el cambio. Inténtalo de nuevo.', tone: 'danger' });
+    } finally {
+      // Sin esto, "reincorporándote" quedaría activo en cada refresco posterior.
+      optOutMutation.reset();
+    }
   };
 
   if (!isSupabaseConfigured) {
