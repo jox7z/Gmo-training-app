@@ -41,6 +41,8 @@ Read this before changing feed, posts, workout sharing, profiles seen by others,
   background. The Social header contains its short title, Search and Notifications
   only. Main labels are `Inicio · Comunidad · Ejercicio · Progreso · Perfil`;
   internal tab keys remain unchanged.
+- **Comment sheets:** posts and events share `src/components/ui/CommentsModal.tsx`. The full-screen container
+  avoids the keyboard, never the height-capped sheet (that hid the text box and Send on iPhone); the list shrinks.
 - **Post actions:** icon plus count only (`BicepIcon`, comment, share), no text labels,
   separator or separate reaction summary. Accessible names stay complete.
 - **Workout post layout:** `WorkoutShareCard` has no boxes, rail or red: title, muted
