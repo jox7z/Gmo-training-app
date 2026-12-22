@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { GmoCharacter } from '@/components/GmoCharacter';
+import { useGmoAccessories } from '@/components/useGmoAccessories';
 import { Text } from '@/components/ui/Text';
 import { gmoGainsForStreak } from '@/lib/gmoScenes';
 import { useAppStore } from '@/store/app';
@@ -24,10 +25,11 @@ export function MascotState({
   style,
 }: MascotStateProps) {
   const gains = gmoGainsForStreak(useAppStore((s) => s.streakWeeks));
+  const accessories = useGmoAccessories();
 
   return (
     <View style={[{ alignItems: 'center', gap: spacing.md }, style]}>
-      <GmoCharacter scene="hello" gains={gains} size={mascotSize} />
+      <GmoCharacter scene="hello" gains={gains} size={mascotSize} accessories={accessories} />
       <Text variant="heading" weight="bold" style={{ textAlign: 'center' }}>
         {title}
       </Text>

@@ -3,7 +3,8 @@
  *
  * Cada pieza es un SVG fijo dentro de una vista que rota o escala sobre su
  * articulación. Solo se animan transformaciones y opacidad en el hilo de UI: el
- * dibujo nunca se vuelve a pintar. La coreografía vive en `src/lib/gmoScenes.ts`.
+ * dibujo nunca se vuelve a pintar. La coreografía vive en `src/lib/gmoScenes.ts`
+ * y qué accesorios toca por rango, en `src/lib/gmoAccessories.ts`.
  */
 import { memo, useEffect, useMemo, type ComponentProps, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
@@ -30,6 +31,7 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 
+import type { AccessoryId } from '@/lib/gmoAccessories';
 import {
   BASE_POSE,
   EYES,
@@ -46,7 +48,7 @@ import {
   type GmoScene,
 } from '@/lib/gmoScenes';
 import { useMotion } from '@/theme/motion';
-import { colors } from '@/theme/tokens';
+import { colors, gradients } from '@/theme/tokens';
 
 /** Lienzo del dibujo, en unidades propias. El cuerpo queda centrado. */
 const STAGE = { x: -30, y: 0, width: 460, height: 372 };
@@ -66,6 +68,8 @@ const EASE = {
   drop: Easing.bezierFn(0.5, 0, 0.9, 0.5),
   launch: Easing.bezierFn(0.1, 0.8, 0.3, 1),
 };
+
+const NO_ACCESSORIES: readonly AccessoryId[] = [];
 
 const POSE_KEYS = Object.keys(BASE_POSE) as (keyof GmoPose)[];
 
@@ -180,11 +184,13 @@ function Forearm({
   side,
   pose,
   withScoop,
+  accessories,
   k,
 }: {
   side: 'r' | 'l';
   pose: PoseValues;
   withScoop: boolean;
+  accessories: readonly AccessoryId[];
   k: number;
 }) {
   const elbow = pose[`${side}Elbow`];
@@ -199,6 +205,12 @@ function Forearm({
       <Art box={[268, 252, 40, 62]} k={k}>
         <Path d="M276 262c0-7 24-7 24 0l5 40c1 10-35 10-34 0z" fill="url(#gmo-limb)" />
       </Art>
+      {accessories.includes('wristbands') && (
+        <Art box={[268, 290, 40, 18]} k={k}>
+          <Rect x={270} y={292} width={36} height={13} rx={4} fill={colors.metal.silver.DEFAULT} />
+          <Path d="M272 298.5h32" stroke={colors.metal.silver.dark} strokeWidth={3} />
+        </Art>
+      )}
       <Joint pivot={[288, 318]} k={k} style={handStyle}>
         {withScoop && <Scoop pose={pose} k={k} />}
         <Art box={[268, 300, 40, 38]} k={k}>
@@ -217,6 +229,20 @@ function Forearm({
             fill="none"
           />
         </Art>
+        {accessories.includes('gloves') && (
+          <Art box={[262, 292, 50, 48]} k={k}>
+            <Rect x={269} y={302} width={38} height={36} rx={15} fill={colors.primary.DEFAULT} />
+            <Ellipse cx={272} cy={316} rx={7} ry={10} fill={colors.primary.DEFAULT} />
+            <Path
+              d="M276 318c2 6 1 10-2 13M282 310c6-4 13-4 18 0"
+              stroke={colors.primary.dark}
+              strokeWidth={3}
+              strokeLinecap="round"
+              fill="none"
+            />
+            <Rect x={271} y={296} width={34} height={11} rx={4} fill={colors.primary.dark} />
+          </Art>
+        )}
       </Joint>
     </Joint>
   );
@@ -226,7 +252,15 @@ function Forearm({
  * Copia del antebrazo derecho que se ve solo mientras GMO come: el resto del
  * brazo sigue detrás del cuerpo.
  */
-function FrontForearm({ pose, k }: { pose: PoseValues; k: number }) {
+function FrontForearm({
+  pose,
+  accessories,
+  k,
+}: {
+  pose: PoseValues;
+  accessories: readonly AccessoryId[];
+  k: number;
+}) {
   const { rShoulder, front } = pose;
   const style = useAnimatedStyle(() => ({
     opacity: front.value > 0.5 ? 1 : 0,
@@ -235,7 +269,7 @@ function FrontForearm({ pose, k }: { pose: PoseValues; k: number }) {
 
   return (
     <Joint pivot={[288, 192]} k={k} style={style}>
-      <Forearm side="r" pose={pose} withScoop k={k} />
+      <Forearm side="r" pose={pose} withScoop accessories={accessories} k={k} />
       <Art box={[272, 246, 32, 32]} k={k}>
         <Circle cx={288} cy={262} r={13} fill="url(#gmo-dark)" />
       </Art>
@@ -248,12 +282,14 @@ function Arm({
   pose,
   gains,
   withScoop = false,
+  accessories,
   k,
 }: {
   side: 'r' | 'l';
   pose: PoseValues;
   gains: GmoGains;
   withScoop?: boolean;
+  accessories: readonly AccessoryId[];
   k: number;
 }) {
   const shoulder = pose[`${side}Shoulder`];
@@ -285,7 +321,13 @@ function Arm({
 
   return (
     <Joint pivot={[288, 192]} k={k} style={shoulderStyle}>
-      <Forearm side={side} pose={pose} withScoop={withScoop} k={k} />
+      <Forearm
+        side={side}
+        pose={pose}
+        withScoop={withScoop}
+        accessories={accessories}
+        k={k}
+      />
       <Joint pivot={[286, 229]} k={k} style={tricepsStyle}>
         <Art box={[266, 202, 30, 54]} k={k}>
           <Ellipse cx={281} cy={229} rx={13} ry={25} fill="#DCC5AF" />
@@ -340,6 +382,137 @@ function Face({
         {children}
       </Art>
     </Joint>
+  );
+}
+
+/**
+ * Capa de Olympus: sale de los hombros y asoma a los lados del torso hasta las
+ * rodillas. El bajo sube por el centro para que las piernas queden libres.
+ */
+function Cape({ k }: { k: number }) {
+  return (
+    <Art box={[44, 108, 312, 214]} k={k}>
+      <Path
+        d="M126 116q-32 6-42 42L50 304q26 14 52-4q24 12 46-8q52-34 104 0q22 20 46 8q26 18 52 4l-34-146q-10-36-42-42z"
+        fill={colors.accent.DEFAULT}
+      />
+      <Path
+        d="M100 160l-24 132M300 160l24 132"
+        stroke={gradients.olympus[0]}
+        strokeWidth={9}
+        strokeLinecap="round"
+      />
+      {/* Cuello levantado: se ve que cuelga de arriba. */}
+      <Path d="M132 116L88 112l12 40zM268 116l44-4-12 40z" fill={gradients.olympus[0]} />
+    </Art>
+  );
+}
+
+/** Accesorios que se mueven con la cabeza-torso. Se dibujan sobre la carcasa. */
+function BodyGear({ accessories, k }: { accessories: readonly AccessoryId[]; k: number }) {
+  const frame = gradients.platinum[1];
+
+  return (
+    <>
+      {accessories.includes('sweatband') && (
+        <Art box={[108, 92, 180, 30]} k={k}>
+          <Path
+            d="M131 102q67-7 134 0q10 6 14 16q-81-10-162 0q4-10 14-16z"
+            fill={colors.metal.bronze.DEFAULT}
+          />
+          <Path
+            d="M122 111q76-10 152 0"
+            stroke={colors.metal.bronze.dark}
+            strokeWidth={3}
+            fill="none"
+          />
+        </Art>
+      )}
+      {/* Las gafas van subidas a la frente: los ojos siguen libres. */}
+      {accessories.includes('sunglasses') && (
+        <Art box={[108, 96, 180, 38]} k={k}>
+          <Path
+            d="M151 108L118 116M245 108l33 8M190 108q8-6 16 0"
+            stroke={frame}
+            strokeWidth={5}
+            strokeLinecap="round"
+            fill="none"
+          />
+          {[149, 205].map((x) => (
+            <G key={x}>
+              <Rect
+                x={x}
+                y={103}
+                width={42}
+                height={25}
+                rx={11}
+                fill={INK.screen}
+                stroke={frame}
+                strokeWidth={4}
+              />
+              <Path
+                d={`M${x + 9} 112l9-4`}
+                stroke="#FFFFFF"
+                strokeOpacity={0.7}
+                strokeWidth={3}
+                strokeLinecap="round"
+              />
+            </G>
+          ))}
+        </Art>
+      )}
+      {accessories.includes('chain') && (
+        <Art box={[108, 232, 180, 50]} k={k}>
+          <Path
+            d="M113 240c30 36 140 36 170 0"
+            stroke={colors.metal.gold.dark}
+            strokeWidth={3}
+            fill="none"
+          />
+          <Path
+            d="M113 240c30 36 140 36 170 0"
+            stroke={colors.metal.gold.DEFAULT}
+            strokeWidth={8}
+            strokeLinecap="round"
+            strokeDasharray="1 11"
+            fill="none"
+          />
+          <Circle
+            cx={198}
+            cy={268}
+            r={10}
+            fill={colors.metal.gold.DEFAULT}
+            stroke={colors.metal.gold.dark}
+            strokeWidth={3}
+          />
+        </Art>
+      )}
+      {accessories.includes('belt') && (
+        <Art box={[108, 244, 180, 38]} k={k}>
+          <Path
+            d="M114 250q84 8 168 0q-4 16-16 22q-68 8-136 0q-12-6-16-22z"
+            fill={gradients.titan[1]}
+          />
+          <Path
+            d="M128 263q70 8 140 0"
+            stroke={gradients.titan[0]}
+            strokeWidth={3}
+            strokeDasharray="7 5"
+            fill="none"
+          />
+          <Rect
+            x={183}
+            y={252}
+            width={30}
+            height={24}
+            rx={5}
+            fill="none"
+            stroke={colors.metal.silver.light}
+            strokeWidth={6}
+          />
+        </Art>
+      )}
+    </>
   );
 }
 
@@ -416,6 +589,8 @@ interface GmoCharacterProps {
   size?: number;
   /** Mantiene la pose inicial hasta que sea `true` (p. ej. con un modal encima). */
   play?: boolean;
+  /** Accesorios por rango (`accessoriesForRank`). Memoiza la lista al pasarla. */
+  accessories?: readonly AccessoryId[];
   /** Sin etiqueta es decorativo y el lector de pantalla lo ignora. */
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
@@ -426,6 +601,7 @@ export const GmoCharacter = memo(function GmoCharacter({
   gains = 1,
   size = 152,
   play = true,
+  accessories = NO_ACCESSORIES,
   accessibilityLabel,
   style,
 }: GmoCharacterProps) {
@@ -438,14 +614,16 @@ export const GmoCharacter = memo(function GmoCharacter({
   const k = size / STAGE.height;
   // Al asomarse, el borde de la pantalla le tapa medio cuerpo: no hay suelo.
   const hasLegs = scene !== 'peek';
+  const eats = scene === 'record' || scene === 'tapScoop';
 
   const tracks = useMemo(
     () =>
+      // Las piezas sin movimiento vuelven a la base: no heredan la escena anterior.
       POSE_KEYS.map((key): [keyof GmoPose, GmoKeyframe[], number] => [
         key,
         trackFor(scene, key),
         BASE_POSE[key],
-      ]).filter(([, frames]) => frames.length > 0),
+      ]),
     [scene],
   );
 
@@ -490,6 +668,22 @@ export const GmoCharacter = memo(function GmoCharacter({
     opacity: Math.max(0, Math.min(1, crumbs.value)),
   }));
 
+  const antennaPiece = (
+    <Joint pivot={[200, 98]} k={k} style={antennaStyle}>
+      <Art box={[181, 31, 38, 69]} k={k}>
+        <Rect x={194} y={62} width={12} height={36} rx={4} fill="url(#gmo-dark)" />
+        <Circle cx={200} cy={50} r={17} fill="url(#gmo-ball)" />
+      </Art>
+      {accessories.includes('antennaDiamond') && (
+        <Art box={[186, 14, 44, 32]} k={k}>
+          <Path d="M192 22h16l6 8-14 15-14-15z" fill={gradients.diamond[1]} />
+          <Path d="M186 30h28M195 22l5 23 5-23" stroke="#FFFFFF" strokeWidth={1.5} fill="none" />
+          <Path d="M220 14l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FFFFFF" />
+        </Art>
+      )}
+    </Joint>
+  );
+
   return (
     <View
       accessible={Boolean(accessibilityLabel)}
@@ -512,6 +706,11 @@ export const GmoCharacter = memo(function GmoCharacter({
         ))}
 
       <Joint k={k} style={jumpStyle}>
+        {accessories.includes('cape') && (
+          <Joint pivot={[200, 300]} k={k} style={bodyStyle}>
+            <Cape k={k} />
+          </Joint>
+        )}
         {hasLegs && (
           <Art box={[130, 266, 140, 82]} k={k}>
             {[165, 237].map((x) => (
@@ -525,17 +724,19 @@ export const GmoCharacter = memo(function GmoCharacter({
         )}
 
         <Joint pivot={[200, 300]} k={k} style={bodyStyle}>
-          <Joint pivot={[200, 98]} k={k} style={antennaStyle}>
-            <Art box={[181, 31, 38, 69]} k={k}>
-              <Rect x={194} y={62} width={12} height={36} rx={4} fill="url(#gmo-dark)" />
-              <Circle cx={200} cy={50} r={17} fill="url(#gmo-ball)" />
-            </Art>
-          </Joint>
+          {scene !== 'tapSpin' && antennaPiece}
 
           <Joint k={k} style={{ transform: [{ scaleX: -1 }] }}>
-            <Arm side="l" pose={pose} gains={gains} k={k} />
+            <Arm side="l" pose={pose} gains={gains} accessories={accessories} k={k} />
           </Joint>
-          <Arm side="r" pose={pose} gains={gains} withScoop={scene === 'record'} k={k} />
+          <Arm
+            side="r"
+            pose={pose}
+            gains={gains}
+            withScoop={eats}
+            accessories={accessories}
+            k={k}
+          />
 
           <Art box={[106, 88, 188, 194]} k={k}>
             <Rect x={187} y={91} width={26} height={9} rx={4} fill="#3A3836" />
@@ -552,6 +753,9 @@ export const GmoCharacter = memo(function GmoCharacter({
               fill="none"
             />
           </Art>
+          <BodyGear accessories={accessories} k={k} />
+          {/* Al girar, la antena pasa por delante de la frente. */}
+          {scene === 'tapSpin' && antennaPiece}
 
           <Joint k={k} style={lookStyle}>
             <Face current={eyes} index={EYES.normal} k={k}>
@@ -615,7 +819,7 @@ export const GmoCharacter = memo(function GmoCharacter({
             <Face current={mouth} index={MOUTH.wide} k={k}>
               <Ellipse cx={200} cy={219} rx={20} ry={17} fill={INK.red} />
             </Face>
-            {scene === 'record' && (
+            {eats && (
               <Joint k={k} style={crumbsStyle}>
                 <Art box={[158, 194, 84, 54]} k={k}>
                   <Circle cx={167} cy={216} r={4.5} fill="#FFFFFF" />
@@ -629,7 +833,7 @@ export const GmoCharacter = memo(function GmoCharacter({
               </Joint>
             )}
           </Joint>
-          {scene === 'record' && <FrontForearm pose={pose} k={k} />}
+          {eats && <FrontForearm pose={pose} accessories={accessories} k={k} />}
         </Joint>
       </Joint>
     </View>

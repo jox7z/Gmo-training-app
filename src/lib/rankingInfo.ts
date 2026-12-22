@@ -1,8 +1,7 @@
 /**
  * Texto estático de la hoja "Cómo funciona el ranking".
  *
- * Solo explica lo que existe hoy. Cuando lleguen las ligas semanales se
- * añade aquí su sección (nunca "próximamente").
+ * Solo explica lo que existe hoy (nunca "próximamente").
  */
 import { RANKS } from '@/theme/tokens';
 
@@ -19,6 +18,16 @@ export const RANKING_INFO_SECTIONS: readonly RankingInfoSection[] = [
     lines: [
       '+10 puntos por cada día que entrenas (cuenta uno por día).',
       '+30 puntos al cumplir tu meta semanal.',
+    ],
+  },
+  {
+    title: 'Ligas semanales',
+    lines: [
+      'Cada semana empieza el lunes: grupos de hasta 20 personas de tu mismo rango.',
+      'Entras con tu primer día de entreno de la semana.',
+      'Al cerrar la semana, el podio suma puntos extra: +50, +30 y +20.',
+      'Nadie baja de rango ni pierde puntos.',
+      'Puedes salir de las ligas en Comunidad, Liga.',
     ],
   },
 ];

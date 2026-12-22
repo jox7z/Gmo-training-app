@@ -62,8 +62,8 @@ Healthy-engagement guardrails (binding):
 Phases: 1) post-workout points card, progress to next rank, rank-up ceremony and the ranking info
 sheet (client only); 2) league tables, weekly close and podium bonus (live Supabase, #38; no staging exists, so it shipped
 additive and tested in a rolled-back live transaction with the user's permission);
-3) league screen and Monday recap; 4) streak protector. The ranking info sheet explains only what
-exists: league content is added in phase 3 (never "coming soon").
+3) league screen and Monday recap; 4) streak protector. All four are built. The ranking info sheet
+explains only what exists (never "coming soon").
 - **Points feedback (phase 1, built):** `PointsSummary` in the workout summary shows only server-confirmed
   gains (`rankChange(pointsBefore, live)` from `src/lib/rankProgress.ts`). States: pending ("Sumando
   puntos…", at most 15 s, then "se actualizarán"), confirmed gain (count-up + bar to next rank), no gain,
@@ -94,7 +94,16 @@ exists: league content is added in phase 3 (never "coming soon").
     future earn nothing.
   - Client API: `src/lib/repos/leagues.ts` (`getMyLeague`, `getMyLastLeagueResult`, `setLeagueOptOut`,
     mappers) and `src/lib/queries/leagues.ts` (`leagueKeys`, `useMyLeague`, `useMyLastLeagueResult`,
-    `useSetLeagueOptOut`, `invalidateLeague`). Phase 3 (screen, recap, opt-out toggle, ranking info copy)
-    is UI work.
+    `useSetLeagueOptOut`, `invalidateLeague`).
+- **League screen (phase 3, built 2026-12-22, #39):** view "Liga" in Comunidad (`LeagueView`; default
+  view unchanged). Header with `RankEmblem`, local week and local close time; members by real position,
+  podium colors for 1–3, own row highlighted, rows open the public profile. It refetches on screen
+  focus and pull-to-refresh, so it does not depend on the workout flow calling `invalidateLeague`.
+  Monday recap card from `useMyLastLeagueResult`, shown until dismissed (`gmo:league-recap:v1`,
+  cleared by `resetLocalData`); it says "Semana pasada" only when it really is the previous local week.
+  Opt-out switch and "Volver a las ligas", both with a confirmation that names what the group sees.
+  Copy helpers and GMO lines are pure in `src/lib/leagueText.ts`: podium line for 1–3 with points,
+  gap-to-podium line for 4–6 within 30 points (none if the 3rd is hidden). One GMO at most: the empty
+  state or the static line, never with errors or opted out.
 - **Ranking info sheet:** the "i" in `GlobalRanking` opens `Sheet` with copy from `src/lib/rankingInfo.ts`
   and ranks derived from `RANKS`. Extend that module when leagues exist; never hardcode thresholds.

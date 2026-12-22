@@ -21,6 +21,7 @@ import { isEventFinished } from '@/components/EventCard';
 import { GmupSectionHeader } from '@/components/gmup/GmupSectionHeader';
 import { EventsExplorer } from '@/components/gmup/EventsExplorer';
 import { GlobalRanking } from '@/components/gmup/GlobalRanking';
+import { LeagueView } from '@/components/gmup/LeagueView';
 import { RankPodium } from '@/components/gmup/RankPodium';
 import {
   CommunityTile,
@@ -46,18 +47,19 @@ import { useTabBarClearance } from '@/components/ui/useTabBarClearance';
 /**
  * Comunidad — el hub social de la app.
  *
- * Reúne comunidades, eventos, ranking global y atletas sugeridos. Es la
- * segunda pestaña principal. La búsqueda general vive fuera, en
+ * Reúne comunidades, eventos, ranking global, liga semanal y atletas sugeridos.
+ * Es la segunda pestaña principal. La búsqueda general vive fuera, en
  * `/discover`, que solo busca atletas y comunidades.
  */
 
-type GmupView = 'explore' | 'communities' | 'events' | 'ranking';
+type GmupView = 'explore' | 'communities' | 'events' | 'ranking' | 'league';
 
 const VIEWS: { value: GmupView; label: string }[] = [
   { value: 'explore',     label: 'Explorar'    },
   { value: 'communities', label: 'Comunidades' },
   { value: 'events',      label: 'Eventos'     },
   { value: 'ranking',     label: 'Ranking'     },
+  { value: 'league',      label: 'Liga'        },
 ];
 
 /** Alto aproximado de la barra de pestañas flotante sobre el contenido. */
@@ -133,6 +135,7 @@ export default function GmupScreen() {
           value={view}
           onValueChange={setView}
           accessibilityLabel="Secciones de Comunidad"
+          fitContent
         />
       </View>
 
@@ -140,6 +143,7 @@ export default function GmupScreen() {
       {view === 'communities' && <CommunitiesExplorer bottomInset={explorerBottomInset} />}
       {view === 'events' && <EventsExplorer bottomInset={explorerBottomInset} />}
       {view === 'ranking' && <GlobalRanking bottomInset={explorerBottomInset} />}
+      {view === 'league' && <LeagueView bottomInset={explorerBottomInset} />}
 
       <Sheet
         visible={createOpen}

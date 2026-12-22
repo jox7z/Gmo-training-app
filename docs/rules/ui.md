@@ -16,8 +16,9 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   Empty states use `MascotState`, where GMO waves once (`hello`). The static webp is gone.
 - **GMO moments:** summary hero (one of `rankup` > `gains` > `end`, never chained; the weekly goal
   only changes the `end` line, via `summaryHero`), "Tus brazos de GMO" in Profile
-  (`GmoGainsPanel`, static, one `rest` per tap), onboarding `welcome` and `final`, the ranking
-  info sheet (static) and the empty exercise history.
+  (`GmoGainsPanel`, static until tapped, then a tap reaction), onboarding `welcome` and `final`, the ranking
+  info sheet (static), the empty exercise history and the league view (static line, or `hello` when not
+  joined yet).
 - **GMO guardrails (binding):** one GMO per screen (the transient idle peek is the only overlay);
   he reacts only to confirmed facts; no GMO in errors, offline, no-results, moderation or legal
   screens; static on reading screens; no haptics of his own; when a streak breaks the arms drop
@@ -25,6 +26,22 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   its own live region. Frequencies: `rankup` only on a real promotion (server points settled; no
   scene switch after the 15 s timeout), `gains` at most 3 times per streak (4/8/12 weeks), the
   weekly-goal line once per week.
+- **GMO accessories (#53):** pieces are SVG in `GmoCharacter` (prop `accessories`, default none) that
+  ride the same native transforms as the part they attach to. `accessoriesForRank`
+  (`src/lib/gmoAccessories.ts`) decides: only the 3 most recently unlocked, always including the
+  current rank's (bronze sweatband, silver wristbands, gold chain, platinum sunglasses on the
+  forehead, diamond antenna gem, elite gloves, titan belt, olympus cape); rookie has none. Resolve
+  the rank with `resolveUserRank` first (`legend` → `olympus`).
+- **GMO tap reactions (#53):** `TAP_REACTIONS` plus the hidden `tapSecret` (5 rapid taps) in
+  `gmoScenes.ts`, each ≤1.6 s and ending in the neutral pose. They play only on a user tap, never
+  automatically; pick with `pickTapReaction` (never repeats the previous one). Still one GMO per
+  screen. Under Reduce Motion GMO shows the final (neutral) pose.
+- **GMO wiring (#53):** the current user's GMO wears them everywhere it is wired through
+  `useGmoAccessories` (`src/components/useGmoAccessories.ts`): rest coach, summary hero, empty
+  states and idle peek; Profile gets `rank` as a prop. Onboarding (rookie) and other people never
+  get them. Tapping is only wired in the Profile panel ("Toca a GMO"), which lists what GMO wears;
+  5 taps within 2 s play `tapSecret`; under Reduce Motion a `GMO_LINES.tap` line replaces the
+  animation.
 - **Idle GMO:** `IdleGmo` wraps the main tabs and makes GMO peek from alternating sides
   after 20 s without touches: one eye and a waving arm, leaning from the edge, never the full face, legs or shadow. Policy lives in `src/lib/gmoPeek.ts` (5 min cooldown, 3 per
   session). It observes touches without consuming them and stays silent with a screen
