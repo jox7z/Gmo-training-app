@@ -26,7 +26,7 @@ contrastarlo en Play Console antes de enviar. Para leerlas hay que permitir `sup
 - **Categoría sugerida:** Apple Salud y forma física (secundaria: Redes sociales). Google: Salud y bienestar
   (alternativa: Deportes). Sin verificar la lista actual de categorías.
 - **Edad:** 18+ (`src/lib/legalDocs.ts` términos, "Quién puede usar GMO"; `src/lib/birthDate.ts`).
-- **Descripción larga (≤4000, 1644 caracteres):**
+- **Descripción larga (≤4000, 1609 caracteres):**
 
 ```text
 GMO Training es la app para registrar tu entrenamiento de gimnasio, mantener la constancia y compartir tu progreso con otras personas que entrenan.
@@ -47,7 +47,7 @@ SEGURIDAD Y CONVIVENCIA
 GMO es solo para mayores de 18 años. Las fotos y los textos públicos se revisan automáticamente antes de publicarse. Puedes denunciar cualquier contenido o persona y bloquear a quien quieras desde los tres puntos de cada publicación.
 
 TUS DATOS, TU DECISIÓN
-Sin anuncios y sin rastreo entre apps. Puedes exportar un resumen de tu perfil y entrenos y borrar tu cuenta y tus fotos desde Configuración.
+Sin anuncios y sin rastreo entre apps. Puedes descargar una copia completa de tus datos y borrar tu cuenta y tus fotos desde Configuración.
 
 AVISO
 GMO registra entrenamientos y muestra información general; no es un servicio médico ni sustituye a un profesional de la salud. Consulta a tu médico antes de empezar si tienes una lesión o dudas.
@@ -140,13 +140,18 @@ no leída en esta pasada, sin verificar). Contenido generado por usuarios: marca
 
 ## 5. Hallazgos: texto legal frente a código
 
-1. **Exportación incompleta.** `legalDocs.ts` ("Tus derechos") dice "exportar tus datos", pero
-   `src/lib/downloadUserData.ts` se construye solo de los stores locales: no incluye publicaciones, comentarios,
-   fotos, medidas corporales, seguidores ni denuncias. La descripción larga usa "un resumen de tu perfil y entrenos".
-   Corregir el texto legal o ampliar la exportación (`supabase-fullstack-engineer`).
-2. **Zona horaria no declarada.** `src/lib/repos/profile.ts` guarda `time_zone` y la política no la nombra.
-3. **Medidas.** La política dice "medidas que indiques"; `body_measurements` guarda también grasa, músculo y agua.
-   Aceptable, pero el consentimiento (`src/lib/legal.ts`) dice solo "peso, altura, sexo y medidas corporales".
+1. **Exportación (#33, corregido 2026-12-22).** `downloadUserData.ts` llama al RPC live `export_my_data()` mediante
+   `src/lib/repos/dataExport.ts` y añade los logros del dispositivo; sin Supabase o si el RPC falla usa la copia local
+   con `source: 'device'` y un `aviso`. Live es format_version 2 (`20261221234254_0059_complete_data_export.sql`):
+   cuenta, perfil completo (cuerpo, ajustes, zona horaria, consentimiento), entrenamientos con series y fotos, medidas,
+   rutinas con días y ejercicios, ejercicios propios, publicaciones (con `photo_url`), comentarios, reacciones,
+   estadísticas semanales, racha, historial de rango, puntos concedidos, seguidores, bloqueos, denuncias hechas,
+   comunidades creadas y membresías, eventos creados, participaciones, comentarios de eventos y notificaciones.
+   "Tus derechos" enumera esa lista completa.
+2. **Zona horaria (#34, corregido 2026-12-21).** La política la nombra en "Qué guardamos" (Ajustes).
+3. **Medidas (#34, corregido 2026-12-21).** Política y consentimiento nombran % de grasa, % de músculo, % de agua y notas;
+   consentimiento versión `2026-12-21`. También se declaran nivel, objetivos, días por semana, notas de rutina,
+   preferencias, consentimiento, bloqueos, denuncias, portadas y avisos dentro de la app.
 4. **Fotos de acceso directo.** La política lo avisa; `post-photos` es público por enlace (`docs/rules/social.md`). Declarar
    como contenido del usuario visible por otros.
 5. **Fotos antiguas sin revisar** por el filtro (`docs/store-release.md`).
@@ -159,5 +164,6 @@ no leída en esta pasada, sin verificar). Contenido generado por usuarios: marca
 - [ ] #26 Revisión legal de los tres textos, del consentimiento de salud y de este borrador (incluida la conservación de datos por OpenAI).
 - [ ] Contrastar las secciones "Google" con Play Console (la página oficial no se pudo leer).
 - [ ] Contrastar los límites de campos de App Store Connect (la página dio 404).
-- [ ] Decidir entre ampliar la exportación o corregir el texto (hallazgo 1).
+- [x] `0059` (exportación completa) aplicada en live como `20261221234254` y "Tus derechos" ampliado (hallazgo 1).
+- [ ] Decidir (#26) si los usuarios que aceptaron el consentimiento `2026-12-17` deben volver a aceptarlo.
 - [ ] Capturas, cuenta de prueba para revisores y respuestas finales en los formularios (usuario).

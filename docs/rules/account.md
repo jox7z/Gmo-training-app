@@ -71,4 +71,19 @@ Read this before changing sign-up, profile, goals, settings, password recovery, 
   also wipes local state — `clearAll()` on the workouts/routines stores, `reset()` on the
   achievements store, `queryClient.clear()` — then `signOut()` (which drives the redirect
   from `app/_layout.tsx`). Optional JSON export before deleting lives in
-  `src/lib/downloadUserData.ts` (built from local stores only, shared via `Share.share`).
+  `src/lib/downloadUserData.ts`: with Supabase and a real session it calls RPC
+  `export_my_data()` through `fetchServerDataExport` (`src/lib/repos/dataExport.ts`) and adds
+  the device-only achievements under `device.achievements` (`source: 'server'`); offline or on
+  RPC failure it falls back to the local-store export marked `source: 'device'` with `aviso`.
+  Shared via `Share.share`, title `userDataExportFileName()`. Live is format_version 2
+  (`20261221234254_0059_complete_data_export.sql`): account, profile, workouts with sets and
+  photos, body measurements, routines with days/exercises, custom exercises, posts, comments,
+  reactions, weekly stats, streak, rank history, rank point awards, follows, blocks, reports
+  made, communities created/memberships, events created/participations/comments and
+  notifications. When a new table stores user data, add it to
+  `export_my_data()` and to the privacy policy in the same change.
+- **Health consent:** live `complete_signup` and `record_health_data_consent` accept any
+  version matching `private.consent_version` (`^[A-Za-z0-9 ()._+-]{1,60}$`, no allowlist),
+  so bumping `HEALTH_DATA_CONSENT_VERSION` needs no server change. Current version
+  `2026-12-21` names body fat, muscle and water percentages and measurement notes. There is
+  no re-consent flow: existing users keep the version they accepted.

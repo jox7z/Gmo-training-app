@@ -15,7 +15,7 @@ interface LegalDoc {
 /** Obligatorio antes de publicar: responsable y correo públicos de soporte. */
 export const LEGAL_CONTACT: { owner: string; email: string } = { owner: '', email: '' };
 
-export const LEGAL_UPDATED = '17 de diciembre de 2026';
+export const LEGAL_UPDATED = '21 de diciembre de 2026';
 
 const CONTACT_SECTIONS = LEGAL_CONTACT.email
   ? [{ title: 'Contacto', body: `${LEGAL_CONTACT.owner}: ${LEGAL_CONTACT.email}` }]
@@ -81,7 +81,7 @@ export const LEGAL_DOCS: Record<LegalDocId, LegalDoc> = {
     sections: [
       {
         title: 'Qué guardamos',
-        body: 'Correo, nombre, usuario, foto y fecha de nacimiento. Peso, altura, sexo y medidas que indiques. Rutinas, entrenamientos, puntos y rachas. Publicaciones, fotos, comentarios, reacciones, seguidores, eventos y comunidades. Tu usuario de Instagram, si lo añades.',
+        body: 'Cuenta: correo, nombre, usuario, foto de perfil y fecha de nacimiento. Salud: peso, altura y sexo, y las mediciones que registres (peso, % de grasa, % de músculo, % de agua y notas). Entrenamiento: nivel, objetivos, días por semana, rutinas y sus notas, entrenamientos (series, repeticiones, peso, descansos y duración), puntos, rango y rachas. Ajustes: unidad de peso, privacidad por defecto, zona horaria (para contar tus semanas y rachas) y la versión y fecha del consentimiento de salud. Social: publicaciones, fotos, comentarios, reacciones, seguidores, bloqueos, denuncias que haces, eventos y comunidades con sus portadas, y avisos dentro de la app. Tu usuario de Instagram, si lo añades.',
       },
       {
         title: 'Para qué',
@@ -89,7 +89,7 @@ export const LEGAL_DOCS: Record<LegalDocId, LegalDoc> = {
       },
       {
         title: 'Datos de salud',
-        body: 'Tu peso, altura, sexo y medidas solo se guardan con tu consentimiento. No aparecen en tu perfil público.',
+        body: 'Tu peso, altura, sexo y mediciones corporales (% de grasa, % de músculo, % de agua) solo se guardan con tu consentimiento. No aparecen en tu perfil público.',
       },
       {
         title: 'Quién ve lo que haces',
@@ -105,7 +105,7 @@ export const LEGAL_DOCS: Record<LegalDocId, LegalDoc> = {
       },
       {
         title: 'Tus derechos',
-        body: 'Puedes corregir tu perfil, exportar tus datos y borrar tu cuenta desde Configuración. Al borrarla se eliminan tu perfil, entrenamientos, medidas, publicaciones y fotos. Una denuncia sobre tu contenido puede conservarse sin tu identificador.',
+        body: 'Puedes corregir tu perfil y borrar tu cuenta desde Configuración. Antes de borrarla puedes descargar una copia en JSON de todos tus datos: cuenta, perfil, medidas, entrenamientos con sus series y fotos, rutinas, ejercicios propios, puntos, rango, rachas y logros, publicaciones, comentarios, reacciones, seguidores, bloqueos, denuncias que hiciste, comunidades, eventos y avisos. Sin conexión, la copia solo incluye lo guardado en el teléfono. Al borrarla se eliminan tu perfil, entrenamientos, medidas, publicaciones y fotos. Una denuncia sobre tu contenido puede conservarse sin tu identificador.',
       },
       ...CONTACT_SECTIONS,
     ],
