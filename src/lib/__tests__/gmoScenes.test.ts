@@ -10,6 +10,7 @@ import {
   finalPose,
   gmoGainsForStreak,
   gmoLine,
+  loopStart,
   nextGmoGainWeeks,
   pickTapReaction,
   summaryHero,
@@ -65,6 +66,37 @@ describe('escenas de GMO', () => {
     expect(near.start).toBeLessThan(powder.start);
     expect(away).toMatchObject({ to: 0, start: fall.start });
     expect(finalPose('record')).toMatchObject({ scoop: 1, powder: 0, crumbs: 1, bands: 0 });
+  });
+});
+
+describe('GMO durante el descanso', () => {
+  it.each(['restLoop', 'recordLoop'] as const)('%s se repite sin saltos', (scene) => {
+    const from = loopStart(scene)!;
+    const total = sceneDuration(scene);
+    expect(from).toBeGreaterThan(0);
+    for (const key of keys) {
+      const track = trackFor(scene, key);
+      expect(valueAt(track, BASE_POSE[key], from, linear)).toBe(
+        valueAt(track, BASE_POSE[key], total, linear),
+      );
+    }
+  });
+
+  it.each(['restLoop', 'recordLoop'] as const)('%s nunca se queda congelado', (scene) => {
+    const total = sceneDuration(scene);
+    const pose = (time: number) =>
+      keys.map((key) => valueAt(trackFor(scene, key), BASE_POSE[key], time, linear)).join();
+    // Más de 1,5 s sin mover nada se ve como una imagen fija.
+    for (let time = 0; time + 1500 < total; time += 100) {
+      const seen = [0, 300, 600, 900, 1200, 1500].map((step) => pose(time + step));
+      expect(new Set(seen).size).toBeGreaterThan(1);
+    }
+  });
+
+  it('las demás escenas se reproducen una sola vez', () => {
+    for (const scene of scenes) {
+      if (!scene.endsWith('Loop')) expect(loopStart(scene)).toBeNull();
+    }
   });
 });
 

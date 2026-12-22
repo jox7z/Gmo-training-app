@@ -3,12 +3,15 @@
  *
  * Cada escena es una lista de pasos con los valores que cambian. El componente
  * `GmoCharacter` la convierte en animaciones; aquí no hay React ni Reanimated.
- * Todas son finitas: se reproducen una vez y terminan en una pose estable.
+ * Son finitas: se reproducen una vez y terminan en una pose estable. La excepción
+ * es el descanso (`restLoop`, `recordLoop`), que dura lo que tarde el usuario.
  */
 export type GmoScene =
   | 'idle'
   | 'rest'
+  | 'restLoop'
   | 'record'
+  | 'recordLoop'
   | 'end'
   | 'peek'
   | 'hello'
@@ -99,33 +102,102 @@ const REST_R = { rShoulder: -14, rElbow: -12 };
 const REST_L = { lShoulder: -14, lElbow: -12 };
 const NEUTRAL_FACE = { eyes: EYES.normal, mouth: MOUTH.smile };
 
+// Se mira el bíceps y lo aprieta dos veces.
+const REST: readonly GmoStep[] = [
+  { ms: 450, pose: {} },
+  { ms: 300, pose: { mouth: MOUTH.open, lookX: 9, lookY: 2, antenna: 8 } },
+  { ms: 420, pose: { rShoulder: -96, rElbow: -50, tilt: 2, mouth: MOUTH.smirk }, move: 380, ease: 'soft' },
+  { ms: 420, pose: { ...FLEX, ...HAND_ON_HIP, rFlex: 1, eyes: EYES.smug, tilt: 4, antenna: -10, lookX: 13, lookY: -2 } },
+  { ms: 260, pose: { rFlex: 0.65, rElbow: -84 }, move: 220, ease: 'soft' },
+  { ms: 300, pose: { rFlex: 1.15, rElbow: -102, scaleY: 1.015 } },
+  { ms: 260, pose: { rFlex: 0.65, rElbow: -84, scaleY: 1 }, move: 220, ease: 'soft' },
+  { ms: 500, pose: { ...FLEX, rFlex: 1.1, antenna: 0 } },
+];
+
+// Se sirve un scoop, se lo come y revienta las bandas. Se queda con polvo en la cara.
+const RECORD: readonly GmoStep[] = [
+  { ms: 300, pose: {} },
+  { ms: 420, pose: { rShoulder: -20, rElbow: 115, front: 1, scoop: 1, lookX: 4, lookY: 7, mouth: MOUTH.smirk, antenna: 8 } },
+  { ms: 200, pose: {} },
+  { ms: 360, pose: { rShoulder: 2, rElbow: 120, lookX: 0, lookY: 0, tilt: -3, mouth: MOUTH.wide }, move: 300, ease: 'soft' },
+  { ms: 240, pose: { powder: 0, crumbs: 1, tilt: -7 }, move: 180, ease: 'soft' },
+  { ms: 420, pose: { rShoulder: -14, rElbow: 60, tilt: 0, scaleX: 1.04, scaleY: 0.97, eyes: EYES.happy, mouth: MOUTH.smile, antenna: 0 }, move: 320, ease: 'soft' },
+  { ms: 260, pose: { scaleY: 0.86, scaleX: 1.08, rShoulder: -10, rElbow: 60, lShoulder: 20, lElbow: -20 }, move: 220, ease: 'soft' },
+  { ms: 300, pose: { y: -40, scaleY: 1.08, scaleX: 0.95, rShoulder: -125, rElbow: -20, lShoulder: -125, mouth: MOUTH.grin, antenna: -8 }, move: 260, ease: 'launch' },
+  { ms: 170, pose: { y: 0, front: 0, scaleY: 0.9, scaleX: 1.06 }, ease: 'drop' },
+  { ms: 460, pose: { scaleY: 1, scaleX: 1, ...FLEX, lShoulder: FLEX.rShoulder, lElbow: FLEX.rElbow, rFlex: 1.25, lFlex: 1.25, bands: 0, eyes: EYES.smug, mouth: MOUTH.smirk, antenna: 10 } },
+  { ms: 400, pose: { antenna: 0 } },
+];
+
+/** Baja los brazos y recoge todo lo que cambian las poses del descanso. */
+const SETTLE: GmoStep = {
+  ms: 620,
+  pose: {
+    ...REST_R,
+    ...REST_L,
+    ...NEUTRAL_FACE,
+    rFlex: 0,
+    lFlex: 0,
+    y: 0,
+    tilt: 0,
+    scaleX: 1,
+    scaleY: 1,
+    antenna: 0,
+    lookX: 0,
+    lookY: 0,
+    front: 0,
+    scoop: 0,
+    crumbs: 0,
+  },
+  move: 460,
+  ease: 'soft',
+};
+
+/** Respira y parpadea entre poses: descansa, pero nunca se queda congelado. */
+const breathe = (lookX: number): readonly GmoStep[] => [
+  { ms: 1100, pose: { scaleY: 1.025, scaleX: 0.992, antenna: 4, lookX }, ease: 'soft' },
+  { ms: 1200, pose: { scaleY: 1, scaleX: 1, antenna: -3 }, ease: 'soft' },
+  { ms: 130, pose: { eyes: EYES.happy } },
+  { ms: 1000, pose: { eyes: EYES.normal, scaleY: 1.025, scaleX: 0.992, antenna: 4, lookX: 0 }, ease: 'soft' },
+  { ms: 1100, pose: { scaleY: 1, scaleX: 1, antenna: 0 }, ease: 'soft' },
+];
+
+/** Ronda del descanso. Empieza y acaba en reposo para repetirse sin saltos. */
+const REST_ROUTINE: readonly GmoStep[] = [
+  ...breathe(8),
+  // Doble bíceps.
+  { ms: 480, pose: { ...FLEX, lShoulder: FLEX.rShoulder, lElbow: FLEX.rElbow, rFlex: 1.1, lFlex: 1.1, mouth: MOUTH.smirk, eyes: EYES.smug } },
+  { ms: 280, pose: { rFlex: 0.7, lFlex: 0.7, rElbow: -84, lElbow: -84 }, ease: 'soft' },
+  { ms: 900, pose: { rFlex: 1.25, lFlex: 1.25, rElbow: -102, lElbow: -102, scaleY: 1.02 }, move: 320 },
+  SETTLE,
+  ...breathe(-8),
+  // Se estira hacia un lado y hacia el otro.
+  { ms: 620, pose: { rShoulder: -150, rElbow: -20, lShoulder: -150, lElbow: -20, scaleY: 1.04, eyes: EYES.happy, mouth: MOUTH.open }, ease: 'soft' },
+  { ms: 760, pose: { tilt: -8 }, ease: 'soft' },
+  { ms: 900, pose: { tilt: 8 }, ease: 'soft' },
+  SETTLE,
+  ...breathe(8),
+  // Curl alterno, contando mentalmente.
+  { ms: 420, pose: { rShoulder: -30, rElbow: -120, rFlex: 0.9, lookX: 8, mouth: MOUTH.grin }, ease: 'soft' },
+  { ms: 420, pose: { ...REST_R, rFlex: 0, lShoulder: -30, lElbow: -120, lFlex: 0.9, lookX: -8 }, ease: 'soft' },
+  { ms: 420, pose: { rShoulder: -30, rElbow: -120, rFlex: 0.9, ...REST_L, lFlex: 0, lookX: 8 }, ease: 'soft' },
+  { ms: 420, pose: { ...REST_R, rFlex: 0, lShoulder: -30, lElbow: -120, lFlex: 0.9, lookX: -8 }, ease: 'soft' },
+  SETTLE,
+  ...breathe(-8),
+  // Enseña el otro brazo.
+  { ms: 480, pose: { lShoulder: FLEX.rShoulder, lElbow: FLEX.rElbow, lFlex: 1.1, rShoulder: -30, rElbow: 78, tilt: -4, lookX: -13, eyes: EYES.smug, mouth: MOUTH.smirk } },
+  { ms: 260, pose: { lFlex: 0.65, lElbow: -84 }, ease: 'soft' },
+  { ms: 700, pose: { lFlex: 1.15, lElbow: -102 }, move: 300 },
+  { ms: 500, pose: { eyes: EYES.wink, mouth: MOUTH.grin } },
+  SETTLE,
+];
+
 export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
   idle: [],
-  // Se mira el bíceps y lo aprieta dos veces.
-  rest: [
-    { ms: 450, pose: {} },
-    { ms: 300, pose: { mouth: MOUTH.open, lookX: 9, lookY: 2, antenna: 8 } },
-    { ms: 420, pose: { rShoulder: -96, rElbow: -50, tilt: 2, mouth: MOUTH.smirk }, move: 380, ease: 'soft' },
-    { ms: 420, pose: { ...FLEX, ...HAND_ON_HIP, rFlex: 1, eyes: EYES.smug, tilt: 4, antenna: -10, lookX: 13, lookY: -2 } },
-    { ms: 260, pose: { rFlex: 0.65, rElbow: -84 }, move: 220, ease: 'soft' },
-    { ms: 300, pose: { rFlex: 1.15, rElbow: -102, scaleY: 1.015 } },
-    { ms: 260, pose: { rFlex: 0.65, rElbow: -84, scaleY: 1 }, move: 220, ease: 'soft' },
-    { ms: 500, pose: { ...FLEX, rFlex: 1.1, antenna: 0 } },
-  ],
-  // Se sirve un scoop, se lo come y revienta las bandas. Se queda con polvo en la cara.
-  record: [
-    { ms: 300, pose: {} },
-    { ms: 420, pose: { rShoulder: -20, rElbow: 115, front: 1, scoop: 1, lookX: 4, lookY: 7, mouth: MOUTH.smirk, antenna: 8 } },
-    { ms: 200, pose: {} },
-    { ms: 360, pose: { rShoulder: 2, rElbow: 120, lookX: 0, lookY: 0, tilt: -3, mouth: MOUTH.wide }, move: 300, ease: 'soft' },
-    { ms: 240, pose: { powder: 0, crumbs: 1, tilt: -7 }, move: 180, ease: 'soft' },
-    { ms: 420, pose: { rShoulder: -14, rElbow: 60, tilt: 0, scaleX: 1.04, scaleY: 0.97, eyes: EYES.happy, mouth: MOUTH.smile, antenna: 0 }, move: 320, ease: 'soft' },
-    { ms: 260, pose: { scaleY: 0.86, scaleX: 1.08, rShoulder: -10, rElbow: 60, lShoulder: 20, lElbow: -20 }, move: 220, ease: 'soft' },
-    { ms: 300, pose: { y: -40, scaleY: 1.08, scaleX: 0.95, rShoulder: -125, rElbow: -20, lShoulder: -125, mouth: MOUTH.grin, antenna: -8 }, move: 260, ease: 'launch' },
-    { ms: 170, pose: { y: 0, front: 0, scaleY: 0.9, scaleX: 1.06 }, ease: 'drop' },
-    { ms: 460, pose: { scaleY: 1, scaleX: 1, ...FLEX, lShoulder: FLEX.rShoulder, lElbow: FLEX.rElbow, rFlex: 1.25, lFlex: 1.25, bands: 0, eyes: EYES.smug, mouth: MOUTH.smirk, antenna: 10 } },
-    { ms: 400, pose: { antenna: 0 } },
-  ],
+  rest: REST,
+  restLoop: [...REST, SETTLE, ...REST_ROUTINE],
+  record: RECORD,
+  recordLoop: [...RECORD, { ms: 1400, pose: {} }, SETTLE, ...REST_ROUTINE],
   // Choca el puño hacia la pantalla y guiña un ojo.
   end: [
     { ms: 450, pose: {} },
@@ -312,6 +384,15 @@ export const SPARKS_MS = 1100;
 export function sceneDuration(scene: GmoScene): number {
   const steps = GMO_SCENES[scene].reduce((total, step) => total + step.ms, 0);
   return scene === 'record' ? Math.max(steps, SPARKS_START_MS + SPARKS_MS) : steps;
+}
+
+/**
+ * Dónde vuelve a empezar una escena que se repite; `null` si se reproduce una vez.
+ * La primera pose (o el récord) no se repite: solo la ronda del descanso.
+ */
+export function loopStart(scene: GmoScene): number | null {
+  if (scene !== 'restLoop' && scene !== 'recordLoop') return null;
+  return sceneDuration(scene) - REST_ROUTINE.reduce((total, step) => total + step.ms, 0);
 }
 
 /** Semanas seguidas en las que crecen los brazos. */

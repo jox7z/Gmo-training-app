@@ -16,6 +16,8 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withRepeat,
+  withSequence,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -39,6 +41,7 @@ import {
   SPARKS_MS,
   SPARKS_START_MS,
   finalPose,
+  loopStart,
   sceneDuration,
   trackFor,
   valueAt,
@@ -614,7 +617,8 @@ export const GmoCharacter = memo(function GmoCharacter({
   const k = size / STAGE.height;
   // Al asomarse, el borde de la pantalla le tapa medio cuerpo: no hay suelo.
   const hasLegs = scene !== 'peek';
-  const eats = scene === 'record' || scene === 'tapScoop';
+  const isRecord = scene === 'record' || scene === 'recordLoop';
+  const eats = isRecord || scene === 'tapScoop';
 
   const tracks = useMemo(
     () =>
@@ -643,7 +647,20 @@ export const GmoCharacter = memo(function GmoCharacter({
     cancelAnimation(clock);
     clock.value = reduce && startsReduced ? total : 0;
     if (play && !reduce && total > 0) {
-      clock.value = withTiming(total, { duration: total, easing: Easing.linear });
+      const from = loopStart(scene);
+      const once = withTiming(total, { duration: total, easing: Easing.linear });
+      clock.value =
+        from === null
+          ? once
+          : withSequence(
+              once,
+              withTiming(from, { duration: 0 }),
+              withRepeat(
+                withTiming(total, { duration: total - from, easing: Easing.linear }),
+                -1,
+                false,
+              ),
+            );
     }
     return () => cancelAnimation(clock);
   }, [clock, play, reduce, scene, startsReduced]);
@@ -700,7 +717,7 @@ export const GmoCharacter = memo(function GmoCharacter({
           </Art>
         </Joint>
       )}
-      {scene === 'record' &&
+      {isRecord &&
         Array.from({ length: SPARK_COUNT }, (_, i) => (
           <Spark key={i} index={i} clock={clock} k={k} />
         ))}

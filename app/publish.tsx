@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   View,
   TextInput,
@@ -19,25 +19,23 @@ import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Avatar } from '@/components/Avatar';
+import { SaveWorkoutForm } from '@/components/workout/SaveWorkoutForm';
 import { WorkoutShareCard } from '@/components/social/WorkoutShareCard';
-import type { SocialLayout } from '@/components/social/SocialStreamColumn';
 import { Icon } from '@/components/Icon';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { useAppStore } from '@/store/app';
 import { useWorkoutsStore, Workout } from '@/store/workouts';
 import {
   usePublishManualPost,
-  usePublishWorkout,
   usePublishPR,
   usePublishStreak,
 } from '@/lib/queries/feed';
 import { uploadPostPhoto } from '@/lib/storage/photos';
-import { ensureWorkoutSynced } from '@/lib/repos/workouts';
+import { publishErrorMessage } from '@/lib/publishError';
 import { EXERCISES } from '@/data/exercises';
 import { useToast } from '@/components/ui/Toast';
 import { buildWorkoutPostMetadata } from '@/lib/workoutPostMetadata';
 import { fromDisplay } from '@/lib/units';
-import type { WorkoutVisibility } from '@/lib/workoutVisibility';
 
 type Mode = 'manual' | 'workout' | 'pr' | 'streak';
 const MAX_CAPTION = 500;
@@ -91,7 +89,7 @@ export default function PublishModal() {
   };
 
   const title =
-    mode === 'workout' ? 'Compartir entreno'
+    mode === 'workout' ? 'Guardar entreno'
     : mode === 'pr' ? 'Publicar PR'
     : mode === 'streak' ? 'Compartir racha'
     : 'Nueva publicación';
@@ -104,12 +102,26 @@ export default function PublishModal() {
   const handleError = (msg: string) => toast.show({ message: msg, tone: 'danger' });
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg.base }}>
+    <SafeAreaView
+      edges={mode === 'workout' ? ['top', 'left', 'right'] : undefined}
+      style={{ flex: 1, backgroundColor: colors.bg.base }}
+    >
       <StatusBar style="light" />
       <Header title={title} onClose={close} />
 
+      {/* El formulario ya gestiona teclado y margen inferior. */}
+      {mode === 'workout' && (
+        <WorkoutComposer
+          recentWorkouts={recentWorkouts}
+          defaultWorkoutId={params.workoutId ?? recentWorkouts[0]?.id ?? null}
+          userId={profile?.id ?? null}
+          onSuccess={handleSuccess}
+          onClose={close}
+        />
+      )}
+
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={mode === 'workout' ? { display: 'none' } : { flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         {mode === 'manual' && (
@@ -119,16 +131,6 @@ export default function PublishModal() {
             onSuccess={handleSuccess}
             onError={handleError}
             userId={profile?.id ?? null}
-          />
-        )}
-        {mode === 'workout' && (
-          <WorkoutComposer
-            recentWorkouts={recentWorkouts}
-            defaultWorkoutId={params.workoutId ?? recentWorkouts[0]?.id ?? null}
-            userId={profile?.id ?? null}
-            onSuccess={handleSuccess}
-            onError={handleError}
-            onClose={close}
           />
         )}
         {mode === 'pr' && (
@@ -213,14 +215,14 @@ function ManualComposer({
       }
     } catch (e) {
       setUploading(false);
-      onError((e as Error)?.message ?? 'No pudimos subir la foto.');
+      onError(publishErrorMessage(e));
       return;
     }
     publish.mutate(
       { caption: caption.trim(), photoUrl },
       {
         onSuccess: () => onSuccess('Publicado'),
-        onError: (err) => onError(err?.message ?? 'No se pudo publicar'),
+        onError: (err) => onError(publishErrorMessage(err)),
       },
     );
   };
@@ -341,15 +343,7 @@ function ManualComposer({
 // =====================================================
 // WORKOUT SUMMARY CARD (shared mini-component)
 // =====================================================
-function WorkoutCard({
-  workout,
-  title,
-  layout = 'contained',
-}: {
-  workout: Workout;
-  title?: string;
-  layout?: SocialLayout;
-}) {
+function WorkoutCard({ workout }: { workout: Workout }) {
   const metadata = useMemo(
     () => buildWorkoutPostMetadata(workout),
     [workout],
@@ -363,16 +357,11 @@ function WorkoutCard({
   });
 
   return (
-    <Card
-      variant={layout === 'stream' ? 'stream' : 'default'}
-      padding={layout === 'stream' ? 0 : 'lg'}
-      style={layout === 'stream' ? { ...STREAM_FULL_BLEED, paddingVertical: spacing.lg } : undefined}
-    >
+    <Card padding="lg">
       <WorkoutShareCard
-        title={title ?? workout.routineName ?? 'Entrenamiento libre'}
+        title={workout.routineName ?? 'Entrenamiento libre'}
         subtitle={date}
         metadata={metadata}
-        layout={layout}
       />
     </Card>
   );
@@ -386,52 +375,28 @@ function WorkoutComposer({
   defaultWorkoutId,
   userId,
   onSuccess,
-  onError,
   onClose,
 }: {
   recentWorkouts: Workout[];
   defaultWorkoutId: string | null;
   userId: string | null;
   onSuccess: (msg: string) => void;
-  onError: (msg: string) => void;
   onClose: () => void;
 }) {
-  const [selectedId, setSelectedId] = useState<string | null>(() => {
-    const requestedWorkout = recentWorkouts.find((candidate) => candidate.id === defaultWorkoutId);
-    return requestedWorkout?.id ?? recentWorkouts[0]?.id ?? null;
-  });
+  const [selectedId, setSelectedId] = useState(defaultWorkoutId);
   const [showSelector, setShowSelector] = useState(false);
-  const [title, setTitle] = useState('');
-  const [caption, setCaption] = useState('');
-  const [photoUri, setPhotoUri] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const visibility: WorkoutVisibility = 'public';
-  const publish = usePublishWorkout();
-  const markWorkoutPublished = useWorkoutsStore((state) => state.markWorkoutPublished);
+  const workout = recentWorkouts.find((w) => w.id === selectedId) ?? recentWorkouts[0];
 
-  useEffect(() => {
-    if (recentWorkouts.length === 0) {
-      setSelectedId(null);
-      return;
-    }
-    if (!recentWorkouts.some((candidate) => candidate.id === selectedId)) {
-      setSelectedId(recentWorkouts[0].id);
-    }
-  }, [recentWorkouts, selectedId]);
-
-  const workout = recentWorkouts.find((w) => w.id === selectedId) ?? null;
-
-  if (recentWorkouts.length === 0) {
+  if (!workout || !userId) {
     return (
       <View style={{ flex: 1, padding: spacing.lg, justifyContent: 'center' }}>
         <Card padding="xl" style={{ alignItems: 'center' }}>
           <Icon name="dumbbell" size={32} color={colors.text.muted} />
           <Text variant="heading" style={{ marginTop: spacing.md }}>
-            Sin entrenos recientes
+            Nada por publicar
           </Text>
           <Text variant="caption" tone="secondary" style={{ marginTop: spacing.xs, textAlign: 'center' }}>
-            No tienes entrenos registrados en los últimos 30 días.
+            No tienes entrenos sin publicar en los últimos 30 días.
           </Text>
           <Button title="Cerrar" variant="secondary" onPress={onClose} style={{ marginTop: spacing.lg }} fullWidth />
         </Card>
@@ -439,232 +404,49 @@ function WorkoutComposer({
     );
   }
 
-  const remaining = MAX_CAPTION - caption.length;
-  const overLimit = remaining < 0;
-  const canPublish =
-    !!workout &&
-    title.trim().length > 0 &&
-    !overLimit &&
-    !submitting &&
-    !publish.isPending &&
-    !uploading &&
-    !(photoUri && visibility !== 'public');
-
-  const pickPhoto = async () => {
-    if (visibility !== 'public') {
-      onError('Las fotos requieren visibilidad Pública por ahora.');
-      return;
-    }
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) { onError('Necesitamos permiso para acceder a tus fotos.'); return; }
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.6, allowsEditing: false });
-    if (res.canceled || !res.assets?.[0]) return;
-    setPhotoUri(res.assets[0].uri);
-  };
-
-  const submit = async () => {
-    if (!canPublish || !workout) return;
-
-    setSubmitting(true);
-    try {
-      if (userId) {
-        await ensureWorkoutSynced(userId, workout);
-      }
-
-      let photoUrl: string | undefined;
-      if (photoUri && userId) {
-        setUploading(true);
-        photoUrl = await uploadPostPhoto(photoUri);
-        setUploading(false);
-      }
-
-      await publish.mutateAsync({
-        workoutId: workout.id,
-        title: title.trim(),
-        caption: caption.trim() || undefined,
-        photoUrl,
-        visibility,
-      });
-      markWorkoutPublished(workout.id, visibility);
-      onSuccess('Entreno compartido');
-    } catch (error) {
-      onError(error instanceof Error ? error.message : 'No se pudo publicar');
-    } finally {
-      setUploading(false);
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <ScrollView contentContainerStyle={STREAM_SCROLL_CONTENT}>
-      {/* Selected workout card */}
-      {workout && (
-        <WorkoutCard workout={workout} title={title.trim() || undefined} layout="stream" />
-      )}
-
-      {/* Change workout button */}
-      {recentWorkouts.length > 1 && (
-        <Pressable
-          onPress={() => setShowSelector((v) => !v)}
-          style={({ pressed }) => [
-            {
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: spacing.sm,
-              paddingVertical: spacing.sm,
-              paddingHorizontal: spacing.md,
-              marginTop: spacing.md,
-              borderRadius: radius.lg,
-              borderWidth: 1,
-              borderColor: colors.border,
-              backgroundColor: colors.bg.elevated,
-              alignSelf: 'flex-start',
-            },
-            pressed && { opacity: 0.7 },
-          ]}
-        >
-          <Icon name="chevron-right" size={14} color={colors.text.secondary} />
-          <Text variant="caption" tone="secondary" weight="semibold">
-            {showSelector ? 'Ocultar entrenos' : 'Cambiar entreno'}
-          </Text>
-        </Pressable>
-      )}
-
-      {/* Selector list */}
-      {showSelector && (
-        <View style={{ marginTop: spacing.md, gap: spacing.sm }}>
-          {recentWorkouts.map((w) => {
-            const isSelected = w.id === selectedId;
-            return (
-              <Pressable
-                key={w.id}
-                onPress={() => {
-                  setSelectedId(w.id);
-                  setShowSelector(false);
-                }}
-                style={({ pressed }) => [
-                  {
-                    borderRadius: radius.lg,
-                    borderWidth: 1,
-                    borderColor: isSelected ? colors.primary.DEFAULT : colors.border,
-                    overflow: 'hidden',
-                    opacity: pressed ? 0.8 : 1,
-                  },
-                ]}
-              >
-                <WorkoutCard workout={w} />
-              </Pressable>
-            );
-          })}
-        </View>
-      )}
-
-      <View style={{ marginTop: spacing.lg }}>
-        <Input
-          label="Título"
-          placeholder="Ej: Pecho y tríceps intenso"
-          value={title}
-          onChangeText={setTitle}
-          maxLength={80}
+  const selector =
+    recentWorkouts.length > 1 ? (
+      <View style={{ gap: spacing.sm }}>
+        <Button
+          title={showSelector ? 'Ocultar entrenos' : 'Elegir otro entreno'}
+          variant="secondary"
+          size="sm"
+          onPress={() => setShowSelector((value) => !value)}
+          style={{ alignSelf: 'flex-start' }}
         />
+        {showSelector &&
+          recentWorkouts.map((w) => (
+            <Pressable
+              key={w.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: w.id === workout.id }}
+              onPress={() => {
+                setSelectedId(w.id);
+                setShowSelector(false);
+              }}
+              style={({ pressed }) => ({
+                borderRadius: radius.lg,
+                borderWidth: 1,
+                borderColor: w.id === workout.id ? colors.primary.DEFAULT : colors.border,
+                overflow: 'hidden',
+                opacity: pressed ? 0.8 : 1,
+              })}
+            >
+              <WorkoutCard workout={w} />
+            </Pressable>
+          ))}
       </View>
+    ) : null;
 
-      <View style={{ marginTop: spacing.lg }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
-          <Text variant="label" tone="secondary">Caption (opcional)</Text>
-          <Text variant="caption" tone={overLimit ? 'danger' : remaining <= 30 ? 'accent' : 'muted'} numeric>
-            {remaining}
-          </Text>
-        </View>
-        <View
-          style={{
-            borderWidth: 1,
-            borderColor: overLimit ? colors.danger : colors.border,
-            backgroundColor: colors.bg.elevated,
-            borderRadius: radius.lg,
-            padding: spacing.md,
-            minHeight: 100,
-          }}
-        >
-          <TextInput
-            value={caption}
-            onChangeText={setCaption}
-            placeholder="¿Cómo se sintió?"
-            placeholderTextColor={colors.text.muted}
-            multiline
-            textAlignVertical="top"
-            style={{ color: colors.text.primary, fontSize: 15, minHeight: 80 }}
-            maxLength={MAX_CAPTION + 50}
-          />
-        </View>
-      </View>
-
-      {photoUri ? (
-        <View
-          style={{
-            marginTop: spacing.lg,
-            marginHorizontal: -spacing.lg,
-            borderRadius: 0,
-            overflow: 'hidden',
-            position: 'relative',
-          }}
-        >
-          <Image source={{ uri: photoUri }} style={{ width: '100%', aspectRatio: 4 / 5 }} resizeMode="cover" />
-          <Pressable
-            onPress={() => setPhotoUri(null)}
-            style={{ position: 'absolute', top: spacing.sm, right: spacing.sm, minWidth: 44, minHeight: 44, justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.7)', paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: radius.sm, flexDirection: 'row', alignItems: 'center', gap: 4 }}
-          >
-            <Icon name="close" size={14} color="#fff" />
-            <Text variant="caption" weight="bold" style={{ color: '#fff' }}>Quitar</Text>
-          </Pressable>
-        </View>
-      ) : (
-        <Pressable
-          onPress={pickPhoto}
-          disabled={visibility !== 'public'}
-          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, marginTop: spacing.lg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, backgroundColor: colors.bg.elevated, borderStyle: 'dashed' }, pressed && { opacity: 0.7 }]}
-        >
-          <Icon name="image" size={18} color={colors.text.muted} />
-          <Text weight="semibold" tone="secondary">
-            {visibility === 'public'
-              ? 'Adjuntar foto (opcional)'
-              : 'Fotos disponibles solo en Público'}
-          </Text>
-        </Pressable>
-      )}
-
-      <View style={{ marginTop: spacing.lg }}>
-        <Text variant="label" tone="secondary" style={{ marginBottom: spacing.sm }}>
-          Quién puede verlo
-        </Text>
-        <View
-          accessible
-          accessibilityLabel="Visibilidad pública"
-          style={{
-            minHeight: 44,
-            justifyContent: 'center',
-            borderTopWidth: 1,
-            borderBottomWidth: 1,
-            borderColor: colors.border,
-          }}
-        >
-          <Text weight="semibold">Público</Text>
-          <Text variant="caption" tone="muted">
-            Seguidores y Privado se activarán cuando el servidor aplique su
-            protección completa.
-          </Text>
-        </View>
-      </View>
-
-      <Button
-        title={uploading ? 'Subiendo foto…' : 'Publicar entreno'}
-        onPress={submit}
-        loading={publish.isPending || uploading || submitting}
-        disabled={!canPublish}
-        fullWidth
-        style={{ marginTop: spacing.xl }}
-      />
-    </ScrollView>
+  // La clave reinicia nombre, foto y descripción al cambiar de sesión.
+  return (
+    <SaveWorkoutForm
+      key={workout.id}
+      workout={workout}
+      userId={userId}
+      header={selector}
+      onSaved={onSuccess}
+    />
   );
 }
 
@@ -720,7 +502,7 @@ function PrComposer({
         photoUrl = await uploadPostPhoto(photoUri);
       } catch (e) {
         setUploading(false);
-        onError((e as Error)?.message ?? 'No se pudo subir la foto.');
+        onError(publishErrorMessage(e));
         return;
       } finally {
         setUploading(false);
@@ -730,7 +512,7 @@ function PrComposer({
       { exerciseId, title: title.trim(), weightKg, reps: repsNum, caption: caption.trim() || undefined, photoUrl },
       {
         onSuccess: () => onSuccess('PR publicado'),
-        onError: (err) => onError(err?.message ?? 'No se pudo publicar'),
+        onError: (err) => onError(publishErrorMessage(err)),
       },
     );
   };
@@ -933,7 +715,7 @@ function StreakComposer({
       { caption: caption.trim() || undefined },
       {
         onSuccess: () => onSuccess('Racha compartida'),
-        onError: (err) => onError(err?.message ?? 'No se pudo publicar'),
+        onError: (err) => onError(publishErrorMessage(err)),
       },
     );
   };

@@ -4,7 +4,9 @@ import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Screen } from '@/components/ui/Screen';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Text } from '@/components/ui/Text';
+import { useToast } from '@/components/ui/Toast';
 import { Button } from '@/components/ui/Button';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { colors, spacing, radius } from '@/theme/tokens';
@@ -51,6 +53,7 @@ import { weeklyTrainingProgress, type WeeklyTrainingProgress } from '@/lib/weekl
 import { runHapticSafely } from '@/lib/haptics';
 import { useReduceMotion } from '@/components/ui/useReduceMotion';
 import { RestMascotCoach } from '@/components/workout/RestMascotCoach';
+import { SaveWorkoutForm } from '@/components/workout/SaveWorkoutForm';
 import { WorkoutMetric } from '@/components/workout/WorkoutMetric';
 import { PointsSummary, type PointsStatus } from '@/components/workout/PointsSummary';
 
@@ -61,7 +64,8 @@ const POINTS_CONFIRM_TIMEOUT_MS = 15_000;
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
-type Phase = 'warmup' | 'set' | 'log' | 'rest' | 'summary';
+/** `save`: la sesión ya está guardada y falta decidir nombre, foto y quién la ve. */
+type Phase = 'warmup' | 'set' | 'log' | 'rest' | 'save' | 'summary';
 
 interface LivePrState {
   setId: string;
@@ -153,6 +157,7 @@ export default function ActiveWorkout() {
   const { routineId, dayId } = useLocalSearchParams<{ routineId?: string; dayId?: string }>();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const toast = useToast();
   const insets = useSafeAreaInsets();
   const profile = useAppStore((s) => s.profile);
   const addWorkoutDay = useAppStore((s) => s.addWorkoutDay);
@@ -651,7 +656,7 @@ export default function ActiveWorkout() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
       );
       setSummaryWorkout(finished);
-      setPhase('summary');
+      setPhase(remote ? 'save' : 'summary');
 
       // Reevalúa logros con el historial ya actualizado y encola los nuevos
       // para celebrarlos sobre la pantalla de resumen.
@@ -761,7 +766,29 @@ export default function ActiveWorkout() {
 
   // ---- render ----
 
+  if (phase === 'save' && summaryWorkout) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.bg.base, paddingTop: insets.top }}>
+        <ScreenHeader title="Guardar entreno" showBack={false} border />
+        <SaveWorkoutForm
+          workout={summaryWorkout}
+          userId={profile.id}
+          onSaved={(message) => {
+            toast.show({ message, tone: 'success' });
+            setPhase('summary');
+          }}
+          onSkip={() => setPhase('summary')}
+        />
+      </View>
+    );
+  }
+
   if (phase === 'summary' && summaryWorkout) {
+    const canPublish =
+      isSupabaseConfigured &&
+      profile.id !== LOCAL_USER_ID &&
+      !history.find((w) => w.id === summaryWorkout.id)?.isPublished;
+
     return (
       <>
         <Summary
@@ -772,12 +799,7 @@ export default function ActiveWorkout() {
           pointsStatus={pointsStatus}
           weeklyBefore={weeklyBefore}
           onClose={() => router.replace('/(tabs)')}
-          onPublishWithCaption={() =>
-            router.replace({
-              pathname: '/publish',
-              params: { mode: 'workout', workoutId: summaryWorkout.id },
-            })
-          }
+          onPublish={canPublish ? () => setPhase('save') : null}
         />
         <AchievementUnlockModal
           queue={unlockQueue}
@@ -1729,7 +1751,7 @@ function Summary({
   pointsStatus,
   weeklyBefore,
   onClose,
-  onPublishWithCaption,
+  onPublish,
 }: {
   workout: Workout;
   profile: ReturnType<typeof useAppStore.getState>['profile'];
@@ -1739,10 +1761,10 @@ function Summary({
   pointsStatus: PointsStatus;
   weeklyBefore: WeeklyTrainingProgress | null;
   onClose: () => void;
-  onPublishWithCaption: () => void;
+  /** `null` si ya está publicado o no hay cuenta. */
+  onPublish: (() => void) | null;
 }) {
   const insets = useSafeAreaInsets();
-  const [publishing] = useState(false);
   const reduceMotion = useReduceMotion();
 
   const streakWeeks = useAppStore((s) => s.streakWeeks);
@@ -1918,13 +1940,10 @@ function Summary({
 
         {/* ---- Actions ---- */}
         <View style={{ gap: spacing.md, marginTop: spacing.lg }}>
-          <Button
-            title="Publicar entreno"
-            onPress={onPublishWithCaption}
-            loading={publishing}
-            fullWidth
-          />
-          <Button title="Listo" variant="secondary" size="lg" fullWidth onPress={onClose} />
+          <Button title="Listo" size="lg" fullWidth onPress={onClose} />
+          {onPublish && (
+            <Button title="Publicar entreno" variant="secondary" size="lg" fullWidth onPress={onPublish} />
+          )}
         </View>
       </ScrollView>
     </View>

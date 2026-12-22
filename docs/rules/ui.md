@@ -8,7 +8,10 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
 - **GMO animado:** `src/components/GmoCharacter.tsx` draws GMO in SVG pieces moved by
   native transforms; choreography, lines and arm sizes are pure data in
   `src/lib/gmoScenes.ts`. Scenes `rest`, `record`, `end`, `rankup` and `gains` play once per
-  mount and hold their final pose; never loop them or animate SVG props. One shared clock drives every
+  mount and hold their final pose; never loop them or animate SVG props. Only the rest phase loops
+  (`restLoop`, `recordLoop`): after the first pose GMO breathes, blinks and changes pose until the next
+  set (the user rejected a frozen final pose). Every pose there ends in `SETTLE` so `loopStart` repeats
+  without a jump, and nothing may stay still for more than 1.5 s (tested). One shared clock drives every
   piece (`valueAt`), so dropped frames cannot desync limbs. Arms stay behind the body;
   only the right forearm passes in front while eating the scoop. Arms grow with `streakWeeks`
   (4/8/12). Lines are cocky but kind: no body or weight jokes, no rest advice, no
