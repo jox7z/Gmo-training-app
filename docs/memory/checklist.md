@@ -18,6 +18,13 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Perfil minimalista — 2026-12-23
+
+- [x] El usuario descartó tres diseños con más contenido y eligió una estructura sencilla adaptada al estilo de GMO
+- [x] `weeklyActivity.ts` con pruebas (semanas locales, meses, duración, días); publicaciones y calendario en pantallas propias; brazos de GMO en Logros
+- [x] 361 pruebas, typecheck limpio, lint 0 errores; revisado en Chrome a 390×844 y 320×640, con y sin entrenos
+- [ ] Sin probar en dispositivo: perfil, contadores reales y publicaciones con datos del servidor
+
 ## Identidad "Cartel": letra, Inicio y serie en curso — 2026-12-22
 
 - [x] El usuario eligió el diseño C entre tres, con GMO en doble bíceps o comiendo scoop y el ejercicio visible al entrenar

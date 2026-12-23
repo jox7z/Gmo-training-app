@@ -49,11 +49,12 @@ Read this before changing feed, posts, workout sharing, profiles seen by others,
   muscles, one line of facts (time, sets, work, records) and up to four exercise rows
   with bundled thumbnails. `workoutPostRows` picks the rows and keeps exercises with a
   record visible. Gold is only for records; the author's rank is plain text in the meta line.
-- **Personal profile:** own profile is a factual dashboard over one FlashList root:
-  compact rank strip, overlapping 72 px avatar, identity/summary, sticky tabs,
-  canonical `FeedItem` posts with pagination, activity and achievements. The
-  three-dot menu owns Share Profile and Settings; no gear or Account card.
-  Settings alone owns sign-out.
+- **Personal profile:** minimal, chosen by the user after rejecting three richer designs. One FlashList: photo,
+  name, rank and streak, three counters, `WeeklyActivityChart` (12 local weeks from `weeklyActivity.ts`; past
+  weeks orange, current cream), four shortcuts (Progreso, Logros, `/profile/training-calendar`,
+  `/profile/my-posts`) and flat session rows. No cards, rank strip, tabs or GMO. Tapping the streak explains the
+  protector; the three-dot menu owns Edit, Share Profile and Settings. Static routes under `/profile/` that are
+  not reserved need a hyphen, which usernames cannot contain. Settings alone owns sign-out.
 - **Moderation and store rules:** every surface with another person's content opens
   `ModerationSheet` (report + block in one Sheet; never chain sibling Modals, iOS drops
   them). Reasons mirror the `reports.reason` CHECK. Events and communities report their

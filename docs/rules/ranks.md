@@ -52,8 +52,8 @@ Healthy-engagement guardrails (binding):
   `protectorsAvailable` and `protectedWeeks` (local Monday `YYYY-MM-DD` keys inside the current
   streak). `useAppStore` exposes the derived `protectorsAvailable` (never persisted); achievements'
   streak track, `gmoGainsForStreak` and every `streakWeeks` consumer read the protected streak.
-  Changing `weeklyGoalDays` re-evaluates all history. UI: `StreakProtectorNote` in the profile
-  header ("Protector de racha: N" + how it is earned), neutral copy.
+  Changing `weeklyGoalDays` re-evaluates all history. UI: `StreakProtectorNote` in the sheet that
+  opens from the profile's streak ("Protector de racha: N" + how it is earned), neutral copy.
 - No loss-aversion copy ("vas a perderlo todo", "entrena hoy o pierdes"), no prescriptions, no promised results.
 - Private profiles can leave leagues; blocked users never share a league view.
 - Points stay server-side. A training day counts only with at least one completed, valid working set.

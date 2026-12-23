@@ -45,7 +45,7 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   poster is seen first. The code uses `CodeInput` (one cell per digit, one transparent field). Never put
   `letterSpacing` on a `TextInput`: iOS recycles the native view and leaks it into the next screen.
 - **GMO moments:** home poster, auth posters, summary hero (one of `rankup` > `gains` > `end`, never chained; the weekly goal
-  only changes the `end` line, via `summaryHero`), "Tus brazos de GMO" in Profile
+  only changes the `end` line, via `summaryHero`), "Tus brazos de GMO" in Logros
   (`GmoGainsPanel`, static until tapped, then a tap reaction), onboarding `welcome` and `final`, the ranking
   info sheet (static), the empty exercise history and the league view (static line, or `hello` when not
   joined yet).
@@ -68,8 +68,8 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   screen. Under Reduce Motion GMO shows the final (neutral) pose.
 - **GMO wiring (#53):** the current user's GMO wears them everywhere it is wired through
   `useGmoAccessories` (`src/components/useGmoAccessories.ts`): rest coach, summary hero, empty
-  states and idle peek; Profile gets `rank` as a prop. Onboarding (rookie) and other people never
-  get them. Tapping is only wired in the Profile panel ("Toca a GMO"), which lists what GMO wears;
+  states and idle peek; Logros passes `rank` as a prop. Onboarding (rookie) and other people never
+  get them. Tapping is only wired in the Logros panel ("Toca a GMO"), which lists what GMO wears;
   5 taps within 2 s play `tapSecret`; under Reduce Motion a `GMO_LINES.tap` line replaces the
   animation.
 - **Idle GMO:** `IdleGmo` wraps the main tabs and makes GMO peek from alternating sides
