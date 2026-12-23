@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { StyleSheet, View, type HostInstance } from 'react-native';
+import { StyleSheet, View, useWindowDimensions, type HostInstance } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import {
@@ -9,7 +9,8 @@ import {
 } from '@/components/MuscleMap';
 import { MuscleMilestoneSelector } from '@/components/progress/MuscleMilestoneSelector';
 import { WorkoutResultsModal } from '@/components/WorkoutResultsModal';
-import { Card } from '@/components/ui/Card';
+import { ColorScale } from '@/components/progress/TrainingHeatmap';
+import { SectionTitle } from '@/components/ui/PosterTitle';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import {
@@ -38,6 +39,8 @@ const LEVEL_COLORS: Readonly<Record<MilestoneLevel, string>> = {
   7: colors.heat[6],
 };
 
+const LEVEL_SCALE = ([1, 2, 3, 4, 5, 6, 7] as const).map((level) => LEVEL_COLORS[level]);
+
 interface Props {
   history: readonly Workout[];
   gender?: 'male' | 'female';
@@ -49,9 +52,21 @@ export function MuscleMilestoneMap({
   gender = 'male',
   unit,
 }: Props) {
+  const { width } = useWindowDimensions();
+  const mapSize = Math.min(172, (width - spacing.lg * 2 - spacing.sm) / 2);
   const summary = useMemo(() => buildMuscleMilestones(history), [history]);
-  const [selectedMuscle, setSelectedMuscle] =
-    useState<MilestoneMuscle | null>(null);
+  // `undefined`: sin elegir, se muestra el músculo de mayor nivel. `null`: todos.
+  const [chosenMuscle, setSelectedMuscle] =
+    useState<MilestoneMuscle | null | undefined>(undefined);
+  const topMuscle = useMemo(
+    () =>
+      summary.muscles.reduce<MuscleMilestoneResult | null>(
+        (best, result) => (result.level > (best?.level ?? 0) ? result : best),
+        null,
+      )?.muscle ?? null,
+    [summary.muscles],
+  );
+  const selectedMuscle = chosenMuscle === undefined ? topMuscle : chosenMuscle;
   const [selectorVisible, setSelectorVisible] = useState(false);
   const [selectedWorkout, setSelectedWorkout] = useState<Workout | null>(null);
   const selectorReturnFocusTarget = useRef<HostInstance | number | null>(null);
@@ -115,57 +130,14 @@ export function MuscleMilestoneMap({
 
   return (
     <>
-      <Card variant="section" padding="lg">
-        <View style={styles.heading}>
-          <Text variant="heading">Mapa de hitos</Text>
-          <Text variant="caption" tone="secondary">
-            Carga máxima registrada en cuatro levantamientos base
-          </Text>
-        </View>
-
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel={
-            selectedResult
-              ? `Cambiar músculo. Seleccionado: ${selectedResult.muscleLabel}`
-              : 'Elegir músculo del mapa de hitos'
-          }
-          accessibilityHint="Abre un selector buscable con filtros de hitos"
-          accessibilityState={{ expanded: selectorVisible }}
-          onPress={(event) => {
-            selectorReturnFocusTarget.current = event.currentTarget;
-            setSelectorVisible(true);
-          }}
-          haptic={false}
-          pressScale={0.98}
-          style={styles.selectorButton}
-        >
-          <View style={styles.selectorIcon}>
-            <Icon
-              name="filter"
-              size={spacing.lg}
-              color={colors.primary.DEFAULT}
-            />
-          </View>
-          <View style={styles.selectorCopy}>
-            <Text weight="bold">
-              Músculo: {selectedResult?.muscleLabel ?? 'Todos'}
-            </Text>
-            <Text variant="caption" tone="muted">
-              {selectedResult?.levelLabel ?? 'Con hitos · Sin hitos'}
-            </Text>
-          </View>
-          <Icon
-            name="chevron-right"
-            size={spacing.lg}
-            color={colors.text.secondary}
-          />
-        </PressableScale>
+      <View>
+        <SectionTitle>Músculos</SectionTitle>
 
         <View style={styles.maps}>
           <BodyView
             label="Frente"
             view="front"
+            size={mapSize}
             colors={mapColors}
             priorities={mapPriorities}
             selectedMuscle={selectedMuscle}
@@ -175,6 +147,7 @@ export function MuscleMilestoneMap({
           <BodyView
             label="Espalda"
             view="back"
+            size={mapSize}
             colors={mapColors}
             priorities={mapPriorities}
             selectedMuscle={selectedMuscle}
@@ -183,57 +156,51 @@ export function MuscleMilestoneMap({
           />
         </View>
 
-        <View
-          style={styles.legend}
-          accessibilityLabel="Niveles del mapa de hitos"
-        >
-          {MILESTONE_LEVEL_LABELS.map((label, level) => (
-            <View key={label} style={styles.legendItem}>
-              <View
-                style={[
-                  styles.legendSwatch,
-                  {
-                    backgroundColor:
-                      LEVEL_COLORS[level as MilestoneLevel],
-                  },
-                ]}
-              />
-              <Text variant="caption" tone="secondary">
-                {label}
-              </Text>
-            </View>
-          ))}
-        </View>
+        <ColorScale
+          from={MILESTONE_LEVEL_LABELS[1]}
+          to={MILESTONE_LEVEL_LABELS[7]}
+          scale={LEVEL_SCALE}
+          style={styles.scale}
+        />
 
-        <Text variant="caption" tone="muted" style={styles.disclaimer}>
-          Cargas reales; sin 1RM estimado ni comparación con otras personas.
-          Secundarios: un nivel menos.
-        </Text>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={
+            selectedResult
+              ? `Cambiar músculo. Seleccionado: ${selectedResult.muscleLabel}, ${selectedResult.levelLabel}`
+              : 'Elegir músculo del mapa'
+          }
+          accessibilityHint="Abre un selector buscable con filtros de hitos"
+          accessibilityState={{ expanded: selectorVisible }}
+          onPress={(event) => {
+            selectorReturnFocusTarget.current = event.currentTarget;
+            setSelectorVisible(true);
+          }}
+          haptic={false}
+          pressScale={0.98}
+          style={[styles.selectorRow, styles.rowDivider]}
+        >
+          <Text weight="bold" style={styles.selectorCopy}>
+            {selectedResult?.muscleLabel ?? 'Todos los músculos'}
+          </Text>
+          {selectedResult ? (
+            <LevelLabel level={selectedResult.level} label={selectedResult.levelLabel} />
+          ) : null}
+          <Icon name="chevron-right" size={spacing.lg} color={colors.text.muted} />
+        </PressableScale>
 
         {selectedResult ? (
-          <MuscleDetail
-            result={selectedResult}
-            unit={unit}
-            onOpenWorkout={openWorkout}
-          />
-        ) : null}
+          <MuscleDetail result={selectedResult} unit={unit} onOpenWorkout={openWorkout} />
+        ) : (
+          summary.lifts.map((lift) => (
+            <LiftRow key={lift.exerciseId} lift={lift} unit={unit} onOpenWorkout={openWorkout} />
+          ))
+        )}
 
-        <View style={styles.lifts}>
-          <Text variant="label" tone="muted">
-            LEVANTAMIENTOS BASE
-          </Text>
-          {summary.lifts.map((lift, index) => (
-            <LiftRow
-              key={lift.exerciseId}
-              lift={lift}
-              unit={unit}
-              showDivider={index > 0}
-              onOpenWorkout={openWorkout}
-            />
-          ))}
-        </View>
-
-      </Card>
+        <Text variant="caption" tone="muted" style={styles.disclaimer}>
+          Según tu mayor carga en press de banca, sentadilla, peso muerto y press militar.
+        </Text>
+      </View>
 
       <MuscleMilestoneSelector
         visible={selectorVisible}
@@ -256,6 +223,7 @@ export function MuscleMilestoneMap({
 function BodyView({
   label,
   view,
+  size,
   colors: muscleColors,
   priorities,
   selectedMuscle,
@@ -264,6 +232,7 @@ function BodyView({
 }: {
   label: string;
   view: 'front' | 'back';
+  size: number;
   colors: Record<MuscleKey, string>;
   priorities: Record<MuscleKey, number>;
   selectedMuscle: MilestoneMuscle | null;
@@ -272,9 +241,6 @@ function BodyView({
 }) {
   return (
     <View style={styles.bodyColumn}>
-      <Text variant="label" tone="muted">
-        {label}
-      </Text>
       <View
         accessible={false}
         accessibilityElementsHidden
@@ -288,10 +254,13 @@ function BodyView({
           colorPriority={priorities}
           selectedMuscles={selectedMuscle ? [selectedMuscle] : []}
           gender={gender}
-          size={132}
+          size={size}
           onBodyPartPress={onPress}
         />
       </View>
+      <Text variant="caption" tone="secondary">
+        {label}
+      </Text>
     </View>
   );
 }
@@ -299,12 +268,10 @@ function BodyView({
 function LiftRow({
   lift,
   unit,
-  showDivider,
   onOpenWorkout,
 }: {
   lift: LiftMilestone;
   unit: Unit;
-  showDivider: boolean;
   onOpenWorkout: (workoutId: string) => void;
 }) {
   const evidence = lift.evidence;
@@ -324,7 +291,7 @@ function LiftRow({
       }}
       haptic={false}
       pressScale={0.98}
-      style={[styles.liftRow, showDivider && styles.rowDivider]}
+      style={[styles.liftRow, styles.rowDivider]}
     >
       <View style={styles.liftCopy}>
         <Text weight="bold">{lift.exerciseName}</Text>
@@ -363,28 +330,16 @@ function MuscleDetail({
 }) {
   return (
     <View
-      style={styles.detail}
       accessibilityLiveRegion="polite"
       accessibilityLabel={`Detalle de ${result.muscleLabel}, ${result.levelLabel}`}
     >
-      <View style={styles.detailHeader}>
-        <Text variant="subheading" weight="bold" style={styles.detailTitle}>
-          {result.muscleLabel}
-        </Text>
-        <LevelLabel level={result.level} label={result.levelLabel} />
-      </View>
-
       {result.contributions.length > 0 ? (
-        <View style={styles.contributions}>
-          <Text variant="label" tone="muted">
-            LEVANTAMIENTOS QUE APORTAN
-          </Text>
-          {result.contributions.map((contribution, index) => (
+        <View>
+          {result.contributions.map((contribution) => (
             <ContributionRow
               key={`${contribution.exerciseId}-${contribution.role}`}
               contribution={contribution}
               unit={unit}
-              showDivider={index > 0}
               onOpenWorkout={onOpenWorkout}
             />
           ))}
@@ -405,12 +360,10 @@ function MuscleDetail({
 function ContributionRow({
   contribution,
   unit,
-  showDivider,
   onOpenWorkout,
 }: {
   contribution: MuscleMilestoneContribution;
   unit: Unit;
-  showDivider: boolean;
   onOpenWorkout: (workoutId: string) => void;
 }) {
   const { evidence } = contribution;
@@ -425,7 +378,7 @@ function ContributionRow({
       onPress={() => onOpenWorkout(evidence.workoutId)}
       haptic={false}
       pressScale={0.98}
-      style={[styles.contributionRow, showDivider && styles.rowDivider]}
+      style={[styles.contributionRow, styles.rowDivider]}
     >
       <View style={styles.contributionCopy}>
         <Text weight="semibold">{contribution.exerciseName}</Text>
@@ -461,37 +414,35 @@ function formatEvidenceDate(value: string): string {
   });
 }
 
-function LevelLabel({
-  level,
-  label,
-}: {
-  level: MilestoneLevel;
-  label: string;
-}) {
+function LevelLabel({ level, label }: { level: MilestoneLevel; label: string }) {
   return (
-    <View
-      style={[
-        styles.levelLabel,
-        { borderColor: LEVEL_COLORS[level] },
-      ]}
-    >
-      <View
-        style={[
-          styles.levelDot,
-          { backgroundColor: LEVEL_COLORS[level] },
-        ]}
-      />
-      <Text variant="caption" weight="semibold">
-        {label}
-      </Text>
+    <View style={styles.levelLabel}>
+      <View style={[styles.levelDot, { backgroundColor: LEVEL_COLORS[level] }]} />
+      <Text variant="caption" weight="semibold">{label}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  heading: {
-    gap: spacing.xs,
-    marginBottom: spacing.lg,
+  scale: {
+    marginVertical: spacing.lg,
+  },
+  selectorRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.md,
+    minHeight: 56,
+  },
+  selectorCopy: {
+    flex: 1,
+  },
+  disclaimer: {
+    marginTop: spacing.md,
+  },
+  levelLabel: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
   maps: {
     alignItems: 'flex-start',
@@ -511,37 +462,6 @@ const styles = StyleSheet.create({
     minHeight: 44,
     minWidth: 44,
   },
-  legend: {
-    borderTopColor: colors.border,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginTop: spacing.lg,
-    paddingTop: spacing.md,
-  },
-  legendItem: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.xs,
-    minHeight: spacing.xl,
-  },
-  legendSwatch: {
-    borderColor: colors.border,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    height: spacing.md,
-    width: spacing.md,
-  },
-  disclaimer: {
-    marginTop: spacing.sm,
-  },
-  lifts: {
-    borderTopColor: colors.border,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    marginTop: spacing.lg,
-    paddingTop: spacing.lg,
-  },
   liftRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -557,53 +477,6 @@ const styles = StyleSheet.create({
   rowDivider: {
     borderTopColor: colors.border,
     borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  selectorButton: {
-    alignItems: 'center',
-    backgroundColor: colors.bg.elevated,
-    borderColor: colors.borderStrong,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: spacing.md,
-    minHeight: spacing['4xl'],
-    padding: spacing.md,
-    marginBottom: spacing.xs,
-  },
-  selectorIcon: {
-    alignItems: 'center',
-    backgroundColor: colors.primary.muted,
-    borderRadius: radius.sm,
-    height: spacing['2xl'],
-    justifyContent: 'center',
-    width: spacing['2xl'],
-  },
-  selectorCopy: {
-    flex: 1,
-    gap: spacing.xs,
-    minWidth: 0,
-  },
-  detail: {
-    backgroundColor: colors.bg.elevated,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    marginTop: spacing.md,
-    padding: spacing.lg,
-  },
-  detailHeader: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  detailTitle: {
-    flex: 1,
-  },
-  contributions: {
-    borderTopColor: colors.border,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    marginTop: spacing.md,
-    paddingTop: spacing.md,
   },
   contributionRow: {
     alignItems: 'center',
@@ -628,15 +501,6 @@ const styles = StyleSheet.create({
   },
   noContributionText: {
     flex: 1,
-  },
-  levelLabel: {
-    alignItems: 'center',
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: spacing.xs,
-    minHeight: spacing['2xl'],
-    paddingHorizontal: spacing.sm,
   },
   levelDot: {
     borderRadius: radius.full,

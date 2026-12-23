@@ -18,6 +18,14 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Progreso con mapa de días — 2026-12-23
+
+- [x] El usuario pidió armonía entre pestañas y eligió el calendario estilo GitHub con los colores de GMO; Progreso es la primera parte
+- [x] `trainingHeatmap.ts` con pruebas (semanas locales, tono por series, subida de récord en 90 días); secciones sin cajas
+- [x] 367 pruebas, typecheck limpio, lint 0 errores; revisado en Chrome a 390 y 320 de ancho, con y sin entrenos
+- [ ] Colores del mapa muscular: el usuario debe elegir entre tres opciones
+- [ ] Sin probar en dispositivo ni con peso corporal real; faltan Perfil con rango, Comunidad y Ejercicio en el mismo estilo
+
 ## Perfil minimalista — 2026-12-23
 
 - [x] El usuario descartó tres diseños con más contenido y eligió una estructura sencilla adaptada al estilo de GMO

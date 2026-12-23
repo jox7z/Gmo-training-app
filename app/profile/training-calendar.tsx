@@ -8,7 +8,7 @@ import { useAppStore } from '@/store/app';
 import { useWorkoutsStore } from '@/store/workouts';
 import { colors, spacing } from '@/theme/tokens';
 
-/** El mismo calendario de Progreso, a un toque desde el perfil. */
+/** Mes en grande: se abre desde el mapa de días de Progreso y desde el perfil. */
 export default function TrainingCalendarScreen() {
   const history = useWorkoutsStore((state) => state.history);
   const streakWeeks = useAppStore((state) => state.streakWeeks);

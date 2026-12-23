@@ -54,6 +54,13 @@ Read this before changing active workout, numeric set editor, progress screens, 
   routine, not Progress. Keep its estimation disclaimer and factual
   exercise/frequency breakdown. The separate transparent routine score may consume
   these bands; never infer recovery, diagnosis or automatic advice from them.
+- **Progress tab layout (chosen by the user 2026-12-23):** flat, no cards: `PosterTitle`, GitHub-style
+  `TrainingHeatmap`, Músculos, Fuerza, Peso corporal. `trainingHeatmap.ts` owns 17 local Monday-first weeks; the
+  tone is the day's completed non-warmup sets (fixed cuts 8/14/20) and a trained day is never empty. The whole
+  heatmap is one button to `/profile/training-calendar`, where a day opens its session. `StrengthSection` shows
+  the 3 most trained exercises with their real best load; "+x kg" is how much that record rose in 90 days
+  (`strengthRecord`), never shown when it did not rise. Tapping a row opens its chart. With no choice made, the
+  muscle map starts on the highest-level muscle; `Todos` lists the four base lifts.
 - **Progress calendar and muscle milestones:** `trainingCalendar.ts` owns the fixed
   Monday-first 6×7 monthly grid, current-month clamp, local civil dates and exact
   workout drill-down. `muscleMilestones.ts` reuses the four strength tracks and

@@ -40,12 +40,15 @@ export interface ExerciseProgressPickerProps {
   items: readonly ExercisePerformance[];
   selectedId: string | null;
   onSelect: (item: ExercisePerformance) => void;
+  /** Con texto, el selector se abre desde una fila simple en vez de la ficha. */
+  rowLabel?: string;
 }
 
 export function ExerciseProgressPicker({
   items,
   selectedId,
   onSelect,
+  rowLabel,
 }: ExerciseProgressPickerProps) {
   const insets = useSafeAreaInsets();
   const [visible, setVisible] = useState(false);
@@ -103,47 +106,64 @@ export function ExerciseProgressPicker({
 
   return (
     <>
-      <PressableScale
-        accessibilityRole="button"
-        accessibilityLabel={
-          selected
-            ? `Cambiar ejercicio. Seleccionado: ${selected.name}`
-            : 'Seleccionar ejercicio de progreso'
-        }
-        accessibilityHint="Abre una lista buscable de ejercicios entrenados"
-        accessibilityState={{ expanded: visible }}
-        onPress={() => setVisible(true)}
-        haptic={false}
-        pressScale={0.98}
-        style={styles.selectedRow}
-      >
-        {selected ? (
-          <ExerciseThumb exerciseId={selected.exerciseId} size={56} decorative style={styles.thumbnail} />
-        ) : (
-          <ExerciseThumb size={56} decorative style={styles.thumbnail} />
-        )}
-        <View style={styles.selectedCopy}>
-          <Text weight="bold" numberOfLines={1}>
-            {selected?.name ?? 'Seleccionar ejercicio'}
-          </Text>
-          {selected && selectedMetadata ? (
-            <>
-              <Text variant="caption" tone="secondary" numberOfLines={1}>
-                {selectedMetadata.muscleLabel} · {selectedMetadata.equipmentLabel}
-              </Text>
-              <Text variant="caption" tone="muted" numberOfLines={1}>
-                {sessionLabel(selected.sessions.length)} · Última{' '}
-                {formatExerciseDate(selected.latest.ms)}
-              </Text>
-            </>
+      {rowLabel ? (
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={rowLabel}
+          accessibilityHint="Abre una lista buscable de ejercicios entrenados"
+          accessibilityState={{ expanded: visible }}
+          onPress={() => setVisible(true)}
+          haptic={false}
+          pressScale={0.98}
+          style={styles.simpleRow}
+        >
+          <Text weight="semibold" style={styles.simpleRowLabel}>{rowLabel}</Text>
+          <Text tone="secondary" numeric>{items.length}</Text>
+          <Icon name="chevron-right" size={spacing.lg} color={colors.text.muted} />
+        </PressableScale>
+      ) : (
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={
+            selected
+              ? `Cambiar ejercicio. Seleccionado: ${selected.name}`
+              : 'Seleccionar ejercicio de progreso'
+          }
+          accessibilityHint="Abre una lista buscable de ejercicios entrenados"
+          accessibilityState={{ expanded: visible }}
+          onPress={() => setVisible(true)}
+          haptic={false}
+          pressScale={0.98}
+          style={styles.selectedRow}
+        >
+          {selected ? (
+            <ExerciseThumb exerciseId={selected.exerciseId} size={56} decorative style={styles.thumbnail} />
           ) : (
-            <Text variant="caption" tone="muted">
-              Elige una opción para ver su progreso.
-            </Text>
+            <ExerciseThumb size={56} decorative style={styles.thumbnail} />
           )}
-        </View>
-        <Icon name="chevron-right" size={spacing.lg} color={colors.text.secondary} />
-      </PressableScale>
+          <View style={styles.selectedCopy}>
+            <Text weight="bold" numberOfLines={1}>
+              {selected?.name ?? 'Seleccionar ejercicio'}
+            </Text>
+            {selected && selectedMetadata ? (
+              <>
+                <Text variant="caption" tone="secondary" numberOfLines={1}>
+                  {selectedMetadata.muscleLabel} · {selectedMetadata.equipmentLabel}
+                </Text>
+                <Text variant="caption" tone="muted" numberOfLines={1}>
+                  {sessionLabel(selected.sessions.length)} · Última{' '}
+                  {formatExerciseDate(selected.latest.ms)}
+                </Text>
+              </>
+            ) : (
+              <Text variant="caption" tone="muted">
+                Elige una opción para ver su progreso.
+              </Text>
+            )}
+          </View>
+          <Icon name="chevron-right" size={spacing.lg} color={colors.text.secondary} />
+        </PressableScale>
+      )}
 
       <Modal
         visible={visible}
@@ -456,6 +476,17 @@ function formatExerciseDate(ms: number): string {
 }
 
 const styles = StyleSheet.create({
+  simpleRow: {
+    minHeight: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  simpleRowLabel: {
+    flex: 1,
+  },
   selectedRow: {
     minHeight: spacing['4xl'] + spacing.lg,
     flexDirection: 'row',
