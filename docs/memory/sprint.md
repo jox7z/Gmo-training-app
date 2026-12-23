@@ -26,7 +26,8 @@ Orden = lo que más desbloquea el lanzamiento:
 7. Sin issue: borrar 8 ramas viejas (`feat/roadmap-sprint1`…`7`, `chore/expo-sdk-58-oedysx`); #29 cerrado sin borrarlas
 
 ## Hecho (sprint)
-- 2026-12-23 Progreso rediseñado: mapa de días estilo GitHub, músculos, fuerza y peso sin cajas; falta elegir colores del mapa muscular y probar en el móvil
+- 2026-12-23 Perfil con "Tu rango", Comunidad (Publicaciones, Liga, Grupos) y Ejercicio en el mismo estilo; falta probar en el móvil
+- 2026-12-23 Progreso rediseñado: mapa de días estilo GitHub, músculos, fuerza y peso sin cajas (los colores del mapa muscular se quedan); falta probar en el móvil
 - 2026-12-23 Perfil minimalista (gráfica semanal, accesos y lista de entrenos), GMO pasa a Logros y correo de recuperación simple en live; falta probar en el móvil
 - 2026-12-23 Pantallas de acceso y recuperación con GMO (`AuthPoster`); #21 probado en iPhone, el correo llega a spam; falta ver las pantallas nuevas en el móvil
 - 2026-12-22 Paleta "Crema manda" en toda la app; falta probar en el móvil

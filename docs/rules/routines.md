@@ -32,6 +32,10 @@ Read this before changing routine editor, quick builder, exercise picker, weekly
   column) and drives the weekly plan, the CTA suggestion and the quality score.
   `removeRoutine` falls back to the most recently created remaining routine, or null.
   `duplicateRoutine` regenerates routine/day/exercise ids and does not change the active one.
+- **Ejercicio tab (harmonised layout, approved 2026-12-23):** `PosterTitle` "Tu semana." with `describeSuggestion`
+  as its line, one `PosterButton` (`startLabel`: "Empezar pierna", or "Empezar" when the name is long; "Continuar"
+  with an open session), `WeekPlanList` (seven flat rows with the same `DayDot` as Inicio; tapping a day starts it)
+  and rows for Mis rutinas, Calidad and Músculos. The last two unfold in place, one at a time, and render only when open.
 - **"Mis rutinas" UI:** the Routines tab opens `MyRoutinesSheet` (`src/components/routines/`): tap a row to activate, row actions Editar/Duplicar/Borrar (confirm), and template / from-scratch creation disabled with a helper at the limit. Templates and the editor stay on screen when saving returns `limit`.
 - **Routine sync:** screens save through `useStoreRoutine` and delete through
   `useRemoveRoutine` (`src/lib/useStoreRoutine.ts`), never the repo directly. The store

@@ -78,6 +78,12 @@ export function dayFocus(day: RoutineDay): string | null {
 /** "Día 1", "Sesión B" o "3" no dicen qué toca. */
 const VAGUE_NAME = /^(?:(?:d[ií]a|day|sesi[oó]n|entreno|entrenamiento|workout)\s*)?(?:\d+|[a-z])?$/i;
 
+/** "Empezar pierna"; si el nombre es largo, solo "Empezar": el botón no se encoge. */
+export function startLabel(day: RoutineDay): string {
+  const label = `Empezar ${dayTitle(day)}`;
+  return label.length <= 20 ? label : 'Empezar';
+}
+
 function dayTitle(day: RoutineDay): string {
   return (VAGUE_NAME.test(day.name.trim()) && dayFocus(day)) || inSentence(day.name);
 }

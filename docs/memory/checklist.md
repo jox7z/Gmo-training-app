@@ -18,13 +18,22 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Mismo estilo en Perfil, Comunidad y Ejercicio — 2026-12-23
+
+- [x] Aplicado el diseño aprobado, un commit por parte para poder deshacer cada una; versión previa: `14f96c6`
+- [x] Perfil plano y pantalla nueva `Tu rango` (`/profile/my-rank`); la explicación del protector de racha pasa a Inicio
+- [x] Comunidad con tres secciones; listas completas en `/communities`, `/events` y `/ranking`; "comunidad" pasa a llamarse "grupo"
+- [x] Ejercicio con un botón, siete días en filas y el análisis de la rutina plegado
+- [x] 371 pruebas, typecheck limpio, lint 0 errores; revisado en Chrome a 390 y 320 con datos simulados, vacío y sin conexión
+- [ ] Sin probar en dispositivo ni con datos reales del servidor (liga, grupos, eventos, contadores)
+
 ## Progreso con mapa de días — 2026-12-23
 
 - [x] El usuario pidió armonía entre pestañas y eligió el calendario estilo GitHub con los colores de GMO; Progreso es la primera parte
 - [x] `trainingHeatmap.ts` con pruebas (semanas locales, tono por series, subida de récord en 90 días); secciones sin cajas
 - [x] 367 pruebas, typecheck limpio, lint 0 errores; revisado en Chrome a 390 y 320 de ancho, con y sin entrenos
-- [ ] Colores del mapa muscular: el usuario debe elegir entre tres opciones
-- [ ] Sin probar en dispositivo ni con peso corporal real; faltan Perfil con rango, Comunidad y Ejercicio en el mismo estilo
+- [x] Colores del mapa muscular: el usuario decidió no tocarlos
+- [ ] Sin probar en dispositivo ni con peso corporal real
 
 ## Perfil minimalista — 2026-12-23
 

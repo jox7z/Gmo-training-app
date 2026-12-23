@@ -1,4 +1,4 @@
-import { dayFocus, homeToday, homeWeek, streakLabel } from '@/lib/homeToday';
+import { dayFocus, homeToday, homeWeek, startLabel, streakLabel } from '@/lib/homeToday';
 import type { Routine } from '@/store/routines';
 
 import { makeWorkout } from './helpers/fixtures';
@@ -35,6 +35,11 @@ const today = (now: Date, history = [] as ReturnType<typeof done>[], routines = 
   homeToday({ active: null, routines, activeRoutineId: 'r', history, now });
 
 describe('cartel del inicio', () => {
+  test('el botón nombra el día si cabe', () => {
+    expect(startLabel(routine.days[0])).toBe('Empezar empuje');
+    expect(startLabel({ ...routine.days[0], name: 'Torso y hombro pesado' })).toBe('Empezar');
+  });
+
   test('anuncia el día de hoy en minúscula y con sus series', () => {
     expect(today(at(13))).toMatchObject({
       kind: 'today',

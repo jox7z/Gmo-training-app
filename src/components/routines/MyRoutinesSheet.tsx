@@ -25,7 +25,7 @@ import { colors, radius, spacing } from '@/theme/tokens';
 interface Props {
   visible: boolean;
   onClose: () => void;
-  returnFocusTarget?: HostInstance | null;
+  returnFocusTarget?: HostInstance | number | null;
 }
 
 const MIN_TARGET = 44;

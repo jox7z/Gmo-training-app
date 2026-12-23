@@ -8,6 +8,7 @@ import { Avatar } from '@/components/Avatar';
 import { GmoCharacter } from '@/components/GmoCharacter';
 import { Icon, type IconName } from '@/components/Icon';
 import { StreakProtectorNote } from '@/components/profile/StreakProtectorNote';
+import { DayDot } from '@/components/ui/DayDot';
 import { PosterButton } from '@/components/ui/PosterButton';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Sheet } from '@/components/ui/Sheet';
@@ -15,7 +16,7 @@ import { Text } from '@/components/ui/Text';
 import { useGmoAccessories } from '@/components/useGmoAccessories';
 import { useTabBarClearance } from '@/components/ui/useTabBarClearance';
 import { gmoGainsForStreak } from '@/lib/gmoScenes';
-import { homeToday, homeWeek, streakLabel, type HomeDayStatus } from '@/lib/homeToday';
+import { homeToday, homeWeek, streakLabel } from '@/lib/homeToday';
 import { useFeed, type Post } from '@/lib/queries/feed';
 import { useUnreadCount } from '@/lib/queries/notifications';
 import { useToday } from '@/lib/useToday';
@@ -349,37 +350,6 @@ function HeaderIcon({
         />
       ) : null}
     </PressableScale>
-  );
-}
-
-const DOT_STYLE: Record<HomeDayStatus, { fill: string; border: string; ink: string }> = {
-  trained: { fill: colors.primary.DEFAULT, border: colors.primary.DEFAULT, ink: colors.ink },
-  today: { fill: colors.text.primary, border: colors.text.primary, ink: colors.ink },
-  planned: { fill: 'transparent', border: colors.primary.DEFAULT, ink: colors.text.primary },
-  free: { fill: colors.bg.raised, border: colors.bg.raised, ink: colors.text.secondary },
-};
-
-function DayDot({ short, status, label }: { short: string; status: HomeDayStatus; label: string }) {
-  const tone = DOT_STYLE[status];
-  return (
-    <View
-      accessible
-      accessibilityLabel={label}
-      style={{
-        width: 42,
-        height: 42,
-        borderRadius: radius.full,
-        borderWidth: 2,
-        borderColor: tone.border,
-        backgroundColor: tone.fill,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Text weight="bold" maxFontSizeMultiplier={1.2} style={{ color: tone.ink }}>
-        {short}
-      </Text>
-    </View>
   );
 }
 

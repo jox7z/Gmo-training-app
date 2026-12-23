@@ -153,6 +153,6 @@ export function describeSuggestion({ day, reason }: RoutineSuggestion): string {
   const weekday = WEEKDAYS.find(({ value }) => value === day.weekday)?.label.toLowerCase();
   if (reason === 'today') return `Hoy toca: ${day.name}`;
   if (reason === 'missed') return `Pendiente del ${weekday}: ${day.name}`;
-  if (reason === 'upcoming') return `Próximo, ${weekday}: ${day.name}`;
-  return `Próximo: ${day.name}`;
+  if (reason === 'upcoming') return `Lo próximo: ${day.name}, ${weekday}`;
+  return `Lo próximo: ${day.name}`;
 }
