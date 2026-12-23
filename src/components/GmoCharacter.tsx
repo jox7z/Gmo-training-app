@@ -183,64 +183,16 @@ function Scoop({ pose: { scoop, powder }, k }: { pose: PoseValues; k: number }) 
   );
 }
 
-/** Espejo de mano con su reflejo. Dibujado del revés: el brazo levantado lo endereza. */
-function Mirror({ pose: { scoop }, k }: { pose: PoseValues; k: number }) {
-  const style = useAnimatedStyle(() => ({
-    opacity: Math.max(0, Math.min(1, scoop.value * 3)),
-    transform: [{ scale: Math.max(0, scoop.value) }],
-  }));
-
-  return (
-    <Joint pivot={[288, 322]} k={k} style={style}>
-      <Art box={[244, 322, 88, 122]} k={k}>
-        <Rect x={282} y={324} width={12} height={38} rx={5} fill={colors.ember[700]} />
-        <Circle cx={288} cy={400} r={41} fill={colors.ember[500]} />
-        <Circle cx={288} cy={400} r={33} fill="#B9C2CC" />
-        <G transform="rotate(194 288 400)">
-          <Path d="M288 384v-9" stroke="#3A3836" strokeWidth={4} />
-          <Circle cx={288} cy={374} r={5} fill={INK.red} />
-          <Rect x={266} y={382} width={44} height={42} rx={12} fill={INK.cream} />
-          <Rect x={271} y={388} width={34} height={30} rx={8} fill={INK.screen} />
-          <Path
-            d="M276 398l8 2M300 398l-8 2"
-            stroke={INK.red}
-            strokeWidth={4}
-            strokeLinecap="round"
-          />
-          <Path
-            d="M282 409c5 2 9 0 12-4"
-            stroke={INK.red}
-            strokeWidth={3}
-            strokeLinecap="round"
-            fill="none"
-          />
-          <Path
-            d="M263 392c2-8 6-13 12-17"
-            stroke="#FFFFFF"
-            strokeOpacity={0.8}
-            strokeWidth={4}
-            strokeLinecap="round"
-            fill="none"
-          />
-        </G>
-      </Art>
-    </Joint>
-  );
-}
-
-/** Lo que GMO puede llevar en la mano derecha. */
-type HandProp = 'scoop' | 'mirror';
-
 function Forearm({
   side,
   pose,
-  prop,
+  withScoop,
   accessories,
   k,
 }: {
   side: 'r' | 'l';
   pose: PoseValues;
-  prop?: HandProp;
+  withScoop: boolean;
   accessories: readonly AccessoryId[];
   k: number;
 }) {
@@ -263,8 +215,7 @@ function Forearm({
         </Art>
       )}
       <Joint pivot={[288, 318]} k={k} style={handStyle}>
-        {prop === 'scoop' && <Scoop pose={pose} k={k} />}
-        {prop === 'mirror' && <Mirror pose={pose} k={k} />}
+        {withScoop && <Scoop pose={pose} k={k} />}
         <Art box={[268, 300, 40, 38]} k={k}>
           <Rect x={271} y={303} width={34} height={32} rx={12} fill="url(#gmo-dark)" />
           <Path
@@ -321,7 +272,7 @@ function FrontForearm({
 
   return (
     <Joint pivot={[288, 192]} k={k} style={style}>
-      <Forearm side="r" pose={pose} prop="scoop" accessories={accessories} k={k} />
+      <Forearm side="r" pose={pose} withScoop accessories={accessories} k={k} />
       <Art box={[272, 246, 32, 32]} k={k}>
         <Circle cx={288} cy={262} r={13} fill="url(#gmo-dark)" />
       </Art>
@@ -333,14 +284,14 @@ function Arm({
   side,
   pose,
   gains,
-  prop,
+  withScoop = false,
   accessories,
   k,
 }: {
   side: 'r' | 'l';
   pose: PoseValues;
   gains: GmoGains;
-  prop?: HandProp;
+  withScoop?: boolean;
   accessories: readonly AccessoryId[];
   k: number;
 }) {
@@ -376,7 +327,7 @@ function Arm({
       <Forearm
         side={side}
         pose={pose}
-        prop={prop}
+        withScoop={withScoop}
         accessories={accessories}
         k={k}
       />
@@ -799,7 +750,7 @@ export const GmoCharacter = memo(function GmoCharacter({
             side="r"
             pose={pose}
             gains={gains}
-            prop={eats ? 'scoop' : scene === 'egoLoop' ? 'mirror' : undefined}
+            withScoop={eats}
             accessories={accessories}
             k={k}
           />
@@ -853,6 +804,23 @@ export const GmoCharacter = memo(function GmoCharacter({
                 d="M220 182c8 6 18 6 27 0"
                 stroke={INK.red}
                 strokeWidth={10}
+                strokeLinecap="round"
+                fill="none"
+              />
+            </Face>
+            <Face current={eyes} index={EYES.sly} k={k}>
+              <Path
+                d="M153 167l29 8M246 167l-29 8"
+                stroke={INK.red}
+                strokeWidth={16}
+                strokeLinecap="round"
+              />
+            </Face>
+            <Face current={mouth} index={MOUTH.sly} k={k}>
+              <Path
+                d="M176 211c19 8 35 1 47-15"
+                stroke={INK.red}
+                strokeWidth={11}
                 strokeLinecap="round"
                 fill="none"
               />

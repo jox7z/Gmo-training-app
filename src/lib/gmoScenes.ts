@@ -5,7 +5,7 @@
  * `GmoCharacter` la convierte en animaciones; aquí no hay React ni Reanimated.
  * Son finitas: se reproducen una vez y terminan en una pose estable. Las excepciones
  * son el descanso (`restLoop`, `recordLoop`), que dura lo que tarde el usuario, y el
- * cartel del inicio (`homeLoop`) y el espejo de "¿La olvidaste?" (`egoLoop`).
+ * cartel del inicio (`homeLoop`) y el creído de "¿La olvidaste?" (`egoLoop`).
  */
 export type GmoScene =
   | 'idle'
@@ -32,8 +32,8 @@ export const TAP_SECRET = 'tapSecret';
 export type GmoGains = 0 | 1 | 2 | 3;
 export type GmoEase = 'bounce' | 'soft' | 'drop' | 'launch';
 
-export const EYES = { normal: 0, smug: 1, happy: 2, wink: 3 } as const;
-export const MOUTH = { smile: 0, smirk: 1, grin: 2, open: 3, wide: 4 } as const;
+export const EYES = { normal: 0, smug: 1, happy: 2, wink: 3, sly: 4 } as const;
+export const MOUTH = { smile: 0, smirk: 1, grin: 2, open: 3, wide: 4, sly: 5 } as const;
 
 export interface GmoPose {
   /** Hombro y codo en grados; el brazo izquierdo usa los mismos signos en espejo. */
@@ -54,7 +54,7 @@ export interface GmoPose {
   lookY: number;
   eyes: number;
   mouth: number;
-  /** Scoop (o el espejo de `egoLoop`) en la mano derecha, su polvo y los restos alrededor de la boca. */
+  /** Scoop en la mano derecha, su polvo y los restos alrededor de la boca. */
   scoop: number;
   powder: number;
   crumbs: number;
@@ -218,23 +218,24 @@ const HOME_ROUTINE: readonly GmoStep[] = [
   ...breathe(-8),
 ];
 
-const MIRROR = { rShoulder: -92, rElbow: -106, scoop: 1.2, lookX: 13, lookY: -5 };
+const SLY = { eyes: EYES.sly, mouth: MOUTH.sly };
+const HANDS_ON_HIPS = { ...HAND_ON_HIP, rShoulder: HAND_ON_HIP.lShoulder, rElbow: HAND_ON_HIP.lElbow };
 
-/** Ronda del espejo: se gusta, saca bíceps, se manda un beso y te mira de reojo. */
+/** Ronda del creído: brazos en jarra, niega despacio y enseña el bíceps sin perder la cara. */
 const EGO_ROUTINE: readonly GmoStep[] = [
   { ms: 40, pose: {} },
-  { ms: 900, pose: { scaleY: 1.02, scaleX: 0.994, antenna: 5 }, ease: 'soft' },
-  { ms: 480, pose: { lShoulder: FLEX.rShoulder, lElbow: FLEX.rElbow, lFlex: 1.1, scaleY: 1, scaleX: 1, mouth: MOUTH.grin } },
-  { ms: 280, pose: { lFlex: 0.7, lElbow: -84 }, ease: 'soft' },
-  { ms: 900, pose: { lFlex: 1.25, lElbow: -102, eyes: EYES.happy }, move: 320 },
-  { ms: 520, pose: { ...HAND_ON_HIP, lFlex: 0, eyes: EYES.smug, mouth: MOUTH.smirk }, ease: 'soft' },
-  // Beso al espejo.
-  { ms: 340, pose: { tilt: 8, eyes: EYES.happy, mouth: MOUTH.open, rElbow: -116 }, ease: 'soft' },
-  { ms: 380, pose: { tilt: 4, mouth: MOUTH.smile, rElbow: MIRROR.rElbow } },
-  // Comprueba que sigues ahí.
-  { ms: 700, pose: { lookX: -11, lookY: 3, tilt: -3, eyes: EYES.smug, mouth: MOUTH.smirk, antenna: -6 }, move: 300, ease: 'soft' },
-  { ms: 420, pose: { eyes: EYES.wink, mouth: MOUTH.grin } },
-  { ms: 560, pose: { lookX: MIRROR.lookX, lookY: MIRROR.lookY, tilt: 4, antenna: 0, eyes: EYES.smug, mouth: MOUTH.smirk }, move: 380, ease: 'soft' },
+  { ms: 900, pose: { scaleY: 1.025, scaleX: 0.992, antenna: 5 }, ease: 'soft' },
+  { ms: 900, pose: { scaleY: 1, scaleX: 1, antenna: 0 }, ease: 'soft' },
+  // "Pff": niega con la cabeza.
+  { ms: 380, pose: { lookX: -9, tilt: -4, antenna: 8 }, ease: 'soft' },
+  { ms: 380, pose: { lookX: 9, tilt: 4, antenna: -8 }, ease: 'soft' },
+  { ms: 420, pose: { lookX: 0, tilt: 3, antenna: 0 }, ease: 'soft' },
+  { ms: 130, pose: { eyes: EYES.happy } },
+  { ms: 700, pose: { eyes: EYES.sly } },
+  { ms: 480, pose: { ...FLEX, rFlex: 1, lookX: 10, tilt: 5 } },
+  { ms: 260, pose: { rFlex: 0.65, rElbow: -84 }, ease: 'soft' },
+  { ms: 900, pose: { rFlex: 1.2, rElbow: -102, lookX: 0 }, move: 320 },
+  { ms: 620, pose: { ...HANDS_ON_HIPS, rFlex: 0, tilt: 3 }, move: 480, ease: 'soft' },
 ];
 
 export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
@@ -243,11 +244,10 @@ export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
   restLoop: [...REST, SETTLE, ...REST_ROUTINE],
   record: RECORD,
   recordLoop: [...RECORD, { ms: 1400, pose: {} }, SETTLE, ...REST_ROUTINE],
-  // Saca un espejo y se queda admirándose.
+  // Se pone en jarra y te mira con cara de pillo.
   egoLoop: [
     { ms: 300, pose: {} },
-    { ms: 260, pose: { scoop: 1.2, rShoulder: -40, rElbow: -30, mouth: MOUTH.open }, ease: 'soft' },
-    { ms: 520, pose: { ...MIRROR, ...HAND_ON_HIP, tilt: 4, eyes: EYES.smug, mouth: MOUTH.smirk } },
+    { ms: 460, pose: { ...HANDS_ON_HIPS, ...SLY, tilt: 3 } },
     ...EGO_ROUTINE,
   ],
   homeLoop: [{ ms: 300, pose: {} }, ...HOME_ROUTINE],
