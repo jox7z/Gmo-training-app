@@ -37,7 +37,8 @@
 - [x] Entrar, crear cuenta, olvidé, código y contraseña nueva rehechas con `AuthPoster`; recorrido completo en Chrome con servidor simulado
 - [x] GMO egocéntrico en "¿La olvidaste?": brazos en jarra y la cara creída de siempre mirando a un lado (`egoLoop`); el usuario descartó el espejo y otra cara
 - [x] Letra separada en "Nueva contraseña": iOS heredaba el `letterSpacing` del campo del código
-- [ ] Sin probar en dispositivo: pantallas nuevas y teclado. Correo nuevo pendiente de aprobación (live)
+- [x] Live 2026-12-23: correo de recuperación mínimo (sin GMO, imágenes ni enlace), asunto `Tu código de GMO`; lectura idéntica al repo y resto de Auth sin cambios
+- [ ] Sin probar en dispositivo: pantallas nuevas, teclado y llegada del correo nuevo
 
 ## Paleta "Crema manda" — 2026-12-22
 
