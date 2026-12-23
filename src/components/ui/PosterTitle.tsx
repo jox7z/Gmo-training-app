@@ -10,11 +10,16 @@ export function PosterTitle({
   accent,
   detail,
   actions,
+  size = 30,
+  lines = 1,
 }: {
   lead: string;
   accent: string;
   detail?: string;
   actions?: ReactNode;
+  size?: number;
+  /** Los nombres largos pueden usar dos líneas. */
+  lines?: number;
 }) {
   return (
     <View style={{ gap: spacing.xs }}>
@@ -22,12 +27,13 @@ export function PosterTitle({
         <Text
           variant="display"
           accessibilityRole="header"
-          numberOfLines={1}
-          adjustsFontSizeToFit
+          numberOfLines={lines}
+          adjustsFontSizeToFit={lines === 1}
           maxFontSizeMultiplier={1.15}
-          style={{ flex: 1, fontSize: 30, lineHeight: 40 }}
+          style={{ flex: 1, fontSize: size, lineHeight: Math.round(size * (lines === 1 ? 1.34 : 1.2)) }}
         >
-          {lead} <NativeText style={{ color: colors.primary.DEFAULT }}>{accent}</NativeText>
+          {lead ? `${lead} ` : ''}
+          <NativeText style={{ color: colors.primary.DEFAULT }}>{accent}</NativeText>
         </Text>
         {actions}
       </View>

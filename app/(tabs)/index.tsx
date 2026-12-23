@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, Text as NativeText, View, useWindowDimensions } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -7,8 +7,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/Avatar';
 import { GmoCharacter } from '@/components/GmoCharacter';
 import { Icon, type IconName } from '@/components/Icon';
+import { StreakProtectorNote } from '@/components/profile/StreakProtectorNote';
 import { PosterButton } from '@/components/ui/PosterButton';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { useGmoAccessories } from '@/components/useGmoAccessories';
 import { useTabBarClearance } from '@/components/ui/useTabBarClearance';
@@ -57,6 +59,8 @@ export default function HomeScreen() {
 
   const profileId = useAppStore((s) => s.profile?.id);
   const streakWeeks = useAppStore((s) => s.streakWeeks);
+  const protectorsAvailable = useAppStore((s) => s.protectorsAvailable);
+  const [streakOpen, setStreakOpen] = useState(false);
   const daysThisWeek = useAppStore((s) => s.daysThisWeek);
   const weeklyGoalDays = useAppStore((s) => s.profile?.weeklyGoalDays ?? 1);
   const history = useWorkoutsStore((s) => s.history);
@@ -216,7 +220,14 @@ export default function HomeScreen() {
             style={{ minHeight: BUTTON_HEIGHT, marginTop: -BUTTON_HEIGHT / 2 }}
           />
 
-          <View
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={`${streakLabel(streakWeeks)}. ${daysThisWeek} de ${weeklyGoalDays} días esta semana`}
+            accessibilityHint="Explica la racha y su protector"
+            onPress={() => setStreakOpen(true)}
+            haptic={false}
+            pressScale={0.98}
+            hitSlop={spacing.sm}
             style={{
               flexDirection: 'row',
               flexWrap: 'wrap',
@@ -232,7 +243,7 @@ export default function HomeScreen() {
             <Text variant="caption" tone="secondary" numeric>
               {daysThisWeek} de {weeklyGoalDays} {weeklyGoalDays === 1 ? 'día' : 'días'}
             </Text>
-          </View>
+          </PressableScale>
           <View
             style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.md }}
           >
@@ -277,6 +288,10 @@ export default function HomeScreen() {
           </View>
         </View>
       </ScrollView>
+
+      <Sheet visible={streakOpen} onClose={() => setStreakOpen(false)} title={streakLabel(streakWeeks)}>
+        <StreakProtectorNote protectorsAvailable={protectorsAvailable} />
+      </Sheet>
 
       {/* Mantiene legible la hora y la batería al desplazarse. */}
       <View

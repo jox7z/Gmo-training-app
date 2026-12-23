@@ -4,6 +4,7 @@ import { Alert, View, useWindowDimensions } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { WeightChart } from '@/components/WeightChart';
 import { Button } from '@/components/ui/Button';
+import { FlatRow } from '@/components/ui/FlatRow';
 import { SectionTitle } from '@/components/ui/PosterTitle';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
@@ -125,8 +126,8 @@ export function BodyWeightSection({
       {latest ? (
         <>
           <FlatRow
-            label="Últimas mediciones"
-            hint={listOpen ? 'Oculta la lista' : 'Muestra las mediciones recientes; toca una para borrarla'}
+            title="Últimas mediciones"
+            accessibilityHint={listOpen ? 'Oculta la lista' : 'Muestra las mediciones recientes; toca una para borrarla'}
             expanded={listOpen}
             onPress={() => setListOpen((open) => !open)}
           />
@@ -141,49 +142,13 @@ export function BodyWeightSection({
               ))
             : null}
           <FlatRow
-            label="Ver detalle"
-            hint="Muestra todas tus mediciones y su evolución"
+            title="Ver detalle"
+            accessibilityHint="Muestra todas tus mediciones y su evolución"
             onPress={onOpenDetail}
           />
         </>
       ) : null}
     </View>
-  );
-}
-
-function FlatRow({
-  label,
-  hint,
-  expanded,
-  onPress,
-}: {
-  label: string;
-  hint: string;
-  expanded?: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <PressableScale
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityHint={hint}
-      accessibilityState={expanded === undefined ? undefined : { expanded }}
-      onPress={onPress}
-      haptic={false}
-      pressScale={0.98}
-      style={{
-        minHeight: 56,
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderTopWidth: 1,
-        borderTopColor: colors.border,
-      }}
-    >
-      <Text weight="semibold" style={{ flex: 1 }}>{label}</Text>
-      <View style={expanded ? { transform: [{ rotate: '90deg' }] } : undefined}>
-        <Icon name="chevron-right" size={spacing.lg} color={colors.text.muted} />
-      </View>
-    </PressableScale>
   );
 }
 

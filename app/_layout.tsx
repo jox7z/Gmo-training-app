@@ -570,6 +570,10 @@ export default function RootLayout() {
               options={{ animation: 'slide_from_right' }}
             />
             <Stack.Screen
+              name="profile/my-rank"
+              options={{ animation: 'slide_from_right' }}
+            />
+            <Stack.Screen
               name="profile/edit"
               options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
             />

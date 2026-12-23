@@ -53,7 +53,7 @@ Healthy-engagement guardrails (binding):
   streak). `useAppStore` exposes the derived `protectorsAvailable` (never persisted); achievements'
   streak track, `gmoGainsForStreak` and every `streakWeeks` consumer read the protected streak.
   Changing `weeklyGoalDays` re-evaluates all history. UI: `StreakProtectorNote` in the sheet that
-  opens from the profile's streak ("Protector de racha: N" + how it is earned), neutral copy.
+  opens from the streak on Inicio ("Protector de racha: N" + how it is earned), neutral copy.
 - No loss-aversion copy ("vas a perderlo todo", "entrena hoy o pierdes"), no prescriptions, no promised results.
 - Private profiles can leave leagues; blocked users never share a league view.
 - Points stay server-side. A training day counts only with at least one completed, valid working set.
@@ -105,5 +105,7 @@ explains only what exists (never "coming soon").
   Copy helpers and GMO lines are pure in `src/lib/leagueText.ts`: podium line for 1–3 with points,
   gap-to-podium line for 4–6 within 30 points (none if the 3rd is hidden). One GMO at most: the empty
   state or the static line, never with errors or opted out.
+- **"Tu rango"** (`app/profile/my-rank.tsx`, opened from the profile's rank row): emblem, bar to the next rank, what each
+  thing gives (`RANK_POINT_FACTS`) and the full ladder from `RANKS`. Olympus shows "Rango máximo". Read-only: server points.
 - **Ranking info sheet:** the "i" in `GlobalRanking` opens `Sheet` with copy from `src/lib/rankingInfo.ts`
   and ranks derived from `RANKS`. Extend that module when leagues exist; never hardcode thresholds.

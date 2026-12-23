@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { RefreshControl, Share, View, useWindowDimensions } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
@@ -7,30 +7,32 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
 import { Icon, type IconName } from '@/components/Icon';
-import { StreakProtectorNote } from '@/components/profile/StreakProtectorNote';
+import { RankEmblem } from '@/components/RankEmblem';
+import { RankBar } from '@/components/profile/RankBar';
 import { WeeklyActivityChart } from '@/components/profile/WeeklyActivityChart';
 import { WorkoutResultsModal } from '@/components/WorkoutResultsModal';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { IconButton } from '@/components/ui/IconButton';
+import { FlatRow } from '@/components/ui/FlatRow';
 import { Loader } from '@/components/ui/Loader';
+import { PosterTitle, SectionTitle } from '@/components/ui/PosterTitle';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Sheet } from '@/components/ui/Sheet';
-import { Stat } from '@/components/ui/Stat';
 import { Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { useTabBarClearance } from '@/components/ui/useTabBarClearance';
+import { evaluateAchievements } from '@/lib/achievements';
 import { useProfileCounters } from '@/lib/queries/profile';
+import { formatPoints, rankProgress } from '@/lib/rankProgress';
 import { useToday } from '@/lib/useToday';
 import { formatTrainingTime, sessionDayLabel, workoutSeconds } from '@/lib/weeklyActivity';
 import { useAppStore, type UserProfile } from '@/store/app';
 import { useMainTabsStore } from '@/store/mainTabs';
 import { useWorkoutsStore, type Workout } from '@/store/workouts';
-import { colors, radius, rankFromPoints, spacing } from '@/theme/tokens';
+import { colors, radius, spacing } from '@/theme/tokens';
 
 const COLUMN = { width: '100%', maxWidth: 600, alignSelf: 'center' } as const;
 
-const weeksLabel = (weeks: number) =>
-  `${weeks} ${weeks === 1 ? 'semana seguida' : 'semanas seguidas'}`;
+const PHOTO = 64;
 
 const counter = (value: number | undefined) =>
   value === undefined ? '—' : value.toLocaleString('es-ES');
@@ -41,15 +43,21 @@ export default function Profile() {
   const toast = useToast();
   const today = useToday();
   const profile = useAppStore((state) => state.profile);
-  const streakWeeks = useAppStore((state) => state.streakWeeks);
-  const protectorsAvailable = useAppStore((state) => state.protectorsAvailable);
   const requestTab = useMainTabsStore((state) => state.requestTab);
   const history = useWorkoutsStore((state) => state.history);
   const countersQuery = useProfileCounters(profile?.id);
 
   const [menuVisible, setMenuVisible] = useState(false);
-  const [streakVisible, setStreakVisible] = useState(false);
   const [selectedWorkout, setSelectedWorkout] = useState<Workout | null>(null);
+
+  const weeklyGoalDays = profile?.weeklyGoalDays;
+  const achievements = useMemo(() => {
+    const progress = evaluateAchievements({ history, weeklyGoalDays });
+    return {
+      unlocked: progress.reduce((sum, item) => sum + item.level, 0),
+      total: progress.reduce((sum, item) => sum + item.maxLevel, 0),
+    };
+  }, [history, weeklyGoalDays]);
 
   const handleShareProfile = useCallback(async () => {
     if (!profile) return;
@@ -67,35 +75,9 @@ export default function Profile() {
 
   if (!profile) return <Loader />;
 
-  const openConnections = (type: 'followers' | 'following') =>
-    router.push({ pathname: '/profile/connections', params: { type } });
-
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg.base }} edges={['top']}>
       <StatusBar style="light" />
-
-      <View
-        style={{
-          ...COLUMN,
-          flexDirection: 'row',
-          alignItems: 'center',
-          minHeight: 52,
-          paddingLeft: spacing.lg,
-          paddingRight: spacing.sm,
-        }}
-      >
-        <Text tone="secondary" numberOfLines={1} style={{ flex: 1 }}>
-          @{profile.username}
-        </Text>
-        <IconButton
-          name="more"
-          accessibilityLabel="Más opciones"
-          accessibilityHint="Editar o compartir el perfil e ir a ajustes"
-          onPress={() => setMenuVisible(true)}
-          variant="ghost"
-          size="md"
-        />
-      </View>
 
       <FlashList<Workout>
         data={history}
@@ -105,42 +87,44 @@ export default function Profile() {
           <WorkoutRow workout={item} today={today} onPress={setSelectedWorkout} />
         )}
         ListHeaderComponent={
-          <View style={{ ...COLUMN, paddingHorizontal: spacing.lg, gap: spacing.xl }}>
+          <View
+            style={{ ...COLUMN, paddingHorizontal: spacing.lg, paddingTop: spacing.lg, gap: spacing.xl }}
+          >
             <Identity
               profile={profile}
-              streakWeeks={streakWeeks}
-              workouts={history.length}
               followers={countersQuery.data?.followers}
               following={countersQuery.data?.following}
-              onOpenStreak={() => setStreakVisible(true)}
-              onOpenFollowers={() => openConnections('followers')}
-              onOpenFollowing={() => openConnections('following')}
+              onOpenMenu={() => setMenuVisible(true)}
+              onOpenConnections={(type) =>
+                router.push({ pathname: '/profile/connections', params: { type } })
+              }
             />
 
             <WeeklyActivityChart history={history} />
 
-            <View style={{ gap: spacing.sm }}>
-              <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-                <Shortcut icon="chart" label="Progreso" onPress={() => requestTab('progress')} />
-                <Shortcut icon="trophy" label="Logros" onPress={() => router.push('/achievements')} />
-              </View>
-              <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-                <Shortcut
-                  icon="calendar"
-                  label="Calendario"
-                  onPress={() => router.push('/profile/training-calendar')}
-                />
-                <Shortcut
-                  icon="image"
-                  label="Publicaciones"
-                  onPress={() => router.push('/profile/my-posts')}
-                />
-              </View>
+            <View>
+              <RankRow points={profile.rankPoints} onPress={() => router.push('/profile/my-rank')} />
+              <FlatRow
+                title="Logros"
+                value={`${achievements.unlocked} de ${achievements.total}`}
+                accessibilityHint="Abre tus medallas"
+                onPress={() => router.push('/achievements')}
+              />
+              <FlatRow
+                title="Publicaciones"
+                accessibilityHint="Abre lo que has publicado"
+                onPress={() => router.push('/profile/my-posts')}
+              />
+              <FlatRow
+                title="Ajustes"
+                accessibilityHint="Cuenta, unidades, privacidad y cierre de sesión"
+                onPress={() => router.push('/profile/settings')}
+              />
             </View>
 
-            <Text variant="heading" accessibilityRole="header" style={{ marginBottom: spacing.sm }}>
+            <SectionTitle style={{ borderBottomWidth: 0, paddingBottom: spacing.sm }}>
               Entrenos
-            </Text>
+            </SectionTitle>
           </View>
         }
         ListEmptyComponent={
@@ -162,7 +146,7 @@ export default function Profile() {
         showsVerticalScrollIndicator={false}
       />
 
-      <Sheet visible={menuVisible} onClose={() => setMenuVisible(false)} title="Opciones del perfil">
+      <Sheet visible={menuVisible} onClose={() => setMenuVisible(false)} title={`@${profile.username}`}>
         <ProfileMenuAction
           icon="edit"
           title="Editar perfil"
@@ -181,23 +165,6 @@ export default function Profile() {
             void handleShareProfile();
           }}
         />
-        <ProfileMenuAction
-          icon="settings"
-          title="Ajustes"
-          description="Privacidad, unidades y cierre de sesión."
-          onPress={() => {
-            setMenuVisible(false);
-            router.push('/profile/settings');
-          }}
-        />
-      </Sheet>
-
-      <Sheet
-        visible={streakVisible}
-        onClose={() => setStreakVisible(false)}
-        title={streakWeeks > 0 ? weeksLabel(streakWeeks) : 'Tu racha'}
-      >
-        <StreakProtectorNote protectorsAvailable={protectorsAvailable} />
       </Sheet>
 
       <WorkoutResultsModal
@@ -209,105 +176,128 @@ export default function Profile() {
   );
 }
 
+/** "Carlos Mora" → "Carlos" y "Mora"; con una sola palabra, toda va en color. */
+function splitName(name: string): { lead: string; accent: string } {
+  const words = name.trim().split(/\s+/);
+  return { lead: words.slice(0, -1).join(' '), accent: words[words.length - 1] };
+}
+
 function Identity({
   profile,
-  streakWeeks,
-  workouts,
   followers,
   following,
-  onOpenStreak,
-  onOpenFollowers,
-  onOpenFollowing,
+  onOpenMenu,
+  onOpenConnections,
 }: {
   profile: UserProfile;
-  streakWeeks: number;
-  workouts: number;
   followers?: number;
   following?: number;
-  onOpenStreak: () => void;
-  onOpenFollowers: () => void;
-  onOpenFollowing: () => void;
+  onOpenMenu: () => void;
+  onOpenConnections: (type: 'followers' | 'following') => void;
 }) {
-  const rank = rankFromPoints(profile.rankPoints);
-  const compact = useWindowDimensions().width < 360;
+  const { width } = useWindowDimensions();
+  const name = splitName(profile.displayName);
+  // La palabra más larga manda: el nombre nunca se parte a la mitad.
+  const longest = Math.max(...profile.displayName.trim().split(/\s+/).map((word) => word.length), 1);
+  const room = Math.min(width, 600) - spacing.lg * 3 - PHOTO;
+  const size = Math.max(16, Math.min(30, Math.floor(room / (longest * 0.86))));
 
   return (
     <View style={{ gap: spacing.md }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
-        <Avatar uri={profile.avatarUrl} name={profile.displayName} size={compact ? 64 : 76} borderColor={colors.bg.raised} />
-        <View style={{ flex: 1, gap: spacing.sm }}>
-          <View>
-            <Text variant="headline" weight="black" numberOfLines={2} accessibilityRole="header">
-              {profile.displayName}
-            </Text>
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel={`Rango ${rank.label}${streakWeeks > 0 ? `, ${weeksLabel(streakWeeks)}` : ''}`}
-              accessibilityHint="Explica la racha y su protector"
-              onPress={onOpenStreak}
-              hitSlop={spacing.md}
-              pressScale={0.98}
-              haptic={false}
-              style={{ alignSelf: 'flex-start' }}
-            >
-              <Text variant="caption" tone="secondary">
-                <Text variant="caption" weight="bold" style={{ color: rank.color }}>
-                  {rank.label}
-                </Text>
-                {streakWeeks > 0 ? ` · ${weeksLabel(streakWeeks)}` : ''}
-              </Text>
-            </PressableScale>
-          </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: compact ? spacing.sm : spacing.lg, rowGap: spacing.sm }}>
-            <Stat label="Entrenos" value={counter(workouts)} size="sm" />
-            <Stat label="Seguidores" value={counter(followers)} size="sm" onPress={onOpenFollowers} />
-            <Stat label="Siguiendo" value={counter(following)} size="sm" onPress={onOpenFollowing} />
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.lg }}>
+        <View style={{ flex: 1 }}>
+          <PosterTitle lead={name.lead} accent={name.accent} size={size} lines={2} />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg }}>
+            <Connections
+              count={followers}
+              one="seguidor"
+              many="seguidores"
+              onPress={() => onOpenConnections('followers')}
+            />
+            <Connections
+              count={following}
+              one="siguiendo"
+              many="siguiendo"
+              onPress={() => onOpenConnections('following')}
+            />
           </View>
         </View>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel="Tu foto"
+          accessibilityHint="Editar o compartir el perfil"
+          onPress={onOpenMenu}
+          haptic={false}
+          pressScale={0.95}
+        >
+          <Avatar
+            uri={profile.avatarUrl}
+            name={profile.displayName}
+            size={PHOTO}
+            borderColor={colors.bg.raised}
+          />
+        </PressableScale>
       </View>
       {profile.bio ? <Text tone="secondary">{profile.bio}</Text> : null}
     </View>
   );
 }
 
-function Shortcut({
-  icon,
-  label,
+function Connections({
+  count,
+  one,
+  many,
   onPress,
 }: {
-  icon: IconName;
-  label: string;
+  count?: number;
+  one: string;
+  many: string;
   onPress: () => void;
 }) {
-  const compact = useWindowDimensions().width < 360;
+  const label = `${counter(count)} ${count === 1 ? one : many}`;
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={count === undefined ? many : label}
+      accessibilityHint="Abre la lista"
+      onPress={onPress}
+      haptic={false}
+      pressScale={0.97}
+      style={{ minHeight: 44, justifyContent: 'center' }}
+    >
+      <Text tone="secondary" numeric>{label}</Text>
+    </PressableScale>
+  );
+}
+
+function RankRow({ points, onPress }: { points: number; onPress: () => void }) {
+  const { rank, next, pointsToNext, fraction } = rankProgress(points);
+  const remaining = next ? `${formatPoints(pointsToNext)} para ${next.label}` : 'Rango máximo';
 
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={`Rango ${rank.label}. ${remaining}`}
+      accessibilityHint="Muestra tus puntos y todos los rangos"
       onPress={onPress}
-      pressScale={0.97}
       haptic={false}
+      pressScale={0.98}
       style={{
-        flex: 1,
-        minHeight: 52,
+        minHeight: 72,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: spacing.sm,
-        paddingHorizontal: compact ? spacing.sm : spacing.md,
-        borderRadius: radius['3xl'],
-        backgroundColor: colors.bg.card,
+        gap: spacing.md,
+        borderTopWidth: 1,
+        borderTopColor: colors.border,
       }}
     >
-      <Icon name={icon} size={20} color={colors.text.primary} />
-      <Text
-        variant={compact ? 'caption' : 'body'}
-        weight="semibold"
-        numberOfLines={1}
-        style={{ flex: 1 }}
-      >
-        {label}
-      </Text>
+      <RankEmblem rankId={rank.id} size={44} halo={false} accessible={false} />
+      <View style={{ flex: 1, gap: 6 }}>
+        <Text weight="bold" style={{ color: rank.color }}>{rank.label}</Text>
+        <RankBar fraction={fraction} height={4} />
+      </View>
+      <Text variant="caption" tone="secondary" numeric>{remaining}</Text>
+      <Icon name="chevron-right" size={spacing.lg} color={colors.text.muted} />
     </PressableScale>
   );
 }
