@@ -148,7 +148,7 @@ export default function HomeScreen() {
               <HeaderIcon
                 icon="search"
                 label="Buscar"
-                hint="Abre el buscador de atletas y comunidades"
+                hint="Abre el buscador de personas y grupos"
                 onPress={() => router.push('/discover')}
               />
               <HeaderIcon

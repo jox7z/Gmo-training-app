@@ -28,6 +28,10 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   `colors.bg.card` field (no gradient or glow) with cream ink, one headline fragment in orange, `PosterButton`
   pills and round controls. This is the only exception to the square radii; do not spread it to lists, forms
   or reading screens.
+- **Flat tab look (approved 2026-12-23 so the five tabs match):** Comunidad, Ejercicio, Progreso and Perfil open with
+  `PosterTitle` (two inks), use `TextTabs` for views and `SectionTitle` + `FlatRow` for content on black with fine
+  lines: no cards, no icon tiles, one `PosterButton` at most. Before adding a card or shortcut button to a tab, try a
+  row. GMO is big only on Inicio.
 - **Inicio (`app/(tabs)/index.tsx`):** first is the user's day. `src/lib/homeToday.ts` (tested) decides
   headline, detail, button and week dots; no copy lives in the screen. Users name
   days freely, so `dayFocus` reads the real exercises: the detail lists the muscles and a vague name

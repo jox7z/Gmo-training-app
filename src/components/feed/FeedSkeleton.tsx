@@ -11,7 +11,7 @@ function FeedItemSkeleton({ layout }: { layout: SocialLayout }) {
   return (
     <SocialStreamColumn
       layout={layout}
-      style={{ marginBottom: layout === 'stream' ? spacing.sm : spacing.md }}
+      style={{ marginBottom: layout === 'stream' ? 0 : spacing.md }}
     >
       <Card variant={layout === 'stream' ? 'stream' : 'default'} padding="lg">
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>

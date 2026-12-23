@@ -1,4 +1,4 @@
-import { closesAtText, leagueGmoLine, recapTitle, weekRangeText } from '@/lib/leagueText';
+import { daysLeftText, leagueStanding, recapTitle, weekRangeText } from '@/lib/leagueText';
 import type { LeagueMember, LeagueResult } from '@/lib/repos/leagues';
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
@@ -33,10 +33,12 @@ describe('leagueText', () => {
     expect(weekRangeText('x', 'y')).toBe('semana actual');
   });
 
-  it('dice día y hora locales del cierre', () => {
-    const local = new Date(2026, 11, 28, 7, 5);
-    expect(closesAtText(local.toISOString())).toBe('La semana termina el domingo a medianoche · podio el lunes');
-    expect(closesAtText('nada')).toBe('La semana termina el domingo a medianoche · podio el lunes');
+  it('cuenta los días que quedan en fecha local', () => {
+    expect(daysLeftText('2026-12-27', new Date(2026, 11, 23, 23, 59))).toBe('quedan 4 días');
+    expect(daysLeftText('2026-12-27', new Date(2026, 11, 26))).toBe('queda 1 día');
+    expect(daysLeftText('2026-12-27', new Date(2026, 11, 27, 22))).toBe('termina hoy');
+    expect(daysLeftText('2026-12-27', new Date(2026, 11, 28, 3))).toBe('repartiendo el podio');
+    expect(daysLeftText('nada')).toBe('termina el domingo');
   });
 
   it('solo dice "Semana pasada" si el resultado es de la semana anterior', () => {
@@ -46,20 +48,20 @@ describe('leagueText', () => {
     );
   });
 
-  it('GMO celebra el podio con puntos', () => {
-    expect(leagueGmoLine([member(3, 20, true)])).toBe('Podio. Lo sabía.');
-    expect(leagueGmoLine([member(1, 0, true)])).toBeNull();
+  it('celebra el podio solo con puntos', () => {
+    expect(leagueStanding([member(3, 20, true)])).toBe('En el podio. Lo sabía.');
+    expect(leagueStanding([member(1, 0, true)])).toBe('0 puntos esta semana');
+    expect(leagueStanding([member(1, 50)])).toBeNull();
   });
 
-  it('GMO cuenta la distancia al podio solo entre 4.º y 6.º y hasta 30 puntos', () => {
-    expect(leagueGmoLine([member(3, 50), member(4, 20, true)])).toBe('A 30 puntos del 3.º.');
-    expect(leagueGmoLine([member(3, 60), member(4, 20, true)])).toBeNull();
-    expect(leagueGmoLine([member(3, 20), member(4, 20, true)])).toBeNull();
-    expect(leagueGmoLine([member(3, 30), member(7, 20, true)])).toBeNull();
+  it('cuenta la distancia al podio solo entre 4.º y 6.º y hasta 30 puntos', () => {
+    expect(leagueStanding([member(3, 50), member(4, 40, true)])).toBe('A 10 puntos del podio');
+    expect(leagueStanding([member(3, 20), member(4, 20, true)])).toBe('Empate con el 3.º');
+    expect(leagueStanding([member(3, 60), member(4, 20, true)])).toBe('20 puntos esta semana');
+    expect(leagueStanding([member(3, 30), member(7, 20, true)])).toBe('20 puntos esta semana');
   });
 
   it('no inventa la distancia si el 3.º está oculto', () => {
-    expect(leagueGmoLine([member(2, 50), member(4, 40, true)])).toBeNull();
-    expect(leagueGmoLine([member(1, 50)])).toBeNull();
+    expect(leagueStanding([member(2, 50), member(4, 40, true)])).toBe('40 puntos esta semana');
   });
 });

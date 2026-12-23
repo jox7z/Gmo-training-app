@@ -21,18 +21,12 @@ const EVENT_FILTERS: { key: EventFilter; label: string }[] = [
   { key: 'mine', label: 'Míos' },
 ];
 
-interface Props {
-  /** Espacio extra al final: la barra de pestañas de GMUP tapa el último ítem. */
-  bottomInset?: number;
-}
-
 /**
  * Explorador vertical de eventos.
  *
- * Vivía dentro de `app/discover.tsx`; ahora es la vista "Eventos" del hub
- * GMUP, donde vive toda la visibilidad de eventos.
+ * Pantalla `/events`, a la que se llega desde Comunidad, Grupos.
  */
-export function EventsExplorer({ bottomInset = 0 }: Props) {
+export function EventsExplorer() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState<EventFilter>('all');
@@ -96,7 +90,7 @@ export function EventsExplorer({ bottomInset = 0 }: Props) {
         </View>
       }
       contentContainerStyle={{
-        paddingBottom: insets.bottom + spacing.lg + bottomInset,
+        paddingBottom: insets.bottom + spacing.lg,
         width: '100%',
         maxWidth: 600,
         alignSelf: 'center',

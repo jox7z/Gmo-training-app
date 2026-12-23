@@ -17,14 +17,14 @@ export default function NewCommunityScreen() {
       <StatusBar style="light" />
 
       <ScreenHeader
-        title="Crear comunidad"
+        title="Crear grupo"
         subtitle="Define nombre, descripción y privacidad"
         backIcon="close"
         border
       />
 
       <CommunityForm
-        submitLabel="Crear comunidad"
+        submitLabel="Crear grupo"
         onSubmit={async (values) => {
           const id = await new Promise<string>((resolve, reject) => {
             createMutation.mutate(values, {
@@ -32,7 +32,7 @@ export default function NewCommunityScreen() {
               onError:   reject,
             });
           });
-          toast.show({ message: '¡Comunidad creada!', tone: 'success' });
+          toast.show({ message: '¡Grupo creado!', tone: 'success' });
           router.replace({ pathname: '/communities/[id]', params: { id } });
         }}
       />

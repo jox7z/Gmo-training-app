@@ -15,17 +15,17 @@ export function FeedEmptyState({ onDiscover }: Props) {
     <Card padding="xl" style={{ alignItems: 'center', marginTop: spacing.lg }}>
       <MascotState
         mascotSize={144}
-        title="Tu feed está listo"
-        description="Sigue a otros atletas y aquí verás sus entrenos, PRs y rachas."
+        title="Aún no hay nada por aquí"
+        description="Sigue a alguien y aquí verás sus entrenos y récords."
         style={{ alignSelf: 'stretch' }}
       >
-        <Button title="Descubrir atletas →" onPress={onDiscover} fullWidth />
+        <Button title="Buscar gente" onPress={onDiscover} fullWidth />
       </MascotState>
     </Card>
   );
 }
 
-export function FeedErrorState({ message, onRetry }: { message?: string; onRetry: () => void }) {
+export function FeedErrorState({ onRetry }: { onRetry: () => void }) {
   return (
     <Card padding="xl" style={{ alignItems: 'center', marginTop: spacing.lg }}>
       <View
@@ -44,14 +44,14 @@ export function FeedErrorState({ message, onRetry }: { message?: string; onRetry
         <Icon name="close" size={28} color={colors.danger} />
       </View>
       <Text variant="heading" style={{ textAlign: 'center' }}>
-        No se pudo cargar el feed
+        No se pudieron cargar las publicaciones
       </Text>
       <Text
         variant="caption"
         tone="secondary"
         style={{ textAlign: 'center', marginTop: spacing.xs, marginBottom: spacing.lg }}
       >
-        {message ?? 'Revisa tu conexión y vuelve a intentarlo.'}
+        Revisa tu conexión e inténtalo de nuevo.
       </Text>
       <Button title="Reintentar" variant="secondary" onPress={onRetry} fullWidth />
     </Card>

@@ -433,7 +433,8 @@ export default function RootLayout() {
       first === 'notifications' ||
       first === 'body' ||
       first === 'achievements' ||
-      first === 'communities';
+      first === 'communities' ||
+      first === 'ranking';
 
     // Recovery flow: when the user opens the password reset deep link, Supabase
     // creates a temporary session. We MUST let them stay on reset-password and
@@ -609,6 +610,8 @@ export default function RootLayout() {
               options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
             />
             <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="ranking" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="events/index" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="events/[id]" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen
               name="events/new"

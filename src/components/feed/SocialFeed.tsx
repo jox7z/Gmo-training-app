@@ -7,24 +7,18 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 import { Text } from '@/components/ui/Text';
-import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/Avatar';
-import { Icon, IconName } from '@/components/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { FeedItem } from '@/components/feed/FeedItem';
 import { FeedSkeleton } from '@/components/feed/FeedSkeleton';
-import {
-  SocialStreamColumn,
-  type SocialLayout,
-} from '@/components/social/SocialStreamColumn';
+import { SocialStreamColumn } from '@/components/social/SocialStreamColumn';
 import { FeedEmptyState, FeedErrorState } from '@/components/feed/FeedEmptyState';
 import { CommentSheet } from '@/components/feed/CommentSheet';
 import { StaticPullToRefresh } from '@/components/feed/StaticPullToRefresh';
 import { useToast } from '@/components/ui/Toast';
 import { useAppStore } from '@/store/app';
-import { useWorkoutsStore } from '@/store/workouts';
 import {
   useFeed,
   useToggleReaction,
@@ -37,121 +31,35 @@ import { useFeedRealtime } from '@/lib/queries/useFeedRealtime';
 import { formatPostShareMessage } from '@/lib/postSharing';
 import { useTabBarClearance } from '@/components/ui/useTabBarClearance';
 
-function ComposerAction({
-  icon,
-  label,
-  onPress,
-  disabled,
-}: {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-}) {
-  return (
-    <PressableScale
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      onPress={onPress}
-      disabled={disabled}
-      hitSlop={6}
-      pressScale={0.94}
-      haptic={false}
-      style={[
-        {
-          flex: 1,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 6,
-          paddingVertical: spacing.sm,
-          borderRadius: radius.sm,
-          backgroundColor: 'transparent',
-        },
-        disabled && { opacity: 0.5 },
-      ]}
-    >
-      <Icon name={icon} size={16} color={colors.text.primary} />
-      <Text variant="caption" weight="semibold">
-        {label}
-      </Text>
-    </PressableScale>
-  );
-}
-
-function Composer({
+function ComposerLine({
   displayName,
   avatarUrl,
-  onOpenManual,
-  onShareWorkout,
-  onShareWorkoutDisabled,
-  onSharePR,
-  layout = 'contained',
+  onPress,
 }: {
   displayName: string;
   avatarUrl?: string;
-  onOpenManual: () => void;
-  onShareWorkout: () => void;
-  onShareWorkoutDisabled: boolean;
-  onSharePR: () => void;
-  layout?: SocialLayout;
+  onPress: () => void;
 }) {
   return (
-    <SocialStreamColumn
-      layout={layout}
-      style={{ marginBottom: layout === 'stream' ? spacing.sm : spacing.md }}
-    >
-      <Card variant={layout === 'stream' ? 'stream' : 'raised'} padding="lg">
+    <SocialStreamColumn style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel="Crear publicación"
-        accessibilityHint="Abre el compositor para compartir una foto o actualización"
-        onPress={onOpenManual}
+        accessibilityHint="Comparte una foto o cuenta algo"
+        onPress={onPress}
         pressScale={0.98}
         haptic={false}
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          gap: spacing.lg,
+          gap: spacing.md,
+          paddingHorizontal: spacing.lg,
+          paddingVertical: spacing.md,
         }}
       >
-        <Avatar uri={avatarUrl} name={displayName} size={40} />
-        <View
-          style={{
-            flex: 1,
-            paddingHorizontal: spacing.md,
-            paddingVertical: spacing.md,
-            borderRadius: radius.sm,
-            borderWidth: 1,
-            borderColor: colors.border,
-            backgroundColor: colors.bg.elevated,
-          }}
-        >
-          <Text tone="muted">¿Qué lograste hoy?</Text>
-        </View>
+        <Avatar uri={avatarUrl} name={displayName} size={36} borderColor={colors.bg.raised} />
+        <Text tone="muted">¿Qué lograste hoy?</Text>
       </PressableScale>
-
-      <View
-        style={{
-          flexDirection: 'row',
-          marginTop: spacing.md,
-          paddingTop: spacing.md,
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
-          gap: spacing.xs,
-        }}
-      >
-        <ComposerAction icon="image" label="Foto" onPress={onOpenManual} />
-        <ComposerAction
-          icon="dumbbell"
-          label="Workout"
-          onPress={onShareWorkout}
-          disabled={onShareWorkoutDisabled}
-        />
-        <ComposerAction icon="trophy" label="PR" onPress={onSharePR} />
-      </View>
-      </Card>
     </SocialStreamColumn>
   );
 }
@@ -162,7 +70,6 @@ export function SocialFeed() {
   const tabBarClearance = useTabBarClearance();
   const toast = useToast();
   const profile = useAppStore((s) => s.profile);
-  const history = useWorkoutsStore((s) => s.history);
 
   const feedQuery = useFeed();
   const toggleReaction = useToggleReaction();
@@ -184,16 +91,6 @@ export function SocialFeed() {
     return out;
   }, [feedQuery.data]);
 
-  // Latest finished workout within 7 days (for composer "share workout" shortcut)
-  const recentWorkout = useMemo(() => {
-    const candidate = history.find((w) => {
-      const end = w.endedAt ?? w.startedAt;
-      const age = Date.now() - new Date(end).getTime();
-      return !w.isPublished && age >= 0 && age < 7 * 24 * 3600 * 1000;
-    });
-    return candidate ?? null;
-  }, [history]);
-
   const { refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = feedQuery;
 
   const onRefresh = useCallback(async () => {
@@ -211,7 +108,7 @@ export function SocialFeed() {
       );
       toast.show({
         message:
-          (error as Error)?.message ?? 'No se pudo actualizar el feed',
+          'No se pudo actualizar. Revisa tu conexión e inténtalo de nuevo.',
         tone: 'danger',
       });
       throw error;
@@ -294,18 +191,6 @@ export function SocialFeed() {
   );
 
   const goManualPublish = useCallback(() => router.push('/publish'), [router]);
-  const goShareWorkout = useCallback(() => {
-    if (!recentWorkout) return;
-    router.push({
-      pathname: '/publish',
-      params: { mode: 'workout' },
-    });
-  }, [router, recentWorkout]);
-  const goSharePR = useCallback(
-    () => router.push({ pathname: '/publish', params: { mode: 'pr' } }),
-    [router],
-  );
-
   const goDiscover = useCallback(() => router.push('/discover'), [router]);
 
   const isInitialLoading = feedQuery.isLoading && posts.length === 0;
@@ -318,18 +203,13 @@ export function SocialFeed() {
         <View
           style={{
             flex: 1,
-            paddingTop: spacing.lg,
             paddingBottom: tabBarClearance + spacing.xl,
           }}
         >
-          <Composer
+          <ComposerLine
             displayName={profile?.displayName ?? 'Atleta'}
             avatarUrl={profile?.avatarUrl}
-            onOpenManual={goManualPublish}
-            onShareWorkout={goShareWorkout}
-            onShareWorkoutDisabled={!recentWorkout}
-            onSharePR={goSharePR}
-            layout="stream"
+            onPress={goManualPublish}
           />
           <FeedSkeleton count={3} layout="stream" />
         </View>
@@ -337,7 +217,6 @@ export function SocialFeed() {
         <View style={{ flex: 1, paddingTop: spacing.lg }}>
           <SocialStreamColumn style={{ paddingHorizontal: spacing.lg }}>
             <FeedErrorState
-              message={feedQuery.error?.message}
               onRetry={refreshFromButton}
             />
           </SocialStreamColumn>
@@ -364,19 +243,14 @@ export function SocialFeed() {
                 />
               )}
               contentContainerStyle={{
-                paddingTop: spacing.lg,
                 paddingBottom: tabBarClearance + spacing.xl,
               }}
               ListHeaderComponent={
-                <Composer
-                  displayName={profile?.displayName ?? 'Atleta'}
-                  avatarUrl={profile?.avatarUrl}
-                  onOpenManual={goManualPublish}
-                  onShareWorkout={goShareWorkout}
-                  onShareWorkoutDisabled={!recentWorkout}
-                  onSharePR={goSharePR}
-                  layout="stream"
-                />
+                <ComposerLine
+            displayName={profile?.displayName ?? 'Atleta'}
+            avatarUrl={profile?.avatarUrl}
+            onPress={goManualPublish}
+          />
               }
               ListEmptyComponent={
                 isEmpty ? (

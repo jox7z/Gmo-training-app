@@ -4,7 +4,13 @@ Read this before changing feed, posts, workout sharing, profiles seen by others,
 
 - **Where posts live:** the feed is `src/components/feed/SocialFeed.tsx`, first section (`Publicaciones`) of
   Comunidad (`app/(tabs)/gmup.tsx`). Inicio only previews up to 3 posts from other people and links there;
-  never move the composer or the full feed back to Inicio.
+  never move the composer line or the full feed back to Inicio.
+- **Comunidad (harmonised layout, approved 2026-12-23):** `PosterTitle` "Tu gente." with Search and "+", and three
+  `TextTabs`: Publicaciones, Liga, Grupos. There is no Explorar view; full lists are their own screens
+  (`/communities`, `/events`, `/ranking`). `GroupsView` shows up to 4 rows each of your groups, upcoming events and
+  people to follow; loading, error and empty take one line. The "+" sheet owns every way to publish or create.
+  The line under the title comes from `peopleTodayText` and only names people whose posts are in the feed.
+  Say "grupo" in the UI for a `community`; "Comunidad" is only the tab. Never show raw server errors in the feed.
 - **Social workout metadata:** migration `0044` enriches `posts.metadata` without a
   new table/column. Parse it only through `src/lib/workoutPostMetadata.ts`; legacy
   `duration_min`/`muscle_group` posts remain supported. `WorkoutShareCard` is the
@@ -38,8 +44,7 @@ Read this before changing feed, posts, workout sharing, profiles seen by others,
   horizontal intent yields through manual direction-dominance activation. The mark makes one complete turn per refresh, finishes that turn
   after a fast response, never loops, and stays static under Reduce Motion. Use
   `assets/brand/gmo-mark-transparent.png`; never restore the icon's square
-  background. The Social header contains its short title, Search and Notifications
-  only. Main labels are `Inicio · Comunidad · Ejercicio · Progreso · Perfil`;
+  background. Main labels are `Inicio · Comunidad · Ejercicio · Progreso · Perfil`;
   internal tab keys remain unchanged.
 - **Comment sheets:** posts and events share `src/components/ui/CommentsModal.tsx`. The full-screen container
   avoids the keyboard, never the height-capped sheet (that hid the text box and Send on iPhone); the list shrinks.

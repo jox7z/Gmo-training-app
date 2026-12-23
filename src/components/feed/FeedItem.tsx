@@ -726,7 +726,7 @@ export function FeedItem({
       delayLongPress={350}
       style={[
         {
-          marginBottom: layout === 'stream' ? spacing.sm : spacing.md,
+          marginBottom: layout === 'stream' ? 0 : spacing.md,
         },
         layout === 'stream' && {
           width: '100%',

@@ -7,30 +7,29 @@ import { Avatar } from '@/components/Avatar';
 import { GmoCharacter } from '@/components/GmoCharacter';
 import { Icon } from '@/components/Icon';
 import { MascotState } from '@/components/MascotState';
-import { RankEmblem } from '@/components/RankEmblem';
 import { SocialErrorState } from '@/components/social/SocialErrorState';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { FlatRow } from '@/components/ui/FlatRow';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { SkeletonRows } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
+import { useGmoAccessories } from '@/components/useGmoAccessories';
 import { gmoGainsForStreak } from '@/lib/gmoScenes';
 import { loadSeenRecap, saveSeenRecap, shouldShowRecap } from '@/lib/leagueRecap';
 import {
-  closesAtText,
-  leagueGmoLine,
+  daysLeftText,
+  leagueStanding,
   pointsText,
   recapTitle,
-  weekRangeText,
 } from '@/lib/leagueText';
 import { useMyLastLeagueResult, useMyLeague, useSetLeagueOptOut } from '@/lib/queries/leagues';
 import type { League, LeagueMember, LeagueResult } from '@/lib/repos/leagues';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useAppStore } from '@/store/app';
-import { colors, fontSize, RANKS, spacing } from '@/theme/tokens';
+import { colors, RANKS, spacing } from '@/theme/tokens';
 
 const VISIBILITY_NOTE = 'Tu grupo ve tu nombre, usuario, foto y puntos de la semana.';
 
@@ -41,6 +40,8 @@ function medalColor(position: number) {
   return undefined;
 }
 
+const PADDED = { padding: spacing.lg } as const;
+
 interface Props {
   /** Espacio extra al final: la barra de pestañas tapa el último ítem. */
   bottomInset?: number;
@@ -48,6 +49,7 @@ interface Props {
 
 /** Vista "Liga" del hub Comunidad: grupo semanal, resumen del lunes y salida voluntaria. */
 export function LeagueView({ bottomInset = 0 }: Props) {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const confirm = useConfirm();
   const toast = useToast();
@@ -140,6 +142,15 @@ export function LeagueView({ bottomInset = 0 }: Props) {
     optOutMutation.variables === false &&
     (optOutMutation.isPending || leagueQuery.isFetching);
 
+  const rankingRow = (
+    <FlatRow
+      title="Ranking general"
+      accessibilityHint="Abre la clasificación de toda la app y cómo se ganan puntos"
+      onPress={() => router.push('/ranking')}
+      style={{ marginHorizontal: spacing.lg, marginTop: spacing.md }}
+    />
+  );
+
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
@@ -152,9 +163,7 @@ export function LeagueView({ bottomInset = 0 }: Props) {
         />
       }
       contentContainerStyle={{
-        padding: spacing.lg,
         paddingBottom: insets.bottom + spacing.lg + bottomInset,
-        gap: spacing.md,
         flexGrow: 1,
         width: '100%',
         maxWidth: 600,
@@ -172,27 +181,34 @@ export function LeagueView({ bottomInset = 0 }: Props) {
       )}
 
       {leagueQuery.isError && data ? (
-        <SocialErrorState
-          compact
-          title="No pudimos actualizar tu liga"
-          subtitle="Los puestos mostrados son los últimos que recibimos."
-          onRetry={() => void leagueQuery.refetch()}
-          isRetrying={leagueQuery.isFetching}
-        />
+        <View style={PADDED}>
+          <SocialErrorState
+            compact
+            title="No pudimos actualizar tu liga"
+            subtitle="Los puestos mostrados son los últimos que recibimos."
+            onRetry={() => void leagueQuery.refetch()}
+            isRetrying={leagueQuery.isFetching}
+          />
+        </View>
       ) : null}
 
       {!data ? (
         leagueQuery.isError ? (
-          <SocialErrorState
-            title="No pudimos cargar tu liga"
-            subtitle="Parece que hay un problema de conexión. Inténtalo de nuevo."
-            onRetry={() => void leagueQuery.refetch()}
-            isRetrying={leagueQuery.isFetching}
-          />
+          <View style={PADDED}>
+            <SocialErrorState
+              title="No pudimos cargar tu liga"
+              subtitle="Parece que hay un problema de conexión. Inténtalo de nuevo."
+              onRetry={() => void leagueQuery.refetch()}
+              isRetrying={leagueQuery.isFetching}
+            />
+          </View>
         ) : (
-          <SkeletonRows rows={6} accessibilityLabel="Cargando tu liga" />
+          <View style={PADDED}>
+            <SkeletonRows rows={6} accessibilityLabel="Cargando tu liga" />
+          </View>
         )
       ) : data.optOut ? (
+        <>
         <EmptyState
           icon="trophy"
           title="Estás fuera de las ligas"
@@ -206,28 +222,39 @@ export function LeagueView({ bottomInset = 0 }: Props) {
             style={{ marginTop: spacing.sm, alignSelf: 'stretch' }}
           />
         </EmptyState>
+        {rankingRow}
+        </>
       ) : (
         <>
           {rejoining ? (
-            <SkeletonRows rows={6} accessibilityLabel="Cargando tu liga" />
+            <View style={PADDED}>
+              <SkeletonRows rows={6} accessibilityLabel="Cargando tu liga" />
+            </View>
           ) : data.league ? (
             <LeagueTable league={data.league} showGmo={!leagueQuery.isError} />
           ) : leagueQuery.isError ? null : (
             <MascotState
               title="Entrena esta semana para entrar en tu liga"
               description="Entras con tu primer día de entreno de la semana, en un grupo de tu mismo rango."
-              style={{ paddingVertical: spacing.xl }}
+              style={{ padding: spacing.lg, paddingVertical: spacing.xl }}
             />
           )}
 
-          <Card
-            variant="raised"
-            padding="md"
-            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 }}
+          {rankingRow}
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: spacing.md,
+              marginHorizontal: spacing.lg,
+              paddingVertical: spacing.lg,
+              borderTopWidth: 1,
+              borderTopColor: colors.border,
+            }}
           >
             <View style={{ flex: 1 }}>
-              <Text weight="bold">Participar en las ligas</Text>
-              <Text variant="caption" tone="muted">{VISIBILITY_NOTE}</Text>
+              <Text weight="semibold">Participar en las ligas</Text>
+              <Text variant="caption" tone="secondary">{VISIBILITY_NOTE}</Text>
             </View>
             <Switch
               accessibilityLabel="Participar en las ligas"
@@ -237,7 +264,7 @@ export function LeagueView({ bottomInset = 0 }: Props) {
               trackColor={{ false: colors.border, true: colors.primary.DEFAULT }}
               thumbColor={colors.text.primary}
             />
-          </Card>
+          </View>
         </>
       )}
     </ScrollView>
@@ -247,10 +274,16 @@ export function LeagueView({ bottomInset = 0 }: Props) {
 function RecapCard({ result, onDismiss }: { result: LeagueResult; onDismiss: () => void }) {
   const title = recapTitle(result);
   return (
-    <Card
-      variant="raised"
-      padding="md"
-      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.sm,
+        paddingHorizontal: spacing.lg,
+        paddingVertical: spacing.md,
+        borderBottomWidth: 1,
+        borderBottomColor: colors.border,
+      }}
     >
       <View style={{ flex: 1, gap: spacing.xs }}>
         <Text weight="bold">{title}</Text>
@@ -273,39 +306,50 @@ function RecapCard({ result, onDismiss }: { result: LeagueResult; onDismiss: () 
       >
         <Icon name="close" size={20} color={colors.text.secondary} />
       </PressableScale>
-    </Card>
+    </View>
   );
 }
 
 function LeagueTable({ league, showGmo }: { league: League; showGmo: boolean }) {
   const router = useRouter();
   const gains = gmoGainsForStreak(useAppStore((s) => s.streakWeeks));
+  const accessories = useGmoAccessories();
   const rank = RANKS.find((r) => r.id === league.rank) ?? RANKS[0];
-  const line = showGmo ? leagueGmoLine(league.members) : null;
+  const me = league.members.find((member) => member.isMe);
+  const standing = leagueStanding(league.members);
+  const when = `Liga ${rank.label} · ${daysLeftText(league.weekEnd)}`;
 
   return (
-    <View style={{ gap: spacing.sm }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-        <RankEmblem rankId={rank.id} size={56} />
-        <View style={{ flex: 1 }}>
-          <Text variant="heading" weight="bold" accessibilityRole="header">
-            Liga {rank.label} · {weekRangeText(league.weekStart, league.weekEnd)}
-          </Text>
-          <Text variant="caption" tone="muted">{closesAtText(league.closesAt)}</Text>
-        </View>
-      </View>
-
-      {line ? (
+    <View>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: spacing.md,
+          paddingHorizontal: spacing.lg,
+          paddingVertical: spacing.lg,
+        }}
+      >
         <View
           accessible
-          accessibilityRole="text"
-          accessibilityLabel={`GMO dice: ${line}`}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}
+          accessibilityRole="header"
+          accessibilityLabel={[me ? `Vas en el puesto ${me.position}` : null, standing, when]
+            .filter(Boolean)
+            .join('. ')}
+          style={{ flex: 1 }}
         >
-          <GmoCharacter gains={gains} size={64} play={false} />
-          <Text weight="semibold" tone="secondary" style={{ flex: 1 }}>{line}</Text>
+          {me ? (
+            <Text variant="display" maxFontSizeMultiplier={1.15} style={{ fontSize: 46, lineHeight: 58 }}>
+              {me.position}.º
+            </Text>
+          ) : null}
+          {standing ? <Text weight="semibold">{standing}</Text> : null}
+          <Text variant="caption" tone="secondary">{when}</Text>
         </View>
-      ) : null}
+        {showGmo ? (
+          <GmoCharacter gains={gains} size={96} play={false} accessories={accessories} />
+        ) : null}
+      </View>
 
       {league.members.map((member) => (
         <MemberRow
@@ -322,6 +366,13 @@ function LeagueTable({ league, showGmo }: { league: League; showGmo: boolean }) 
           }
         />
       ))}
+      <Text
+        variant="caption"
+        tone="muted"
+        style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.md }}
+      >
+        El lunes, los tres primeros suman +50, +30 y +20.
+      </Text>
     </View>
   );
 }
@@ -344,46 +395,29 @@ function MemberRow({ member, onOpen }: { member: LeagueMember; onOpen?: () => vo
       onPress={onOpen}
       pressScale={0.98}
       haptic={false}
+      style={{
+        minHeight: 60,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
+        paddingHorizontal: spacing.lg,
+        paddingVertical: spacing.sm,
+        backgroundColor: member.isMe ? colors.bg.card : undefined,
+      }}
     >
-      <Card
-        padding="md"
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing.sm,
-          backgroundColor: member.isMe ? colors.primary.muted : undefined,
-        }}
-      >
-        <Text
-          weight="black"
-          numeric
-          style={{
-            minWidth: fontSize['2xl'],
-            textAlign: 'center',
-            color: medal ?? colors.text.muted,
-          }}
-        >
-          {member.position}
-        </Text>
-        <Avatar
-          uri={member.avatarUrl}
-          name={member.displayName}
-          size={42}
-          borderColor={medal ?? colors.borderStrong}
-        />
-        <View style={{ flex: 1 }}>
-          <Text weight="bold" numberOfLines={1}>
-            {member.displayName}{member.isMe ? ' (tú)' : ''}
-          </Text>
-          {member.username ? (
-            <Text variant="caption" tone="muted" numberOfLines={1}>@{member.username}</Text>
-          ) : null}
-        </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text weight="bold" numeric>{member.weekPoints.toLocaleString()}</Text>
-          <Text variant="label" tone="muted" style={{ fontSize: fontSize.xs }}>pts</Text>
-        </View>
-      </Card>
+      <Text weight="bold" numeric style={{ minWidth: 24, color: medal ?? colors.text.muted }}>
+        {member.position}
+      </Text>
+      <Avatar
+        uri={member.avatarUrl}
+        name={member.displayName}
+        size={40}
+        borderColor={colors.bg.raised}
+      />
+      <Text weight="semibold" numberOfLines={1} style={{ flex: 1 }}>
+        {member.isMe ? 'Tú' : member.displayName}
+      </Text>
+      <Text weight="semibold" numeric>{member.weekPoints.toLocaleString()}</Text>
     </PressableScale>
   );
 }

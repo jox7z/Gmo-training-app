@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Alert, View, useWindowDimensions } from 'react-native';
 
-import { Icon } from '@/components/Icon';
 import { WeightChart } from '@/components/WeightChart';
 import { Button } from '@/components/ui/Button';
 import { FlatRow } from '@/components/ui/FlatRow';

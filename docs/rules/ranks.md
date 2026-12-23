@@ -95,16 +95,15 @@ explains only what exists (never "coming soon").
   - Client API: `src/lib/repos/leagues.ts` (`getMyLeague`, `getMyLastLeagueResult`, `setLeagueOptOut`,
     mappers) and `src/lib/queries/leagues.ts` (`leagueKeys`, `useMyLeague`, `useMyLastLeagueResult`,
     `useSetLeagueOptOut`, `invalidateLeague`).
-- **League screen (phase 3, built 2026-12-22, #39):** view "Liga" in Comunidad (`LeagueView`; default
-  view unchanged). Header with `RankEmblem`, local week and local close time; members by real position,
-  podium colors for 1–3, own row highlighted, rows open the public profile. It refetches on screen
-  focus and pull-to-refresh, so it does not depend on the workout flow calling `invalidateLeague`.
-  Monday recap card from `useMyLastLeagueResult`, shown until dismissed (`gmo:league-recap:v1`,
-  cleared by `resetLocalData`); it says "Semana pasada" only when it really is the previous local week.
-  Opt-out switch and "Volver a las ligas", both with a confirmation that names what the group sees.
-  Copy helpers and GMO lines are pure in `src/lib/leagueText.ts`: podium line for 1–3 with points,
-  gap-to-podium line for 4–6 within 30 points (none if the 3rd is hidden). One GMO at most: the empty
-  state or the static line, never with errors or opted out.
+- **League screen (phase 3, restyled 2026-12-23, #39):** view "Liga" in Comunidad (`LeagueView`). Flat: big own
+  position, one line from `leagueStanding`, "Liga Gold · quedan 4 días" (`daysLeftText`, local dates) and a small
+  static GMO; member rows by real position, podium colors for 1–3, own row highlighted ("Tú"), rows open the public
+  profile. Below: podium bonus note, "Ranking general" (`/ranking`) and the opt-out switch, whose confirmation names
+  what the group sees. It refetches on screen focus and pull-to-refresh, so it does not depend on the workout flow
+  calling `invalidateLeague`. Monday recap from `useMyLastLeagueResult`, shown until dismissed
+  (`gmo:league-recap:v1`, cleared by `resetLocalData`); it says "Semana pasada" only when it really is the previous
+  local week. The gap to the podium shows only for positions 4–6 within 30 points and never if the 3rd is hidden;
+  otherwise the line states the week's points. No GMO with errors or opted out.
 - **"Tu rango"** (`app/profile/my-rank.tsx`, opened from the profile's rank row): emblem, bar to the next rank, what each
   thing gives (`RANK_POINT_FACTS`) and the full ladder from `RANKS`. Olympus shows "Rango máximo". Read-only: server points.
 - **Ranking info sheet:** the "i" in `GlobalRanking` opens `Sheet` with copy from `src/lib/rankingInfo.ts`

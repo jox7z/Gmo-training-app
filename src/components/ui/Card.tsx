@@ -40,9 +40,8 @@ export function Card({
         };
       case 'stream':
         return {
-          backgroundColor: colors.bg.card,
+          backgroundColor: colors.bg.base,
           borderRadius: 0,
-          borderTopWidth: 1,
           borderBottomWidth: 1,
           borderColor: colors.border,
         };

@@ -173,7 +173,7 @@ export function CommunityForm({ initialValues, onSubmit, submitLabel }: Props) {
           <Input
             value={description}
             onChangeText={setDescription}
-            placeholder="Cuéntale a la gente de qué va tu comunidad…"
+            placeholder="Cuéntale a la gente de qué va tu grupo…"
             multiline
             numberOfLines={4}
             maxLength={500}
@@ -201,7 +201,7 @@ export function CommunityForm({ initialValues, onSubmit, submitLabel }: Props) {
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Text weight="bold">{isPrivate ? 'Comunidad privada' : 'Comunidad pública'}</Text>
+              <Text weight="bold">{isPrivate ? 'Grupo privado' : 'Grupo público'}</Text>
               <Text variant="caption" tone="muted" numberOfLines={2}>
                 {isPrivate
                   ? 'Solo miembros aprobados pueden ver el contenido'

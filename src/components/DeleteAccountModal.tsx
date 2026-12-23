@@ -24,7 +24,7 @@ const LOSSES = [
   'Tu perfil y datos personales',
   'Todas tus rutinas y entrenamientos',
   'Tu actividad en el feed (posts, comentarios y reacciones)',
-  'Tus relaciones de seguimiento y comunidades creadas',
+  'Tus relaciones de seguimiento y grupos creados',
 ];
 
 interface Props {
