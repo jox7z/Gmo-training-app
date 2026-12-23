@@ -808,23 +808,6 @@ export const GmoCharacter = memo(function GmoCharacter({
                 fill="none"
               />
             </Face>
-            <Face current={eyes} index={EYES.sly} k={k}>
-              <Path
-                d="M153 167l29 8M246 167l-29 8"
-                stroke={INK.red}
-                strokeWidth={16}
-                strokeLinecap="round"
-              />
-            </Face>
-            <Face current={mouth} index={MOUTH.sly} k={k}>
-              <Path
-                d="M176 211c19 8 35 1 47-15"
-                stroke={INK.red}
-                strokeWidth={11}
-                strokeLinecap="round"
-                fill="none"
-              />
-            </Face>
             <Face current={mouth} index={MOUTH.smile} k={k}>
               <Path
                 d="M184 213c7 9 25 9 32 0"

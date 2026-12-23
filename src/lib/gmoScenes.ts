@@ -32,8 +32,8 @@ export const TAP_SECRET = 'tapSecret';
 export type GmoGains = 0 | 1 | 2 | 3;
 export type GmoEase = 'bounce' | 'soft' | 'drop' | 'launch';
 
-export const EYES = { normal: 0, smug: 1, happy: 2, wink: 3, sly: 4 } as const;
-export const MOUTH = { smile: 0, smirk: 1, grin: 2, open: 3, wide: 4, sly: 5 } as const;
+export const EYES = { normal: 0, smug: 1, happy: 2, wink: 3 } as const;
+export const MOUTH = { smile: 0, smirk: 1, grin: 2, open: 3, wide: 4 } as const;
 
 export interface GmoPose {
   /** Hombro y codo en grados; el brazo izquierdo usa los mismos signos en espejo. */
@@ -218,24 +218,22 @@ const HOME_ROUTINE: readonly GmoStep[] = [
   ...breathe(-8),
 ];
 
-const SLY = { eyes: EYES.sly, mouth: MOUTH.sly };
+/** Cejas arriba, ojos entornados y la mirada hacia un lado: la cara que eligió el usuario. */
+const COCKY = { eyes: EYES.smug, mouth: MOUTH.smirk, lookX: 13, lookY: -5, tilt: 4 };
 const HANDS_ON_HIPS = { ...HAND_ON_HIP, rShoulder: HAND_ON_HIP.lShoulder, rElbow: HAND_ON_HIP.lElbow };
 
-/** Ronda del creído: brazos en jarra, niega despacio y enseña el bíceps sin perder la cara. */
+/** Ronda del creído: brazos en jarra, te mira de reojo y enseña el bíceps sin perder la cara. */
 const EGO_ROUTINE: readonly GmoStep[] = [
   { ms: 40, pose: {} },
   { ms: 900, pose: { scaleY: 1.025, scaleX: 0.992, antenna: 5 }, ease: 'soft' },
   { ms: 900, pose: { scaleY: 1, scaleX: 1, antenna: 0 }, ease: 'soft' },
-  // "Pff": niega con la cabeza.
-  { ms: 380, pose: { lookX: -9, tilt: -4, antenna: 8 }, ease: 'soft' },
-  { ms: 380, pose: { lookX: 9, tilt: 4, antenna: -8 }, ease: 'soft' },
-  { ms: 420, pose: { lookX: 0, tilt: 3, antenna: 0 }, ease: 'soft' },
-  { ms: 130, pose: { eyes: EYES.happy } },
-  { ms: 700, pose: { eyes: EYES.sly } },
-  { ms: 480, pose: { ...FLEX, rFlex: 1, lookX: 10, tilt: 5 } },
+  // Te mira un momento, "pff", y vuelve a lo suyo.
+  { ms: 700, pose: { lookX: -8, lookY: 2, tilt: -2, antenna: 6 }, move: 340, ease: 'soft' },
+  { ms: 600, pose: { ...COCKY, antenna: 0 }, move: 400, ease: 'soft' },
+  { ms: 480, pose: { ...FLEX, rFlex: 1 } },
   { ms: 260, pose: { rFlex: 0.65, rElbow: -84 }, ease: 'soft' },
-  { ms: 900, pose: { rFlex: 1.2, rElbow: -102, lookX: 0 }, move: 320 },
-  { ms: 620, pose: { ...HANDS_ON_HIPS, rFlex: 0, tilt: 3 }, move: 480, ease: 'soft' },
+  { ms: 1100, pose: { rFlex: 1.2, rElbow: -102 }, move: 320 },
+  { ms: 620, pose: { ...HANDS_ON_HIPS, rFlex: 0 }, move: 480, ease: 'soft' },
 ];
 
 export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
@@ -244,10 +242,10 @@ export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
   restLoop: [...REST, SETTLE, ...REST_ROUTINE],
   record: RECORD,
   recordLoop: [...RECORD, { ms: 1400, pose: {} }, SETTLE, ...REST_ROUTINE],
-  // Se pone en jarra y te mira con cara de pillo.
+  // Se pone en jarra y mira a un lado, creído.
   egoLoop: [
     { ms: 300, pose: {} },
-    { ms: 460, pose: { ...HANDS_ON_HIPS, ...SLY, tilt: 3 } },
+    { ms: 460, pose: { ...HANDS_ON_HIPS, ...COCKY } },
     ...EGO_ROUTINE,
   ],
   homeLoop: [{ ms: 300, pose: {} }, ...HOME_ROUTINE],

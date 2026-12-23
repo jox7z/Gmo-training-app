@@ -41,7 +41,7 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
 - **Auth screens (login, sign-up, recovery):** all use `AuthPoster` (`src/components/auth/`): the home's flat
   field with a two-ink headline (accent on its own line), GMO's line and GMO cropped by the form's edge. With
   the keyboard open the headline folds and GMO peeks. He closes his eyes (`noLook`, via `useGmoLooksAway`)
-  while a password field has focus; on "¿La olvidaste?" he plays cocky with the `sly` face (`egoLoop`, only there; the user rejected a hand mirror); he never reacts to errors (`AuthNotice`). No autofocus on entry, so the
+  while a password field has focus; on "¿La olvidaste?" he plays cocky with the smug face looking aside (`COCKY` in `egoLoop`, only there; the user rejected a mirror and a redrawn face); he never reacts to errors (`AuthNotice`). No autofocus on entry, so the
   poster is seen first. The code uses `CodeInput` (one cell per digit, one transparent field). Never put
   `letterSpacing` on a `TextInput`: iOS recycles the native view and leaks it into the next screen.
 - **GMO moments:** home poster, auth posters, summary hero (one of `rankup` > `gains` > `end`, never chained; the weekly goal
