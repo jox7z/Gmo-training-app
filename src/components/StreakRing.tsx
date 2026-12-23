@@ -23,7 +23,7 @@ export function StreakRing({ weeks, daysThisWeek, weeklyGoal, size = 180 }: Prop
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
         <Defs>
           <LinearGradient id="streakGrad" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={colors.accent.DEFAULT} />
+            <Stop offset="0" stopColor={colors.primary.DEFAULT} />
             <Stop offset="1" stopColor={colors.primary.DEFAULT} />
           </LinearGradient>
         </Defs>

@@ -56,7 +56,7 @@ export function WorkoutMetric({
           maxFontSizeMultiplier={prominent ? 1.3 : 1.5}
           style={[
             { color: VALUE_COLORS[tone] },
-            prominent && { fontSize: 54, lineHeight: 60 },
+            prominent && { fontSize: 44, lineHeight: 54 },
           ]}
         >
           {value}

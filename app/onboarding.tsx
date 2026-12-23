@@ -46,21 +46,21 @@ const GOAL_OPTIONS: {
     label: 'Fuerza',
     description: 'Levantar más peso y mejorar fuerza.',
     icon: 'lightning',
-    color: '#FFD700',
+    color: colors.primary.DEFAULT,
   },
   {
     value: 'fat_loss',
     label: 'Pérdida de grasa',
     description: 'Reducir grasa sin dejar de entrenar.',
     icon: 'fire',
-    color: colors.accent.DEFAULT,
+    color: colors.primary.DEFAULT,
   },
   {
     value: 'general',
     label: 'Salud general',
     description: 'Mantenerme activo y en forma.',
     icon: 'target',
-    color: colors.success,
+    color: colors.primary.DEFAULT,
   },
 ];
 
@@ -295,9 +295,9 @@ export default function Onboarding() {
               La app que convierte tu disciplina en progreso medible. Rachas, rangos y logros que celebran tu constancia.
             </Text>
             <View style={{ marginTop: spacing['3xl'], gap: spacing.md }}>
-              <FeatureRow icon="fire" color={colors.accent.DEFAULT} title="Rachas que motivan" desc="Visualiza tu constancia semana a semana." />
-              <FeatureRow icon="trophy" color="#FFD700" title="Sistema Ranked" desc="Sube de rango por consistencia, no por ego." />
-              <FeatureRow icon="medal" color={colors.info.DEFAULT} title="Logros desbloqueables" desc="Gana medallas por cada hito de tu entrenamiento." />
+              <FeatureRow icon="fire" color={colors.primary.DEFAULT} title="Rachas que motivan" desc="Visualiza tu constancia semana a semana." />
+              <FeatureRow icon="trophy" color={colors.primary.DEFAULT} title="Sistema Ranked" desc="Sube de rango por consistencia, no por ego." />
+              <FeatureRow icon="medal" color={colors.primary.DEFAULT} title="Logros desbloqueables" desc="Gana medallas por cada hito de tu entrenamiento." />
             </View>
           </View>
         )}
@@ -399,7 +399,7 @@ export default function Onboarding() {
               selected={level === 'beginner'}
               onPress={() => setLevel('beginner')}
               icon="seedling"
-              iconColor={colors.success}
+              iconColor={colors.primary.DEFAULT}
               title="Principiante"
               desc="Menos de 6 meses entrenando o vuelvo después de mucho tiempo."
             />
@@ -407,7 +407,7 @@ export default function Onboarding() {
               selected={level === 'intermediate'}
               onPress={() => setLevel('intermediate')}
               icon="dumbbell"
-              iconColor={colors.info.DEFAULT}
+              iconColor={colors.primary.DEFAULT}
               title="Intermedio"
               desc="6 meses a 2 años con rutina constante."
             />
@@ -415,7 +415,7 @@ export default function Onboarding() {
               selected={level === 'advanced'}
               onPress={() => setLevel('advanced')}
               icon="fire"
-              iconColor={colors.accent.DEFAULT}
+              iconColor={colors.primary.DEFAULT}
               title="Avanzado"
               desc="Más de 2 años, conozco mi cuerpo y mis pesos."
             />
@@ -425,9 +425,9 @@ export default function Onboarding() {
         {step === 'goal' && (
           <Section title="¿Cuáles son tus objetivos?" subtitle="Selecciona todos tus objetivos">
             <ChoiceCard multi selected={goals.includes('hypertrophy')} onPress={() => toggleGoal('hypertrophy')} icon="muscle" iconColor={colors.primary.DEFAULT} title="Hipertrofia" desc="Ganar masa muscular y tamaño." />
-            <ChoiceCard multi selected={goals.includes('strength')} onPress={() => toggleGoal('strength')} icon="lightning" iconColor="#FFD700" title="Fuerza" desc="Levantar más peso, ser más fuerte." />
-            <ChoiceCard multi selected={goals.includes('fat_loss')} onPress={() => toggleGoal('fat_loss')} icon="fire" iconColor={colors.accent.DEFAULT} title="Pérdida de grasa" desc="Definir y reducir % de grasa." />
-            <ChoiceCard multi selected={goals.includes('general')} onPress={() => toggleGoal('general')} icon="target" iconColor={colors.success} title="Salud general" desc="Mantenerme activo y en forma." />
+            <ChoiceCard multi selected={goals.includes('strength')} onPress={() => toggleGoal('strength')} icon="lightning" iconColor={colors.primary.DEFAULT} title="Fuerza" desc="Levantar más peso, ser más fuerte." />
+            <ChoiceCard multi selected={goals.includes('fat_loss')} onPress={() => toggleGoal('fat_loss')} icon="fire" iconColor={colors.primary.DEFAULT} title="Pérdida de grasa" desc="Definir y reducir % de grasa." />
+            <ChoiceCard multi selected={goals.includes('general')} onPress={() => toggleGoal('general')} icon="target" iconColor={colors.primary.DEFAULT} title="Salud general" desc="Mantenerme activo y en forma." />
             <Text variant="caption" tone="muted" style={{ marginTop: spacing.sm }}>
               {goals.length === 0
                 ? 'Elige al menos un objetivo para continuar.'
@@ -452,12 +452,12 @@ export default function Onboarding() {
                       borderRadius: radius.sm,
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: days === n ? colors.primary.DEFAULT : colors.bg.elevated,
+                      backgroundColor: days === n ? colors.action.DEFAULT : colors.bg.elevated,
                       borderWidth: 1,
-                      borderColor: days === n ? colors.primary.DEFAULT : colors.border,
+                      borderColor: days === n ? colors.action.DEFAULT : colors.border,
                     }}
                   >
-                    <Text weight="bold">{n}</Text>
+                    <Text weight="bold" tone={days === n ? 'ink' : 'primary'}>{n}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -472,14 +472,13 @@ export default function Onboarding() {
           <Section title="Elige tu rutina" subtitle="Puedes editarla después cuando quieras">
             {options.map((opt, i) => {
               const iconNames = ['trophy', 'dumbbell', 'lightning', 'fire'] as const;
-              const iconColors = [colors.primary.DEFAULT, colors.info.DEFAULT, colors.accent.DEFAULT, '#FFD700'];
               return (
                 <ChoiceCard
                   key={opt.routine.id}
                   selected={!customSelected && selectedRoutineIdx === i}
                   onPress={() => { setSelectedRoutineIdx(i); setCustomSelected(false); }}
                   icon={iconNames[i % 4]}
-                  iconColor={iconColors[i % 4]}
+                  iconColor={colors.primary.DEFAULT}
                   title={opt.label}
                   desc={opt.summary}
                   badge="Famosa"
@@ -491,7 +490,7 @@ export default function Onboarding() {
               selected={customSelected}
               onPress={() => setCustomSelected(true)}
               icon="plus"
-              iconColor={colors.success}
+              iconColor={colors.primary.DEFAULT}
               title="Personalizada"
               desc="Créala desde cero a tu gusto"
             />
@@ -595,7 +594,7 @@ export default function Onboarding() {
         ) : (
           <Button
             title="Comenzar"
-            variant="accent"
+            variant="primary"
             onPress={finish}
             loading={submitting}
             disabled={submitting}
@@ -715,11 +714,11 @@ function ChoiceCard({
             borderWidth: 2,
             alignItems: 'center',
             justifyContent: 'center',
-            borderColor: selected ? colors.primary.DEFAULT : colors.border,
-            backgroundColor: selected ? colors.primary.DEFAULT : 'transparent',
+            borderColor: selected ? colors.action.DEFAULT : colors.border,
+            backgroundColor: selected ? colors.action.DEFAULT : 'transparent',
           }}
         >
-          {multi && selected && <Icon name="check" size={14} color={colors.text.primary} />}
+          {multi && selected && <Icon name="check" size={14} color={colors.ink} />}
         </View>
       </Card>
     </Pressable>
@@ -751,11 +750,11 @@ function HealthConsentCheckbox({ checked, onToggle }: { checked: boolean; onTogg
           borderWidth: 2,
           alignItems: 'center',
           justifyContent: 'center',
-          borderColor: checked ? colors.primary.DEFAULT : colors.border,
-          backgroundColor: checked ? colors.primary.DEFAULT : 'transparent',
+          borderColor: checked ? colors.action.DEFAULT : colors.border,
+          backgroundColor: checked ? colors.action.DEFAULT : 'transparent',
         }}
       >
-        {checked && <Icon name="check" size={14} color={colors.text.primary} />}
+        {checked && <Icon name="check" size={14} color={colors.ink} />}
       </View>
       <View style={{ flex: 1 }}>
         <Text variant="caption" tone="secondary" style={{ lineHeight: 18 }}>
@@ -794,7 +793,7 @@ function GoalChip({
         justifyContent: 'center',
         borderRadius: radius.sm,
         borderWidth: 1,
-        borderColor: selected ? colors.primary.DEFAULT : colors.border,
+        borderColor: selected ? colors.action.DEFAULT : colors.border,
         backgroundColor: selected ? colors.primary.muted : colors.bg.elevated,
       }}
     >
@@ -841,10 +840,10 @@ function SegmentedToggle({
               paddingVertical: 10,
               alignItems: 'center',
               borderRadius: radius.md,
-              backgroundColor: active ? colors.primary.DEFAULT : 'transparent',
+              backgroundColor: active ? colors.action.DEFAULT : 'transparent',
             }}
           >
-            <Text weight="bold" tone={active ? 'primary' : 'secondary'}>
+            <Text weight="bold" tone={active ? 'ink' : 'secondary'}>
               {opt.label}
             </Text>
           </Pressable>

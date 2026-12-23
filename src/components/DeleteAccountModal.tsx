@@ -24,7 +24,7 @@ const LOSSES = [
   'Tu perfil y datos personales',
   'Todas tus rutinas y entrenamientos',
   'Tu actividad en el feed (posts, comentarios y reacciones)',
-  'Tus relaciones de seguimiento y comunidades creadas',
+  'Tus relaciones de seguimiento y grupos creados',
 ];
 
 interface Props {
@@ -100,7 +100,7 @@ export function DeleteAccountModal({
                 borderRadius: radius.xl,
                 borderWidth: 1,
                 borderColor: colors.danger,
-                backgroundColor: 'rgba(239, 68, 68, 0.12)',
+                backgroundColor: colors.dangerSoft,
               }}
             >
               <View

@@ -57,7 +57,7 @@ function localDayIndex(date: Date): number {
 }
 
 /** Índice de semana ISO civil, lunes como primer día. */
-function localWeekIndex(date: Date): number {
+export function localWeekIndex(date: Date): number {
   // 1970-01-01 fue jueves; +3 mueve el límite al lunes.
   return Math.floor((localDayIndex(date) + 3) / 7);
 }

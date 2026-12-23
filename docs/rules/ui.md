@@ -9,7 +9,7 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   native transforms; choreography, lines and arm sizes are pure data in
   `src/lib/gmoScenes.ts`. Scenes `rest`, `record`, `end`, `rankup` and `gains` play once per
   mount and hold their final pose; never loop them or animate SVG props. Only the rest phase loops
-  (`restLoop`, `recordLoop`): after the first pose GMO breathes, blinks and changes pose until the next
+  (`restLoop`, `recordLoop`) and the home poster (`homeLoop`, see below): after the first pose GMO breathes, blinks and changes pose until the next
   set (the user rejected a frozen final pose). Every pose there ends in `SETTLE` so `loopStart` repeats
   without a jump, and nothing may stay still for more than 1.5 s (tested). One shared clock drives every
   piece (`valueAt`), so dropped frames cannot desync limbs. Arms stay behind the body;
@@ -17,8 +17,39 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   (4/8/12). Lines are cocky but kind: no body or weight jokes, no rest advice, no
   promised results. The summary scene waits (`play`) until achievement modals close.
   Empty states use `MascotState`, where GMO waves once (`hello`). The static webp is gone.
-- **GMO moments:** summary hero (one of `rankup` > `gains` > `end`, never chained; the weekly goal
-  only changes the `end` line, via `summaryHero`), "Tus brazos de GMO" in Profile
+- **Palette, "Crema manda" (chosen by the user, contrast and stray hex tested in `palette.test.ts`):**
+  one job per color. Cream `colors.action` fills buttons and whatever is selected (chips, checkboxes), always
+  with `colors.ink` on top (`tone="ink"`). Orange `colors.primary` is the only accent: key word, progress, today,
+  links; never a button. Backgrounds are black plus three cool charcoals (`colors.bg`). GMO keeps his own red
+  (`colors.ember[500]`), used nowhere else in the UI. Green means "correct", pink-red means error or delete,
+  gold means record or medal, and each rank keeps its color. Intensity (muscle maps, calendars) uses
+  `colors.heat`. Blue, lime and amber are retired. Olympic plate colors stay real because they carry meaning.
+- **Poster look ("Cartel", chosen by the user):** Inicio and the active set use a full-bleed flat
+  `colors.bg.card` field (no gradient or glow) with cream ink, one headline fragment in orange, `PosterButton`
+  pills and round controls. This is the only exception to the square radii; do not spread it to lists, forms
+  or reading screens.
+- **Flat tab look (approved 2026-12-23 so the five tabs match):** Comunidad, Ejercicio, Progreso and Perfil open with
+  `PosterTitle` (two inks), use `TextTabs` for views and `SectionTitle` + `FlatRow` for content on black with fine
+  lines: no cards, no icon tiles, one `PosterButton` at most. Before adding a card or shortcut button to a tab, try a
+  row. GMO is big only on Inicio.
+- **Inicio (`app/(tabs)/index.tsx`):** first is the user's day. `src/lib/homeToday.ts` (tested) decides
+  headline, detail, button and week dots; no copy lives in the screen. Users name
+  days freely, so `dayFocus` reads the real exercises: the detail lists the muscles and a vague name
+  ("Día 1", "B") is replaced by them in the headline; any other name is respected. GMO plays `homeLoop` (double biceps,
+  then a scoop: both requested by the user) only while the tab is focused; Reduce Motion shows the final
+  `gains` pose. The strip over the status bar matches the field while scrolling.
+- **Typeface:** headlines and numbers use Unbounded (`displayFont`, 700/900), applied only by `Text` for
+  `display`, `title`, `headline`, `metric`, `timer` and `metricLg` (or `display`). Never set `fontWeight`
+  next to it (fake bold) and size it about 20 % below the system font: it is much wider. Body text stays
+  on the system font. `app/_layout.tsx` waits at most 3 s for it, then falls back.
+- **Auth screens (login, sign-up, recovery):** all use `AuthPoster` (`src/components/auth/`): the home's flat
+  field with a two-ink headline (accent on its own line), GMO's line and GMO cropped by the form's edge. With
+  the keyboard open the headline folds and GMO peeks. He closes his eyes (`noLook`, via `useGmoLooksAway`)
+  while a password field has focus; on "¿La olvidaste?" he plays cocky with the smug face looking aside (`COCKY` in `egoLoop`, only there; the user rejected a mirror and a redrawn face); he never reacts to errors (`AuthNotice`). No autofocus on entry, so the
+  poster is seen first. The code uses `CodeInput` (one cell per digit, one transparent field). Never put
+  `letterSpacing` on a `TextInput`: iOS recycles the native view and leaks it into the next screen.
+- **GMO moments:** home poster, auth posters, summary hero (one of `rankup` > `gains` > `end`, never chained; the weekly goal
+  only changes the `end` line, via `summaryHero`), "Tus brazos de GMO" in Logros
   (`GmoGainsPanel`, static until tapped, then a tap reaction), onboarding `welcome` and `final`, the ranking
   info sheet (static), the empty exercise history and the league view (static line, or `hello` when not
   joined yet).
@@ -41,8 +72,8 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   screen. Under Reduce Motion GMO shows the final (neutral) pose.
 - **GMO wiring (#53):** the current user's GMO wears them everywhere it is wired through
   `useGmoAccessories` (`src/components/useGmoAccessories.ts`): rest coach, summary hero, empty
-  states and idle peek; Profile gets `rank` as a prop. Onboarding (rookie) and other people never
-  get them. Tapping is only wired in the Profile panel ("Toca a GMO"), which lists what GMO wears;
+  states and idle peek; Logros passes `rank` as a prop. Onboarding (rookie) and other people never
+  get them. Tapping is only wired in the Logros panel ("Toca a GMO"), which lists what GMO wears;
   5 taps within 2 s play `tapSecret`; under Reduce Motion a `GMO_LINES.tap` line replaces the
   animation.
 - **Idle GMO:** `IdleGmo` wraps the main tabs and makes GMO peek from alternating sides

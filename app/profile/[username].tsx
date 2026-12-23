@@ -216,8 +216,8 @@ export default function PublicProfile() {
                         borderColor: 'rgba(225,48,108,0.4)',
                       }}
                     >
-                      <Icon name="instagram" size={12} color="#E1306C" />
-                      <Text variant="caption" weight="semibold" style={{ color: '#E1306C', fontSize: 11 }}>
+                      <Icon name="instagram" size={12} color={colors.text.secondary} />
+                      <Text variant="caption" weight="semibold" style={{ color: colors.text.secondary, fontSize: 11 }}>
                         @{displayProfile.instagramUsername}
                       </Text>
                     </PressableScale>
@@ -417,10 +417,10 @@ function PostCell({ post, size, onPress }: { post: Post; size: number; onPress: 
               }
               size={20}
               color={
-                post.type === 'pr' ? colors.accent.DEFAULT
+                post.type === 'pr' ? colors.primary.DEFAULT
                 : post.type === 'rank_up' ? colors.text.muted
-                : post.type === 'streak' ? colors.accent.DEFAULT
-                : post.type === 'achievement' ? colors.info.DEFAULT
+                : post.type === 'streak' ? colors.primary.DEFAULT
+                : post.type === 'achievement' ? colors.primary.DEFAULT
                 : colors.primary.DEFAULT
               }
             />

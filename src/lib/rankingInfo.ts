@@ -32,6 +32,13 @@ export const RANKING_INFO_SECTIONS: readonly RankingInfoSection[] = [
   },
 ];
 
+/** Lo que da el servidor por cada cosa, en corto para "Tu rango". */
+export const RANK_POINT_FACTS = [
+  { label: 'Día de entreno', points: 10 },
+  { label: 'Meta semanal', points: 30 },
+  { label: 'Ganar la liga', points: 50 },
+] as const;
+
 export const RANKING_INFO_RANKS_TITLE = 'Los rangos';
 
 export const RANKING_INFO_NEVER_DROP = 'Tus puntos nunca bajan: no se pierde un rango.';

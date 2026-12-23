@@ -25,8 +25,8 @@ export default function CommunitiesScreen() {
         }}
       >
         <ScreenHeader
-          title="Comunidades"
-          subtitle="Grupos a los que perteneces y por descubrir"
+          title="Grupos"
+          subtitle="Los tuyos y los que puedes descubrir"
           padded={false}
           style={{ paddingVertical: 0 }}
         />

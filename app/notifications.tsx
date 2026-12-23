@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useMainTabsStore } from '@/store/mainTabs';
 import { StatusBar } from 'expo-status-bar';
 import { FlashList } from '@shopify/flash-list';
 import { colors, spacing, radius } from '@/theme/tokens';
@@ -182,6 +183,7 @@ export default function NotificationsScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notifications.length === 0]);
 
+  const requestTab = useMainTabsStore((state) => state.requestTab);
   const onRefresh = useCallback(() => {
     notificationsQuery.refetch();
   }, [notificationsQuery]);
@@ -203,13 +205,14 @@ export default function NotificationsScreen() {
       if (n.type === 'follow' && n.actor?.username) {
         router.push({ pathname: '/profile/[username]', params: { username: n.actor.username } });
       } else if (n.postId) {
-        // Navegar al feed. En el futuro se puede profundizar hacia comentarios.
+        // Las publicaciones viven en Comunidad. En el futuro se puede profundizar hacia comentarios.
+        requestTab('gmup');
         router.push('/(tabs)');
       } else if ((n.type === 'event' || n.type === 'community') && n.eventId) {
         router.push({ pathname: '/events/[id]', params: { id: n.eventId } });
       }
     },
-    [router, markRead],
+    [router, markRead, requestTab],
   );
 
   return (

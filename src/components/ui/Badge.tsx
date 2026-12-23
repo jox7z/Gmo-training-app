@@ -7,7 +7,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { Text } from './Text';
 import { colors, radius, spacing } from '@/theme/tokens';
 
-type Tone = 'brand' | 'accent' | 'info' | 'success' | 'muted' | 'danger' | 'warning';
+type Tone = 'brand' | 'accent' | 'success' | 'muted' | 'danger';
 
 interface Props {
   label: string;
@@ -20,13 +20,11 @@ interface Props {
 }
 
 const toneMap: Record<Tone, { bg: string; fg: string; border: string }> = {
-  brand: { bg: colors.primary.muted, fg: colors.primary.DEFAULT, border: colors.borderEmber },
-  accent: { bg: colors.accent.soft, fg: colors.accent.DEFAULT, border: colors.accent.soft },
-  info: { bg: colors.info.soft, fg: colors.info.DEFAULT, border: colors.info.soft },
+  brand: { bg: colors.primary.muted, fg: colors.primary.DEFAULT, border: colors.primary.glow },
+  accent: { bg: colors.primary.muted, fg: colors.primary.DEFAULT, border: colors.primary.muted },
   success: { bg: colors.successSoft, fg: colors.success, border: colors.successSoft },
   muted: { bg: colors.bg.elevated, fg: colors.text.secondary, border: colors.border },
   danger: { bg: colors.dangerSoft, fg: colors.danger, border: colors.dangerSoft },
-  warning: { bg: colors.warningSoft, fg: colors.warning, border: colors.warningSoft },
 };
 
 export function Badge({

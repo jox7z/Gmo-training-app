@@ -31,9 +31,9 @@ const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'] as const;
 
 const DENSITY_COLORS: Readonly<Record<TrainingDensity, string>> = {
   0: colors.surfaceVeil,
-  1: colors.info.soft,
-  2: colors.accent.soft,
-  3: colors.primary.muted,
+  1: colors.heat[0],
+  2: colors.heat[2],
+  3: colors.heat[3],
 };
 
 interface Props {

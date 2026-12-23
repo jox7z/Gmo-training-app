@@ -21,9 +21,9 @@ const MONTH_LABELS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'S
 // Empty → primary at increasing opacity
 const HEAT_COLORS = [
   colors.bg.track,           // 0 — sin workout
-  'rgba(245,67,43,0.18)',    // 1
-  'rgba(245,67,43,0.42)',    // 2
-  'rgba(245,67,43,0.68)',    // 3
+  colors.heat[0],            // 1
+  colors.heat[2],            // 2
+  colors.heat[4],            // 3
   colors.primary.DEFAULT,    // 4 — máximo
 ];
 

@@ -93,7 +93,7 @@ export default function CommunityDetailScreen() {
 
     if (community.isMember) {
       Alert.alert(
-        'Salir de la comunidad',
+        'Salir del grupo',
         `¿Seguro que quieres salir de "${community.name}"?`,
         [
           { text: 'Cancelar', style: 'cancel' },
@@ -104,7 +104,7 @@ export default function CommunityDetailScreen() {
               toggleJoin.mutate(
                 { communityId: community.id, joining: false, isPrivate: community.isPrivate },
                 {
-                  onSuccess: () => toast.show({ message: 'Saliste de la comunidad', tone: 'success' }),
+                  onSuccess: () => toast.show({ message: 'Saliste del grupo', tone: 'success' }),
                   onError:   (e) => toast.show({ message: e.message, tone: 'danger' }),
                 },
               ),
@@ -119,7 +119,7 @@ export default function CommunityDetailScreen() {
             if (status === 'pending') {
               toast.show({ message: 'Solicitud enviada. El admin te dara acceso pronto', tone: 'success' });
             } else {
-              toast.show({ message: 'Te uniste a la comunidad', tone: 'success' });
+              toast.show({ message: 'Te uniste al grupo', tone: 'success' });
             }
           },
           onError: (e) => toast.show({ message: e.message, tone: 'danger' }),
@@ -131,7 +131,7 @@ export default function CommunityDetailScreen() {
   const handleDelete = () => {
     if (!community) return;
     Alert.alert(
-      'Eliminar comunidad',
+      'Eliminar grupo',
       `Esta acción es irreversible. Se perderán todos los datos de "${community.name}".`,
       [
         { text: 'Cancelar', style: 'cancel' },
@@ -141,7 +141,7 @@ export default function CommunityDetailScreen() {
           onPress: () =>
             deleteMut.mutate(community.id, {
               onSuccess: () => {
-                toast.show({ message: 'Comunidad eliminada', tone: 'success' });
+                toast.show({ message: 'Grupo eliminado', tone: 'success' });
                 router.replace('/communities');
               },
               onError: (e) => toast.show({ message: e.message, tone: 'danger' }),
@@ -154,11 +154,11 @@ export default function CommunityDetailScreen() {
   const showOwnerMenu = () => {
     Alert.alert(community?.name ?? 'Opciones', undefined, [
       {
-        text: 'Editar comunidad',
+        text: 'Editar grupo',
         onPress: () =>
           router.push({ pathname: '/communities/edit/[id]', params: { id: community!.id } }),
       },
-      { text: 'Eliminar comunidad', style: 'destructive', onPress: handleDelete },
+      { text: 'Eliminar grupo', style: 'destructive', onPress: handleDelete },
       { text: 'Cancelar', style: 'cancel' },
     ]);
   };
@@ -179,7 +179,7 @@ export default function CommunityDetailScreen() {
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg.base }} edges={['top']}>
         <StatusBar style="light" />
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl }}>
-          <Text variant="heading" style={{ textAlign: 'center' }}>Comunidad no encontrada</Text>
+          <Text variant="heading" style={{ textAlign: 'center' }}>Grupo no encontrado</Text>
           <Button title="Volver" onPress={() => router.back()} style={{ marginTop: spacing.lg }} />
         </View>
       </SafeAreaView>
@@ -198,13 +198,13 @@ export default function CommunityDetailScreen() {
       <StatusBar style="light" />
 
       <ScreenHeader
-        title={community?.name ?? 'Comunidad'}
+        title={community?.name ?? 'Grupo'}
         right={
           isOwner ? (
             <IconButton
               name="more"
-              accessibilityLabel="Opciones de la comunidad"
-              accessibilityHint="Editar o eliminar esta comunidad"
+              accessibilityLabel="Opciones del grupo"
+              accessibilityHint="Editar o eliminar este grupo"
               variant="surface"
               size="sm"
               onPress={showOwnerMenu}
@@ -212,7 +212,7 @@ export default function CommunityDetailScreen() {
           ) : community ? (
             <IconButton
               name="more"
-              accessibilityLabel="Denunciar comunidad"
+              accessibilityLabel="Denunciar grupo"
               variant="surface"
               size="sm"
               onPress={() => setModerating(true)}
@@ -229,7 +229,7 @@ export default function CommunityDetailScreen() {
                   type: 'user',
                   id: community.creatorId,
                   userId: community.creatorId,
-                  subject: 'esta comunidad',
+                  subject: 'este grupo',
                   details: `Comunidad ${community.id}`,
                 }
               : null
@@ -359,12 +359,12 @@ export default function CommunityDetailScreen() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderRadius: radius.md,
-                    backgroundColor: active ? colors.primary.DEFAULT : 'transparent',
+                    backgroundColor: active ? colors.action.DEFAULT : 'transparent',
                   }}
                 >
                   <Text
                     weight="bold"
-                    style={{ fontSize: 13, color: active ? '#fff' : colors.text.secondary }}
+                    style={{ fontSize: 13, color: active ? colors.ink : colors.text.secondary }}
                   >
                     {t.label}
                   </Text>
@@ -554,7 +554,7 @@ function MuroTab({
                   minHeight: 40,
                   paddingTop: 0,
                 }}
-                placeholder="¿Qué hay de nuevo en la comunidad?"
+                placeholder="¿Qué hay de nuevo en el grupo?"
                 placeholderTextColor={colors.text.muted}
                 value={composerText}
                 onChangeText={setComposerText}
@@ -700,7 +700,7 @@ function EventosTab({
         <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.lg }}>
           <Button
             title="Crear evento"
-            leftIcon={<Icon name="plus" size={16} color="#fff" />}
+            leftIcon={<Icon name="plus" size={16} color={colors.ink} />}
             onPress={() =>
               router.push({
                 pathname: '/events/new',
@@ -757,7 +757,7 @@ function EventosTab({
               </View>
               <Text variant="heading" style={{ textAlign: 'center' }}>Sin eventos aun</Text>
               <Text variant="caption" tone="secondary" style={{ textAlign: 'center' }}>
-                {isMember ? 'Crea el primer evento de la comunidad.' : 'Unete para ver los eventos.'}
+                {isMember ? 'Crea el primer evento del grupo.' : 'Unete para ver los eventos.'}
               </Text>
             </View>
           )}
@@ -841,12 +841,12 @@ function MembersTab({
 
     if (canManage && member.role !== 'owner') {
       options.push({
-        text: 'Eliminar de la comunidad',
+        text: 'Eliminar del grupo',
         style: 'destructive',
         onPress: () =>
           Alert.alert(
             'Eliminar miembro',
-            `¿Eliminar a @${member.username} de la comunidad?`,
+            `¿Eliminar a @${member.username} del grupo?`,
             [
               { text: 'Cancelar', style: 'cancel' },
               {
@@ -906,10 +906,10 @@ function MembersTab({
                     paddingHorizontal: spacing.md,
                     paddingVertical: 7,
                     borderRadius: radius.md,
-                    backgroundColor: colors.success,
+                    backgroundColor: colors.action.DEFAULT,
                   }}
                 >
-                  <Text weight="bold" style={{ color: '#fff', fontSize: 13 }}>Aprobar</Text>
+                  <Text weight="bold" style={{ color: colors.ink, fontSize: 13 }}>Aprobar</Text>
                 </Pressable>
                 <Pressable
                   onPress={() =>

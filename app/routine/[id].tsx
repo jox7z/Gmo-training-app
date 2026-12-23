@@ -246,9 +246,9 @@ export default function RoutineEditor() {
                     paddingVertical: 10,
                     paddingHorizontal: 16,
                     borderRadius: radius.sm,
-                    backgroundColor: active ? colors.primary.DEFAULT : colors.bg.elevated,
+                    backgroundColor: active ? colors.action.DEFAULT : colors.bg.elevated,
                     borderWidth: 1,
-                    borderColor: active ? colors.primary.DEFAULT : colors.border,
+                    borderColor: active ? colors.action.DEFAULT : colors.border,
                     minHeight: 44,
                     justifyContent: 'center',
                   }}
@@ -256,7 +256,7 @@ export default function RoutineEditor() {
                   <Text
                     weight="bold"
                     style={{
-                      color: active ? colors.bg.base : colors.text.secondary,
+                      color: active ? colors.ink : colors.text.secondary,
                     }}
                   >
                     {d.weekday !== undefined ? `${WEEKDAYS[d.weekday].short} · ` : ''}
@@ -394,9 +394,9 @@ export default function RoutineEditor() {
                         borderRadius: radius.full,
                         alignItems: 'center' as const,
                         justifyContent: 'center' as const,
-                        backgroundColor: 'rgba(239,68,68,0.12)',
+                        backgroundColor: colors.dangerSoft,
                         borderWidth: 1,
-                        borderColor: 'rgba(239,68,68,0.35)',
+                        borderColor: colors.danger,
                       }}
                     >
                       <Icon name="close" size={22} color={colors.danger} />

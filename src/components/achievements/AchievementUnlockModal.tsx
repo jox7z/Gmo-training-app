@@ -17,7 +17,12 @@ import { colors, spacing, radius, fontSize } from '@/theme/tokens';
 import type { UnlockedAchievement } from '@/store/achievements';
 
 const { height: SCREEN_H } = Dimensions.get('window');
-const CONFETTI_COLORS = ['#FFD700', '#FF3B3B', '#FF7A00', '#1E90FF', '#22C55E', '#8B5CF6'];
+const CONFETTI_COLORS = [
+  colors.metal.gold.DEFAULT,
+  colors.primary.DEFAULT,
+  colors.ember[200],
+  colors.text.primary,
+];
 
 interface Particle {
   angle: number;

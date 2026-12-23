@@ -41,7 +41,7 @@ interface Props {
 const TONES: Record<EmptyTone, { bg: string; border: string; fg: string }> = {
   neutral: { bg: colors.bg.elevated, border: colors.border, fg: colors.text.secondary },
   brand: { bg: colors.primary.muted, border: colors.primary.DEFAULT, fg: colors.primary.DEFAULT },
-  accent: { bg: colors.accent.soft, border: colors.accent.DEFAULT, fg: colors.accent.DEFAULT },
+  accent: { bg: colors.primary.muted, border: colors.primary.DEFAULT, fg: colors.primary.DEFAULT },
   danger: { bg: colors.dangerSoft, border: colors.danger, fg: colors.danger },
 };
 

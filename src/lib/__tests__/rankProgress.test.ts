@@ -1,4 +1,4 @@
-import { rankProgress, rankChange } from '@/lib/rankProgress';
+import { formatPoints, rankProgress, rankChange } from '@/lib/rankProgress';
 
 describe('rankProgress', () => {
   it('calcula el siguiente rango y lo que falta', () => {
@@ -36,5 +36,12 @@ describe('rankChange', () => {
 
   it('nunca muestra puntos negativos ni descensos', () => {
     expect(rankChange(600, 500)).toEqual({ gained: 0, promoted: false, from: 'silver', to: 'silver' });
+  });
+});
+
+describe('formatPoints', () => {
+  it('separa los miles también con cuatro cifras', () => {
+    expect(['0', '550', '1.450', '20.000']).toEqual([0, 550, 1450, 20000].map(formatPoints));
+    expect(formatPoints(1234567)).toBe('1.234.567');
   });
 });

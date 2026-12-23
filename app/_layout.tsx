@@ -5,6 +5,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider, focusManager } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
+import { useFonts } from 'expo-font';
+import { Unbounded_700Bold } from '@expo-google-fonts/unbounded/700Bold';
+import { Unbounded_900Black } from '@expo-google-fonts/unbounded/900Black';
 import * as SystemUI from 'expo-system-ui';
 import 'react-native-url-polyfill/auto';
 
@@ -46,6 +49,7 @@ SystemUI.setBackgroundColorAsync(colors.bg.base).catch(() => {});
 
 const AUTH_TIMEOUT_MS = 3000;
 const PROFILE_CHECK_TIMEOUT_MS = 5000;
+const FONTS_TIMEOUT_MS = 3000;
 
 function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
   return Promise.race([p, new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))]);
@@ -92,6 +96,14 @@ export default function RootLayout() {
   const [authChecked, setAuthChecked] = useState(!isSupabaseConfigured);
   const [hasSession, setHasSession] = useState(false);
   const [storesHydrated, setStoresHydrated] = useState(false);
+  const [fontsLoaded, fontsError] = useFonts({ Unbounded_700Bold, Unbounded_900Black });
+  const [fontsTimedOut, setFontsTimedOut] = useState(false);
+  // La letra propia nunca retiene la app: si falla o tarda, se usa la del sistema.
+  const fontsReady = fontsLoaded || fontsError !== null || fontsTimedOut;
+  useEffect(() => {
+    const timer = setTimeout(() => setFontsTimedOut(true), FONTS_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Enlaces de Supabase (recuperar contraseña, confirmar email): el cliente no
   // lee la URL (`detectSessionInUrl: false`), así que la sesión se guarda aquí.
@@ -397,7 +409,8 @@ export default function RootLayout() {
   // 3. Centralized redirect logic — runs whenever ready state OR location changes.
   // This is the ONLY place that decides where the user should be.
   useEffect(() => {
-    if (!storesHydrated || !hydrated || !authChecked) return;
+    // Las mismas condiciones que `ready`: sin el Stack montado, el redirect se perdería.
+    if (!storesHydrated || !hydrated || !authChecked || !fontsReady) return;
 
     const segs = segments as string[];
     const first = segs[0];
@@ -420,7 +433,8 @@ export default function RootLayout() {
       first === 'notifications' ||
       first === 'body' ||
       first === 'achievements' ||
-      first === 'communities';
+      first === 'communities' ||
+      first === 'ranking';
 
     // Recovery flow: when the user opens the password reset deep link, Supabase
     // creates a temporary session. We MUST let them stay on reset-password and
@@ -487,6 +501,7 @@ export default function RootLayout() {
     storesHydrated,
     hydrated,
     authChecked,
+    fontsReady,
     hasSession,
     onboarded,
     profileComplete,
@@ -494,7 +509,7 @@ export default function RootLayout() {
     router,
   ]);
 
-  const ready = storesHydrated && hydrated && authChecked;
+  const ready = storesHydrated && hydrated && authChecked && fontsReady;
 
   // Render a neutral background while we resolve hydration + initial auth.
   // This prevents authenticated screens from mounting (and subscribing to
@@ -556,6 +571,10 @@ export default function RootLayout() {
               options={{ animation: 'slide_from_right' }}
             />
             <Stack.Screen
+              name="profile/my-rank"
+              options={{ animation: 'slide_from_right' }}
+            />
+            <Stack.Screen
               name="profile/edit"
               options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
             />
@@ -591,6 +610,8 @@ export default function RootLayout() {
               options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
             />
             <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="ranking" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="events/index" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="events/[id]" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen
               name="events/new"

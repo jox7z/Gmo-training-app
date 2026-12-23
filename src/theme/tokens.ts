@@ -27,40 +27,38 @@ const ember = {
 } as const;
 
 export const colors = {
+  /** Un solo negro y tres carbones fríos: cuanto más arriba la capa, más claro. */
   bg: {
     /** Negro real: aprovecha OLED y hace que todo lo demás flote. */
     base: '#000000',
-    /** Pozos hundidos: interior de inputs, celdas rehundidas. */
-    sunken: '#050505',
-    elevated: '#0E0D0E',
-    card: '#141314',
-    cardEdge: '#080708',
-    /** Capa superior: sheets, menús, popovers. */
-    raised: '#1B1A1B',
+    elevated: '#0D0F14',
+    card: '#14161D',
+    /** Capa superior: sheets, menús, popovers y segmento elegido. */
+    raised: '#1D2029',
     /** Relleno de raíles: skeletons, pistas de anillos y barras de progreso. */
-    track: '#181617',
+    track: '#1D2029',
     overlay: 'rgba(0,0,0,0.72)',
   },
   ember,
-  /** Texto/icono sobre un relleno ember sólido. */
-  onEmber: '#0A0503',
+  /**
+   * Crema manda: relleno de botones y de lo elegido (chips, casillas), siempre
+   * con `ink` encima. El naranja no se usa para pulsar.
+   */
+  action: {
+    DEFAULT: '#F6F2EC',
+    /** Canto inferior del botón con relieve. */
+    edge: '#B4AEA5',
+  },
+  /** Texto/icono sobre un relleno crema o naranja. */
+  ink: '#0A0503',
+  /** Único acento: palabra clave, progreso, lo de hoy y enlaces. */
   primary: {
-    DEFAULT: ember[500],
-    hover: ember[600],
-    muted: 'rgba(245,67,43,0.14)',
-    glow: 'rgba(245,67,43,0.22)',
-    dark: ember[700],
+    DEFAULT: ember[400],
+    muted: 'rgba(255,106,51,0.14)',
+    glow: 'rgba(255,106,51,0.24)',
   },
-  accent: {
-    DEFAULT: ember[300],
-    soft: 'rgba(255,138,76,0.14)',
-    glow: 'rgba(255,138,76,0.22)',
-    dark: '#C2551F',
-  },
-  info: {
-    DEFAULT: '#1E90FF',
-    soft: 'rgba(30,144,255,0.18)',
-  },
+  /** Intensidad de 1 a 7 en mapas y calendarios: de rescoldo a incandescente. */
+  heat: ['#5A2A1B', '#7A351F', '#9A4023', '#BA4B28', '#DC5A2D', ember[400], ember[200]],
   metal: {
     bronze: {
       DEFAULT: '#CD7F32',
@@ -86,14 +84,10 @@ export const colors = {
      */
     muted: '#85807B',
   },
-  border: '#201E1F',
-  borderStrong: '#302D2E',
-  /** Borde de acento para superficies destacadas (PR, rango, CTA). */
-  borderEmber: 'rgba(255,138,76,0.28)',
+  border: '#20232C',
+  borderStrong: '#333743',
   success: '#22C55E',
-  successDark: '#15803D',
   successSoft: 'rgba(34,197,94,0.15)',
-  lime: '#A3E635',
   /**
    * Rosa-carmesí, no rojo: el ember ya ocupa el rojo. Si `danger` compartiera
    * tono con la marca, un botón destructivo y un CTA serían indistinguibles.
@@ -103,12 +97,10 @@ export const colors = {
   danger: '#F43F5E',
   dangerDark: '#BE123C',
   dangerSoft: 'rgba(244,63,94,0.15)',
-  warning: '#F59E0B',
-  warningSoft: 'rgba(245,158,11,0.16)',
   /** Velo sutil sobre superficies elevadas (chips internos, marcos de icono). */
   surfaceVeil: 'rgba(255,255,255,0.04)',
   /** Aro de foco de teclado (react-native-web / navegación externa). */
-  focusRing: 'rgba(255,138,76,0.65)',
+  focusRing: 'rgba(255,106,51,0.65)',
 } as const;
 
 export const spacing = {
@@ -164,25 +156,39 @@ export const fontWeight = {
   black: '900' as const,
 };
 
+/**
+ * Letra de GMO (Unbounded, OFL) para titulares y números. Es una familia por peso:
+ * Android no elige el peso de una fuente cargada con `fontWeight`.
+ * Solo la aplica `Text`; el resto del texto usa la del sistema.
+ */
+export const displayFont = {
+  bold: 'Unbounded_700Bold',
+  black: 'Unbounded_900Black',
+} as const;
+
+/**
+ * `display`, `title`, `headline`, `metric`, `timer` y `metricLg` usan `displayFont`.
+ * Es un 25 % más ancha que la del sistema: sus tamaños ya lo compensan.
+ */
 export const typography = {
   display: {
-    fontSize: fontSize['4xl'],
-    lineHeight: 54,
-    letterSpacing: -1.2,
+    fontSize: 38,
+    lineHeight: 46,
+    letterSpacing: -1.6,
     fontWeight: fontWeight.black,
     textTransform: 'none',
   },
   title: {
-    fontSize: fontSize['2xl'],
-    lineHeight: 36,
-    letterSpacing: -0.75,
+    fontSize: 24,
+    lineHeight: 32,
+    letterSpacing: -1,
     fontWeight: fontWeight.bold,
     textTransform: 'none',
   },
   headline: {
-    fontSize: fontSize.xl,
-    lineHeight: 30,
-    letterSpacing: -0.3,
+    fontSize: 19,
+    lineHeight: 26,
+    letterSpacing: -0.6,
     fontWeight: fontWeight.extrabold,
     textTransform: 'none',
   },
@@ -229,23 +235,23 @@ export const typography = {
     textTransform: 'uppercase',
   },
   metric: {
-    fontSize: fontSize['3xl'],
-    lineHeight: 44,
-    letterSpacing: -0.5,
+    fontSize: 30,
+    lineHeight: 38,
+    letterSpacing: -1,
     fontWeight: fontWeight.black,
     textTransform: 'none',
   },
   timer: {
-    fontSize: 64,
-    lineHeight: 68,
+    fontSize: 50,
+    lineHeight: 60,
     letterSpacing: -2,
     fontWeight: fontWeight.black,
     textTransform: 'none',
   },
   metricLg: {
-    fontSize: fontSize['6xl'],
-    lineHeight: 78,
-    letterSpacing: -2,
+    fontSize: 56,
+    lineHeight: 68,
+    letterSpacing: -2.4,
     fontWeight: fontWeight.black,
     textTransform: 'none',
   },
@@ -254,15 +260,6 @@ export const typography = {
 export type TypographyVariant = keyof typeof typography;
 
 export const gradients = {
-  brand: [colors.primary.DEFAULT, colors.accent.DEFAULT] as const,
-  /** Velo ember casi imperceptible para fondos de héroe. */
-  emberSoft: ['rgba(245,67,43,0.16)', 'rgba(245,67,43,0)'] as const,
-  /** Filo incandescente: reglas de 1–2 px, rims y bordes de CTA. */
-  emberEdge: [ember[300], ember[600]] as const,
-  /** Ceniza: transición de superficie a negro. */
-  ash: [ember[900], colors.bg.base] as const,
-  /** Scrim vertical para imagen bajo texto. */
-  heroVeil: ['rgba(0,0,0,0)', 'rgba(0,0,0,0.85)'] as const,
   rookie: ['#6B7280', '#9CA3AF'] as const,
   bronze: [colors.metal.bronze.dark, colors.metal.bronze.DEFAULT] as const,
   silver: [colors.metal.silver.dark, colors.metal.silver.light] as const,
@@ -271,7 +268,7 @@ export const gradients = {
   diamond: ['#0066FF', '#00D4FF'] as const,
   elite: [ember[700], ember[500]] as const,
   titan: ['#6D28D9', '#8B5CF6'] as const,
-  olympus: [colors.primary.DEFAULT, colors.accent.DEFAULT] as const,
+  olympus: [ember[500], ember[300]] as const,
 } as const;
 
 /**
@@ -344,13 +341,6 @@ export const shadow = {
     shadowRadius: 10,
     elevation: 6,
   },
-  glowAccent: {
-    shadowColor: colors.accent.DEFAULT,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.22,
-    shadowRadius: 10,
-    elevation: 6,
-  },
   card: {
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 10 },
@@ -367,9 +357,9 @@ export const RANKS = [
   { id: 'gold',     label: 'Gold',     min: 1000,  color: colors.metal.gold.DEFAULT, gradient: gradients.gold },
   { id: 'platinum', label: 'Platinum', min: 2000,  color: gradients.platinum[1], gradient: gradients.platinum },
   { id: 'diamond',  label: 'Diamond',  min: 4000,  color: gradients.diamond[1], gradient: gradients.diamond },
-  { id: 'elite',    label: 'Elite',    min: 7000,  color: colors.primary.DEFAULT, gradient: gradients.elite },
+  { id: 'elite',    label: 'Elite',    min: 7000,  color: ember[500], gradient: gradients.elite },
   { id: 'titan',    label: 'Titan',    min: 12000, color: gradients.titan[1], gradient: gradients.titan },
-  { id: 'olympus',  label: 'Olympus',  min: 20000, color: colors.accent.DEFAULT, gradient: gradients.olympus },
+  { id: 'olympus',  label: 'Olympus',  min: 20000, color: ember[300], gradient: gradients.olympus },
 ] as const;
 
 export type RankInfo = (typeof RANKS)[number];

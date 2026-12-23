@@ -63,7 +63,7 @@ export function LivePrBanner({
             borderRadius: radius.sm,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: colors.accent.soft,
+            backgroundColor: colors.primary.muted,
           }}
         >
           <Icon name="trophy" size={24} color={colors.metal.gold.DEFAULT} />

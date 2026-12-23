@@ -1,16 +1,16 @@
 /**
- * Colores y función para generar color de avatar/comunidad a partir del nombre.
- * Compartido entre CommunityCard y CommunityDetailScreen.
- *
- * Los dos primeros salen de la rampa ember para que un avatar generado nunca
- * quede a un tono de distancia de un CTA: antes eran hex fijos del rojo/naranja
- * viejo y desentonaban en cuanto la paleta se movió.
+ * Color de avatar/comunidad a partir del nombre. Compartido entre CommunityCard y
+ * CommunityDetailScreen. Solo tonos de brasa y neutros: distinguen sin ensuciar la paleta.
  */
 import { colors } from '@/theme/tokens';
 
 export const GRADIENT_COLORS = [
-  colors.ember[500], colors.ember[300], colors.metal.gold.DEFAULT, colors.success,
-  colors.info.DEFAULT, '#8B5CF6', '#EC4899',
+  colors.ember[100],
+  colors.ember[200],
+  colors.ember[300],
+  colors.primary.DEFAULT,
+  colors.text.primary,
+  colors.text.secondary,
 ] as const;
 
 export function colorForName(name: string): string {

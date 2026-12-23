@@ -32,7 +32,7 @@ export default function EditCommunityScreen() {
       <StatusBar style="light" />
 
       <ScreenHeader
-        title="Editar comunidad"
+        title="Editar grupo"
         subtitle={community?.name}
         backIcon="close"
         border
@@ -56,7 +56,7 @@ export default function EditCommunityScreen() {
               },
             );
           });
-          toast.show({ message: 'Comunidad actualizada', tone: 'success' });
+          toast.show({ message: 'Grupo actualizado', tone: 'success' });
           router.back();
         }}
       />

@@ -79,8 +79,8 @@ export function FollowButton({ userId, isFollowing, size = 'md', onChange, onCha
             alignItems: 'center' as const,
             justifyContent: 'center' as const,
             minWidth: isSm ? 96 : 120,
-            backgroundColor: effective ? 'transparent' : colors.primary.DEFAULT,
-            borderColor: colors.primary.DEFAULT,
+            backgroundColor: effective ? 'transparent' : colors.action.DEFAULT,
+            borderColor: effective ? colors.borderStrong : colors.action.DEFAULT,
           },
           pressed && !busy && { opacity: 0.8 },
           busy && { opacity: 0.55 },
@@ -90,7 +90,7 @@ export function FollowButton({ userId, isFollowing, size = 'md', onChange, onCha
           weight="semibold"
           style={{
             fontSize: isSm ? 12 : 14,
-            color: effective ? colors.primary.DEFAULT : colors.bg.base,
+            color: effective ? colors.text.secondary : colors.ink,
           }}
         >
           {effective ? 'Siguiendo' : 'Seguir'}

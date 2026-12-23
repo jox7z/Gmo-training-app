@@ -20,17 +20,12 @@ import { SocialErrorState } from '@/components/social/SocialErrorState';
 import type { CommunityFilter, Community } from '@/lib/repos/communities';
 
 const FILTERS: { key: CommunityFilter; label: string }[] = [
-  { key: 'all',    label: 'Todas'  },
-  { key: 'joined', label: 'Unidas' },
-  { key: 'mine',   label: 'Mías'   },
+  { key: 'all',    label: 'Todos'  },
+  { key: 'joined', label: 'Unidos' },
+  { key: 'mine',   label: 'Míos'   },
 ];
 
-interface Props {
-  /** Espacio extra al final: la barra de pestañas de GMUP tapa el último ítem. */
-  bottomInset?: number;
-}
-
-export function CommunitiesExplorer({ bottomInset = 0 }: Props) {
+export function CommunitiesExplorer() {
   const router  = useRouter();
   const insets  = useSafeAreaInsets();
 
@@ -89,7 +84,7 @@ export function CommunitiesExplorer({ bottomInset = 0 }: Props) {
             <TextInput
               value={input}
               onChangeText={setInput}
-              placeholder="Buscar comunidades…"
+              placeholder="Buscar grupos…"
               placeholderTextColor={colors.text.muted}
               autoCapitalize="none"
               autoCorrect={false}
@@ -122,7 +117,7 @@ export function CommunitiesExplorer({ bottomInset = 0 }: Props) {
                       paddingVertical: 8,
                       borderRadius: radius.sm,
                       borderWidth: 1,
-                      borderColor: active ? colors.primary.DEFAULT : colors.border,
+                      borderColor: active ? colors.action.DEFAULT : colors.border,
                       backgroundColor: active ? colors.primary.muted : colors.bg.elevated,
                     }}
                   >
@@ -141,8 +136,8 @@ export function CommunitiesExplorer({ bottomInset = 0 }: Props) {
 
           {/* Botón crear */}
           <Button
-            title="Crear comunidad"
-            leftIcon={<Icon name="plus" size={18} color="#fff" />}
+            title="Crear grupo"
+            leftIcon={<Icon name="plus" size={18} color={colors.ink} />}
             onPress={() => router.push('/communities/new')}
             fullWidth
           />
@@ -150,7 +145,7 @@ export function CommunitiesExplorer({ bottomInset = 0 }: Props) {
           {showStaleError && (
             <SocialErrorState
               compact
-              title="No pudimos actualizar las comunidades"
+              title="No pudimos actualizar los grupos"
               subtitle="Mostramos la última información disponible mientras recuperas la conexión."
               onRetry={() => void query.refetch()}
               isRetrying={query.isFetching}
@@ -159,7 +154,7 @@ export function CommunitiesExplorer({ bottomInset = 0 }: Props) {
         </View>
       }
       contentContainerStyle={{
-        paddingBottom: insets.bottom + spacing.lg + bottomInset,
+        paddingBottom: insets.bottom + spacing.lg,
         width: '100%',
         maxWidth: 600,
         alignSelf: 'center',
@@ -174,7 +169,7 @@ export function CommunitiesExplorer({ bottomInset = 0 }: Props) {
             </View>
           ) : showBlockingError ? (
             <SocialErrorState
-              title="No pudimos cargar las comunidades"
+              title="No pudimos cargar los grupos"
               subtitle="Revisa tu conexión y vuelve a intentarlo. Tus filtros y búsqueda seguirán aquí."
               onRetry={() => void query.refetch()}
               isRetrying={query.isFetching}
@@ -198,12 +193,12 @@ export function CommunitiesExplorer({ bottomInset = 0 }: Props) {
               </View>
               <Text variant="heading" style={{ textAlign: 'center' }}>
                 {filter === 'mine'
-                  ? 'Aún no creaste ninguna'
+                  ? 'Aún no creaste ninguno'
                   : filter === 'joined'
-                  ? 'Todavía no te uniste a ninguna'
+                  ? 'Todavía no te uniste a ninguno'
                   : search
                   ? `Sin resultados para "${search}"`
-                  : 'No hay comunidades todavía'}
+                  : 'No hay grupos todavía'}
               </Text>
               <Text
                 variant="caption"
@@ -211,7 +206,7 @@ export function CommunitiesExplorer({ bottomInset = 0 }: Props) {
                 style={{ marginTop: spacing.xs, textAlign: 'center' }}
               >
                 {filter === 'all' && !search
-                  ? '¡Crea la primera y reúne a tu tribu fitness!'
+                  ? 'Crea el primero y reúne a tu gente.'
                   : 'Prueba con otro filtro o busca algo distinto'}
               </Text>
             </Card>

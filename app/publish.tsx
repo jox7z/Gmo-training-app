@@ -525,11 +525,11 @@ function PrComposer({
         style={{
           ...STREAM_FULL_BLEED,
           marginBottom: spacing.lg,
-          borderColor: colors.accent.DEFAULT,
+          borderColor: colors.primary.DEFAULT,
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-          <Icon name="trophy" size={20} color={colors.accent.DEFAULT} />
+          <Icon name="trophy" size={20} color={colors.primary.DEFAULT} />
           <Text variant="heading" tone="accent">Tu nuevo PR</Text>
         </View>
         <Text variant="caption" tone="secondary" style={{ marginTop: spacing.xs }}>
@@ -554,7 +554,7 @@ function PrComposer({
                   padding: spacing.md,
                   borderRadius: radius.lg,
                   borderWidth: 1,
-                  borderColor: selected ? colors.primary.DEFAULT : colors.border,
+                  borderColor: selected ? colors.action.DEFAULT : colors.border,
                   backgroundColor: selected ? colors.primary.muted : colors.bg.elevated,
                   gap: spacing.md,
                 },
@@ -567,8 +567,8 @@ function PrComposer({
                   height: 18,
                   borderRadius: radius.full,
                   borderWidth: 2,
-                  borderColor: selected ? colors.primary.DEFAULT : colors.border,
-                  backgroundColor: selected ? colors.primary.DEFAULT : 'transparent',
+                  borderColor: selected ? colors.action.DEFAULT : colors.border,
+                  backgroundColor: selected ? colors.action.DEFAULT : 'transparent',
                 }}
               />
               <Text weight={selected ? 'bold' : 'regular'} style={{ flex: 1 }}>
@@ -736,12 +736,12 @@ function StreakComposer({
               borderRadius: radius.sm,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: colors.accent.soft,
+              backgroundColor: colors.primary.muted,
               borderWidth: 1,
-              borderColor: colors.accent.DEFAULT,
+              borderColor: colors.primary.DEFAULT,
             }}
           >
-            <Icon name="fire" size={26} color={colors.accent.DEFAULT} />
+            <Icon name="fire" size={26} color={colors.primary.DEFAULT} />
           </View>
           <View style={{ flex: 1 }}>
             <Text variant="title" tone="accent" weight="black">

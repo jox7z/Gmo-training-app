@@ -18,12 +18,16 @@ Read this before changing active workout, numeric set editor, progress screens, 
   one snapshot. Warmups, other exercises and edited/completed targets never do.
 - **Active workout visual rhythm:** render weight, reps, elapsed rest and progress
   facts through the open `WorkoutMetric` hierarchy. Normal progress stays
-  cream/neutral; primary red belongs to the phase CTA and explicit records or
+  cream/neutral (except the set poster and the `BigStepperInput` color fields); orange belongs to explicit records or
   relevant states. Every rest phase includes `RestMascotCoach` with one stable
   phrase and `restLoop`/`recordLoop` (GMO keeps posing until the next set); Reduce Motion shows one static pose. `RestRing` is elapsed
   time only and cannot claim recovery or prescribe minutes. Do not restore
   rotating phrases, pulsing progress, set-start splash, ordinary glow or
   decorative gradients; `ExerciseHero` keeps the name below the drawing, without scrim.
+- **Exercise always visible:** the set phase is a poster with the exercise drawing as its main image
+  (`ExerciseDemo` in its own cream; muscle map when there is no drawing), and the log phase
+  keeps the moving drawing beside the name above the weight and reps fields. The user asked for it: never
+  reduce either phase to name and numbers.
 - **Ruta (rest puzzle):** original GMO path puzzle (own name, art and generated
   boards; never copy another product's). Only the rest phase offers it, through a
   subtle 44-point button that does not move the clock or the phase CTA. Rules and
@@ -50,6 +54,13 @@ Read this before changing active workout, numeric set editor, progress screens, 
   routine, not Progress. Keep its estimation disclaimer and factual
   exercise/frequency breakdown. The separate transparent routine score may consume
   these bands; never infer recovery, diagnosis or automatic advice from them.
+- **Progress tab layout (chosen by the user 2026-12-23):** flat, no cards: `PosterTitle`, GitHub-style
+  `TrainingHeatmap`, Músculos, Fuerza, Peso corporal. `trainingHeatmap.ts` owns 17 local Monday-first weeks; the
+  tone is the day's completed non-warmup sets (fixed cuts 8/14/20) and a trained day is never empty. The whole
+  heatmap is one button to `/profile/training-calendar`, where a day opens its session. `StrengthSection` shows
+  the 3 most trained exercises with their real best load; "+x kg" is how much that record rose in 90 days
+  (`strengthRecord`), never shown when it did not rise. Tapping a row opens its chart. With no choice made, the
+  muscle map starts on the highest-level muscle; `Todos` lists the four base lifts.
 - **Progress calendar and muscle milestones:** `trainingCalendar.ts` owns the fixed
   Monday-first 6×7 monthly grid, current-month clamp, local civil dates and exact
   workout drill-down. `muscleMilestones.ts` reuses the four strength tracks and

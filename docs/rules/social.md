@@ -2,6 +2,15 @@
 
 Read this before changing feed, posts, workout sharing, profiles seen by others, privacy, reports/blocks, legal texts and the content filter. Rules are binding; the code is authoritative when they disagree, and then this file must be fixed.
 
+- **Where posts live:** the feed is `src/components/feed/SocialFeed.tsx`, first section (`Publicaciones`) of
+  Comunidad (`app/(tabs)/gmup.tsx`). Inicio only previews up to 3 posts from other people and links there;
+  never move the composer line or the full feed back to Inicio.
+- **Comunidad (harmonised layout, approved 2026-12-23):** `PosterTitle` "Tu gente." with Search and "+", and three
+  `TextTabs`: Publicaciones, Liga, Grupos. There is no Explorar view; full lists are their own screens
+  (`/communities`, `/events`, `/ranking`). `GroupsView` shows up to 4 rows each of your groups, upcoming events and
+  people to follow; loading, error and empty take one line. The "+" sheet owns every way to publish or create.
+  The line under the title comes from `peopleTodayText` and only names people whose posts are in the feed.
+  Say "grupo" in the UI for a `community`; "Comunidad" is only the tab. Never show raw server errors in the feed.
 - **Social workout metadata:** migration `0044` enriches `posts.metadata` without a
   new table/column. Parse it only through `src/lib/workoutPostMetadata.ts`; legacy
   `duration_min`/`muscle_group` posts remain supported. `WorkoutShareCard` is the
@@ -35,20 +44,22 @@ Read this before changing feed, posts, workout sharing, profiles seen by others,
   horizontal intent yields through manual direction-dominance activation. The mark makes one complete turn per refresh, finishes that turn
   after a fast response, never loops, and stays static under Reduce Motion. Use
   `assets/brand/gmo-mark-transparent.png`; never restore the icon's square
-  background. The Social header contains its short title, Search and Notifications
-  only. Main labels are `Social · Comunidad · Ejercicio · Progreso · Perfil`;
+  background. Main labels are `Inicio · Comunidad · Ejercicio · Progreso · Perfil`;
   internal tab keys remain unchanged.
+- **Comment sheets:** posts and events share `src/components/ui/CommentsModal.tsx`. The full-screen container
+  avoids the keyboard, never the height-capped sheet (that hid the text box and Send on iPhone); the list shrinks.
 - **Post actions:** icon plus count only (`BicepIcon`, comment, share), no text labels,
   separator or separate reaction summary. Accessible names stay complete.
 - **Workout post layout:** `WorkoutShareCard` has no boxes, rail or red: title, muted
   muscles, one line of facts (time, sets, work, records) and up to four exercise rows
   with bundled thumbnails. `workoutPostRows` picks the rows and keeps exercises with a
   record visible. Gold is only for records; the author's rank is plain text in the meta line.
-- **Personal profile:** own profile is a factual dashboard over one FlashList root:
-  compact rank strip, overlapping 72 px avatar, identity/summary, sticky tabs,
-  canonical `FeedItem` posts with pagination, activity and achievements. The
-  three-dot menu owns Share Profile and Settings; no gear or Account card.
-  Settings alone owns sign-out.
+- **Personal profile (harmonised layout, approved 2026-12-23):** one FlashList, flat: two-colour name, tappable
+  followers/following, photo (opens Edit/Share), bio, `WeeklyActivityChart` (12 weeks of trained time, past weeks
+  orange, current cream), rows for rank (`/profile/my-rank`), Logros, Publicaciones (`/profile/my-posts`) and Ajustes,
+  then flat session rows. No cards, shortcut buttons, tabs or GMO. The calendar is reached from Progreso; tapping the
+  streak on Inicio explains the protector. Static routes under `/profile/` that are
+  not reserved need a hyphen, which usernames cannot contain. Settings alone owns sign-out.
 - **Moderation and store rules:** every surface with another person's content opens
   `ModerationSheet` (report + block in one Sheet; never chain sibling Modals, iOS drops
   them). Reasons mirror the `reports.reason` CHECK. Events and communities report their

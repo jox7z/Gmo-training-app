@@ -1,5 +1,5 @@
 import { StyleProp, View, ViewStyle } from 'react-native';
-import { colors, fontSize, radius, spacing } from '@/theme/tokens';
+import { colors, radius, spacing } from '@/theme/tokens';
 import { Text } from '@/components/ui/Text';
 import { ExerciseMuscleFigure } from '@/components/ExerciseThumb';
 import { exerciseFrames } from '@/data/exerciseImages';
@@ -41,13 +41,9 @@ export function ExerciseHero({ exerciseId, name, subtitle, style }: Props) {
 
       <View>
         <Text
-          style={{
-            fontSize: fontSize['2xl'],
-            fontWeight: '900',
-            color: colors.text.primary,
-            letterSpacing: -0.5,
-          }}
-          numberOfLines={2}
+          variant="title"
+          weight="black"
+          numberOfLines={3}
         >
           {name}
         </Text>

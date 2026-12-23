@@ -89,7 +89,14 @@ export function ScreenHeader({
       ) : null}
 
       <View style={{ flex: 1, gap: spacing.xs }}>
-        <Text variant="heading" weight="bold" numberOfLines={1} accessibilityRole="header">
+        <Text
+          variant="headline"
+          weight="black"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}
+          accessibilityRole="header"
+        >
           {title}
         </Text>
         {subtitle ? (

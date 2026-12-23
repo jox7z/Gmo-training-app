@@ -34,14 +34,15 @@ const BAR_OPTIONS = [
   { value: '15', label: '15 kg', accessibilityLabel: 'Barra femenina de 15 kilogramos' },
 ] as const;
 
+/** Código real de los discos olímpicos: aquí el color es información, no paleta. */
 const PLATE_COLORS: Record<MetricPlateKg, string> = {
-  25: colors.primary.DEFAULT,
-  20: colors.info.DEFAULT,
-  15: colors.warning,
-  10: colors.success,
-  5: colors.text.secondary,
-  2.5: colors.accent.DEFAULT,
-  1.25: colors.metal.silver.DEFAULT,
+  25: '#E5322D',
+  20: '#1E7FE0',
+  15: '#F2B705',
+  10: '#22A652',
+  5: '#F6F2EC',
+  2.5: '#E5322D',
+  1.25: '#C0C0C0',
 };
 
 function trimNumber(value: number, decimals = 2): string {
@@ -330,13 +331,13 @@ export function PlateCalculatorModal({
                     paddingVertical: spacing.sm,
                     borderRadius: radius.sm,
                     backgroundColor: result.isExact
-                      ? colors.info.soft
-                      : colors.accent.soft,
+                      ? colors.bg.raised
+                      : colors.primary.muted,
                   }}
                 >
                   <Text
                     variant="caption"
-                    tone={result.isExact ? 'info' : 'accent'}
+                    tone={result.isExact ? 'primary' : 'accent'}
                     weight="bold"
                   >
                     {result.isExact ? 'Exacto' : 'Redondeado abajo'}

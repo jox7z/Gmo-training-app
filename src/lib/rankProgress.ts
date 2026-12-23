@@ -34,6 +34,11 @@ export function rankProgress(points: number): RankProgress {
   return { rank, next, pointsToNext: next.min - p, fraction: span > 0 ? (p - rank.min) / span : 0 };
 }
 
+/** "1.450": el español no separa los miles de cuatro cifras por su cuenta. */
+export function formatPoints(points: number): string {
+  return String(safePoints(points)).replace(/\B(?=(\d{3})+$)/g, '.');
+}
+
 export interface RankChange {
   gained: number;
   promoted: boolean;

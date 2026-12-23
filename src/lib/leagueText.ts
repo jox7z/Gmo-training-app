@@ -30,12 +30,15 @@ export function weekRangeText(weekStart: string, weekEnd: string): string {
   return `semana del ${from} al ${end.getDate()} de ${MONTHS[end.getMonth()]}`;
 }
 
-/**
- * Cuándo deja de sumar la semana. La puntuación se cuenta por semana local (lunes a
- * domingo); `closesAt` es solo cuándo el servidor reparte el podio, ya entrado el lunes.
- */
-export function closesAtText(_closesAt?: string): string {
-  return 'La semana termina el domingo a medianoche · podio el lunes';
+/** Días que quedan de la semana local (lunes a domingo); el podio se reparte el lunes. */
+export function daysLeftText(weekEnd: string, now: Date = new Date()): string {
+  const end = parseLocalDate(weekEnd);
+  if (!end) return 'termina el domingo';
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((end.getTime() - today.getTime()) / 86_400_000);
+  if (days < 0) return 'repartiendo el podio';
+  if (days === 0) return 'termina hoy';
+  return days === 1 ? 'queda 1 día' : `quedan ${days} días`;
 }
 
 export function pointsText(points: number): string {
@@ -60,23 +63,18 @@ export function recapTitle(result: LeagueResult, now: Date = new Date()): string
   return `${when}: ${result.position}.º${of} · ${pointsText(result.weekPoints)}`;
 }
 
-/** Frases estáticas de GMO en la liga. */
-export const LEAGUE_GMO_LINES = {
-  podium: 'Podio. Lo sabía.',
-  near: (gap: number) => `A ${pointsText(gap)} del 3.º.`,
-} as const;
-
 const NEAR_LAST_POSITION = 6;
 const NEAR_MAX_GAP = 30;
 
-/** `null` cuando no hay nada cierto que decir (p. ej. el 3.º está oculto). */
-export function leagueGmoLine(members: readonly LeagueMember[]): string | null {
+/** Lo que se lee bajo tu puesto. La distancia solo sale cuando está al alcance y es cierta. */
+export function leagueStanding(members: readonly LeagueMember[]): string | null {
   const me = members.find((member) => member.isMe);
-  if (!me || me.weekPoints <= 0) return null;
-  if (me.position <= 3) return LEAGUE_GMO_LINES.podium;
-  if (me.position > NEAR_LAST_POSITION) return null;
+  if (!me) return null;
+  if (me.weekPoints > 0 && me.position <= 3) return 'En el podio. Lo sabía.';
   const third = members.find((member) => member.position === 3);
-  if (!third) return null;
-  const gap = third.weekPoints - me.weekPoints;
-  return gap > 0 && gap <= NEAR_MAX_GAP ? LEAGUE_GMO_LINES.near(gap) : null;
+  const gap = third ? third.weekPoints - me.weekPoints : -1;
+  if (me.weekPoints > 0 && me.position <= NEAR_LAST_POSITION && gap >= 0 && gap <= NEAR_MAX_GAP) {
+    return gap === 0 ? 'Empate con el 3.º' : `A ${pointsText(gap)} del podio`;
+  }
+  return `${pointsText(me.weekPoints)} esta semana`;
 }

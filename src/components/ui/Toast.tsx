@@ -29,7 +29,7 @@ const ICON_BY_TONE: Record<ToastTone, IconName> = {
 const COLOR_BY_TONE: Record<ToastTone, { border: string; icon: string }> = {
   danger: { border: colors.danger, icon: colors.danger },
   success: { border: colors.success, icon: colors.success },
-  info: { border: colors.info.DEFAULT, icon: colors.info.DEFAULT },
+  info: { border: colors.borderStrong, icon: colors.text.secondary },
 };
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {

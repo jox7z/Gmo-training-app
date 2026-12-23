@@ -22,7 +22,7 @@ description: Verify GMO Training native UI visually and interactively. Use after
 
 ## C3 regression matrix
 
-- Verify tabs read `Social · Comunidad · Ejercicio · Progreso · Perfil` while
+- Verify tabs read `Inicio · Comunidad · Ejercicio · Progreso · Perfil` while
   swipe order and state remain stable.
 - Social header shows only title, Search and Notifications. Pull refresh shows no
   square PNG background and no dedicated robot button.

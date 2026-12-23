@@ -18,6 +18,59 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Mismo estilo en Perfil, Comunidad y Ejercicio — 2026-12-23
+
+- [x] Aplicado el diseño aprobado, un commit por parte para poder deshacer cada una; versión previa: `14f96c6`
+- [x] Perfil plano y pantalla nueva `Tu rango` (`/profile/my-rank`); la explicación del protector de racha pasa a Inicio
+- [x] Comunidad con tres secciones; listas completas en `/communities`, `/events` y `/ranking`; "comunidad" pasa a llamarse "grupo"
+- [x] Ejercicio con un botón, siete días en filas y el análisis de la rutina plegado
+- [x] 371 pruebas, typecheck limpio, lint 0 errores; revisado en Chrome a 390 y 320 con datos simulados, vacío y sin conexión
+- [ ] Sin probar en dispositivo ni con datos reales del servidor (liga, grupos, eventos, contadores)
+
+## Progreso con mapa de días — 2026-12-23
+
+- [x] El usuario pidió armonía entre pestañas y eligió el calendario estilo GitHub con los colores de GMO; Progreso es la primera parte
+- [x] `trainingHeatmap.ts` con pruebas (semanas locales, tono por series, subida de récord en 90 días); secciones sin cajas
+- [x] 367 pruebas, typecheck limpio, lint 0 errores; revisado en Chrome a 390 y 320 de ancho, con y sin entrenos
+- [x] Colores del mapa muscular: el usuario decidió no tocarlos
+- [ ] Sin probar en dispositivo ni con peso corporal real
+
+## Perfil minimalista — 2026-12-23
+
+- [x] El usuario descartó tres diseños con más contenido y eligió una estructura sencilla adaptada al estilo de GMO
+- [x] `weeklyActivity.ts` con pruebas (semanas locales, meses, duración, días); publicaciones y calendario en pantallas propias; brazos de GMO en Logros
+- [x] 361 pruebas, typecheck limpio, lint 0 errores; revisado en Chrome a 390×844 y 320×640, con y sin entrenos
+- [ ] Sin probar en dispositivo: perfil, contadores reales y publicaciones con datos del servidor
+
+## Identidad "Cartel": letra, Inicio y serie en curso — 2026-12-22
+
+- [x] El usuario eligió el diseño C entre tres, con GMO en doble bíceps o comiendo scoop y el ejercicio visible al entrenar
+- [x] Letra Unbounded (OFL) en titulares y números; carga con límite de 3 s y créditos en la app
+- [x] Inicio: `homeToday.ts` con pruebas (hoy, pendiente, próximo, ya entrenado, sin rutina, entreno abierto); `homeLoop` se repite sin saltos
+- [x] El feed pasa entero a Comunidad → Publicaciones; los avisos de publicaciones abren esa pestaña
+- [x] `dayFocus`: el cartel nombra los músculos reales del día aunque se llame "Día 1"
+- [x] 349 pruebas, typecheck limpio, lint 0 errores; recorrido en Chrome a 390×844 y 360×640 (inicio, calentamiento, serie, anotar, descanso)
+- [x] El teclado tapaba la caja y el botón de enviar en comentarios (captura del usuario en iPhone): `CommentsModal` compartido por publicaciones y eventos; medidas comprobadas en una maqueta, falta confirmarlo en el iPhone
+- [x] Fondo carbón liso y titular en dos colores, tras ver el usuario el naranja en su iPhone (GMO se perdía) y descartar degradados
+- [ ] Sin probar en dispositivo: fluidez de GMO, teclado al escribir el peso, feed con publicaciones reales y texto grande del sistema
+
+## Acceso y recuperación con GMO — 2026-12-23
+
+- [x] Correo propio en live: SMTP de Gmail configurado por el usuario; límite 30/h (`rate_limit_email_sent`)
+- [x] Recuperación de contraseña probada por el usuario en su iPhone de principio a fin; el correo cayó en spam
+- [x] Entrar, crear cuenta, olvidé, código y contraseña nueva rehechas con `AuthPoster`; recorrido completo en Chrome con servidor simulado
+- [x] GMO egocéntrico en "¿La olvidaste?": brazos en jarra y la cara creída de siempre mirando a un lado (`egoLoop`); el usuario descartó el espejo y otra cara
+- [x] Letra separada en "Nueva contraseña": iOS heredaba el `letterSpacing` del campo del código
+- [x] Live 2026-12-23: correo de recuperación mínimo (sin GMO, imágenes ni enlace), asunto `Tu código de GMO`; lectura idéntica al repo y resto de Auth sin cambios
+- [ ] Sin probar en dispositivo: pantallas nuevas, teclado y llegada del correo nuevo
+
+## Paleta "Crema manda" — 2026-12-22
+
+- [x] El usuario eligió la C entre tres: botones y selección en crema, naranja como único acento, tres carbones de fondo, rojo solo en GMO
+- [x] Fuera azul, lima, ámbar, segundo naranja y rosa de Instagram; mapas y calendario en tonos de brasa (`colors.heat`)
+- [x] `palette.test.ts`: contraste AA y ningún hex suelto en pantallas; 352 pruebas, typecheck limpio, lint 0 errores; recorrido en Chrome por 14 pantallas
+- [ ] Sin probar en dispositivo; el correo de recuperación (live) conserva el rojo anterior
+
 ## Publicar entrenos y GMO en el descanso — 2026-12-22
 
 - [x] Causa del fallo: `publish_workout` en live lanza `column reference "workout_id" is ambiguous` (5 de 5 intentos en los registros del 2026-12-22). Reproducido y corregido en un Postgres 16 local con tablas mínimas: antes falla, después publica y respeta `followers`

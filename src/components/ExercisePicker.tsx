@@ -80,12 +80,12 @@ export function ExercisePicker({
                     paddingVertical: 8,
                     paddingHorizontal: 14,
                     borderRadius: radius.full,
-                    backgroundColor: active ? colors.primary.DEFAULT : colors.bg.elevated,
+                    backgroundColor: active ? colors.action.DEFAULT : colors.bg.elevated,
                     borderWidth: 1,
-                    borderColor: active ? colors.primary.DEFAULT : colors.border,
+                    borderColor: active ? colors.action.DEFAULT : colors.border,
                   }}
                 >
-                  <Text variant="caption" weight="bold" tone={active ? 'primary' : 'secondary'}>
+                  <Text variant="caption" weight="bold" tone={active ? 'ink' : 'secondary'}>
                     {g.label}
                   </Text>
                 </PressableScale>

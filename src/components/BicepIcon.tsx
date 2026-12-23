@@ -4,6 +4,7 @@
  */
 
 import Svg, { Path } from 'react-native-svg';
+import { colors } from '@/theme/tokens';
 
 interface Props {
   size?: number;
@@ -12,7 +13,7 @@ interface Props {
   filled?: boolean;
 }
 
-export function BicepIcon({ size = 24, color = '#ff8000', filled = true }: Props) {
+export function BicepIcon({ size = 24, color = colors.primary.DEFAULT, filled = true }: Props) {
   const line = filled ? '#000000' : color;
   const lineWidth = filled ? 2 : 4.5;
   return (

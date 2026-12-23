@@ -126,14 +126,8 @@ export function WeightDetailModal({ visible, onClose, unit, initialPeriod = '90d
   // El chart ocupa ancho de pantalla menos padding del modal (2 * lg).
   const chartWidth = screenWidth - spacing.lg * 2;
 
-  const deltaColor =
-    stats === null
-      ? colors.text.muted
-      : stats.delta < 0
-      ? colors.success
-      : stats.delta > 0
-      ? colors.danger
-      : colors.text.muted;
+  // Sin verde ni rojo: subir o bajar de peso no es bueno ni malo por sí solo.
+  const deltaColor = stats?.delta ? colors.text.primary : colors.text.muted;
 
   return (
     <Modal
@@ -210,12 +204,12 @@ export function WeightDetailModal({ visible, onClose, unit, initialPeriod = '90d
                   alignItems: 'center',
                   justifyContent: 'center',
                   borderRadius: radius.md,
-                  backgroundColor: active ? colors.primary.DEFAULT : 'transparent',
+                  backgroundColor: active ? colors.action.DEFAULT : 'transparent',
                 }}
               >
                 <Text
                   weight="bold"
-                  tone={active ? 'primary' : 'secondary'}
+                  tone={active ? 'ink' : 'secondary'}
                   style={{ fontSize: 13 }}
                 >
                   {p.label}

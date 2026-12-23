@@ -15,23 +15,18 @@ import {
   type RankingInfoSection,
 } from '@/lib/rankingInfo';
 import { gmoGainsForStreak, gmoLine } from '@/lib/gmoScenes';
+import { formatPoints } from '@/lib/rankProgress';
 import { useAppStore } from '@/store/app';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SkeletonRows } from '@/components/ui/Skeleton';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Avatar } from '@/components/Avatar';
 import { SocialErrorState } from '@/components/social/SocialErrorState';
-import { colors, fontSize, spacing, RANKS, type RankId } from '@/theme/tokens';
+import { colors, spacing, RANKS, type RankId } from '@/theme/tokens';
 import { useGlobalLeaderboard, type GlobalRankEntry } from '@/lib/queries/social';
-
-interface Props {
-  /** Espacio extra al final: la barra de pestañas de GMUP tapa el último ítem. */
-  bottomInset?: number;
-}
 
 function rankInfo(id: RankId) {
   return RANKS.find((r) => r.id === id) ?? RANKS[0];
@@ -40,10 +35,9 @@ function rankInfo(id: RankId) {
 /**
  * Ranking global por puntos.
  *
- * Vivía dentro de `app/discover.tsx`; ahora es la vista "Ranking" del hub
- * GMUP y ya no forma parte del buscador.
+ * Pantalla `/ranking`, a la que se llega desde Comunidad, Liga.
  */
-export function GlobalRanking({ bottomInset = 0 }: Props) {
+export function GlobalRanking() {
   const router = useRouter();
   const [infoOpen, setInfoOpen] = useState(false);
   const infoReturnFocusTarget = useRef<HostInstance | number | null>(null);
@@ -70,11 +64,11 @@ export function GlobalRanking({ bottomInset = 0 }: Props) {
       )}
       ListHeaderComponent={
         (
-          <View style={{ gap: spacing.sm, marginBottom: spacing.sm }}>
+          <View style={{ gap: spacing.sm, paddingHorizontal: spacing.lg }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               {hasEntries ? (
-                <Text variant="label" tone="secondary" style={{ flex: 1 }}>
-                  TOP ATLETAS · POR PUNTOS
+                <Text variant="caption" tone="secondary" style={{ flex: 1 }}>
+                  Puntos de rango de toda la app
                 </Text>
               ) : (
                 <View style={{ flex: 1 }} />
@@ -107,9 +101,8 @@ export function GlobalRanking({ bottomInset = 0 }: Props) {
         )
       }
       contentContainerStyle={{
-        padding: spacing.lg,
-        paddingBottom: insets.bottom + spacing.lg + bottomInset,
-        gap: spacing.sm,
+        paddingTop: spacing.sm,
+        paddingBottom: insets.bottom + spacing.lg,
         flexGrow: 1,
         // Columna social: ancho completo en móvil, 600 px centrados en tablet.
         width: '100%',
@@ -117,7 +110,8 @@ export function GlobalRanking({ bottomInset = 0 }: Props) {
         alignSelf: 'center',
       }}
       ListEmptyComponent={
-        leaderboardQuery.isLoading ? (
+        <View style={{ padding: spacing.lg }}>
+        {leaderboardQuery.isLoading ? (
           <SkeletonRows rows={6} accessibilityLabel="Cargando ranking" />
         ) : showBlockingError ? (
           <SocialErrorState
@@ -130,9 +124,10 @@ export function GlobalRanking({ bottomInset = 0 }: Props) {
           <EmptyState
             icon="trophy"
             title="Sin ranking todavía"
-            description="Cuando los atletas acumulen puntos aparecerán aquí en el top global."
+            description="Cuando los atletas acumulen puntos aparecerán aquí."
           />
-        )
+        )}
+        </View>
       }
       showsVerticalScrollIndicator={false}
     />
@@ -239,39 +234,32 @@ function RankingRow({
       onPress={onOpen}
       pressScale={0.98}
       haptic={false}
+      style={{
+        minHeight: 60,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
+        paddingHorizontal: spacing.lg,
+        paddingVertical: spacing.sm,
+        backgroundColor: entry.isMe ? colors.bg.card : undefined,
+      }}
     >
-      <Card
-        padding="md"
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing.sm,
-          backgroundColor: entry.isMe ? colors.primary.muted : undefined,
-        }}
-      >
-        <Text
-          weight="black"
-          numeric
-          style={{ width: fontSize['2xl'], textAlign: 'center', color: posColor }}
-        >
-          {position}
+      <Text weight="bold" numeric style={{ minWidth: 24, color: posColor }}>
+        {position}
+      </Text>
+      <Avatar
+        uri={entry.avatarUrl}
+        name={entry.displayName}
+        size={40}
+        borderColor={colors.bg.raised}
+      />
+      <View style={{ flex: 1 }}>
+        <Text weight="semibold" numberOfLines={1}>
+          {entry.isMe ? 'Tú' : entry.displayName}
         </Text>
-        <Avatar uri={entry.avatarUrl} name={entry.displayName} size={42} borderColor={info.color} />
-        <View style={{ flex: 1 }}>
-          <Text weight="bold" numberOfLines={1}>
-            {entry.displayName}{entry.isMe ? ' (tú)' : ''}
-          </Text>
-          <Text variant="caption" tone="muted" numberOfLines={1}>@{entry.username}</Text>
-        </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text weight="bold" numeric style={{ color: info.color }}>
-            {entry.rankPoints.toLocaleString()}
-          </Text>
-          <Text variant="label" tone="muted" style={{ fontSize: fontSize.xs }}>
-            {info.label}
-          </Text>
-        </View>
-      </Card>
+        <Text variant="caption" weight="semibold" style={{ color: info.color }}>{info.label}</Text>
+      </View>
+      <Text weight="semibold" numeric>{formatPoints(entry.rankPoints)}</Text>
     </PressableScale>
   );
 }

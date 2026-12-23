@@ -13,7 +13,9 @@ import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Icon } from '@/components/Icon';
+import { GmoGainsPanel } from '@/components/profile/GmoGainsPanel';
 import { AchievementMedal } from '@/components/achievements/AchievementMedal';
+import { resolveUserRank } from '@/lib/rankMilestone';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { useWorkoutsStore } from '@/store/workouts';
 import { useAppStore } from '@/store/app';
@@ -26,6 +28,9 @@ import {
 export default function AchievementsScreen() {
   const history = useWorkoutsStore((s) => s.history);
   const weeklyGoalDays = useAppStore((s) => s.profile?.weeklyGoalDays);
+
+  const profile = useAppStore((s) => s.profile);
+  const streakWeeks = useAppStore((s) => s.streakWeeks);
 
   const { groups, totalLevels, unlockedLevels } = useMemo(() => {
     const progress = evaluateAchievements({ history, weeklyGoalDays });
@@ -67,12 +72,12 @@ export default function AchievementsScreen() {
                 width: 52,
                 height: 52,
                 borderRadius: radius.sm,
-                backgroundColor: colors.accent.soft,
+                backgroundColor: colors.primary.muted,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <Icon name="trophy" size={26} color={colors.accent.DEFAULT} />
+              <Icon name="trophy" size={26} color={colors.primary.DEFAULT} />
             </View>
             <View style={{ flex: 1 }}>
               <Text weight="bold" style={{ fontSize: 16 }}>
@@ -83,8 +88,15 @@ export default function AchievementsScreen() {
               </Text>
             </View>
           </View>
-          <ProgressBar value={pct / 100} color={colors.accent.DEFAULT} style={{ marginTop: spacing.md }} />
+          <ProgressBar value={pct / 100} color={colors.primary.DEFAULT} style={{ marginTop: spacing.md }} />
         </Card>
+
+        {profile ? (
+          <GmoGainsPanel
+            streakWeeks={streakWeeks}
+            rank={resolveUserRank(profile.currentRank, profile.rankPoints)}
+          />
+        ) : null}
 
         {groups.map((group) => (
           <View key={group.category} style={{ gap: spacing.md }}>

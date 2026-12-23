@@ -234,16 +234,16 @@ function Forearm({
         </Art>
         {accessories.includes('gloves') && (
           <Art box={[262, 292, 50, 48]} k={k}>
-            <Rect x={269} y={302} width={38} height={36} rx={15} fill={colors.primary.DEFAULT} />
-            <Ellipse cx={272} cy={316} rx={7} ry={10} fill={colors.primary.DEFAULT} />
+            <Rect x={269} y={302} width={38} height={36} rx={15} fill={colors.ember[500]} />
+            <Ellipse cx={272} cy={316} rx={7} ry={10} fill={colors.ember[500]} />
             <Path
               d="M276 318c2 6 1 10-2 13M282 310c6-4 13-4 18 0"
-              stroke={colors.primary.dark}
+              stroke={colors.ember[700]}
               strokeWidth={3}
               strokeLinecap="round"
               fill="none"
             />
-            <Rect x={271} y={296} width={34} height={11} rx={4} fill={colors.primary.dark} />
+            <Rect x={271} y={296} width={34} height={11} rx={4} fill={colors.ember[700]} />
           </Art>
         )}
       </Joint>
@@ -397,7 +397,7 @@ function Cape({ k }: { k: number }) {
     <Art box={[44, 108, 312, 214]} k={k}>
       <Path
         d="M126 116q-32 6-42 42L50 304q26 14 52-4q24 12 46-8q52-34 104 0q22 20 46 8q26 18 52 4l-34-146q-10-36-42-42z"
-        fill={colors.accent.DEFAULT}
+        fill={colors.ember[300]}
       />
       <Path
         d="M100 160l-24 132M300 160l24 132"
@@ -618,7 +618,7 @@ export const GmoCharacter = memo(function GmoCharacter({
   // Al asomarse, el borde de la pantalla le tapa medio cuerpo: no hay suelo.
   const hasLegs = scene !== 'peek';
   const isRecord = scene === 'record' || scene === 'recordLoop';
-  const eats = isRecord || scene === 'tapScoop';
+  const eats = isRecord || scene === 'homeLoop' || scene === 'tapScoop';
 
   const tracks = useMemo(
     () =>

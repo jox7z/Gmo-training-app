@@ -1,15 +1,17 @@
-import { View, type HostInstance } from 'react-native';
+import { View, useWindowDimensions, type HostInstance } from 'react-native';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
-import { Card } from '@/components/ui/Card';
-import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
+import { FlatRow } from '@/components/ui/FlatRow';
+import { IconButton } from '@/components/ui/IconButton';
+import { PosterButton } from '@/components/ui/PosterButton';
+import { PosterTitle } from '@/components/ui/PosterTitle';
 import { colors, spacing } from '@/theme/tokens';
 import { useRoutinesStore } from '@/store/routines';
 import { useWorkoutsStore } from '@/store/workouts';
 import { useAppStore } from '@/store/app';
-import { Icon } from '@/components/Icon';
+import { startLabel } from '@/lib/homeToday';
 import {
   buildWeekPlan,
   describeSuggestion,
@@ -17,7 +19,7 @@ import {
   suggestRoutineDay,
 } from '@/lib/weeklyPlan';
 import { useToday } from '@/lib/useToday';
-import { WeekPlanCard } from '@/components/routines/WeekPlanCard';
+import { WeekPlanList } from '@/components/routines/WeekPlanList';
 import { MascotState } from '@/components/MascotState';
 import { calculatePlannedMuscleVolume } from '@/lib/muscleVolume';
 import { MuscleVolumeMap } from '@/components/MuscleVolumeMap';
@@ -25,6 +27,10 @@ import { computeRoutineQualityScore } from '@/lib/routineQualityScore';
 import { RoutineQualityCard } from '@/components/routines/RoutineQualityCard';
 import { MyRoutinesSheet } from '@/components/routines/MyRoutinesSheet';
 
+/** El detalle ocupa el ancho de la pantalla, sin caja dentro de caja. */
+const DETAIL = { marginHorizontal: -spacing.lg } as const;
+
+/** Ejercicio: qué toca, la semana y, en filas, las rutinas y su análisis. */
 export default function Routines() {
   const router = useRouter();
   const routines = useRoutinesStore((s) => s.routines);
@@ -33,7 +39,12 @@ export default function Routines() {
   const activeWorkout = useWorkoutsStore((s) => s.active);
   const profile = useAppStore((s) => s.profile);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [sheetTrigger, setSheetTrigger] = useState<HostInstance | null>(null);
+  const [sheetTrigger, setSheetTrigger] = useState<HostInstance | number | null>(null);
+  const [rowTarget, setRowTarget] = useState<HostInstance | null>(null);
+  const [open, setOpen] = useState<'quality' | 'muscles' | null>(null);
+  const toggle = (section: 'quality' | 'muscles') =>
+    setOpen((current) => (current === section ? null : section));
+  const { width } = useWindowDimensions();
 
   const activeRoutine = routines.find((r) => r.id === activeId) ?? routines[0] ?? null;
   const today = useToday();
@@ -74,27 +85,61 @@ export default function Routines() {
     });
   };
 
+  const startDay = (dayId: string) => {
+    if (!activeRoutine) return;
+    router.push({
+      pathname: '/workout/active',
+      params: { routineId: activeRoutine.id, dayId },
+    });
+  };
+
+  const detail = activeWorkout
+    ? `${activeWorkout.routineName ?? 'Sesión abierta'}, en curso`
+    : suggestion
+      ? describeSuggestion(suggestion)
+      : activeRoutine
+        ? 'A tu rutina le faltan ejercicios'
+        : 'Elige qué vas a entrenar';
+
   return (
     <Screen inTabs>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-        <Text variant="title">Mi rutina</Text>
-      </View>
+      <PosterTitle
+        lead="Tu"
+        accent="semana."
+        detail={detail}
+        size={width < 360 ? 25 : 30}
+        actions={
+          activeRoutine ? (
+            <IconButton
+              name="plus"
+              accessibilityLabel="Agregar rutina"
+              accessibilityHint="Abre tus rutinas para crear otra"
+              onPress={(event) => {
+                setSheetTrigger(event.currentTarget);
+                setSheetOpen(true);
+              }}
+              size="lg"
+              iconColor={colors.text.primary}
+              haptic={false}
+              style={{ width: 44, height: 44, marginRight: -spacing.sm }}
+            />
+          ) : undefined
+        }
+      />
 
       {!activeRoutine ? (
         <MascotState
           title="Construyamos tu primera rutina"
-          description="Elige una plantilla probada o créala desde cero."
+          description="Elige una plantilla o créala desde cero."
           mascotSize={168}
           style={{ marginTop: spacing.xl }}
         >
-          <Button
+          <PosterButton
             title="Elegir plantilla"
-            size="lg"
             onPress={() => router.push('/routine/templates')}
-            fullWidth
           />
           <Button
-            title="Crear rutina manual"
+            title="Crear desde cero"
             variant="ghost"
             onPress={() => router.push({ pathname: '/routine/[id]', params: { id: 'new' } })}
             fullWidth
@@ -102,66 +147,67 @@ export default function Routines() {
         </MascotState>
       ) : (
         <>
-          <Card variant="section" padding="xl" style={{ marginTop: spacing.lg }}>
-            <Text variant="label" tone="brand">Rutina activa</Text>
-            <Text variant="title" style={{ marginTop: 4 }}>{activeRoutine.name}</Text>
-            <Text variant="caption" tone="secondary" style={{ marginTop: 4 }}>
-              {activeWorkout
-                ? `${activeWorkout.routineName ?? 'Sesión activa'} · en curso`
-                : `${activeRoutine.days.length} días · ${suggestion ? describeSuggestion(suggestion) : 'sin ejercicios'}`}
-            </Text>
-            {(activeWorkout || nextDay) && (
-              <Button
-                title={activeWorkout ? 'Continuar entrenamiento' : 'Empezar'}
-                size="lg"
-                leftIcon={<Icon name="dumbbell" size={18} color={colors.text.primary} />}
-                onPress={openWorkout}
-                fullWidth
-                style={{ marginTop: spacing.lg }}
-              />
-            )}
-            <View ref={setSheetTrigger} collapsable={false} style={{ alignSelf: 'flex-start' }}>
-              <Button
-                title={`Mis rutinas (${routines.length})`}
-                variant="ghost"
-                onPress={() => setSheetOpen(true)}
-                accessibilityHint="Cambiar, editar, duplicar o crear rutinas"
-                style={{ marginTop: spacing.sm }}
-              />
-            </View>
-          </Card>
-
-          <WeekPlanCard
-            week={week}
-            planned={hasWeeklyPlan(activeRoutine)}
-            disabled={!!activeWorkout}
-            onStartDay={(dayId) =>
-              router.push({
-                pathname: '/workout/active',
-                params: { routineId: activeRoutine.id, dayId },
-              })
-            }
-            onAssign={() =>
-              router.push({ pathname: '/routine/[id]', params: { id: activeRoutine.id } })
-            }
-            style={{ marginTop: spacing.lg }}
-          />
-
-          {routineQuality ? (
-            <RoutineQualityCard
-              result={routineQuality}
-              style={{ marginTop: spacing['2xl'] }}
+          {activeWorkout || nextDay ? (
+            <PosterButton
+              title={activeWorkout ? 'Continuar' : startLabel(nextDay!)}
+              onPress={openWorkout}
+              style={{ marginTop: spacing.lg }}
             />
           ) : null}
 
-          <MuscleVolumeMap
-            results={plannedVolume}
-            title="Volumen semanal de la rutina"
-            subtitle="Estimación por series principales y secundarias. Toca un músculo."
-            frequencyUnit="días/semana"
-            gender={profile?.sex ?? 'male'}
-            style={{ marginTop: spacing.lg }}
+          <View style={{ marginTop: spacing.xl, marginBottom: spacing.lg }}>
+            <WeekPlanList
+              week={week}
+              planned={hasWeeklyPlan(activeRoutine)}
+              disabled={!!activeWorkout}
+              onStartDay={startDay}
+              onAssign={() =>
+                router.push({ pathname: '/routine/[id]', params: { id: activeRoutine.id } })
+              }
+            />
+          </View>
+
+          <View ref={setRowTarget} collapsable={false}>
+            <FlatRow
+              title="Mis rutinas"
+              value={activeRoutine.name}
+              accessibilityHint="Cambiar, editar, duplicar o crear rutinas"
+              onPress={() => {
+                setSheetTrigger(rowTarget);
+                setSheetOpen(true);
+              }}
+            />
+          </View>
+          {routineQuality ? (
+            <>
+              <FlatRow
+                title="Calidad de la rutina"
+                value={routineQuality.label}
+                expanded={open === 'quality'}
+                accessibilityHint="Muestra cómo se calcula"
+                onPress={() => toggle('quality')}
+              />
+              {open === 'quality' ? (
+                <RoutineQualityCard result={routineQuality} style={DETAIL} />
+              ) : null}
+            </>
+          ) : null}
+          <FlatRow
+            title="Músculos de la rutina"
+            expanded={open === 'muscles'}
+            accessibilityHint="Muestra el volumen semanal por músculo"
+            onPress={() => toggle('muscles')}
           />
+          {open === 'muscles' ? (
+            <MuscleVolumeMap
+              results={plannedVolume}
+              title="Volumen semanal de la rutina"
+              subtitle="Estimación por series principales y secundarias. Toca un músculo."
+              frequencyUnit="días/semana"
+              gender={profile?.sex ?? 'male'}
+              style={DETAIL}
+            />
+          ) : null}
         </>
       )}
       <MyRoutinesSheet

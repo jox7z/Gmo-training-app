@@ -45,7 +45,7 @@ export function SetProgressPills({ total, current, completedCount }: Props) {
                 {
                   backgroundColor: colors.bg.elevated,
                   borderWidth: 2,
-                  borderColor: colors.accent.DEFAULT,
+                  borderColor: colors.primary.DEFAULT,
                 },
               ]}
             />

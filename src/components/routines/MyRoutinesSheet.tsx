@@ -25,7 +25,7 @@ import { colors, radius, spacing } from '@/theme/tokens';
 interface Props {
   visible: boolean;
   onClose: () => void;
-  returnFocusTarget?: HostInstance | null;
+  returnFocusTarget?: HostInstance | number | null;
 }
 
 const MIN_TARGET = 44;
@@ -156,7 +156,7 @@ export function MyRoutinesSheet({ visible, onClose, returnFocusTarget }: Props) 
             key={routine.id}
             style={{
               borderWidth: 1,
-              borderColor: isActive ? colors.accent.DEFAULT : colors.border,
+              borderColor: isActive ? colors.primary.DEFAULT : colors.border,
               borderRadius: radius.md,
               overflow: 'hidden',
             }}
@@ -185,7 +185,7 @@ export function MyRoutinesSheet({ visible, onClose, returnFocusTarget }: Props) 
                   <Text
                     variant="caption"
                     weight="bold"
-                    style={{ color: colors.accent.DEFAULT }}
+                    style={{ color: colors.primary.DEFAULT }}
                   >
                     Activa
                   </Text>

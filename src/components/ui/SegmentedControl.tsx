@@ -61,7 +61,7 @@ export function SegmentedControl<T extends string>({
       {options.map((option) => {
         const selected = option.value === value;
         const segmentDisabled = disabled || option.disabled === true;
-        const foreground = selected ? colors.primary.DEFAULT : colors.text.secondary;
+        const foreground = selected ? colors.text.primary : colors.text.secondary;
 
         return (
           <PressableScale
@@ -91,7 +91,7 @@ export function SegmentedControl<T extends string>({
             ) : null}
             <Text
               variant="caption"
-              tone={selected ? 'brand' : 'secondary'}
+              tone={selected ? 'primary' : 'secondary'}
               weight={selected ? 'bold' : 'semibold'}
               numberOfLines={1}
             >
@@ -125,7 +125,7 @@ const styles = {
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.bg.track,
+    backgroundColor: colors.bg.elevated,
   },
   segment: {
     minHeight: spacing['2xl'] + spacing.sm,
@@ -153,9 +153,9 @@ const styles = {
     paddingHorizontal: spacing.xs,
   },
   selected: {
-    backgroundColor: colors.primary.muted,
+    backgroundColor: colors.bg.raised,
     borderWidth: 1,
-    borderColor: colors.primary.glow,
+    borderColor: colors.borderStrong,
   },
   disabledContainer: {
     opacity: 0.65,

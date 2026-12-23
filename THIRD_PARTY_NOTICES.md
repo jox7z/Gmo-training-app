@@ -51,3 +51,10 @@ Cambios: recorte al mismo encuadre, trazo más grueso, color crema y conversión
 Las adaptaciones mantienen la licencia CC BY-SA 4.0. El origen de cada dibujo está en
 [assets/exercises/SOURCES.md](assets/exercises/SOURCES.md), y la app muestra los créditos
 en Ajustes → Créditos y licencias.
+
+## Letra Unbounded (SIL Open Font License 1.1)
+
+Titulares y números usan [Unbounded](https://github.com/w3f/unbounded), de The Unbounded
+Project Authors, sin modificar, a través de `@expo-google-fonts/unbounded`. Se distribuye bajo la
+[SIL Open Font License 1.1](https://openfontlicense.org); el texto completo está en
+`node_modules/@expo-google-fonts/unbounded/LICENSE_FONT`.

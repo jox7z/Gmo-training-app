@@ -19,7 +19,7 @@ Use native primitives; do not translate browser CSS patterns literally.
 - Take depth from `elevation` 0–3. Blur is chrome only (`glass.tabBar` / `glass.sheet` / `glass.header`); content cards never become translucent panels.
 - Prefer open space and typographic hierarchy over nested borders. Ordinary
   cards/buttons do not receive decorative glow. Keep labels in sentence case,
-  titles short, values cream and metadata muted. Reserve red for actions, records
+  titles short, values cream and metadata muted. Buttons are cream, orange is the only accent (see docs/rules/ui.md); keep it for records
   and relevant states.
 - Keep forms, controls, modals, selectable tiles, and state badges contained with complete borders.
 - Use `Card variant="section"` for reading panels: square, top and bottom separators, no lateral border.

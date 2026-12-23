@@ -1,31 +1,26 @@
-import { useState, useRef, useEffect } from 'react';
-import { View, KeyboardAvoidingView, Platform, ScrollView, TextInput, Pressable, type TextInputInstance } from 'react-native';
+import { useState, useRef } from 'react';
+import { View, type TextInputInstance } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Screen } from '@/components/ui/Screen';
+import { PosterButton } from '@/components/ui/PosterButton';
 import { Text } from '@/components/ui/Text';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { AuthLink, AuthNotice, AuthPoster, useGmoLooksAway } from '@/components/auth/AuthPoster';
+import { gmoLine } from '@/lib/gmoScenes';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { PasswordStrengthMeter } from '@/components/auth/PasswordStrengthMeter';
 import { PasswordChecklist } from '@/components/auth/PasswordChecklist';
-import { colors, spacing } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
 import { updatePassword, AuthError } from '@/lib/auth';
 import { isPasswordValid } from '@/lib/passwordPolicy';
 
 export default function ResetPassword() {
   const router = useRouter();
+  const gmo = useGmoLooksAway();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const passwordRef = useRef<TextInputInstance | null>(null);
   const confirmRef = useRef<TextInputInstance | null>(null);
-
-  useEffect(() => {
-    const t = setTimeout(() => passwordRef.current?.focus(), 250);
-    return () => clearTimeout(t);
-  }, []);
 
   const valid = isPasswordValid(password) && password === confirm;
   const canSubmit = valid && !loading;
@@ -37,7 +32,7 @@ export default function ResetPassword() {
     try {
       await updatePassword(password);
       setSuccess(true);
-      setTimeout(() => router.replace('/(tabs)'), 1500);
+      setTimeout(() => router.replace('/(tabs)'), 2600);
     } catch (e: unknown) {
       setError(e instanceof AuthError ? e.message : 'Ha ocurrido un error inesperado.');
     } finally {
@@ -47,95 +42,66 @@ export default function ResetPassword() {
 
   if (success) {
     return (
-      <Screen>
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <Text style={{ fontSize: 56 }}>✅</Text>
-          <Text variant="title" style={{ marginTop: spacing.lg }}>¡Contraseña actualizada!</Text>
-          <Text variant="body" tone="secondary" style={{ marginTop: spacing.sm, textAlign: 'center' }}>
-            Te redirigimos a la app…
-          </Text>
-        </View>
-      </Screen>
+      <AuthPoster title="Lista." accent="A entrenar." scene="gains" gains={2} line={gmoLine('passwordSaved', 0)}>
+        <Text tone="secondary">Ya puedes entrar con tu contraseña nueva. Te llevo a la app…</Text>
+      </AuthPoster>
     );
   }
 
   return (
-    <Screen scroll={false}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1 }}
-      >
-        <ScrollView
-          contentContainerStyle={{ flexGrow: 1, paddingVertical: spacing.xl }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <Text variant="title">Nueva contraseña</Text>
-          <Text variant="body" tone="secondary" style={{ marginTop: spacing.sm, marginBottom: spacing['2xl'] }}>
-            Crea una nueva contraseña segura para tu cuenta.
-          </Text>
+    <AuthPoster
+      title="Contraseña"
+      accent="nueva."
+      scene={gmo.scene}
+      line={gmoLine(valid ? 'passwordReady' : gmo.away ? 'password' : 'newPassword', 0)}
+    >
+      <PasswordInput
+        label="Nueva contraseña"
+        placeholder="Crea una nueva contraseña"
+        value={password}
+        onChangeText={setPassword}
+        autoComplete="new-password"
+        textContentType="newPassword"
+        returnKeyType="next"
+        onSubmitEditing={() => confirmRef.current?.focus()}
+        {...gmo.password}
+      />
 
-          <PasswordInput
-            ref={passwordRef}
-            label="Nueva contraseña"
-            placeholder="Crea una nueva contraseña"
-            value={password}
-            onChangeText={setPassword}
-            autoComplete="new-password"
-            textContentType="newPassword"
-            returnKeyType="next"
-            onSubmitEditing={() => confirmRef.current?.focus()}
-          />
+      <PasswordStrengthMeter password={password} />
+      {password.length > 0 && <PasswordChecklist password={password} />}
 
-          <PasswordStrengthMeter password={password} />
-          {password.length > 0 && <PasswordChecklist password={password} />}
+      <View style={{ height: spacing.md }} />
 
-          <View style={{ height: spacing.md }} />
+      <PasswordInput
+        ref={confirmRef}
+        label="Confirmar contraseña"
+        placeholder="Repite la contraseña"
+        value={confirm}
+        onChangeText={setConfirm}
+        autoComplete="new-password"
+        returnKeyType="go"
+        onSubmitEditing={handleReset}
+        {...gmo.password}
+        error={
+          confirm.length > 0 && confirm !== password
+            ? 'Las contraseñas no coinciden'
+            : undefined
+        }
+      />
 
-          <PasswordInput
-            ref={confirmRef}
-            label="Confirmar contraseña"
-            placeholder="Repite la contraseña"
-            value={confirm}
-            onChangeText={setConfirm}
-            autoComplete="new-password"
-            returnKeyType="go"
-            onSubmitEditing={handleReset}
-            error={
-              confirm.length > 0 && confirm !== password
-                ? 'Las contraseñas no coinciden'
-                : undefined
-            }
-          />
+      {error ? <AuthNotice tone="danger" message={error} /> : null}
 
-          {error && (
-            <Card
-              variant="outlined"
-              padding="md"
-              style={{ marginTop: spacing.md, borderColor: colors.danger }}
-            >
-              <Text variant="caption" style={{ color: colors.danger }}>{error}</Text>
-            </Card>
-          )}
+      <PosterButton
+        title="Guardar"
+        onPress={handleReset}
+        loading={loading}
+        disabled={!canSubmit}
+        style={{ marginTop: spacing.xl }}
+      />
 
-          <Button
-            title="Actualizar contraseña"
-            onPress={handleReset}
-            loading={loading}
-            disabled={!canSubmit}
-            style={{ marginTop: spacing.xl }}
-            fullWidth
-          />
-
-          <Pressable
-            onPress={() => router.replace('/auth/login')}
-            hitSlop={10}
-            style={{ marginTop: spacing.lg, alignSelf: 'center' }}
-          >
-            <Text variant="caption" tone="brand" weight="semibold">Cancelar</Text>
-          </Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </Screen>
+      <View style={{ marginTop: spacing.sm }}>
+        <AuthLink label="Cancelar" onPress={() => router.replace('/auth/login')} />
+      </View>
+    </AuthPoster>
   );
 }

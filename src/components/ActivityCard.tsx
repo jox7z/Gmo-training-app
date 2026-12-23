@@ -31,8 +31,8 @@ const TYPE_ICON: Record<NonNullable<ActivityItem['type']>, IconName> = {
 
 const FEELING_DOT: Record<NonNullable<ActivityItem['feeling']>, string> = {
   great: colors.success,
-  good: colors.info.DEFAULT,
-  tired: colors.warning,
+  good: colors.text.primary,
+  tired: colors.primary.DEFAULT,
   bad: colors.danger,
 };
 

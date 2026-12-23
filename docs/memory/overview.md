@@ -57,7 +57,7 @@ logros offline por niveles, comunidades, eventos y heatmap anual.
 | Objetivos del perfil | `profiles.goals` ordenado + espejo legacy `goal` |
 | Iconografía | `src/components/Icon.tsx` |
 | Tokens diseño | `src/theme/tokens.ts` |
-| Progreso real por ejercicio | `src/lib/progressInsights.ts` + `exerciseProgressPicker.ts` + `ProgressInsightsSection.tsx` |
+| Progreso real por ejercicio | `src/lib/progressInsights.ts` + `exerciseProgressPicker.ts` + `StrengthSection.tsx` |
 | Metadata/tarjeta social de workout | `src/lib/workoutPostMetadata.ts` + `WorkoutShareCard.tsx` |
 | Columna social edge-to-edge | `src/components/social/SocialStreamColumn.tsx` + `Card variant="stream"` |
 | Refresh inmóvil de Social | `StaticPullToRefresh.tsx` + `gmo-mark-transparent.png` |

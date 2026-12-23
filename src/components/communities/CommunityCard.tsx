@@ -8,7 +8,7 @@ import type { Community, CommunityRole } from '@/lib/repos/communities';
 import { colorForName } from '@/lib/avatarColor';
 
 const ROLE_LABEL: Record<CommunityRole, string> = {
-  owner:     'Owner',
+  owner:     'Creador',
   moderator: 'Mod',
   member:    'Miembro',
 };
@@ -84,7 +84,7 @@ export function CommunityCard({ community, onPress, layout = 'contained' }: Prop
               >
                 <Icon name="lock" size={11} color={colors.text.secondary} />
                 <Text variant="label" style={{ fontSize: 11, color: colors.text.secondary }}>
-                  Privada
+                  Privado
                 </Text>
               </View>
             )}
@@ -97,7 +97,7 @@ export function CommunityCard({ community, onPress, layout = 'contained' }: Prop
                   backgroundColor: accentColor + 'CC',
                 }}
               >
-                <Text variant="label" style={{ fontSize: 11, color: '#fff' }}>
+                <Text variant="label" style={{ fontSize: 11, color: colors.ink }}>
                   {ROLE_LABEL[community.myRole]}
                 </Text>
               </View>

@@ -20,7 +20,7 @@ description: Set visual art direction for GMO Training social, fitness, ranking,
 - Choose one visual thesis per surface: training ledger, competitive rank, earned achievement, community moment, or editorial story.
 - Establish hierarchy with scale, crop, typography, negative space, and one dominant focal point.
 - Use industrial cues sparingly: scorekeeping grids, hard separators, restrained grain, and training-floor photography. Prefer sentence case over stamped uppercase labels.
-- Keep data legible over decoration. Use red to focus attention, not to color every state.
+- Keep data legible over decoration. Use the orange accent to focus attention, not to color every state.
 - Give ranks and achievements ceremony without making ordinary screens feel like game menus.
 - Follow social composition geometry from `gmo-mobile-product-design`; use art direction to strengthen its focal point and image treatment.
 - A rank promotion is an earned full-width moment: real crest, restrained

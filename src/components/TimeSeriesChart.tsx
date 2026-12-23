@@ -247,7 +247,7 @@ export function TimeSeriesChart({
             cx={point.x}
             cy={point.y}
             r={safeSelectedIndex === index ? spacing.xs + 1 : spacing.xs - 1}
-            fill={safeSelectedIndex === index ? colors.accent.DEFAULT : colors.primary.DEFAULT}
+            fill={safeSelectedIndex === index ? colors.primary.DEFAULT : colors.primary.DEFAULT}
             stroke={safeSelectedIndex === index ? colors.text.primary : colors.primary.DEFAULT}
             strokeWidth={safeSelectedIndex === index ? 2 : 0}
           />
