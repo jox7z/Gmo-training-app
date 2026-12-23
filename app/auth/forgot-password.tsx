@@ -45,7 +45,7 @@ export default function ForgotPassword() {
     <AuthPoster
       title="¿La olvidaste?"
       accent="Pff."
-      scene="hello"
+      scene="egoLoop"
       line={gmoLine('forgot', 0)}
       onBack={() => (router.canGoBack() ? router.back() : router.replace('/auth/login'))}
     >

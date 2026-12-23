@@ -35,6 +35,7 @@
 - [x] Correo propio en live: SMTP de Gmail configurado por el usuario; límite 30/h (`rate_limit_email_sent`)
 - [x] Recuperación de contraseña probada por el usuario en su iPhone de principio a fin; el correo cayó en spam
 - [x] Entrar, crear cuenta, olvidé, código y contraseña nueva rehechas con `AuthPoster`; recorrido completo en Chrome con servidor simulado
+- [x] GMO egocéntrico en "¿La olvidaste?": espejo de mano con su reflejo (`egoLoop`); Reducir movimiento lo deja quieto mirándose
 - [x] Letra separada en "Nueva contraseña": iOS heredaba el `letterSpacing` del campo del código
 - [ ] Sin probar en dispositivo: pantallas nuevas y teclado. Correo nuevo pendiente de aprobación (live)
 

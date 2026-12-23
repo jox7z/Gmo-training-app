@@ -70,7 +70,7 @@ describe('escenas de GMO', () => {
 });
 
 describe('GMO en bucle (descanso e inicio)', () => {
-  it.each(['restLoop', 'recordLoop', 'homeLoop'] as const)('%s se repite sin saltos', (scene) => {
+  it.each(['restLoop', 'recordLoop', 'homeLoop', 'egoLoop'] as const)('%s se repite sin saltos', (scene) => {
     const from = loopStart(scene)!;
     const total = sceneDuration(scene);
     expect(from).toBeGreaterThan(0);
@@ -82,7 +82,7 @@ describe('GMO en bucle (descanso e inicio)', () => {
     }
   });
 
-  it.each(['restLoop', 'recordLoop', 'homeLoop'] as const)('%s nunca se queda congelado', (scene) => {
+  it.each(['restLoop', 'recordLoop', 'homeLoop', 'egoLoop'] as const)('%s nunca se queda congelado', (scene) => {
     const total = sceneDuration(scene);
     const pose = (time: number) =>
       keys.map((key) => valueAt(trackFor(scene, key), BASE_POSE[key], time, linear)).join();

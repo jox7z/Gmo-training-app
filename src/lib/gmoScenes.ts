@@ -5,7 +5,7 @@
  * `GmoCharacter` la convierte en animaciones; aquí no hay React ni Reanimated.
  * Son finitas: se reproducen una vez y terminan en una pose estable. Las excepciones
  * son el descanso (`restLoop`, `recordLoop`), que dura lo que tarde el usuario, y el
- * cartel del inicio (`homeLoop`).
+ * cartel del inicio (`homeLoop`) y el espejo de "¿La olvidaste?" (`egoLoop`).
  */
 export type GmoScene =
   | 'idle'
@@ -18,6 +18,7 @@ export type GmoScene =
   | 'peek'
   | 'hello'
   | 'noLook'
+  | 'egoLoop'
   | 'rankup'
   | 'gains'
   | TapReaction
@@ -53,7 +54,7 @@ export interface GmoPose {
   lookY: number;
   eyes: number;
   mouth: number;
-  /** Scoop en la mano derecha, su polvo y los restos alrededor de la boca. */
+  /** Scoop (o el espejo de `egoLoop`) en la mano derecha, su polvo y los restos alrededor de la boca. */
   scoop: number;
   powder: number;
   crumbs: number;
@@ -217,12 +218,38 @@ const HOME_ROUTINE: readonly GmoStep[] = [
   ...breathe(-8),
 ];
 
+const MIRROR = { rShoulder: -92, rElbow: -106, scoop: 1.2, lookX: 13, lookY: -5 };
+
+/** Ronda del espejo: se gusta, saca bíceps, se manda un beso y te mira de reojo. */
+const EGO_ROUTINE: readonly GmoStep[] = [
+  { ms: 40, pose: {} },
+  { ms: 900, pose: { scaleY: 1.02, scaleX: 0.994, antenna: 5 }, ease: 'soft' },
+  { ms: 480, pose: { lShoulder: FLEX.rShoulder, lElbow: FLEX.rElbow, lFlex: 1.1, scaleY: 1, scaleX: 1, mouth: MOUTH.grin } },
+  { ms: 280, pose: { lFlex: 0.7, lElbow: -84 }, ease: 'soft' },
+  { ms: 900, pose: { lFlex: 1.25, lElbow: -102, eyes: EYES.happy }, move: 320 },
+  { ms: 520, pose: { ...HAND_ON_HIP, lFlex: 0, eyes: EYES.smug, mouth: MOUTH.smirk }, ease: 'soft' },
+  // Beso al espejo.
+  { ms: 340, pose: { tilt: 8, eyes: EYES.happy, mouth: MOUTH.open, rElbow: -116 }, ease: 'soft' },
+  { ms: 380, pose: { tilt: 4, mouth: MOUTH.smile, rElbow: MIRROR.rElbow } },
+  // Comprueba que sigues ahí.
+  { ms: 700, pose: { lookX: -11, lookY: 3, tilt: -3, eyes: EYES.smug, mouth: MOUTH.smirk, antenna: -6 }, move: 300, ease: 'soft' },
+  { ms: 420, pose: { eyes: EYES.wink, mouth: MOUTH.grin } },
+  { ms: 560, pose: { lookX: MIRROR.lookX, lookY: MIRROR.lookY, tilt: 4, antenna: 0, eyes: EYES.smug, mouth: MOUTH.smirk }, move: 380, ease: 'soft' },
+];
+
 export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
   idle: [],
   rest: REST,
   restLoop: [...REST, SETTLE, ...REST_ROUTINE],
   record: RECORD,
   recordLoop: [...RECORD, { ms: 1400, pose: {} }, SETTLE, ...REST_ROUTINE],
+  // Saca un espejo y se queda admirándose.
+  egoLoop: [
+    { ms: 300, pose: {} },
+    { ms: 260, pose: { scoop: 1.2, rShoulder: -40, rElbow: -30, mouth: MOUTH.open }, ease: 'soft' },
+    { ms: 520, pose: { ...MIRROR, ...HAND_ON_HIP, tilt: 4, eyes: EYES.smug, mouth: MOUTH.smirk } },
+    ...EGO_ROUTINE,
+  ],
   homeLoop: [{ ms: 300, pose: {} }, ...HOME_ROUTINE],
   // Choca el puño hacia la pantalla y guiña un ojo.
   end: [
@@ -426,6 +453,8 @@ export function loopStart(scene: GmoScene): number | null {
   const routine =
     scene === 'homeLoop'
       ? HOME_ROUTINE
+      : scene === 'egoLoop'
+      ? EGO_ROUTINE
       : scene === 'restLoop' || scene === 'recordLoop'
         ? REST_ROUTINE
         : null;
@@ -520,7 +549,7 @@ export const GMO_LINES = {
   signup: ['Tú pones las ganas. Yo, los brazos.'],
   password: ['No miro. Palabra de robot.'],
   passwordReady: ['No miré, pero es fuerte.'],
-  forgot: ['Le pasa a cualquiera. A mí no, pero te entiendo.'],
+  forgot: ['Yo nunca olvido nada. Y menos esta cara.'],
   resetCode: ['Te dejé 6 cifras. Si no las ves, mira en spam.'],
   confirmEmail: ['Abre el enlace del correo. Aquí te espero.'],
   newPassword: ['Que sea fuerte. Como yo.'],
