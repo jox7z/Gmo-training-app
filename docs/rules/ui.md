@@ -38,7 +38,13 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   `display`, `title`, `headline`, `metric`, `timer` and `metricLg` (or `display`). Never set `fontWeight`
   next to it (fake bold) and size it about 20 % below the system font: it is much wider. Body text stays
   on the system font. `app/_layout.tsx` waits at most 3 s for it, then falls back.
-- **GMO moments:** home poster, summary hero (one of `rankup` > `gains` > `end`, never chained; the weekly goal
+- **Auth screens (login, sign-up, recovery):** all use `AuthPoster` (`src/components/auth/`): the home's flat
+  field with a two-ink headline (accent on its own line), GMO's line and GMO cropped by the form's edge. With
+  the keyboard open the headline folds and GMO peeks. He closes his eyes (`noLook`, via `useGmoLooksAway`)
+  while a password field has focus; he never reacts to errors (`AuthNotice`). No autofocus on entry, so the
+  poster is seen first. The code uses `CodeInput` (one cell per digit, one transparent field). Never put
+  `letterSpacing` on a `TextInput`: iOS recycles the native view and leaks it into the next screen.
+- **GMO moments:** home poster, auth posters, summary hero (one of `rankup` > `gains` > `end`, never chained; the weekly goal
   only changes the `end` line, via `summaryHero`), "Tus brazos de GMO" in Profile
   (`GmoGainsPanel`, static until tapped, then a tap reaction), onboarding `welcome` and `final`, the ranking
   info sheet (static), the empty exercise history and the league view (static line, or `hello` when not

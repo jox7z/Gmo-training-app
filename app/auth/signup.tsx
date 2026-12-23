@@ -1,11 +1,11 @@
-import { useState, useRef, useEffect } from 'react';
-import { View, KeyboardAvoidingView, Platform, ScrollView, Pressable, TextInput, type TextInputInstance } from 'react-native';
+import { useState, useRef } from 'react';
+import { View, Pressable, type TextInputInstance } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Screen } from '@/components/ui/Screen';
+import { PosterButton } from '@/components/ui/PosterButton';
 import { Text } from '@/components/ui/Text';
 import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { AuthLink, AuthNotice, AuthPoster, useGmoLooksAway } from '@/components/auth/AuthPoster';
+import { gmoLine } from '@/lib/gmoScenes';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { PasswordStrengthMeter } from '@/components/auth/PasswordStrengthMeter';
 import { colors, spacing, radius } from '@/theme/tokens';
@@ -16,6 +16,7 @@ import { LEGAL_DOCS, type LegalDocId } from '@/lib/legalDocs';
 
 export default function Signup() {
   const router = useRouter();
+  const gmo = useGmoLooksAway();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,12 +35,6 @@ export default function Signup() {
   const emailRef = useRef<TextInputInstance | null>(null);
   const passwordRef = useRef<TextInputInstance | null>(null);
   const confirmRef = useRef<TextInputInstance | null>(null);
-
-  useEffect(() => {
-    // Slight delay so the screen mounts before requesting focus on Android.
-    const t = setTimeout(() => emailRef.current?.focus(), 250);
-    return () => clearTimeout(t);
-  }, []);
 
   const emailValid = isEmailValid(email);
   const passwordValid = isPasswordValid(password);
@@ -80,121 +75,102 @@ export default function Signup() {
   };
 
   return (
-    <Screen scroll={false}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1 }}
+    <>
+      <AuthPoster
+        title="Empieza"
+        accent="fuerte."
+        scene={gmo.scene}
+        line={gmoLine(gmo.away ? 'password' : 'signup', 0)}
+        onBack={() => (router.canGoBack() ? router.back() : router.replace('/auth/login'))}
       >
-        <ScrollView
-          contentContainerStyle={{ paddingVertical: spacing.xl, paddingBottom: spacing['3xl'] }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <Pressable onPress={() => router.back()} hitSlop={10} style={{ marginBottom: spacing.lg }}>
-            <Text variant="heading" tone="muted">← Volver</Text>
-          </Pressable>
+        <Input
+          ref={emailRef}
+          label="Email"
+          placeholder="tu@email.com"
+          value={email}
+          onChangeText={(v) => {
+            setEmail(v);
+            if (error) setError(null);
+          }}
+          onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="email"
+          textContentType="emailAddress"
+          returnKeyType="next"
+          onSubmitEditing={() => passwordRef.current?.focus()}
+          error={touched.email && email.length > 0 && !emailValid ? 'Email no válido' : undefined}
+        />
 
-          <Text variant="display" tone="brand">GMO</Text>
-          <Text variant="title" style={{ marginTop: 4 }}>Crea tu cuenta</Text>
-          <Text variant="body" tone="secondary" style={{ marginTop: 4, marginBottom: spacing['2xl'] }}>
-            Empieza a registrar tus entrenamientos en minutos.
-          </Text>
+        <View style={{ height: spacing.md }} />
 
-          <Input
-            ref={emailRef}
-            label="Email"
-            placeholder="tu@email.com"
-            value={email}
-            onChangeText={(v) => {
-              setEmail(v);
-              if (error) setError(null);
-            }}
-            onBlur={() => setTouched((t) => ({ ...t, email: true }))}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="email"
-            textContentType="emailAddress"
-            returnKeyType="next"
-            onSubmitEditing={() => passwordRef.current?.focus()}
-            error={touched.email && email.length > 0 && !emailValid ? 'Email no válido' : undefined}
-          />
+        <PasswordInput
+          ref={passwordRef}
+          label="Contraseña"
+          placeholder="Crea una contraseña segura"
+          value={password}
+          onChangeText={(v) => {
+            setPassword(v);
+            if (error) setError(null);
+          }}
+          onFocus={gmo.password.onFocus}
+          onBlur={() => {
+            setTouched((t) => ({ ...t, password: true }));
+            gmo.password.onBlur();
+          }}
+          autoComplete="new-password"
+          textContentType="newPassword"
+          returnKeyType="next"
+          onSubmitEditing={() => confirmRef.current?.focus()}
+        />
 
-          <View style={{ height: spacing.md }} />
+        <PasswordStrengthMeter password={password} />
 
-          <PasswordInput
-            ref={passwordRef}
-            label="Contraseña"
-            placeholder="Crea una contraseña segura"
-            value={password}
-            onChangeText={(v) => {
-              setPassword(v);
-              if (error) setError(null);
-            }}
-            onBlur={() => setTouched((t) => ({ ...t, password: true }))}
-            autoComplete="new-password"
-            textContentType="newPassword"
-            returnKeyType="next"
-            onSubmitEditing={() => confirmRef.current?.focus()}
-          />
+        <View style={{ height: spacing.md }} />
 
-          <PasswordStrengthMeter password={password} />
+        <PasswordInput
+          ref={confirmRef}
+          label="Confirmar contraseña"
+          placeholder="Repite la contraseña"
+          value={confirm}
+          onChangeText={(v) => {
+            setConfirm(v);
+            if (error) setError(null);
+          }}
+          onFocus={gmo.password.onFocus}
+          onBlur={() => {
+            setTouched((t) => ({ ...t, confirm: true }));
+            gmo.password.onBlur();
+          }}
+          autoComplete="new-password"
+          returnKeyType="go"
+          onSubmitEditing={handleSignup}
+          error={
+            touched.confirm && confirm.length > 0 && !confirmValid
+              ? 'Las contraseñas no coinciden'
+              : undefined
+          }
+        />
 
-          <View style={{ height: spacing.md }} />
+        <TermsCheckbox checked={acceptTerms} onToggle={() => setAcceptTerms((v) => !v)} onOpen={setLegalDoc} />
 
-          <PasswordInput
-            ref={confirmRef}
-            label="Confirmar contraseña"
-            placeholder="Repite la contraseña"
-            value={confirm}
-            onChangeText={(v) => {
-              setConfirm(v);
-              if (error) setError(null);
-            }}
-            onBlur={() => setTouched((t) => ({ ...t, confirm: true }))}
-            autoComplete="new-password"
-            returnKeyType="go"
-            onSubmitEditing={handleSignup}
-            error={
-              touched.confirm && confirm.length > 0 && !confirmValid
-                ? 'Las contraseñas no coinciden'
-                : undefined
-            }
-          />
+        {error ? <AuthNotice tone="danger" message={error} /> : null}
 
-          <TermsCheckbox checked={acceptTerms} onToggle={() => setAcceptTerms((v) => !v)} onOpen={setLegalDoc} />
+        <PosterButton
+          title="Crear cuenta"
+          onPress={handleSignup}
+          loading={loading}
+          disabled={!canSubmit}
+          style={{ marginTop: spacing.xl }}
+        />
 
-          {error && (
-            <Card
-              variant="outlined"
-              padding="md"
-              style={{ marginTop: spacing.md, borderColor: colors.danger }}
-            >
-              <Text variant="caption" style={{ color: colors.danger }}>
-                {error}
-              </Text>
-            </Card>
-          )}
-
-          <Button
-            title="Crear cuenta"
-            onPress={handleSignup}
-            loading={loading}
-            disabled={!canSubmit}
-            style={{ marginTop: spacing.xl }}
-            fullWidth
-          />
-
-          <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: spacing.xl, gap: 4 }}>
-            <Text variant="caption" tone="secondary">¿Ya tienes cuenta?</Text>
-            <Pressable onPress={() => router.replace('/auth/login')} hitSlop={6}>
-              <Text variant="caption" tone="brand" weight="bold">Inicia sesión</Text>
-            </Pressable>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        <View style={{ marginTop: spacing.md }}>
+          <AuthLink lead="¿Ya tienes cuenta?" label="Entra" onPress={() => router.replace('/auth/login')} />
+        </View>
+      </AuthPoster>
       <LegalSheet doc={legalDoc} onClose={() => setLegalDoc(null)} />
-    </Screen>
+    </>
   );
 }
 

@@ -17,6 +17,7 @@ export type GmoScene =
   | 'end'
   | 'peek'
   | 'hello'
+  | 'noLook'
   | 'rankup'
   | 'gains'
   | TapReaction
@@ -243,6 +244,12 @@ export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
     { ms: 230, pose: { rElbow: -82 }, ease: 'soft' },
     { ms: 230, pose: { rElbow: -50, antenna: 6 }, ease: 'soft' },
     { ms: 360, pose: { ...HAND_ON_HIP, eyes: EYES.normal, mouth: MOUTH.smile, antenna: 0 } },
+  ],
+  // Se gira y cierra los ojos mientras alguien escribe su contraseña. No espía.
+  noLook: [
+    { ms: 60, pose: {} },
+    { ms: 260, pose: { lookX: 12, tilt: 7, antenna: 14, mouth: MOUTH.smirk }, ease: 'soft' },
+    { ms: 300, pose: { ...HAND_ON_HIP, eyes: EYES.happy, antenna: 0 }, ease: 'soft' },
   ],
   // Asoma medio cuerpo desde la derecha (sin piernas): mira a un lado, saluda dos veces y se queda esperando.
   peek: [
@@ -509,6 +516,15 @@ export const GMO_LINES = {
   ],
   onboardingWelcome: ['Soy GMO. Tú pones la constancia, yo los brazos.'],
   onboardingFinal: ['Trato hecho. Te espero en el primer entreno.'],
+  login: ['Pasa. Ya calenté por los dos.'],
+  signup: ['Tú pones las ganas. Yo, los brazos.'],
+  password: ['No miro. Palabra de robot.'],
+  passwordReady: ['No miré, pero es fuerte.'],
+  forgot: ['Le pasa a cualquiera. A mí no, pero te entiendo.'],
+  resetCode: ['Te dejé 6 cifras. Si no las ves, mira en spam.'],
+  confirmEmail: ['Abre el enlace del correo. Aquí te espero.'],
+  newPassword: ['Que sea fuerte. Como yo.'],
+  passwordSaved: ['Contraseña nueva. Los brazos, los de siempre.'],
   rankingInfo: ['Puntos por constancia. Ni yo puedo hacer trampa.'],
   // Respuesta al toque con Reducir movimiento: sustituye a la animación.
   tap: [

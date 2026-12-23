@@ -26,6 +26,7 @@ Orden = lo que más desbloquea el lanzamiento:
 7. Sin issue: borrar 8 ramas viejas (`feat/roadmap-sprint1`…`7`, `chore/expo-sdk-58-oedysx`); #29 cerrado sin borrarlas
 
 ## Hecho (sprint)
+- 2026-12-23 Pantallas de acceso y recuperación con GMO (`AuthPoster`); #21 probado en iPhone, el correo llega a spam; falta ver las pantallas nuevas en el móvil
 - 2026-12-22 Paleta "Crema manda" en toda la app; falta probar en el móvil
 - 2026-12-22 Identidad, diseño "Cartel": letra Unbounded, Inicio nuevo con GMO (doble bíceps y scoop), publicaciones en Comunidad y serie en curso con el ejercicio en grande; falta probar en el móvil
 - 2026-12-22 Publicar entrenos corregido en el servidor: live `20261222155008_0062_fix_publish_workout_ambiguous_id` (prueba revertida en live correcta, permisos sin cambios); falta publicar uno real desde el móvil — supabase-fullstack-engineer

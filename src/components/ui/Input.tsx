@@ -87,6 +87,8 @@ export const Input = forwardRef<TextInputInstance, Props>(function Input(
               flex: 1,
               color: colors.text.primary,
               fontSize: fontSize.base,
+              // Explícito: iOS recicla campos nativos y hereda la separación del anterior.
+              letterSpacing: 0,
               paddingVertical: spacing.md + 2,
               textAlignVertical: multiline ? 'top' : 'center',
             },

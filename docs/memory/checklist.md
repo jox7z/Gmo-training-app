@@ -30,6 +30,14 @@
 - [x] Fondo carbón liso y titular en dos colores, tras ver el usuario el naranja en su iPhone (GMO se perdía) y descartar degradados
 - [ ] Sin probar en dispositivo: fluidez de GMO, teclado al escribir el peso, feed con publicaciones reales y texto grande del sistema
 
+## Acceso y recuperación con GMO — 2026-12-23
+
+- [x] Correo propio en live: SMTP de Gmail configurado por el usuario; límite 30/h (`rate_limit_email_sent`)
+- [x] Recuperación de contraseña probada por el usuario en su iPhone de principio a fin; el correo cayó en spam
+- [x] Entrar, crear cuenta, olvidé, código y contraseña nueva rehechas con `AuthPoster`; recorrido completo en Chrome con servidor simulado
+- [x] Letra separada en "Nueva contraseña": iOS heredaba el `letterSpacing` del campo del código
+- [ ] Sin probar en dispositivo: pantallas nuevas y teclado. Correo nuevo pendiente de aprobación (live)
+
 ## Paleta "Crema manda" — 2026-12-22
 
 - [x] El usuario eligió la C entre tres: botones y selección en crema, naranja como único acento, tres carbones de fondo, rojo solo en GMO

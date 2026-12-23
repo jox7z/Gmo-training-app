@@ -1,13 +1,12 @@
-import { useState, useRef, useEffect } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Pressable, type TextInputInstance } from 'react-native';
+import { useState } from 'react';
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Screen } from '@/components/ui/Screen';
+import { PosterButton } from '@/components/ui/PosterButton';
 import { Text } from '@/components/ui/Text';
 import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
-import { colors, spacing } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
+import { AuthNotice, AuthPoster } from '@/components/auth/AuthPoster';
+import { gmoLine } from '@/lib/gmoScenes';
 import { resetPasswordForEmail, AuthError } from '@/lib/auth';
 import { isEmailValid } from '@/lib/passwordPolicy';
 
@@ -19,12 +18,6 @@ export default function ForgotPassword() {
   const [touched, setTouched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(linkError ?? null);
-  const emailRef = useRef<TextInputInstance | null>(null);
-
-  useEffect(() => {
-    const t = setTimeout(() => emailRef.current?.focus(), 250);
-    return () => clearTimeout(t);
-  }, []);
 
   const emailValid = isEmailValid(email);
   const canSubmit = emailValid && !loading;
@@ -49,65 +42,45 @@ export default function ForgotPassword() {
   };
 
   return (
-    <Screen scroll={false}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1 }}
-      >
-        <ScrollView
-          contentContainerStyle={{ flexGrow: 1, paddingVertical: spacing.xl }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <Pressable onPress={() => router.back()} hitSlop={10} style={{ marginBottom: spacing.lg }}>
-            <Text variant="heading" tone="muted">← Volver</Text>
-          </Pressable>
+    <AuthPoster
+      title="¿La olvidaste?"
+      accent="Pff."
+      scene="hello"
+      line={gmoLine('forgot', 0)}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/auth/login'))}
+    >
+      <Text tone="secondary" style={{ marginBottom: spacing.lg }}>
+        Dime tu correo y te mando un código de 6 cifras para crear otra.
+      </Text>
 
-          <Text variant="title">Recuperar contraseña</Text>
-          <Text variant="body" tone="secondary" style={{ marginTop: spacing.sm, marginBottom: spacing['2xl'] }}>
-            Introduce el email asociado a tu cuenta. Te enviaremos un código de 6 cifras para crear una nueva contraseña.
-          </Text>
+      <Input
+        label="Email"
+        placeholder="tu@email.com"
+        value={email}
+        onChangeText={(v) => {
+          setEmail(v);
+          if (error) setError(null);
+        }}
+        onBlur={() => setTouched(true)}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="email"
+        textContentType="emailAddress"
+        returnKeyType="send"
+        onSubmitEditing={handleSend}
+        error={touched && email.length > 0 && !emailValid ? 'Email no válido' : undefined}
+      />
 
-          <Input
-            ref={emailRef}
-            label="Email"
-            placeholder="tu@email.com"
-            value={email}
-            onChangeText={(v) => {
-              setEmail(v);
-              if (error) setError(null);
-            }}
-            onBlur={() => setTouched(true)}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="email"
-            textContentType="emailAddress"
-            returnKeyType="send"
-            onSubmitEditing={handleSend}
-            error={touched && email.length > 0 && !emailValid ? 'Email no válido' : undefined}
-          />
+      {error ? <AuthNotice tone="danger" message={error} /> : null}
 
-          {error && (
-            <Card
-              variant="outlined"
-              padding="md"
-              style={{ marginTop: spacing.md, borderColor: colors.danger }}
-            >
-              <Text variant="caption" style={{ color: colors.danger }}>{error}</Text>
-            </Card>
-          )}
-
-          <Button
-            title="Enviar código"
-            onPress={handleSend}
-            loading={loading}
-            disabled={!canSubmit}
-            style={{ marginTop: spacing.xl }}
-            fullWidth
-          />
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </Screen>
+      <PosterButton
+        title="Enviar código"
+        onPress={handleSend}
+        loading={loading}
+        disabled={!canSubmit}
+        style={{ marginTop: spacing.xl }}
+      />
+    </AuthPoster>
   );
 }
