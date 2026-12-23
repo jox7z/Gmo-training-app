@@ -127,7 +127,6 @@ export default function GmupScreen() {
             onPress={() => setCreateOpen(true)}
             variant="primary"
             size="sm"
-            iconColor={colors.text.primary}
           />
         </View>
 
