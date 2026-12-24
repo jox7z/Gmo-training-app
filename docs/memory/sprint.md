@@ -10,7 +10,6 @@ Fuente de verdad: GitHub Issues. Este tablero es la vista corta del sprint.
 
 ## Siguiente
 1. #13 Retirar `exp://*.exp.direct/--/**` de las Redirect URLs (tras el development build) — supabase-fullstack-engineer
-2. #14 Entorno de pruebas (staging) para Supabase — supabase-fullstack-engineer
 3. #19 Rescatar pruebas antiguas útiles — test-engineer
 4. #16 Rescatar supersets y series de calentamiento — supabase-fullstack-engineer → react-native-ui-engineer
 5. #15 Ilustrar los 40 ejercicios que muestran icono — gmo-visual-director → react-native-ui-engineer
@@ -26,6 +25,7 @@ Orden = lo que más desbloquea el lanzamiento:
 7. Sin issue: borrar 8 ramas viejas (`feat/roadmap-sprint1`…`7`, `chore/expo-sdk-58-oedysx`); #29 cerrado sin borrarlas
 
 ## Hecho (sprint)
+- 2026-12-24 #14 Proyecto de pruebas de Supabase con estructura idéntica, datos inventados y `npm run start:pruebas`
 - 2026-12-23 Perfil con "Tu rango", Comunidad (Publicaciones, Liga, Grupos) y Ejercicio en el mismo estilo; falta probar en el móvil
 - 2026-12-23 Progreso rediseñado: mapa de días estilo GitHub, músculos, fuerza y peso sin cajas (los colores del mapa muscular se quedan); falta probar en el móvil
 - 2026-12-23 Perfil minimalista (gráfica semanal, accesos y lista de entrenos), GMO pasa a Logros y correo de recuperación simple en live; falta probar en el móvil

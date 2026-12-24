@@ -19,6 +19,7 @@ authoritative: `package.json` (SDK 58, RN 0.88, React 19, Reanimated 4),
 
 ```bash
 npm start            # expo start --go (QR for Expo Go)
+npm run start:pruebas # same app against the test Supabase project (docs/rules/supabase.md)
 npm run tunnel       # Expo Go on another network; also required to test auth email links
 npm run android      # / npm run ios / npm run web
 npm run lint         # expo lint (flat config)

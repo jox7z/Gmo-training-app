@@ -18,6 +18,13 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Ambiente de pruebas de Supabase — 2026-12-24 (#14)
+
+- [x] Proyecto `mbrnyjovkandnhqbkzpo` creado; producción solo se leyó
+- [x] Columnas, índices, funciones, permisos, políticas y disparadores con la misma huella que producción (una restricción de `profiles` difiere solo en paréntesis)
+- [x] Ocho personas inventadas; inicio de sesión, feed, liga, grupos, eventos, progreso y perfil vistos en Chrome con el servidor de pruebas
+- [ ] Sin probar en dispositivo; fotos, correo y registro nuevo no están configurados en pruebas
+
 ## Mismo estilo en Perfil, Comunidad y Ejercicio — 2026-12-23
 
 - [x] Aplicado el diseño aprobado, un commit por parte para poder deshacer cada una; versión previa: `14f96c6`
