@@ -26,6 +26,17 @@ Read this before changing migrations, the live migration ledger, RPCs, workout s
   (`0001..00NN`) are history, timestamped files mirror what is live. Never push a numeric file that has a
   timestamped live version. Every live change must be mirrored in the repo and documented here or in the
   area rule file it affects.
+- **Test project (staging):** `mbrnyjovkandnhqbkzpo`, "Gmo Training (pruebas)", free plan, created 2026-12-23, no real
+  users. Every migration, RPC or function change runs there first, is checked with the app, and only then goes live.
+  - Open the app against it with `npm run start:pruebas`; it reads `.env.pruebas.local` (git-ignored: URL and
+    publishable key) and refuses the live project. `npm start` keeps using the live project.
+  - `supabase/baseline/`: `schema.sql` (whole live structure after `0062`), `catalog.sql` (exercises), `staging.sql`
+    (test-only differences) and `seed.sql` (eight invented people; repeatable, refreshes dates). Never run them live.
+    Later migrations go on top; to rebuild an empty project run the four files in that order, then migrations after `0062`.
+  - Differences: photo URL checks use the test address; without `openai_api_key` in its Vault, texts pass unreviewed.
+    No Edge Functions are deployed there, so photo uploads fail; Auth email settings are Supabase defaults.
+  - Opening the app on the other project clears the local data of the previous account (`_layout.tsx`): sync first.
+  - Free projects pause after days without use; restore from the dashboard.
 - **Data export:** live `export_my_data()` is format_version 2 (`20261221234254_0059_complete_data_export`,
   applied 2026-12-22 with `apply_migration`; SECURITY DEFINER, every subquery filters by `auth.uid()`,
   EXECUTE only for `authenticated`). New tables with user data must be added to it. `0061_export_leagues`
