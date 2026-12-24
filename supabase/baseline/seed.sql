@@ -81,7 +81,7 @@ begin
     perform set_config('request.jwt.claims', jsonb_build_object('sub', v_id, 'role', 'authenticated')::text, true);
     perform public.publish_workout(v_workout, v_plan ->> 'name',
       (array[null, 'Primera vez con este peso.', null, 'Corto pero intenso.'])[1 + i % 4]);
-    perform set_config('request.jwt.claims', '', true);
+    perform set_config('request.jwt.claims', '{}', true);
     update public.posts set created_at = v_start + interval '1 hour' where user_id = v_id;
   end loop;
 
