@@ -5,6 +5,8 @@ metadata:
   type: feedback
 ---
 
+> An assignment that names a branch or worktree wins over this note.
+
 Read and edit files under the **root checkout** `D:\Gmo\Gmo-training-app` with
 absolute paths, even when the session cwd is `.claude\worktrees\<branch>`.
 

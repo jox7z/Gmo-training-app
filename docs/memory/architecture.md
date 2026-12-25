@@ -176,19 +176,9 @@
 Todos los roles usan Caveman permanentemente desde
 `.claude/skills/caveman/SKILL.md`: acción primero, ownership estricto, sin relleno.
 
-El routing se decide por impacto, no por una cadena fija:
-
-| Agente | Ownership |
-|---|---|
-| `codebase-explorer` | Localizar contratos y consumidores; read-only |
-| `gmo-visual-director` | Brief, jerarquía, estados, allowlist; read-only |
-| `react-native-ui-engineer` | Presentación Expo/RN dentro de allowlist |
-| `motion-performance-engineer` | Reanimated, gestos, haptics y motion medido |
-| `mobile-visual-qa` | Screenshots, estados, dispositivos y accesibilidad; read-only |
-| `react-native-performance-auditor` | FPS/renders/imágenes/bundle; read-only |
-| `supabase-fullstack-engineer` | Auth, repos, queries, stores, Supabase y privacidad |
-| `build-verify` | Gates automatizados; nunca declara smoke físico |
-| `code-quality-reviewer` | Bugs, seguridad, lifecycle y arquitectura; read-only |
+Cada especialista posee una parte completa de la app y cada área tiene un consejo que revisa
+el resultado. Áreas y flujo: `.claude/skills/gmo-team-workflow/SKILL.md`; consejos:
+`.claude/skills/gmo-council/SKILL.md`; archivos de cada uno: `.claude/agents/`.
 
 Skills reutilizables contienen reglas compartidas; los agentes no las copian:
 `gmo-domain-guardrails`, `gmo-mobile-product-design`,

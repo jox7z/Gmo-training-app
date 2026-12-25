@@ -53,4 +53,5 @@ Read this before changing migrations, the live migration ledger, RPCs, workout s
   after a rolled-back live test) qualifies `workout_id` in `publish_workout`; before it, every workout
   publication failed with `column reference "workout_id" is ambiguous`. In PL/pgSQL always qualify parameters that share a
   column name (`publish_workout.workout_id`).
-- Supabase changes are owned by the Supabase/backend role (`supabase-fullstack-engineer` in Claude Code).
+- Owners in Claude Code: `database-engineer` (SQL, Auth config), `edge-function-engineer` (functions) and
+  `database-security-reviewer` (read-only review).

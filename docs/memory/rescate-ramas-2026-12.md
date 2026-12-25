@@ -17,12 +17,12 @@ con el final de cada rama). Para recuperar una: abrir su pull request cerrado y 
 
 | Qué | Dónde estaba | Dueño | Nota |
 |---|---|---|---|
-| Supersets (`supersets.ts`, `SupersetBadge`, pruebas) | sprint7 | supabase-fullstack-engineer → react-native-ui-engineer | Ya estaba en la lista de deseos |
-| Series de calentamiento (`warmupSets.ts`, `WarmupSuggestionSheet`, pruebas) | sprint7 | supabase-fullstack-engineer → react-native-ui-engineer | Sin prescribir cargas: revisar contra `docs/rules/workout.md` |
-| Ejercicios personalizados (`CreateExerciseSheet`, `repos/exercises.ts`) | sprint7 | supabase-fullstack-engineer | `0058` revocó INSERT en `exercises`: necesita RPC propia y filtro de texto |
-| Explorar rutinas públicas (`app/routine/explore.tsx`, `public/[id].tsx`) | sprint7 | supabase-fullstack-engineer | Revisar privacidad y moderación antes |
-| Filtros del historial (`workoutHistoryFilters.ts`, `ActivityFiltersSheet`) y ejercicios recientes (`recentExercises.ts`) | initial-app-foundation | react-native-ui-engineer | Con sus pruebas |
-| Estado de error común (`ErrorState`, `queryState.ts`) | sprint7 | react-native-ui-engineer | Comparar con los estados actuales |
+| Supersets (`supersets.ts`, `SupersetBadge`, pruebas) | sprint7 | database-engineer → workout-session-engineer | Ya estaba en la lista de deseos |
+| Series de calentamiento (`warmupSets.ts`, `WarmupSuggestionSheet`, pruebas) | sprint7 | workout-session-engineer | Sin prescribir cargas: revisar contra `docs/rules/workout.md` |
+| Ejercicios personalizados (`CreateExerciseSheet`, `repos/exercises.ts`) | sprint7 | database-engineer → exercise-catalog-engineer | `0058` revocó INSERT en `exercises`: necesita RPC propia y filtro de texto |
+| Explorar rutinas públicas (`app/routine/explore.tsx`, `public/[id].tsx`) | sprint7 | routine-sync-engineer → routine-editor-engineer | Revisar privacidad y moderación antes |
+| Filtros del historial (`workoutHistoryFilters.ts`, `ActivityFiltersSheet`) y ejercicios recientes (`recentExercises.ts`) | initial-app-foundation | training-calendar-engineer | Con sus pruebas |
+| Estado de error común (`ErrorState`, `queryState.ts`) | sprint7 | design-system-engineer | Comparar con los estados actuales |
 | Pruebas: `units`, `passwordPolicy`, `achievements`, `format`, tiendas | sprint7 / initial | test-engineer | Adaptarlas al código actual |
 | Auditoría de rendimiento (`docs/memory/performance-audit-2026-08-01.md`) | initial-app-foundation | react-native-performance-auditor | Revisar si sigue vigente |
 

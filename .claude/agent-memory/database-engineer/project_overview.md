@@ -1,9 +1,12 @@
 ---
 name: project-overview
-description: Gmo Training App overview — Expo fitness app; live ledger through 20260727223657, 0051/0052 repo-only
+description: Historical notes up to July 2026; migration and SDK facts are outdated, use docs/rules/supabase.md
 metadata:
   type: project
 ---
+
+> **Historical (July 2026).** The live ledger, `0051`/`0052` status and SDK below are outdated.
+> Current truth: `docs/rules/supabase.md`, `docs/rules/routines.md` and `list_migrations`.
 
 Gmo Training App is a React Native/Expo SDK 54 fitness app using expo-router, Zustand stores, TypeScript strict mode, and path alias `@/*`.
 

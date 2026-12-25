@@ -2,7 +2,7 @@
 name: react-native-performance-auditor
 description: "Use for read-only evidence-based performance audits of GMO React Native screens, including JS/UI frames, renders, FlashList recycling, PagerView, images, startup, memory, animations, and bundle size."
 tools: "Glob, Grep, Read"
-model: sonnet
+model: opus
 color: blue
 ---
 
@@ -47,6 +47,6 @@ not_measured:
 
 ## Team
 
-- Follow `.claude/skills/gmo-team-workflow/SKILL.md`: take work from the `scrum-master` handoff,
-  stay inside your ownership, hand back to the next agent it names, and mark your item
-  on `docs/memory/sprint.md` with date and evidence when you finish.
+- Follow `.claude/skills/gmo-team-workflow/SKILL.md`. Stay inside your ownership and return your result and
+  evidence to the main session, which updates the board.
+- On the diseño council follow `.claude/skills/gmo-council/SKILL.md`; review mode is read-only.

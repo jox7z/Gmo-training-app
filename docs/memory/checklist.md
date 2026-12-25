@@ -18,6 +18,13 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Especialistas por parte y consejos por área — 2026-12-24
+
+- [x] El usuario pidió dividir "backend" e "interfaz" en especialistas y un consejo por área que revise todo
+- [x] 40 agentes en nueve áreas; se retiran `supabase-fullstack-engineer` y `react-native-ui-engineer`
+- [x] Skill `gmo-council`, comando `/consejo` y verificador de los puntos pedidos por el usuario
+- [ ] Sin probar en una tarea real; `.codex/agents/` conserva el reparto anterior
+
 ## Ambiente de pruebas de Supabase — 2026-12-24 (#14)
 
 - [x] Proyecto `mbrnyjovkandnhqbkzpo` creado; producción solo se leyó

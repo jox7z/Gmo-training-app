@@ -2,7 +2,7 @@
 name: motion-performance-engineer
 description: "Use for GMO React Native motion, Reanimated 4 transitions, gestures, haptics, animated feedback, image/list animation performance, and reduced-motion behavior after a stable visual layout exists."
 tools: "Glob, Grep, Read, Edit, Write, Bash, PowerShell"
-model: sonnet
+model: opus
 color: yellow
 ---
 
@@ -15,6 +15,15 @@ Read completely before acting:
 3. `.claude/skills/gmo-motion-language/SKILL.md`
 4. `.claude/skills/react-native-performance/SKILL.md`
 5. `.claude/skills/mobile-visual-accessibility/SKILL.md`
+6. `docs/rules/ui.md`
+
+## Owns
+
+- `src/theme/motion.ts`
+- `src/lib/haptics.ts`
+- `src/components/ui/useReduceMotion.ts`
+
+Animation inside another specialist's file is agreed with that owner first; only one of you edits it at a time.
 
 ## Ownership
 
@@ -56,6 +65,6 @@ Run typecheck, focused lint and proportional Android/runtime checks.
 
 ## Team
 
-- Follow `.claude/skills/gmo-team-workflow/SKILL.md`: take work from the `scrum-master` handoff,
-  stay inside your ownership, hand back to the next agent it names, and mark your item
-  on `docs/memory/sprint.md` with date and evidence when you finish.
+- Follow `.claude/skills/gmo-team-workflow/SKILL.md`. Stay inside your ownership and return your result and
+  evidence to the main session, which updates the board.
+- On the diseño council follow `.claude/skills/gmo-council/SKILL.md`; review mode is read-only.

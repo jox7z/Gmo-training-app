@@ -9,10 +9,10 @@ Fuente de verdad: GitHub Issues. Este tablero es la vista corta del sprint.
 - [ ] Elegir con `/siguiente`
 
 ## Siguiente
-1. #13 Retirar `exp://*.exp.direct/--/**` de las Redirect URLs (tras el development build) — supabase-fullstack-engineer
+1. #13 Retirar `exp://*.exp.direct/--/**` de las Redirect URLs (tras el development build) — database-engineer
 3. #19 Rescatar pruebas antiguas útiles — test-engineer
-4. #16 Rescatar supersets y series de calentamiento — supabase-fullstack-engineer → react-native-ui-engineer
-5. #15 Ilustrar los 40 ejercicios que muestran icono — gmo-visual-director → react-native-ui-engineer
+4. #16 Rescatar supersets y series de calentamiento — database-engineer → workout-save-engineer → workout-session-engineer
+5. #15 Ilustrar los 40 ejercicios que muestran icono — gmo-visual-director → exercise-catalog-engineer
 
 ## Bloqueado por el usuario
 Orden = lo que más desbloquea el lanzamiento:

@@ -94,12 +94,12 @@ Lee skills GMO móviles. Ownership estricto.
 1. codebase-explorer localiza contratos/consumidores.
 2. gmo-visual-director entrega concepto, estados, allowlist y aceptación.
 3. Si toca auth/repos/queries/stores/persistencia/media/Supabase: detener y
-   escalar boundary a supabase-fullstack-engineer.
-4. react-native-ui-engineer implementa presentación con tokens/primitivas.
+   escalar boundary al dueño del archivo.
+4. El especialista de la pantalla implementa presentación con tokens/primitivas.
 5. motion-performance-engineer entra solo con layout estable y motion útil.
 6. mobile-visual-qa prueba 360/390/430/768, estados y Reduce Motion.
 7. react-native-performance-auditor exige evidencia antes/después.
-8. build-verify ejecuta gates; code-quality-reviewer cierra bugs.
+8. build-verify ejecuta gates; después revisa el consejo de cada área.
 
 Prohibido: copiar MotionSites, neon/glass genérico, targets <44 px, loops
 decorativos, `entering/layout` en FlashList, dependencias incompatibles con Expo Go.
@@ -112,5 +112,5 @@ decorativos, `entering/layout` en FlashList, dependencias incompatibles con Expo
 - `npm run lint`
 - Bundle Android
 - Smoke físico documentado
-- Revisión `code-quality-reviewer`
+- Consejo de cada área afectada aprobado
 - Checklist, roadmap y prompts rotados

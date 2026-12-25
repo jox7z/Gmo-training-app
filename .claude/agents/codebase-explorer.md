@@ -31,6 +31,5 @@ Never edit, review design quality, propose architecture or conduct open-ended an
 
 ## Team
 
-- Follow `.claude/skills/gmo-team-workflow/SKILL.md`: take work from the `scrum-master` handoff,
-  stay inside your ownership, hand back to the next agent it names, and mark your item
-  on `docs/memory/sprint.md` with date and evidence when you finish.
+- Follow `.claude/skills/gmo-team-workflow/SKILL.md`. Stay inside your ownership and return your result and
+  evidence to the main session, which updates the board.
