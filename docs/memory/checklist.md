@@ -22,7 +22,7 @@
 
 - [x] `npm run start:pruebas` no compilaba para iPhone: Metro intentaba leer `.env.pruebas.local`; ahora usa `pruebas.env` y renombra el anterior
 - [x] La biografía se perdía al recargar: no había columna. `0063` en pruebas; guardar, recargar, perfil ajeno, límite de 160 y edición ajena comprobados
-- [ ] `0063` sin aplicar en producción: va antes de pasar la app a `main`
+- [x] `0063` aplicada en producción el 2026-12-25 (`20261225033532`): columna, límite, permisos y filtro comprobados; guardar una biografía propia funcionó en una prueba revertida; 5 perfiles antes y después, sin biografías
 - [x] Dos botones en Perfil en lugar del menú inferior; la foto abre la edición; Editar perfil entra sin animación
 - [ ] Sin probar en dispositivo
 

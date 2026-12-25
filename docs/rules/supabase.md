@@ -54,6 +54,5 @@ Read this before changing migrations, the live migration ledger, RPCs, workout s
   publication failed with `column reference "workout_id" is ambiguous`. In PL/pgSQL always qualify parameters that share a
   column name (`publish_workout.workout_id`).
 - **Profile bio:** `0063_profile_bio` adds `profiles.bio` (public, max 160, reviewed by `trg_moderate_text`, column
-  SELECT for `authenticated`). Applied on the test project 2026-12-25; **pending live**. It must be live before the
-  client that sends `bio` reaches users, or saving a profile fails with `PGRST204`.
+  SELECT for `authenticated`). Live `20261225033532`, applied 2026-12-25 after the test project.
 - Supabase changes are owned by the Supabase/backend role (`supabase-fullstack-engineer` in Claude Code).
