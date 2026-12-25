@@ -1,6 +1,6 @@
 import { EXERCISES, type Exercise } from '@/data/exercises';
 import { exerciseImage } from '@/data/exerciseImages';
-import { exerciseMuscleMap, muscleMapFor } from '@/lib/exerciseThumb';
+import { exerciseMuscleMap, muscleMapFor, muscleNames } from '@/lib/exerciseThumb';
 
 function exercise(muscle: Exercise['muscle'], secondary?: Exercise['secondary']): Exercise {
   return {
@@ -25,6 +25,12 @@ describe('mapa muscular de un ejercicio sin dibujo', () => {
       secondary: ['triceps', 'front_delt'],
       label: 'Músculos: pecho, tríceps, hombro frontal',
     });
+  });
+
+  it('escribe los músculos como una lista', () => {
+    expect(muscleNames(['glutes', 'hamstrings'])).toBe('Glúteos, isquiotibiales');
+    expect(muscleNames(['chest'])).toBe('Pecho');
+    expect(muscleNames([])).toBe('');
   });
 
   it('en cuerpo completo resalta los músculos listados y elige la vista mayoritaria', () => {

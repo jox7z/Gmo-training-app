@@ -40,6 +40,15 @@ export const CREDITS: readonly Credit[] = [
     licenseUrl: 'https://opensource.org/license/mit',
   },
   {
+    title: 'Solar',
+    author: '480 Design',
+    use: 'Icono del bíceps.',
+    url: 'https://www.figma.com/community/file/1166831539721848736',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    notice: 'Sin cambios en el dibujo; solo se cambia el color.',
+  },
+  {
     title: 'Unbounded',
     author: 'The Unbounded Project Authors',
     use: 'Letra de los titulares y los números.',

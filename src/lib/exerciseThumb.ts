@@ -27,8 +27,18 @@ const MUSCLE_SIDE: Record<MuscleKey, 'front' | 'back'> = {
 
 const isMuscleKey = (muscle: Exercise['muscle']): muscle is MuscleKey => muscle !== 'full_body';
 
+/** "Glúteos, isquiotibiales": los nombres seguidos, con mayúscula solo al principio. */
+export function muscleNames(muscles: readonly MuscleKey[]): string {
+  return muscles
+    .map((muscle, index) => {
+      const name = MUSCLE_GROUP_LABELS[muscle];
+      return index === 0 ? name : name.toLocaleLowerCase('es');
+    })
+    .join(', ');
+}
+
 /**
- * Qué pintar cuando un ejercicio no tiene dibujo. `null` si no hay músculos que
+ * Qué músculos pintar de un ejercicio y en qué cara se ven mejor. `null` si no hay músculos que
  * mostrar. En cuerpo completo, los músculos listados pasan a ser los principales.
  */
 export function muscleMapFor(exercise: Exercise): ExerciseMuscleMap | null {

@@ -25,6 +25,14 @@
 - [x] 377 pruebas, typecheck limpio, lint 0 errores
 - [ ] Sin comprobar en el móvil que los cuatro entrenos pendientes llegan al servidor
 
+## Músculos del ejercicio y bíceps nuevo — 2026-12-25
+
+- [x] Ejercicio, Información: silueta de frente y de espalda, principal en naranja y ayudantes en durazno (elección provisional del usuario); sin chips ni cuadros con icono
+- [x] Un solo bíceps (Solar, CC BY 4.0) en registro, logro y reacción, con su crédito
+- [x] 378 pruebas, typecheck y lint 0 errores; visto en Chrome a 390 y 320 con sentadilla, press de banca, un ejercicio sin dibujo y uno de cuerpo completo
+- [ ] Consejo de entreno, social, progreso, cuenta y diseño pendiente: antes de pasar a `main`, cuando el usuario confirme el aspecto
+- [ ] Sin probar en dispositivo
+
 ## Editar y compartir perfil a la vista — 2026-12-25
 
 - [x] `npm run start:pruebas` no compilaba para iPhone: Metro intentaba leer `.env.pruebas.local`; ahora usa `pruebas.env` y renombra el anterior
