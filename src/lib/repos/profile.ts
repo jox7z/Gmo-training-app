@@ -19,6 +19,7 @@ interface DbProfile {
   email?: string | null;
   username: string;
   display_name: string;
+  bio?: string | null;
   avatar_url?: string | null;
   weight_kg: number | null;
   height_cm: number | null;
@@ -49,7 +50,7 @@ function toApp(row: DbProfile): UserProfile {
     displayName: row.display_name,
     avatarUrl: row.avatar_url ?? undefined,
     fullName: '',
-    bio: '',
+    bio: row.bio ?? '',
     location: '',
     country: '',
     followers: 0,
@@ -83,6 +84,7 @@ function toDb(p: UserProfile): Omit<DbProfile, 'current_rank' | 'rank_points'> {
     // error "No pudimos guardar tu perfil" al terminar el onboarding.
     username: p.username,
     display_name: p.displayName,
+    bio: p.bio?.trim() || null,
     // Solo se envía si existe: un perfil local sin foto no debe borrar la remota.
     ...(p.avatarUrl ? { avatar_url: p.avatarUrl } : {}),
     sex: p.sex,
@@ -120,6 +122,17 @@ export async function getProfile(userId: string): Promise<UserProfile | null> {
   // La sesión cambió durante la petición: es un fallo, no un perfil inexistente.
   if (row.id !== userId) throw new Error('El perfil recibido no corresponde a la sesión.');
   return toApp(row);
+}
+
+/** Biografía pública de cualquier atleta. */
+export async function getProfileBio(userId: string): Promise<string> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('bio')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return (data?.bio as string | null | undefined) ?? '';
 }
 
 /**

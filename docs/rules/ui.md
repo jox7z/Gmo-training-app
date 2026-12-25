@@ -99,6 +99,7 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   routine-editor entrances and repeating PR effects resolve to static state and
   stop stale animations. Set splashes, rotating rest phrases and pulsing progress
   are retired.
+- **Edit profile** opens static: no staggered entrances (user decision 2026-12-25).
 - **Sheet focus:** new `Sheet` call sites provide `returnFocusTarget` when opened
   from a concrete control. Use `initialFocusRef` when its title is not the best
   first screen-reader target.

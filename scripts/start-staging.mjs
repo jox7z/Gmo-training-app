@@ -1,11 +1,16 @@
 // Abre la app contra el proyecto de pruebas de Supabase (docs/rules/supabase.md).
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 
-const FILE = '.env.pruebas.local';
+// Sin punto inicial: Metro intenta compilar cualquier `.env.*` que no reconoce.
+const FILE = 'pruebas.env';
+// Nombres anteriores; algunos navegadores quitan el punto al descargar.
+const OLD_FILES = ['.env.pruebas.local', 'env.pruebas.local'];
 const PRODUCTION_REF = 'fonaipdjgiahypcittxo';
 
+const old = OLD_FILES.find((name) => existsSync(name));
+if (old && !existsSync(FILE)) renameSync(old, FILE);
 if (!existsSync(FILE)) {
   console.error(`Falta ${FILE} en la carpeta del proyecto, con la dirección y la clave pública de pruebas.`);
   process.exit(1);

@@ -19,6 +19,8 @@ ios/
 .env
 .env.local
 .env.pruebas.local
+env.pruebas.local
+pruebas.env
 .DS_Store
 *.log
 
