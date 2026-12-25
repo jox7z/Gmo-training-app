@@ -126,3 +126,6 @@ Read this before changing active workout, numeric set editor, progress screens, 
   `hasaneyldrm/exercises-dataset` and imports only conservatively matched
   instruction metadata. Never copy its `images/` or `videos/`: Gym visual owns
   them and cloning grants no media license. See `THIRD_PARTY_NOTICES.md`.
+- **Legacy workout ids:** until 2026-05-30 local workouts had 8-character ids, which the server rejects (`22P02`).
+  `workoutPersistence.ts` turns any non-UUID id into a deterministic UUID (`uuidFromText`) while hydrating and marks the
+  workout as not published. Never use a random id there: each retry would create a duplicate workout.

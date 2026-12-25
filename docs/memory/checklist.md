@@ -18,6 +18,13 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Entrenos antiguos que no se subían — 2026-12-24
+
+- [x] Los entrenos locales anteriores al 2026-05-30 tenían un id corto que el servidor rechaza; al abrir la app pasan a un UUID fijo y se suben
+- [x] Se suben como no publicados; el servidor solo premia entrenos de los últimos 14 días, así que no cambian los puntos
+- [x] 377 pruebas, typecheck limpio, lint 0 errores
+- [ ] Sin comprobar en el móvil que los cuatro entrenos pendientes llegan al servidor
+
 ## Editar y compartir perfil a la vista — 2026-12-25
 
 - [x] `npm run start:pruebas` no compilaba para iPhone: Metro intentaba leer `.env.pruebas.local`; ahora usa `pruebas.env` y renombra el anterior

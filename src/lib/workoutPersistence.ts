@@ -1,4 +1,5 @@
 import type { SetEntry, Workout, WorkoutExercise } from '@/store/workouts';
+import { uuidFromText } from '@/lib/ids';
 import { isWorkoutVisibility } from '@/lib/workoutVisibility';
 
 export interface WorkoutSnapshot {
@@ -160,9 +161,12 @@ function normalizeWorkout(value: unknown): Workout | null {
     .flatMap((exercise) => exercise.sets)
     .reduce((sum, set) => sum + (set.restAfterSeconds ?? 0), 0);
   const feeling = value.feeling;
+  // Hasta mayo de 2026 el id era corto y el servidor, que exige UUID, lo rechazaba siempre.
+  // El nuevo sale del antiguo: reintentar la subida nunca crea un entreno repetido.
+  const hasLegacyId = !UUID_PATTERN.test(value.id);
 
   return {
-    id: value.id,
+    id: hasLegacyId ? uuidFromText(`${value.id}|${value.startedAt}`) : value.id,
     startedAt: value.startedAt,
     exercises,
     totalReps: optionalNonNegative(value.totalReps) ?? totalReps,
@@ -180,7 +184,10 @@ function normalizeWorkout(value: unknown): Workout | null {
     ...(feeling === 'great' || feeling === 'good' || feeling === 'tired' || feeling === 'bad'
       ? { feeling }
       : {}),
-    ...(typeof value.isPublished === 'boolean' ? { isPublished: value.isPublished } : {}),
+    // Con id antiguo nunca llegó a publicarse: se sube como no publicado.
+    ...(typeof value.isPublished === 'boolean'
+      ? { isPublished: value.isPublished && !hasLegacyId }
+      : {}),
     ...(isWorkoutVisibility(value.visibility) ? { visibility: value.visibility } : {}),
     ...(optionalString(value.photoUri) ? { photoUri: value.photoUri as string } : {}),
   };
