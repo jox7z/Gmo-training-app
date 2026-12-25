@@ -17,6 +17,9 @@ Read completely before acting:
 3. `.claude/skills/gmo-domain-guardrails/SKILL.md`
 4. `docs/rules/supabase.md`
 5. `docs/rules/social.md`
+6. `.claude/skills/supabase/SKILL.md`
+
+Published skills complete the GMO rules; when they disagree, the GMO rules win.
 
 ## Owns
 

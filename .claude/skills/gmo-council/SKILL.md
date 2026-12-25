@@ -5,6 +5,9 @@ description: Council review for GMO changes. Every specialist of an affected are
 
 # GMO council
 
+This file decides who sits and what stops a change. The rounds come from the published skill
+`.claude/skills/council/SKILL.md` (tsenart/council-skill). Where they differ, this file wins.
+
 The main session convenes the council, passes the messages between members and keeps the record.
 Subagents do not call each other.
 
@@ -36,30 +39,52 @@ Subagents do not call each other.
    (some members have no shell).
 3. Record `git status --short`. It must be identical after the council.
 
-## Round 1 — independent review
+## Rounds
 
-Start all members in parallel. Each works alone, reads the code around the diff and reviews with its own lens
-("In council" in its agent file). Nobody edits, runs migrations or changes any environment.
+Follow `.claude/skills/council/SKILL.md` and its `references/protocol.md` as the full multi-agent protocol, with these
+choices already made:
+
+- **Members:** everyone seated for the area, not three. Each member is the real subagent of that name; the personas,
+  profiles and triads of that skill are not used. The lens of each one is "In council" in its agent file.
+- **Problem:** the packet above. Nobody edits, runs migrations or changes any environment.
+- **No single-agent fallback.** If a member cannot be started, say so in the report; never write its opinion for it.
+
+### Round 1 — independent, in parallel
+
+Nobody sees the others. Each member reads the code around the diff and returns:
 
 ```text
 member:
 vote: APRUEBO | CAMBIOS | NO ME AFECTA
 points: <n> CUMPLE | NO CUMPLE | SIN VERIFICAR — evidence
 findings: <severity> file:line — problem, concrete case, fix, owner
+confidence: alta | media | baja — where I may be wrong
 not_checked:
 ```
 
 Severity: **bloquea** (request not met, wrong result, data loss, privacy, broken use) or **mejora** (everything else).
 
-## Round 2 — cross-examination
+### Round 2 — cross-examination, one after another
 
-Send every member all the round 1 findings. Each answers every finding with `CONFIRMO`, `REFUTO` or
-`FUERA DE MI ÁREA`, with evidence, and adds what the others missed. Agreement without evidence does not count.
+Each member receives all of round 1 and the round 2 answers already given. The chair answers last. Each one:
+
+- answers every finding with `CONFIRMO`, `REFUTO` or `FUERA DE MI ÁREA`, with evidence;
+- names at least two members: the one it most disagrees with and why, and the one who changed or strengthened its view;
+- adds what everybody missed and says whether its vote changes.
+
+Agreement without evidence does not count. If everybody approves with no finding, ask one more question to all:
+"suppose this fails for a user tomorrow; what failed?".
+
+### Round 3 — final position
+
+Final vote and the reason in two sentences, no new arguments. A blocker discovered now is not lost: it reopens round 2
+for that finding only.
 
 ## Verdict
 
-The chair writes one verdict: points met, confirmed blockers with owner, refuted findings with the reason,
-improvements and what stays unverified.
+The chair writes one verdict with `.claude/skills/council/references/verdict-template.md`, adding the points met,
+confirmed blockers with owner, refuted findings with the reason, improvements and what stays unverified. A member who
+still disagrees keeps its place in the minority report.
 
 - Approved only when no confirmed blocker remains and `requirements-verifier` marks no point `NO CUMPLE`.
 - Votes do not override evidence: one proven blocker stops the change.
@@ -72,7 +97,7 @@ improvements and what stays unverified.
 ## Final council
 
 When more than one area met: one chair per area, `code-quality-reviewer` and `requirements-verifier`, using the same
-two rounds. It looks only at the seams: contracts between areas, contradictory behavior and the whole request.
+three rounds. It looks only at the seams: contracts between areas, contradictory behavior and the whole request.
 `code-quality-reviewer` chairs and is the only one who writes the final verdict.
 
 ## Report to the user

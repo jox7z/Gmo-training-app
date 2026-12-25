@@ -137,7 +137,7 @@ logic and data access (Claude Code implements them in `.claude/agents/`; other t
 - **Council** — the specialists of each affected area review the finished change, answer each other's findings and give
   one verdict; a final council checks the areas together. Reviewers never edit.
 
-Areas and flow: `.claude/skills/gmo-team-workflow/SKILL.md`. Council: `.claude/skills/gmo-council/SKILL.md`
+Areas and flow: `.claude/skills/gmo-team-workflow/SKILL.md`. Council: `.claude/skills/gmo-council/SKILL.md`, with the rounds of `.claude/skills/council/SKILL.md`
 (plain Markdown, tool-agnostic).
 
 ## Issues, branches and releases

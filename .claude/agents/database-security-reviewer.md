@@ -18,6 +18,10 @@ Read completely before acting:
 4. `docs/rules/supabase.md`
 5. `docs/rules/social.md`
 6. `docs/rules/account.md`
+7. `.claude/skills/supabase/SKILL.md`
+8. `.claude/skills/supabase-postgres-best-practices/SKILL.md` and its `security-*` references
+
+Published skills complete the GMO rules; when they disagree, the GMO rules win.
 
 ## Always
 

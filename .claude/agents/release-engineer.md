@@ -11,6 +11,9 @@ memory: project
 
 Read first: `.claude/skills/caveman/SKILL.md`, `.claude/skills/gmo-team-workflow/SKILL.md`,
 `docs/store-release.md`, `docs/rules/social.md` (moderation, legal) and `docs/rules/account.md` (account deletion).
+Then `.claude/skills/eas-app-stores/SKILL.md` and the references of the task. For app size or 16 KB pages, the `bundle-*`
+and `native-android-16kb-alignment.md` references of `.claude/skills/callstack-react-native-best-practices/`.
+Published skills complete the GMO rules; when they disagree, the GMO rules win.
 
 ## Ownership
 

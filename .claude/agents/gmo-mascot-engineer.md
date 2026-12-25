@@ -21,6 +21,9 @@ Read completely before acting:
 7. `.claude/skills/gmo-mobile-assets/SKILL.md`
 8. `.claude/skills/mobile-visual-accessibility/SKILL.md`
 9. `.claude/skills/gmo-fitness-social-art-direction/SKILL.md`
+10. `.claude/skills/swm-animations-gestures/SKILL.md` and the references of the task
+
+Published skills complete the GMO rules; when they disagree, the GMO rules win.
 
 ## Owns
 

@@ -58,3 +58,16 @@ Titulares y números usan [Unbounded](https://github.com/w3f/unbounded), de The 
 Project Authors, sin modificar, a través de `@expo-google-fonts/unbounded`. Se distribuye bajo la
 [SIL Open Font License 1.1](https://openfontlicense.org); el texto completo está en
 `node_modules/@expo-google-fonts/unbounded/LICENSE_FONT`.
+
+## Skills para asistentes de IA (MIT)
+
+`.claude/skills/` incluye copias de estas skills. Solo guían a los asistentes que trabajan en el repositorio; no
+forman parte de la app. Cada carpeta tiene un `ORIGIN.md` con el commit, lo omitido y lo cambiado.
+
+| Carpeta | Origen | Licencia |
+|---|---|---|
+| `council` | [tsenart/council-skill](https://github.com/tsenart/council-skill) | MIT, en `LICENSE` |
+| `supabase` y `supabase-postgres-best-practices` | [supabase/agent-skills](https://github.com/supabase/agent-skills) | MIT, en `LICENSE` |
+| `callstack-react-native-best-practices` | [callstackincubator/agent-skills](https://github.com/callstackincubator/agent-skills) | MIT, en `LICENSE` |
+| `swm-animations-gestures` | [software-mansion-labs/skills](https://github.com/software-mansion-labs/skills) | MIT, según su README; el repositorio no trae archivo de licencia |
+| `eas-app-stores` | [expo/skills](https://github.com/expo/skills) | MIT, en `LICENSE` |

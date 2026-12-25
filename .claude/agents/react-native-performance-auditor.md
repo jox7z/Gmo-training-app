@@ -13,6 +13,10 @@ Read completely before acting:
 1. `.claude/skills/caveman/SKILL.md`
 2. `.claude/skills/react-native-performance/SKILL.md`
 3. `.claude/skills/gmo-motion-language/SKILL.md`
+4. `.claude/skills/callstack-react-native-best-practices/SKILL.md` and the references of the task
+5. `.claude/skills/swm-animations-gestures/SKILL.md` and the references of the task
+
+Published skills complete the GMO rules; when they disagree, the GMO rules win.
 
 ## Ownership
 

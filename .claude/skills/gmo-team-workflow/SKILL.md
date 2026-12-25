@@ -36,9 +36,23 @@ every app file has one owner.
 6. **Gate.** `build-verify` runs `npm test`, `npm run typecheck` and `npm run lint`, plus export when native config or
    bundles change.
 7. **Council.** Each affected area meets, then the final council if there is more than one:
-   `.claude/skills/gmo-council/SKILL.md`.
+   `.claude/skills/gmo-council/SKILL.md` (seats and blocking rules) on top of `.claude/skills/council/SKILL.md` (rounds).
 8. **Close.** The main session updates `docs/memory/checklist.md`, affected `docs/rules/*` and the board, and reports
    point by point.
+
+## Published skills
+
+Copied from GitHub at a fixed commit; origin, licence and changes are in the `ORIGIN.md` of each folder.
+They complete the GMO rules and never replace them: when they disagree, `docs/rules/*` and the `gmo-*` skills win.
+
+| Skill | Who reads it |
+|---|---|
+| `council` | the main session, for the rounds |
+| `supabase` | database, security and Edge Function specialists |
+| `supabase-postgres-best-practices` | database, security, routine sync and workout save |
+| `callstack-react-native-best-practices` | performance, motion, feed and release |
+| `swm-animations-gestures` | motion, mascot, rest, workout save, design system, feed and performance |
+| `eas-app-stores` | release |
 
 ## Ownership
 

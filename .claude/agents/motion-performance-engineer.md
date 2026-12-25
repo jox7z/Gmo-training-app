@@ -16,6 +16,10 @@ Read completely before acting:
 4. `.claude/skills/react-native-performance/SKILL.md`
 5. `.claude/skills/mobile-visual-accessibility/SKILL.md`
 6. `docs/rules/ui.md`
+7. `.claude/skills/swm-animations-gestures/SKILL.md` and the references of the task
+8. `.claude/skills/callstack-react-native-best-practices/SKILL.md` and the references of the task
+
+Published skills complete the GMO rules; when they disagree, the GMO rules win.
 
 ## Owns
 

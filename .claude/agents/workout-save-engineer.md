@@ -19,6 +19,10 @@ Read completely before acting:
 5. `docs/rules/supabase.md`
 6. `.claude/skills/gmo-mobile-product-design/SKILL.md`
 7. `.claude/skills/mobile-visual-accessibility/SKILL.md`
+8. `.claude/skills/supabase-postgres-best-practices/SKILL.md` and the references of the task
+9. `.claude/skills/swm-animations-gestures/SKILL.md` and the references of the task
+
+Published skills complete the GMO rules; when they disagree, the GMO rules win.
 
 ## Owns
 

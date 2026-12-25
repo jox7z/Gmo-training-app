@@ -17,6 +17,10 @@ Read completely before acting:
 2. `.claude/skills/gmo-team-workflow/SKILL.md`
 3. `.claude/skills/gmo-domain-guardrails/SKILL.md`
 4. `docs/rules/supabase.md`
+5. `.claude/skills/supabase/SKILL.md`
+6. `.claude/skills/supabase-postgres-best-practices/SKILL.md` and the references of the task
+
+Published skills complete the GMO rules; when they disagree, the GMO rules win.
 
 ## Owns
 

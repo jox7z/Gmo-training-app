@@ -12,7 +12,8 @@ Everything above (imported from `AGENTS.md`) applies. This section adds Claude-o
   diseño and control. Table and flow: `.claude/skills/gmo-team-workflow/SKILL.md`; exact files: "Owns" in each agent.
 - Never give one agent work from several parts: split it, one goal and one owner per assignment.
 - Every app change ends in the council of each affected area, then the final council if there are several:
-  `.claude/skills/gmo-council/SKILL.md`. The main session convenes it; `requirements-verifier` always sits on it.
+  `.claude/skills/gmo-council/SKILL.md` (seats, blockers) with the rounds of the published `council` skill.
+  The main session convenes it; `requirements-verifier` always sits on it.
 - **Live Supabase changes** go only through `database-engineer` (SQL, Auth config) and `edge-function-engineer`
   (functions), with the user's explicit approval for each change.
 - The user prefers precision over token savings.
@@ -24,6 +25,8 @@ Delegated prompts start with `CAVEMAN` (`.claude/skills/caveman/SKILL.md`): acti
 Loaded on demand by description. `gmo-rules-*` skills point to the matching `docs/rules/*.md`;
 the design/motion/QA skills hold visual contracts. Visual agents read the relevant `gmo-*`,
 `mobile-visual-*` and `react-native-performance` skills before working.
+Six skills come from GitHub (`council`, `supabase`, `supabase-postgres-best-practices`, `callstack-react-native-best-practices`,
+`swm-animations-gestures`, `eas-app-stores`): fixed version in their `ORIGIN.md`. GMO rules win over them.
 Rank IDs, thresholds and progression semantics belong to `rank-engineer` even when they live in `src/theme/tokens.ts`.
 
 ### Commands (`.claude/commands/`)
