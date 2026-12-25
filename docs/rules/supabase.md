@@ -28,8 +28,8 @@ Read this before changing migrations, the live migration ledger, RPCs, workout s
   area rule file it affects.
 - **Test project (staging):** `mbrnyjovkandnhqbkzpo`, "Gmo Training (pruebas)", free plan, created 2026-12-23, no real
   users. Every migration, RPC or function change runs there first, is checked with the app, and only then goes live.
-  - Open the app against it with `npm run start:pruebas`; it reads `.env.pruebas.local` (git-ignored: URL and
-    publishable key) and refuses the live project. `npm start` keeps using the live project.
+  - Open the app against it with `npm run start:pruebas`; it reads `pruebas.env` (git-ignored: URL and
+    publishable key; never name it `.env.*`, Metro would compile it) and refuses the live project. `npm start` keeps using the live project.
   - `supabase/baseline/`: `schema.sql` (whole live structure after `0062`), `catalog.sql` (exercises), `staging.sql`
     (test-only differences) and `seed.sql` (eight invented people; repeatable, refreshes dates). Never run them live.
     Later migrations go on top; to rebuild an empty project run the four files in that order, then migrations after `0062`.

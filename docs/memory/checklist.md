@@ -20,6 +20,8 @@
 
 ## Editar y compartir perfil a la vista — 2026-12-25
 
+- [x] `npm run start:pruebas` no compilaba para iPhone: Metro intentaba leer `.env.pruebas.local`; ahora usa `pruebas.env` y renombra el anterior
+- [ ] La biografía no se guarda en el servidor (no hay columna `bio`): se pierde al recargar
 - [x] Dos botones en Perfil en lugar del menú inferior; la foto abre la edición; Editar perfil entra sin animación
 - [ ] Sin probar en dispositivo
 
