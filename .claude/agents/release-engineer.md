@@ -2,7 +2,7 @@
 name: release-engineer
 description: "Use for GMO App Store and Google Play release work: EAS build/submit config (eas.json), app.config.js, versions, permissions, privacy manifests, icons/splash wiring, store metadata drafts and the docs/store-release.md checklist. Not for app features or live database changes."
 tools: "Glob, Grep, Read, Edit, Write, Bash, WebFetch, WebSearch"
-model: sonnet
+model: opus
 color: magenta
 memory: project
 ---
@@ -11,6 +11,9 @@ memory: project
 
 Read first: `.claude/skills/caveman/SKILL.md`, `.claude/skills/gmo-team-workflow/SKILL.md`,
 `docs/store-release.md`, `docs/rules/social.md` (moderation, legal) and `docs/rules/account.md` (account deletion).
+Then `.claude/skills/eas-app-stores/SKILL.md` and the references of the task. For app size or 16 KB pages, the `bundle-*`
+and `native-android-16kb-alignment.md` references of `.claude/skills/callstack-react-native-best-practices/`.
+Published skills complete the GMO rules; when they disagree, the GMO rules win.
 
 ## Ownership
 
@@ -29,5 +32,5 @@ Read first: `.claude/skills/caveman/SKILL.md`, `.claude/skills/gmo-team-workflow
 - Never run `eas build`, `eas submit` or anything that spends the user's build credits or
   publishes, unless the user asked for that exact action.
 - Data-safety and privacy answers must match the code and `src/lib/legalDocs.ts`; when
-  they differ, hand off to `supabase-fullstack-engineer` (data) or flag for the user (legal).
+  they differ, hand off to `privacy-legal-engineer` (data) or flag for the user (legal).
 - Hand back to `build-verify` after config changes (`npx expo-doctor`, `npx expo export`).

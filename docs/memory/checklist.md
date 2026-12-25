@@ -26,6 +26,16 @@
 - [x] Dos botones en Perfil en lugar del menú inferior; la foto abre la edición; Editar perfil entra sin animación
 - [ ] Sin probar en dispositivo
 
+## Especialistas por parte y consejos por área — 2026-12-24
+
+- [x] El usuario pidió dividir "backend" e "interfaz" en especialistas y un consejo por área que revise todo
+- [x] 40 agentes en nueve áreas; se retiran `supabase-fullstack-engineer` y `react-native-ui-engineer`
+- [x] Skill `gmo-council`, comando `/consejo` y verificador de los puntos pedidos por el usuario
+- [x] Seis skills publicadas en GitHub, leídas enteras y con versión fijada en `ORIGIN.md`: `council`, dos de Supabase, Callstack, Software Mansion y Expo
+- [x] Séptima skill, `improve-prompt`, y comando `/mejorar`: convierte un mensaje rápido en puntos claros y espera el visto bueno
+- [x] `gmo-council` conserva quién se sienta y qué bloquea; las tres rondas son las de `council`. Si chocan, mandan las reglas de GMO
+- [ ] Sin probar en una tarea real; `.codex/agents/` conserva el reparto anterior
+
 ## Ambiente de pruebas de Supabase — 2026-12-24 (#14)
 
 - [x] Proyecto `mbrnyjovkandnhqbkzpo` creado; producción solo se leyó

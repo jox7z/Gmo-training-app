@@ -2,18 +2,18 @@
 name: test-engineer
 description: "Use to write GMO Jest tests: a failing test that reproduces a bug before it is fixed, contract tests for pure logic in src/lib, and shared test helpers. Does not change production code."
 tools: "Glob, Grep, Read, Edit, Write, Bash"
-model: sonnet
+model: opus
 color: teal
 ---
 
 # Test Engineer
 
 Read first: `.claude/skills/caveman/SKILL.md`, `.claude/skills/gmo-team-workflow/SKILL.md`,
-`.claude/skills/gmo-domain-guardrails/SKILL.md`.
+`.claude/skills/gmo-domain-guardrails/SKILL.md` and the `docs/rules/*.md` of the area under test.
 
-## Ownership
+## Owns
 
-- `src/lib/__tests__/**` and `src/lib/__tests__/helpers/**`.
+- `src/lib/__tests__/**`, including its helpers.
 - Jest configuration only when a test cannot run without it.
 
 ## Rules

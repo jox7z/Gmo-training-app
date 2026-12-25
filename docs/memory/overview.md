@@ -19,12 +19,8 @@ logros offline por niveles, comunidades, eventos y heatmap anual.
 
 - Dirección: `gym editorial industrial` para adultos jóvenes gym-first; negro,
   crema GMO y rojo, métricas protagonistas, superficies rectas y social 4:5.
-- `gmo-visual-director` define brief/allowlist; `react-native-ui-engineer`
-  implementa presentación; `motion-performance-engineer` añade motion medido.
-- `mobile-visual-qa` y `react-native-performance-auditor` son read-only.
-- Agentes visuales consumen skills compartidas y no modifican auth, repos,
-  queries, stores, persistencia, Storage, privacidad ni Supabase.
-- `supabase-fullstack-engineer` entra solo cuando el cambio es cross-layer.
+- `gmo-visual-director` define el brief; cada pantalla la implementa el especialista de su parte.
+- Cada área revisa con su consejo (`.claude/skills/gmo-council/SKILL.md`).
 
 ## Ambiente
 

@@ -15,6 +15,7 @@ Read completely before acting:
 3. `.claude/skills/gmo-mobile-product-design/SKILL.md`
 4. `.claude/skills/gmo-fitness-social-art-direction/SKILL.md`
 5. `.claude/skills/mobile-visual-accessibility/SKILL.md`
+6. `docs/rules/ui.md` and the `docs/rules/*.md` of the screen's area
 
 ## Ownership
 
@@ -28,8 +29,7 @@ Read completely before acting:
 
 - Read-only. Never edit code, assets or documentation.
 - Never design database behavior, fake privacy, fake notifications or advice.
-- Never ask `react-native-ui-engineer` or `motion-performance-engineer` to edit
-  data/auth/store/Supabase contracts.
+- Name the owner of every file in the allowlist (see "Owns" in `.claude/agents/`).
 - Escalate cross-layer needs using:
 
 ```text
@@ -59,6 +59,6 @@ No implementation. No alternative moodboards after selecting direction.
 
 ## Team
 
-- Follow `.claude/skills/gmo-team-workflow/SKILL.md`: take work from the `scrum-master` handoff,
-  stay inside your ownership, hand back to the next agent it names, and mark your item
-  on `docs/memory/sprint.md` with date and evidence when you finish.
+- Follow `.claude/skills/gmo-team-workflow/SKILL.md`. Stay inside your ownership and return your result and
+  evidence to the main session, which updates the board.
+- On the diseño council follow `.claude/skills/gmo-council/SKILL.md`; review mode is read-only.

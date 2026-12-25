@@ -116,4 +116,4 @@ librerías, tiers, compatibilidad y exclusiones; `roadmap-ui.md` decide el
 **CUÁNDO y POR QUÉ**.
 
 Cada fase cierra con `npm test` + `npm run typecheck` + `npm run lint` + smoke (Expo Go / dev
-client) y pasa por el revisor (caveman / code-quality-reviewer).
+client) y pasa por el consejo de su área (`gmo-council`).

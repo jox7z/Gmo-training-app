@@ -128,16 +128,17 @@ the only place that decides where the user goes. Key invariants there:
 
 ## Team roles and workflow
 
-Work is split by ownership; one role per change, then review. Roles (Claude Code implements them as agents in
-`.claude/agents/`; other tools can follow the same split):
+Work is split by part of the app, not by "frontend" and "backend". Each part has one specialist who owns its screens,
+logic and data access (Claude Code implements them in `.claude/agents/`; other tools can follow the same split):
 
-- **Planner / scrum master** — reads GitHub Issues, keeps `docs/memory/sprint.md` (Ahora · Siguiente · Hecho, with issue numbers), picks one next step.
-- **UI** — screens and shared components (`docs/rules/ui.md`). **Motion** — Reanimated, gestures, haptics.
-- **Backend** — domain logic, stores, repos, Supabase, auth (`docs/rules/supabase.md`).
-- **Tests** — failing test first for bugs. **Release** — EAS, app config, store metadata.
-- **Verify / review** — run the gate, review the diff, review screenshots. Reviewers never edit.
+- **Areas** — workout, progress, routines, social, ranks, account, data, design and control.
+- **One assignment, one goal, one owner.** Work that crosses parts is split. Two agents never edit the same file at once.
+- **Acceptance points** — the user's request becomes a numbered list that is checked point by point at the end.
+- **Council** — the specialists of each affected area review the finished change, answer each other's findings and give
+  one verdict; a final council checks the areas together. Reviewers never edit.
 
-Full protocol: `.claude/skills/gmo-team-workflow/SKILL.md` (plain Markdown, tool-agnostic).
+Areas and flow: `.claude/skills/gmo-team-workflow/SKILL.md`. Council: `.claude/skills/gmo-council/SKILL.md`, with the rounds of `.claude/skills/council/SKILL.md`
+(plain Markdown, tool-agnostic).
 
 ## Issues, branches and releases
 
