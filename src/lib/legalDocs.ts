@@ -81,7 +81,7 @@ export const LEGAL_DOCS: Record<LegalDocId, LegalDoc> = {
     sections: [
       {
         title: 'Qué guardamos',
-        body: 'Cuenta: correo, nombre, usuario, foto de perfil y fecha de nacimiento. Salud: peso, altura y sexo, y las mediciones que registres (peso, % de grasa, % de músculo, % de agua y notas). Entrenamiento: nivel, objetivos, días por semana, rutinas y sus notas, entrenamientos (series, repeticiones, peso, descansos y duración), puntos, rango y rachas. Ajustes: unidad de peso, privacidad por defecto, zona horaria (para contar tus semanas y rachas) y la versión y fecha del consentimiento de salud. Social: publicaciones, fotos, comentarios, reacciones, seguidores, bloqueos, denuncias que haces, eventos y comunidades con sus portadas, y avisos dentro de la app. Tu usuario de Instagram, si lo añades.',
+        body: 'Cuenta: correo, nombre, usuario, foto de perfil, biografía y fecha de nacimiento. Salud: peso, altura y sexo, y las mediciones que registres (peso, % de grasa, % de músculo, % de agua y notas). Entrenamiento: nivel, objetivos, días por semana, rutinas y sus notas, entrenamientos (series, repeticiones, peso, descansos y duración), puntos, rango y rachas. Ajustes: unidad de peso, privacidad por defecto, zona horaria (para contar tus semanas y rachas) y la versión y fecha del consentimiento de salud. Social: publicaciones, fotos, comentarios, reacciones, seguidores, bloqueos, denuncias que haces, eventos y comunidades con sus portadas, y avisos dentro de la app. Tu usuario de Instagram, si lo añades.',
       },
       {
         title: 'Para qué',
@@ -101,7 +101,7 @@ export const LEGAL_DOCS: Record<LegalDocId, LegalDoc> = {
       },
       {
         title: 'Revisión automática',
-        body: 'Antes de publicarse, tus fotos y los textos que ven otras personas (nombre, usuario, publicaciones, comentarios, eventos y comunidades) se envían a OpenAI para detectar contenido prohibido. No enviamos tu correo, tus medidas ni tus entrenamientos privados. Si no pasan la revisión, no se publican.',
+        body: 'Antes de publicarse, tus fotos y los textos que ven otras personas (nombre, usuario, biografía, publicaciones, comentarios, eventos y comunidades) se envían a OpenAI para detectar contenido prohibido. No enviamos tu correo, tus medidas ni tus entrenamientos privados. Si no pasan la revisión, no se publican.',
       },
       {
         title: 'Dónde se guardan',

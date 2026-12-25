@@ -18,6 +18,14 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Editar y compartir perfil a la vista — 2026-12-25
+
+- [x] `npm run start:pruebas` no compilaba para iPhone: Metro intentaba leer `.env.pruebas.local`; ahora usa `pruebas.env` y renombra el anterior
+- [x] La biografía se perdía al recargar: no había columna. `0063` en pruebas; guardar, recargar, perfil ajeno, límite de 160 y edición ajena comprobados
+- [x] `0063` aplicada en producción el 2026-12-25 (`20261225033532`): columna, límite, permisos y filtro comprobados; guardar una biografía propia funcionó en una prueba revertida; 5 perfiles antes y después, sin biografías
+- [x] Dos botones en Perfil en lugar del menú inferior; la foto abre la edición; Editar perfil entra sin animación
+- [ ] Sin probar en dispositivo
+
 ## Especialistas por parte y consejos por área — 2026-12-24
 
 - [x] El usuario pidió dividir "backend" e "interfaz" en especialistas y un consejo por área que revise todo

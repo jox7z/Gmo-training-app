@@ -55,9 +55,10 @@ Read this before changing feed, posts, workout sharing, profiles seen by others,
   with bundled thumbnails. `workoutPostRows` picks the rows and keeps exercises with a
   record visible. Gold is only for records; the author's rank is plain text in the meta line.
 - **Personal profile (harmonised layout, approved 2026-12-23):** one FlashList, flat: two-colour name, tappable
-  followers/following, photo (opens Edit/Share), bio, `WeeklyActivityChart` (12 weeks of trained time, past weeks
+  followers/following, photo (opens Edit), bio, two visible buttons
+  (Editar perfil, Compartir; never behind a bottom sheet, user decision 2026-12-25), `WeeklyActivityChart` (12 weeks of trained time, past weeks
   orange, current cream), rows for rank (`/profile/my-rank`), Logros, Publicaciones (`/profile/my-posts`) and Ajustes,
-  then flat session rows. No cards, shortcut buttons, tabs or GMO. The calendar is reached from Progreso; tapping the
+  then flat session rows. No cards, other shortcut buttons, tabs or GMO. The calendar is reached from Progreso; tapping the
   streak on Inicio explains the protector. Static routes under `/profile/` that are
   not reserved need a hyphen, which usernames cannot contain. Settings alone owns sign-out.
 - **Moderation and store rules:** every surface with another person's content opens
