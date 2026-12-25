@@ -103,4 +103,46 @@ describe('parseWorkoutSnapshot', () => {
       'groupRestEnabled',
     );
   });
+
+  describe('identificadores cortos anteriores a mayo de 2026', () => {
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+    const parse = (history: unknown[], active: unknown = null) =>
+      parseWorkoutSnapshot(JSON.stringify({ history, active }));
+
+    it('los convierte en UUID para que el servidor los acepte', () => {
+      const { history, active, recoveredEntries } = parse(
+        [{ ...validWorkout, id: 'inf3cnx2' }],
+        { ...validWorkout, id: 'pojaryyo' },
+      );
+      expect(history[0].id).toMatch(UUID);
+      expect(active?.id).toMatch(UUID);
+      expect(history[0].exercises).toEqual(validWorkout.exercises);
+      expect(recoveredEntries).toBe(0);
+    });
+
+    it('da siempre el mismo UUID, para no duplicar el entreno si se reintenta', () => {
+      const old = { ...validWorkout, id: 'inf3cnx2' };
+      expect(parse([old]).history[0].id).toBe(parse([old]).history[0].id);
+    });
+
+    it('no mezcla entrenos distintos', () => {
+      const ids = parse([
+        { ...validWorkout, id: 'inf3cnx2' },
+        { ...validWorkout, id: 'pojaryyo' },
+        { ...validWorkout, id: 'inf3cnx2', startedAt: '2026-05-10T10:00:00.000Z' },
+      ]).history.map((workout) => workout.id);
+      expect(new Set(ids).size).toBe(3);
+    });
+
+    it('no los sube como publicados: el servidor nunca los tuvo', () => {
+      const old = { ...validWorkout, id: 'inf3cnx2', isPublished: true };
+      expect(parse([old]).history[0].isPublished).toBeFalsy();
+    });
+
+    it('no toca los entrenos que ya tienen UUID', () => {
+      const id = '9abf5396-48b5-4c98-a647-a15ada1e6450';
+      const { history } = parse([{ ...validWorkout, id, isPublished: true }]);
+      expect(history[0]).toMatchObject({ id, isPublished: true });
+    });
+  });
 });
