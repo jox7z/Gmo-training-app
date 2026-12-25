@@ -70,4 +70,5 @@ forman parte de la app. Cada carpeta tiene un `ORIGIN.md` con el commit, lo omit
 | `supabase` y `supabase-postgres-best-practices` | [supabase/agent-skills](https://github.com/supabase/agent-skills) | MIT, en `LICENSE` |
 | `callstack-react-native-best-practices` | [callstackincubator/agent-skills](https://github.com/callstackincubator/agent-skills) | MIT, en `LICENSE` |
 | `swm-animations-gestures` | [software-mansion-labs/skills](https://github.com/software-mansion-labs/skills) | MIT, según su README; el repositorio no trae archivo de licencia |
+| `improve-prompt` | [b4r7x/agent-skills](https://github.com/b4r7x/agent-skills) | MIT, en `LICENSE` |
 | `eas-app-stores` | [expo/skills](https://github.com/expo/skills) | MIT, en `LICENSE` |

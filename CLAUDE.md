@@ -25,12 +25,13 @@ Delegated prompts start with `CAVEMAN` (`.claude/skills/caveman/SKILL.md`): acti
 Loaded on demand by description. `gmo-rules-*` skills point to the matching `docs/rules/*.md`;
 the design/motion/QA skills hold visual contracts. Visual agents read the relevant `gmo-*`,
 `mobile-visual-*` and `react-native-performance` skills before working.
-Six skills come from GitHub (`council`, `supabase`, `supabase-postgres-best-practices`, `callstack-react-native-best-practices`,
-`swm-animations-gestures`, `eas-app-stores`): fixed version in their `ORIGIN.md`. GMO rules win over them.
+Seven skills come from GitHub (`council`, `improve-prompt`, `supabase`, `supabase-postgres-best-practices`,
+`callstack-react-native-best-practices`, `swm-animations-gestures`, `eas-app-stores`): fixed version in their `ORIGIN.md`. GMO rules win over them.
 Rank IDs, thresholds and progression semantics belong to `rank-engineer` even when they live in `src/theme/tokens.ts`.
 
 ### Commands (`.claude/commands/`)
 
+- `/mejorar` — rewrite a rough request as clear acceptance points; waits for approval.
 - `/siguiente` — ask the scrum master for the next step; waits for approval.
 - `/consejo` — convene the council of each affected area on the current change.
 - `/verificar` — run the automated gate and report.

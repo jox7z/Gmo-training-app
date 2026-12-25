@@ -27,7 +27,8 @@ every app file has one owner.
 ## Flow
 
 1. **Request.** The main session turns the user's words into numbered, checkable acceptance points. A real doubt
-   about what the user wants is asked now, not guessed.
+   about what the user wants is asked now, not guessed. When the user writes `/mejorar`, the points come from
+   `.claude/skills/improve-prompt/SKILL.md`, once the user has accepted them.
 2. **Split.** One assignment = one goal, one owner. Work that crosses parts becomes several assignments, ordered by
    dependency: data, then logic, then screen, then motion.
 3. **Direction.** New or redesigned screens get a brief from `gmo-visual-director`.
@@ -48,6 +49,7 @@ They complete the GMO rules and never replace them: when they disagree, `docs/ru
 | Skill | Who reads it |
 |---|---|
 | `council` | the main session, for the rounds |
+| `improve-prompt` | the main session, with `/mejorar` |
 | `supabase` | database, security and Edge Function specialists |
 | `supabase-postgres-best-practices` | database, security, routine sync and workout save |
 | `callstack-react-native-best-practices` | performance, motion, feed and release |
