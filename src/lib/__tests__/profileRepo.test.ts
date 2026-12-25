@@ -61,6 +61,16 @@ describe('perfil propio', () => {
     expect(mockUpdate.mock.calls[1][0]).not.toHaveProperty('avatar_url');
   });
 
+  it('guarda y recupera la biografía', async () => {
+    mockRpc.mockResolvedValue({ data: { ...row, bio: 'Pierna los lunes' }, error: null });
+    const profile = (await getProfile('u1'))!;
+    expect(profile.bio).toBe('Pierna los lunes');
+    await updateProfile(profile);
+    expect(mockUpdate.mock.calls[0][0]).toMatchObject({ bio: 'Pierna los lunes' });
+    await updateProfile({ ...profile, bio: '  ' });
+    expect(mockUpdate.mock.calls[1][0]).toMatchObject({ bio: null });
+  });
+
   it('avisa si no se actualizó ninguna fila', async () => {
     mockRpc.mockResolvedValue({ data: row, error: null });
     const profile = (await getProfile('u1'))!;

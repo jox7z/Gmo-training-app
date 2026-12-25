@@ -24,6 +24,7 @@ import {
   useUserPosts,
   type Post,
 } from '@/lib/queries/feed';
+import { useProfileBio } from '@/lib/queries/profile';
 import { useSearchUsers } from '@/lib/queries/search';
 import { useAppStore } from '@/store/app';
 import { IconButton } from '@/components/ui/IconButton';
@@ -61,6 +62,8 @@ export default function PublicProfile() {
   const userPostsQuery = useUserPosts(targetUserId);
   const followersQuery = useFollowers(targetUserId);
   const followingQuery = useFollowing(targetUserId);
+  const bioQuery = useProfileBio(isSelf ? undefined : targetUserId);
+  const bio = isSelf ? me?.bio : bioQuery.data;
   const isFollowingQuery = useIsFollowing(isSelf ? undefined : targetUserId);
 
   const [commentsPost, setCommentsPost] = useState<Post | null>(null);
@@ -77,7 +80,10 @@ export default function PublicProfile() {
       userPostsQuery.refetch();
       followersQuery.refetch();
       followingQuery.refetch();
-      if (!isSelf) isFollowingQuery.refetch();
+      if (!isSelf) {
+        isFollowingQuery.refetch();
+        bioQuery.refetch();
+      }
     }
   };
 
@@ -224,6 +230,10 @@ export default function PublicProfile() {
                   )}
                 </View>
               </View>
+
+              {bio ? (
+                <Text tone="secondary" style={{ marginTop: spacing.lg }}>{bio}</Text>
+              ) : null}
 
               <View
                 style={{
