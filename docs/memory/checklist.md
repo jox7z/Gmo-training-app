@@ -18,6 +18,11 @@
 | Diseño visual | ✅ C0/C1/C2 social | Sistema dark casi rectangular, identidad GMO y stream público full-width |
 | Calidad técnica | 🟡 | 147 tests en 23 suites, typecheck limpio, lint 0 errores / 134 warnings previos; falta smoke físico |
 
+## Editar y compartir perfil a la vista — 2026-12-25
+
+- [x] Dos botones en Perfil en lugar del menú inferior; la foto abre la edición; Editar perfil entra sin animación
+- [ ] Sin probar en dispositivo
+
 ## Ambiente de pruebas de Supabase — 2026-12-24 (#14)
 
 - [x] Proyecto `mbrnyjovkandnhqbkzpo` creado; producción solo se leyó

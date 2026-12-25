@@ -6,17 +6,17 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
 import { RankEmblem } from '@/components/RankEmblem';
 import { RankBar } from '@/components/profile/RankBar';
 import { WeeklyActivityChart } from '@/components/profile/WeeklyActivityChart';
 import { WorkoutResultsModal } from '@/components/WorkoutResultsModal';
+import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FlatRow } from '@/components/ui/FlatRow';
 import { Loader } from '@/components/ui/Loader';
 import { PosterTitle, SectionTitle } from '@/components/ui/PosterTitle';
 import { PressableScale } from '@/components/ui/PressableScale';
-import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { useTabBarClearance } from '@/components/ui/useTabBarClearance';
@@ -28,7 +28,7 @@ import { formatTrainingTime, sessionDayLabel, workoutSeconds } from '@/lib/weekl
 import { useAppStore, type UserProfile } from '@/store/app';
 import { useMainTabsStore } from '@/store/mainTabs';
 import { useWorkoutsStore, type Workout } from '@/store/workouts';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 
 const COLUMN = { width: '100%', maxWidth: 600, alignSelf: 'center' } as const;
 
@@ -47,7 +47,6 @@ export default function Profile() {
   const history = useWorkoutsStore((state) => state.history);
   const countersQuery = useProfileCounters(profile?.id);
 
-  const [menuVisible, setMenuVisible] = useState(false);
   const [selectedWorkout, setSelectedWorkout] = useState<Workout | null>(null);
 
   const weeklyGoalDays = profile?.weeklyGoalDays;
@@ -94,7 +93,8 @@ export default function Profile() {
               profile={profile}
               followers={countersQuery.data?.followers}
               following={countersQuery.data?.following}
-              onOpenMenu={() => setMenuVisible(true)}
+              onEdit={() => router.push('/profile/edit')}
+              onShare={() => void handleShareProfile()}
               onOpenConnections={(type) =>
                 router.push({ pathname: '/profile/connections', params: { type } })
               }
@@ -146,27 +146,6 @@ export default function Profile() {
         showsVerticalScrollIndicator={false}
       />
 
-      <Sheet visible={menuVisible} onClose={() => setMenuVisible(false)} title={`@${profile.username}`}>
-        <ProfileMenuAction
-          icon="edit"
-          title="Editar perfil"
-          description="Foto, nombre y datos personales."
-          onPress={() => {
-            setMenuVisible(false);
-            router.push('/profile/edit');
-          }}
-        />
-        <ProfileMenuAction
-          icon="share"
-          title="Compartir perfil"
-          description="Envía un enlace directo a tu perfil."
-          onPress={() => {
-            setMenuVisible(false);
-            void handleShareProfile();
-          }}
-        />
-      </Sheet>
-
       <WorkoutResultsModal
         visible={!!selectedWorkout}
         workout={selectedWorkout}
@@ -186,13 +165,15 @@ function Identity({
   profile,
   followers,
   following,
-  onOpenMenu,
+  onEdit,
+  onShare,
   onOpenConnections,
 }: {
   profile: UserProfile;
   followers?: number;
   following?: number;
-  onOpenMenu: () => void;
+  onEdit: () => void;
+  onShare: () => void;
   onOpenConnections: (type: 'followers' | 'following') => void;
 }) {
   const { width } = useWindowDimensions();
@@ -225,8 +206,8 @@ function Identity({
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Tu foto"
-          accessibilityHint="Editar o compartir el perfil"
-          onPress={onOpenMenu}
+          accessibilityHint="Abre la edición del perfil"
+          onPress={onEdit}
           haptic={false}
           pressScale={0.95}
         >
@@ -239,6 +220,10 @@ function Identity({
         </PressableScale>
       </View>
       {profile.bio ? <Text tone="secondary">{profile.bio}</Text> : null}
+      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+        <Button title="Editar perfil" variant="secondary" size="sm" onPress={onEdit} style={{ flex: 1 }} />
+        <Button title="Compartir" variant="secondary" size="sm" onPress={onShare} style={{ flex: 1 }} />
+      </View>
     </View>
   );
 }
@@ -348,58 +333,6 @@ function WorkoutRow({
       <Text variant="caption" tone="secondary">
         {facts}
       </Text>
-    </PressableScale>
-  );
-}
-
-function ProfileMenuAction({
-  icon,
-  title,
-  description,
-  onPress,
-}: {
-  icon: IconName;
-  title: string;
-  description: string;
-  onPress: () => void;
-}) {
-  return (
-    <PressableScale
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      accessibilityHint={description}
-      onPress={onPress}
-      pressScale={0.98}
-      haptic={false}
-      style={{
-        minHeight: 64,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.md,
-        padding: spacing.md,
-        borderRadius: radius.lg,
-        backgroundColor: colors.bg.elevated,
-        borderWidth: 1,
-        borderColor: colors.border,
-      }}
-    >
-      <View
-        style={{
-          width: 44,
-          height: 44,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: radius.sm,
-          backgroundColor: colors.surfaceVeil,
-        }}
-      >
-        <Icon name={icon} size={20} color={colors.text.primary} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Text weight="bold">{title}</Text>
-        <Text variant="caption" tone="muted">{description}</Text>
-      </View>
-      <Icon name="chevron-right" size={18} color={colors.text.muted} />
     </PressableScale>
   );
 }
