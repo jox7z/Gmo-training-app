@@ -97,7 +97,7 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   reduced. Never start an entrance or native-modal animation before the system
   preference resolves.
 - **Reduce Motion:** active-workout phase/rest-mascot/summary motion,
-  routine-editor entrances and repeating PR effects resolve to static state and
+  repeating PR effects resolve to static state and
   stop stale animations. Set splashes, rotating rest phrases and pulsing progress
   are retired.
 - **Edit profile** opens static: no staggered entrances (user decision 2026-12-25).

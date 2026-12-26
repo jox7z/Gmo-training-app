@@ -25,6 +25,12 @@
 - [x] 377 pruebas, typecheck limpio, lint 0 errores
 - [ ] Sin comprobar en el móvil que los cuatro entrenos pendientes llegan al servidor
 
+## Editar la rutina con menos pasos — 2026-12-26
+
+- [x] "Editar rutina" a un toque desde Ejercicio, abre en la sesión que toca; dibujo a la izquierda y series al lado; Upper y Lower cambian sin animación (medido: las filas no se mueven)
+- [x] 404 pruebas, typecheck y lint 0 errores; visto en Chrome a 390 y 320
+- [ ] Sin probar en dispositivo
+
 ## Historial de entrenos desde el perfil — 2026-12-26
 
 - [x] Perfil con los 3 últimos entrenos y "Ver los N entrenos"; en el calendario se toca un día y salen sus entrenos con la mejor serie de cada ejercicio
