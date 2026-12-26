@@ -21,7 +21,7 @@ must explain state, preserve continuity, or confirm direct manipulation.
 
 ## Lists and navigation
 
-- No staggered entrances in training lists: the user rejected the wave (profile edit 2026-12-25, routine editor 2026-12-26).
+- No staggered entrances in profile edit (2026-12-25) or the routine editor and builder (2026-12-26): the user rejected the wave there.
 - Never attach `entering` or `layout` to FlashList items; recycler reuse can crash or visually corrupt rows.
 - Pull-to-refresh may animate an overlay indicator, never the Feed FlashList.
   Gate activation manually by direction dominance and fail when horizontal intent

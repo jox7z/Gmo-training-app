@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import { Alert, View, ScrollView, type ScrollViewInstance } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Alert, Platform, View, ScrollView, type ScrollViewInstance } from 'react-native';
+import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
@@ -43,7 +43,8 @@ export default function RoutineEditor() {
   const storeRoutine = useStoreRoutine();
   const profile = useAppStore((s) => s.profile);
 
-  const [routine, setRoutine] = useState<Routine>(existing ?? EMPTY_ROUTINE());
+  const [initial] = useState<Routine>(() => existing ?? EMPTY_ROUTINE());
+  const [routine, setRoutine] = useState(initial);
   const [activeDayIdx, setActiveDayIdx] = useState(() =>
     Math.max(0, routine.days.findIndex((d) => d.id === dayId)),
   );
@@ -169,6 +170,25 @@ export default function RoutineEditor() {
     setRoutine({ ...routine, days });
   };
 
+  // Cubre la ✕, el botón atrás de Android y deslizar en iPhone. En web no hay `Alert`.
+  const [leaving, setLeaving] = useState(false);
+  const allowLeaving = usePreventRemove(
+    routine !== initial && !leaving && Platform.OS !== 'web',
+    ({ repeat }) => {
+      Alert.alert('¿Descartar los cambios?', 'Lo que cambiaste en esta rutina no se ha guardado.', [
+        { text: 'Seguir editando', style: 'cancel' },
+        {
+          text: 'Descartar',
+          style: 'destructive',
+          onPress: () => {
+            setLeaving(true);
+            repeat();
+          },
+        },
+      ]);
+    },
+  );
+
   const handleSave = () => {
     if (!hasExercises) {
       Alert.alert('Rutina vacía', 'Agrega al menos un ejercicio antes de guardar.');
@@ -176,6 +196,8 @@ export default function RoutineEditor() {
     }
     // Con el límite, el hook avisa con un toast y nos quedamos editando.
     if (!storeRoutine(routine).ok) return;
+    setLeaving(true);
+    allowLeaving();
     if (origin === 'onboarding') {
       requestMainTab('routines');
       router.replace('/(tabs)');
@@ -227,14 +249,95 @@ export default function RoutineEditor() {
           <Text variant="heading" tone="muted">✕</Text>
         </PressableScale>
         <Text variant="heading" numberOfLines={1} style={{ flex: 1, textAlign: 'center' }}>
-          Editar rutina
+          {existing ? 'Editar rutina' : 'Nueva rutina'}
         </Text>
         <Button title="Guardar" size="sm" onPress={handleSave} />
       </View>
 
+      {/* Fijas: cambiar de sesión siempre está a mano, también al asignar días. */}
+      <ScrollView
+        ref={tabsRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        style={{ flexGrow: 0, flexShrink: 0 }}
+        contentContainerStyle={{ padding: spacing.lg }}
+      >
+        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+          {routine.days.map((d, i) => {
+            const active = i === activeDayIdx;
+            return (
+              // Tab de día — escala suave; long-press para eliminar
+              <PressableScale
+                key={d.id}
+                onLayout={
+                  active
+                    ? ({ nativeEvent }) =>
+                        tabsRef.current?.scrollTo({
+                          x: Math.max(0, nativeEvent.layout.x - spacing.lg),
+                          animated: false,
+                        })
+                    : undefined
+                }
+                accessibilityRole="tab"
+                accessibilityLabel={d.name}
+                accessibilityHint={
+                  routine.days.length > 1
+                    ? 'Mantén presionado para eliminar este día'
+                    : undefined
+                }
+                accessibilityState={{ selected: active }}
+                onPress={() => setActiveDayIdx(i)}
+                onLongPress={() => confirmRemoveDay(i)}
+                pressScale={0.95}
+                style={{
+                  paddingVertical: 10,
+                  paddingHorizontal: 16,
+                  borderRadius: radius.sm,
+                  backgroundColor: active ? colors.action.DEFAULT : colors.bg.elevated,
+                  borderWidth: 1,
+                  borderColor: active ? colors.action.DEFAULT : colors.border,
+                  minHeight: 44,
+                  justifyContent: 'center',
+                }}
+              >
+                <Text
+                  weight="bold"
+                  style={{
+                    color: active ? colors.ink : colors.text.secondary,
+                  }}
+                >
+                  {d.weekdays ? `${weekdaysShort(d)} · ` : ''}
+                  {d.name}
+                </Text>
+              </PressableScale>
+            );
+          })}
+          {/* Botón añadir día */}
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel="Agregar día"
+            onPress={addDay}
+            pressScale={0.95}
+            style={{
+              paddingVertical: 10,
+              paddingHorizontal: 16,
+              borderRadius: radius.sm,
+              borderWidth: 1,
+              borderStyle: 'dashed',
+              borderColor: colors.border,
+              minHeight: 44,
+              justifyContent: 'center',
+            }}
+          >
+            <Text tone="brand" weight="bold">+ Día</Text>
+          </PressableScale>
+        </View>
+      </ScrollView>
+
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={{ padding: spacing.lg, paddingBottom: 120 }}
+        contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: 120 }}
         keyboardShouldPersistTaps="handled"
       >
         {existing ? null : <View style={{ marginBottom: spacing.xl }}>{nameInput}</View>}
@@ -247,86 +350,7 @@ export default function RoutineEditor() {
             fullWidth
           />
         ) : null}
-        {/* Tabs de días */}
-        <ScrollView
-          ref={tabsRef}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-            {routine.days.map((d, i) => {
-              const active = i === activeDayIdx;
-              return (
-                // Tab de día — escala suave; long-press para eliminar
-                <PressableScale
-                  key={d.id}
-                  onLayout={
-                    active
-                      ? ({ nativeEvent }) =>
-                          tabsRef.current?.scrollTo({
-                            x: Math.max(0, nativeEvent.layout.x - spacing.lg),
-                            animated: false,
-                          })
-                      : undefined
-                  }
-                  accessibilityRole="tab"
-                  accessibilityLabel={d.name}
-                  accessibilityHint={
-                    routine.days.length > 1
-                      ? 'Mantén presionado para eliminar este día'
-                      : undefined
-                  }
-                  accessibilityState={{ selected: active }}
-                  onPress={() => setActiveDayIdx(i)}
-                  onLongPress={() => confirmRemoveDay(i)}
-                  pressScale={0.95}
-                  style={{
-                    paddingVertical: 10,
-                    paddingHorizontal: 16,
-                    borderRadius: radius.sm,
-                    backgroundColor: active ? colors.action.DEFAULT : colors.bg.elevated,
-                    borderWidth: 1,
-                    borderColor: active ? colors.action.DEFAULT : colors.border,
-                    minHeight: 44,
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Text
-                    weight="bold"
-                    style={{
-                      color: active ? colors.ink : colors.text.secondary,
-                    }}
-                  >
-                    {d.weekdays ? `${weekdaysShort(d)} · ` : ''}
-                    {d.name}
-                  </Text>
-                </PressableScale>
-              );
-            })}
-            {/* Botón añadir día */}
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel="Agregar día"
-              onPress={addDay}
-              pressScale={0.95}
-              style={{
-                paddingVertical: 10,
-                paddingHorizontal: 16,
-                borderRadius: radius.sm,
-                borderWidth: 1,
-                borderStyle: 'dashed',
-                borderColor: colors.border,
-                minHeight: 44,
-                justifyContent: 'center',
-              }}
-            >
-              <Text tone="brand" weight="bold">+ Día</Text>
-            </PressableScale>
-          </View>
-        </ScrollView>
-
-        <View style={{ marginTop: spacing.lg }}>
+        <View>
           {day.exercises.length === 0 && (
             <Card variant="section" padding="xl" style={{ alignItems: 'center' }}>
               <Icon name="dumbbell" size={40} color={colors.text.muted} />
