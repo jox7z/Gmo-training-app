@@ -1,15 +1,17 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
+import { ExerciseSilhouette } from '@/components/ExerciseThumb';
 import { MascotState } from '@/components/MascotState';
 import { ExerciseHero } from '@/components/workout/ExerciseHero';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { IconButton } from '@/components/ui/IconButton';
+import { SectionTitle as FlatSectionTitle } from '@/components/ui/PosterTitle';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
 import {
@@ -26,6 +28,7 @@ import {
   type ExerciseSessionDetail,
   type ExerciseTrendMetric,
 } from '@/lib/exerciseDetails';
+import { muscleMapFor, muscleNames, muscleRoleLabel } from '@/lib/exerciseThumb';
 import { instructionSteps } from '@/lib/instructionSteps';
 import { formatWeight, toDisplay } from '@/lib/units';
 import { useAppStore, type Unit } from '@/store/app';
@@ -199,11 +202,7 @@ function InformationTab({ exercise }: { exercise: Exercise }) {
 
   return (
     <View style={styles.section}>
-      <SectionTitle
-        icon="target"
-        title="Cómo hacerlo"
-        subtitle="Prioriza el control y una técnica consistente."
-      />
+      <FlatSectionTitle>Cómo hacerlo</FlatSectionTitle>
       <Card variant="section" padding="lg" style={styles.instructionCard}>
         {steps.map((step, index) => (
           <View key={index} style={styles.stepRow}>
@@ -229,71 +228,62 @@ function InformationTab({ exercise }: { exercise: Exercise }) {
         </Pressable>
       </Card>
 
-      <SectionTitle
-        icon="muscle"
-        title="Enfoque muscular"
-        subtitle="Músculo principal y sinergistas relevantes."
-      />
-      <View style={styles.chipRow}>
-        <MusclePill
-          label={MUSCLE_GROUP_LABELS[exercise.muscle]}
-          icon="target"
-          primary
-        />
-        {exercise.secondary?.map((muscle) => (
-          <MusclePill
-            key={muscle}
-            label={MUSCLE_GROUP_LABELS[muscle]}
-            icon="muscle"
-          />
-        ))}
-      </View>
-
-      <View style={styles.infoGrid}>
-        <InfoTile
-          icon="dumbbell"
-          label="Equipo"
-          value={EQUIPMENT_LABELS[exercise.equipment]}
-        />
-        <InfoTile
-          icon="lightning"
-          label="Tipo"
-          value={exercise.isCompound ? 'Compuesto' : 'Aislamiento'}
-        />
-      </View>
+      <MuscleFocus exercise={exercise} />
     </View>
   );
 }
 
-function MusclePill({
-  label,
-  icon,
-  primary = false,
-}: {
-  label: string;
-  icon: IconName;
-  primary?: boolean;
-}) {
+/** Qué trabaja: silueta de frente y de espalda, y la misma marca de color en cada fila. */
+function MuscleFocus({ exercise }: { exercise: Exercise }) {
+  const { width } = useWindowDimensions();
+  const map = muscleMapFor(exercise);
+  const figure = Math.min(140, Math.floor((width - spacing.lg * 3) / 2));
+
   return (
-    <View
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={`${primary ? 'Músculo principal' : 'Músculo secundario'}: ${label}`}
-      style={[styles.musclePill, primary && styles.musclePillPrimary]}
-    >
-      <Icon
-        name={icon}
-        size={spacing.lg}
-        color={primary ? colors.primary.DEFAULT : colors.text.secondary}
-        filled={primary}
-      />
-      <Text
-        variant="caption"
-        tone={primary ? 'brand' : 'secondary'}
-        weight={primary ? 'bold' : 'semibold'}
-      >
-        {primary ? `Principal · ${label}` : label}
-      </Text>
+    <View>
+      <FlatSectionTitle>Músculos</FlatSectionTitle>
+      {map ? (
+        <>
+          <View style={styles.figures}>
+            <ExerciseSilhouette map={map} width={figure} view="front" />
+            <ExerciseSilhouette map={map} width={figure} view="back" />
+          </View>
+          <FactRow
+            swatch={colors.muscleRole.primary}
+            title={muscleNames(map.primary)}
+            value={muscleRoleLabel('primary', map.primary.length)}
+          />
+          {map.secondary.length > 0 ? (
+            <FactRow
+              swatch={colors.muscleRole.secondary}
+              title={muscleNames(map.secondary)}
+              value={muscleRoleLabel('secondary', map.secondary.length)}
+            />
+          ) : null}
+        </>
+      ) : (
+        <FactRow title={MUSCLE_GROUP_LABELS[exercise.muscle]} value="Principal" />
+      )}
+      <FactRow title="Equipo" value={EQUIPMENT_LABELS[exercise.equipment]} />
+      <FactRow title="Tipo" value={exercise.isCompound ? 'Compuesto' : 'Aislamiento'} />
+    </View>
+  );
+}
+
+/** Con letra grande el valor baja a su propia línea: al lado aplastaría los nombres. */
+function FactRow({ title, value, swatch }: { title: string; value: string; swatch?: string }) {
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= 1.35;
+
+  return (
+    <View accessible accessibilityLabel={`${title}: ${value}`} style={styles.factRow}>
+      {swatch ? <View style={[styles.swatch, { backgroundColor: swatch }]} /> : null}
+      <View style={[styles.factText, stacked && styles.factTextStacked]}>
+        <Text weight="semibold" style={stacked ? undefined : styles.flex}>
+          {title}
+        </Text>
+        <Text tone="secondary">{value}</Text>
+      </View>
     </View>
   );
 }
@@ -600,26 +590,6 @@ function TrendCard({
   );
 }
 
-function InfoTile({
-  icon,
-  label,
-  value,
-}: {
-  icon: IconName;
-  label: string;
-  value: string;
-}) {
-  return (
-    <Card variant="raised" padding="lg" style={styles.infoTile}>
-      <Icon name={icon} size={21} color={colors.primary.DEFAULT} />
-      <Text variant="caption" tone="muted">
-        {label}
-      </Text>
-      <Text weight="bold">{value}</Text>
-    </Card>
-  );
-}
-
 function SectionTitle({
   icon,
   title,
@@ -746,6 +716,9 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   scrollContent: {
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
     gap: spacing.lg,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
@@ -794,6 +767,8 @@ const styles = StyleSheet.create({
   },
   instructionCard: {
     gap: spacing.lg,
+    // El título ya trae su línea.
+    borderTopWidth: 0,
   },
   stepRow: {
     flexDirection: 'row',
@@ -818,36 +793,36 @@ const styles = StyleSheet.create({
   creditsLink: {
     alignSelf: 'flex-start',
   },
-  chipRow: {
+  figures: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
+    justifyContent: 'center',
+    gap: spacing.lg,
+    paddingVertical: spacing.lg,
   },
-  musclePill: {
-    minHeight: spacing['2xl'] + spacing.xs,
-    alignSelf: 'flex-start',
+  factText: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg.elevated,
-  },
-  musclePillPrimary: {
-    borderColor: colors.primary.glow,
-    backgroundColor: colors.primary.muted,
-  },
-  infoGrid: {
-    flexDirection: 'row',
     gap: spacing.md,
   },
-  infoTile: {
-    flex: 1,
-    gap: spacing.sm,
-    minHeight: 120,
+  factTextStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 2,
+  },
+  factRow: {
+    minHeight: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  swatch: {
+    width: spacing.lg,
+    height: spacing.lg,
+    borderRadius: radius.sm,
   },
   sessionList: {
     gap: spacing.md,

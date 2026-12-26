@@ -59,6 +59,8 @@ export const colors = {
   },
   /** Intensidad de 1 a 7 en mapas y calendarios: de rescoldo a incandescente. */
   heat: ['#5A2A1B', '#7A351F', '#9A4023', '#BA4B28', '#DC5A2D', ember[400], ember[200]],
+  /** Papel de un músculo en un ejercicio. No es intensidad: eso es `heat`. */
+  muscleRole: { primary: ember[400], secondary: ember[200] },
   metal: {
     bronze: {
       DEFAULT: '#CD7F32',

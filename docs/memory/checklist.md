@@ -25,6 +25,16 @@
 - [x] 377 pruebas, typecheck limpio, lint 0 errores
 - [ ] Sin comprobar en el móvil que los cuatro entrenos pendientes llegan al servidor
 
+## Músculos del ejercicio y bíceps nuevo — 2026-12-25
+
+- [x] Ejercicio, Información: silueta de frente y de espalda, principal en naranja y ayudantes en durazno (elección provisional del usuario); sin chips ni cuadros con icono
+- [x] Un solo bíceps (Solar, CC BY 4.0) en registro, logro y reacción, con su crédito
+- [x] Consejo de entreno y diseño, con feed, logros y registro como invitados: 14 miembros, 12 aprobaron y 2 pidieron cambios. Corregido: 66 de 212 ejercicios pintaban el hombro en la cara equivocada, y con letra grande el papel aplastaba los nombres. Segunda ronda con 5 miembros (no con los 14): aprobado
+- [x] `workout-rest-engineer` no participó: su archivo tenía comillas mal cerradas y no arrancaba; corregido. Su pantalla usa la miniatura de "Siguiente", que solo cambia de color
+- [x] 380 pruebas, typecheck y lint 0 errores; visto en Chrome a 390, 320 y 820, perfil femenino y filas apiladas (forzadas)
+- [ ] Para otra tarea: pestaña "Información" cortada a 390 en web; títulos de Historial y Récords; 💪 de notificaciones; modal de logro sin Reduce Motion; `ReactionPicker.tsx` sin uso
+- [ ] Sin probar en dispositivo
+
 ## Editar y compartir perfil a la vista — 2026-12-25
 
 - [x] `npm run start:pruebas` no compilaba para iPhone: Metro intentaba leer `.env.pruebas.local`; ahora usa `pruebas.env` y renombra el anterior

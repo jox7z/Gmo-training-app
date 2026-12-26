@@ -28,7 +28,35 @@ const MUSCLE_SIDE: Record<MuscleKey, 'front' | 'back'> = {
 const isMuscleKey = (muscle: Exercise['muscle']): muscle is MuscleKey => muscle !== 'full_body';
 
 /**
- * Qué pintar cuando un ejercicio no tiene dibujo. `null` si no hay músculos que
+ * La librería dibuja un solo deltoides y lo repite en las dos caras: sin este
+ * filtro, el hombro posterior se pintaría también por delante y al revés.
+ */
+export function musclesOnSide(
+  muscles: readonly MuscleKey[],
+  view: ExerciseMuscleMap['view'],
+): MuscleKey[] {
+  const hidden: MuscleKey = view === 'front' ? 'rear_delt' : 'front_delt';
+  return muscles.filter((muscle) => muscle !== hidden);
+}
+
+/** "Principal", "Ayudantes"… según cuántos músculos nombra. */
+export function muscleRoleLabel(role: 'primary' | 'secondary', count: number): string {
+  if (role === 'primary') return count > 1 ? 'Principales' : 'Principal';
+  return count > 1 ? 'Ayudantes' : 'Ayudante';
+}
+
+/** "Glúteos, isquiotibiales": los nombres seguidos, con mayúscula solo al principio. */
+export function muscleNames(muscles: readonly MuscleKey[]): string {
+  return muscles
+    .map((muscle, index) => {
+      const name = MUSCLE_GROUP_LABELS[muscle];
+      return index === 0 ? name : name.toLocaleLowerCase('es');
+    })
+    .join(', ');
+}
+
+/**
+ * Qué músculos pintar de un ejercicio y en qué cara se ven mejor. `null` si no hay músculos que
  * mostrar. En cuerpo completo, los músculos listados pasan a ser los principales.
  */
 export function muscleMapFor(exercise: Exercise): ExerciseMuscleMap | null {
@@ -38,15 +66,18 @@ export function muscleMapFor(exercise: Exercise): ExerciseMuscleMap | null {
   const secondary = isMuscleKey(exercise.muscle) ? synergists : [];
 
   const back = primary.filter((muscle) => MUSCLE_SIDE[muscle] === 'back').length;
-  const names = [...primary, ...secondary].map((muscle) =>
-    MUSCLE_GROUP_LABELS[muscle].toLocaleLowerCase('es'),
-  );
+  const describe = (role: 'primary' | 'secondary', muscles: readonly MuscleKey[]) =>
+    muscles.length > 0
+      ? `${muscleRoleLabel(role, muscles.length)}: ${muscleNames(muscles).toLocaleLowerCase('es')}`
+      : null;
 
   return {
     view: back > primary.length - back ? 'back' : 'front',
     primary,
     secondary,
-    label: `Músculos: ${names.join(', ')}`,
+    label: [describe('primary', primary), describe('secondary', secondary)]
+      .filter(Boolean)
+      .join('. '),
   };
 }
 

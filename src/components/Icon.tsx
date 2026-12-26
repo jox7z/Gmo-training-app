@@ -1,4 +1,5 @@
 import Svg, { Path, Circle, Rect, G } from 'react-native-svg';
+import { BICEP_SOLID } from '@/components/BicepIcon';
 import { colors } from '@/theme/tokens';
 
 export type IconName =
@@ -56,7 +57,7 @@ interface Props {
   name: IconName;
   size?: number;
   color?: string;
-  /** Si true, rellena el path del ícono (usado en reacciones activas: heart/muscle). */
+  /** Si true, rellena el path del ícono (usado en reacciones activas: heart). */
   filled?: boolean;
 }
 
@@ -99,35 +100,7 @@ function renderIcon(name: IconName, c: string, filled = false) {
       );
 
     case 'muscle':
-      // Lucide biceps-flexed: brazo flexionado con bíceps marcado y puño.
-      return (
-        <>
-          <Path
-            d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 4.4 2c1.42 0 2.108 5.06 2.471 7.957"
-            fill={filled ? c : 'none'}
-            stroke={c}
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <Path
-            d="M15 14a5 5 0 0 0-7.584 2"
-            fill="none"
-            stroke={c}
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <Path
-            d="M9.964 6.825C8.019 7.977 9.5 13 8 15"
-            fill="none"
-            stroke={c}
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </>
-      );
+      return <Path d={BICEP_SOLID} fill={c} />;
 
     case 'props':
       // Dos puños chocando (fist bump). Vista lateral: cada puño es un

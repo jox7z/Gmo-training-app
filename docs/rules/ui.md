@@ -22,7 +22,8 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   with `colors.ink` on top (`tone="ink"`). Orange `colors.primary` is the only accent: key word, progress, today,
   links; never a button. Backgrounds are black plus three cool charcoals (`colors.bg`). GMO keeps his own red
   (`colors.ember[500]`), used nowhere else in the UI. Green means "correct", pink-red means error or delete,
-  gold means record or medal, and each rank keeps its color. Intensity (muscle maps, calendars) uses
+  gold means record or medal, and each rank keeps its color. The role of a muscle in an exercise uses
+  `colors.muscleRole`, never cream. Intensity (muscle maps, calendars) uses
   `colors.heat`. Blue, lime and amber are retired. Olympic plate colors stay real because they carry meaning.
 - **Poster look ("Cartel", chosen by the user):** Inicio and the active set use a full-bleed flat
   `colors.bg.card` field (no gradient or glow) with cream ink, one headline fragment in orange, `PosterButton`

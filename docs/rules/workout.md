@@ -118,10 +118,14 @@ Read this before changing active workout, numeric set editor, progress screens, 
 - **Exercise thumbnail fallback:** every exercise image goes through
   `src/components/ExerciseThumb.tsx` (`ExerciseThumb` in rows, `ExerciseMuscleFigure`
   large with the caption "Músculos que trabaja"). View and labels come from
-  `src/lib/exerciseThumb.ts`: primary muscles `primary.DEFAULT`, secondary
-  `primary.dark`; `full_body` highlights its listed muscles. The dumbbell is only for
+  `src/lib/exerciseThumb.ts`: primary muscles orange, secondary peach
+  (`colors.muscleRole`, user choice 2026-12-25, provisional; never cream/white; Progreso keeps `colors.heat`); `full_body` highlights its listed muscles. The dumbbell is only for
   IDs without catalog muscle data. Keep it static and memoized (list rows), and keep
   `pointerEvents="none"` on the silhouette: the SVG library puts `onPress` on every path.
+- **Exercise detail, Información:** "Músculos" shows front and back silhouettes, then one row for the primary and one for
+  the helpers with the same color swatch, then Equipo and Tipo. No muscle chips or icon tiles. The library has one
+  deltoid shape on both sides: `musclesOnSide` hides the rear head in front and the front head behind, and the row text
+  names the exact head. The body follows the profile's sex. With font scale ≥ 1.35 the role goes under the names.
 - **External exercise dataset:** `scripts/sync-exercises-dataset.mjs` pins
   `hasaneyldrm/exercises-dataset` and imports only conservatively matched
   instruction metadata. Never copy its `images/` or `videos/`: Gym visual owns

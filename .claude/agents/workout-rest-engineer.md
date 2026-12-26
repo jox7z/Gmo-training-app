@@ -1,6 +1,6 @@
 ---
 name: workout-rest-engineer
-description: "Use to build or fix the rest phase between sets: rest timer ring, GMO rest coach and the "Ruta" rest puzzle."
+description: "Use to build or fix the rest phase between sets: rest timer ring, GMO rest coach and the 'Ruta' rest puzzle."
 tools: "Glob, Grep, Read, Edit, Write, Bash, PowerShell"
 model: opus
 color: red

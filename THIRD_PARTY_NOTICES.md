@@ -52,6 +52,40 @@ Las adaptaciones mantienen la licencia CC BY-SA 4.0. El origen de cada dibujo es
 [assets/exercises/SOURCES.md](assets/exercises/SOURCES.md), y la app muestra los créditos
 en Ajustes → Créditos y licencias.
 
+## Siluetas de los mapas musculares (MIT)
+
+[react-native-body-highlighter](https://www.npmjs.com/package/react-native-body-highlighter), © 2022 ELABBASSI
+Hicham, sin modificar.
+
+MIT License
+
+Copyright (c) 2022 ELABBASSI Hicham
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Icono del bíceps (CC BY 4.0)
+
+`src/components/BicepIcon.tsx` usa `biceps-flexed-bold` y `biceps-flexed-outline` de
+[Solar](https://www.figma.com/community/file/1166831539721848736), de 480 Design, bajo
+[Creative Commons Atribución 4.0](https://creativecommons.org/licenses/by/4.0/). Solo se cambia el color.
+La app muestra el crédito en Ajustes → Créditos y licencias.
+
 ## Letra Unbounded (SIL Open Font License 1.1)
 
 Titulares y números usan [Unbounded](https://github.com/w3f/unbounded), de The Unbounded
