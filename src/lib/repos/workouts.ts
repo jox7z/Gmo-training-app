@@ -193,8 +193,9 @@ export async function getWorkoutsBetween(
   userId: string,
   from: string,
   to: string,
+  signal?: AbortSignal,
 ): Promise<Workout[]> {
-  const { data, error } = await supabase
+  const query = supabase
     .from('workouts')
     .select(WORKOUT_TREE)
     .eq('user_id', userId)
@@ -202,6 +203,7 @@ export async function getWorkoutsBetween(
     .gte('started_at', from)
     .lt('started_at', to)
     .order('started_at', { ascending: false });
+  const { data, error } = await (signal ? query.abortSignal(signal) : query);
 
   if (error) throw error;
   return ((data ?? []) as DbWorkoutRow[]).map(toWorkout);

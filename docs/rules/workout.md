@@ -64,7 +64,8 @@ Read this before changing active workout, numeric set editor, progress screens, 
 - **Workout history (chosen by the user 2026-12-26):** Perfil shows only the last 3 workouts and "Ver los N entrenos",
   which opens `/profile/training-calendar`. There a day selects and its workouts appear below with each exercise's best
   set; tapping a workout opens its results. No full list in Perfil. The phone holds at least the last
-  `REMOTE_WORKOUTS_LIMIT` (100); older months are read from the cloud month by month (`useMonthHistory`) and are never
+  `REMOTE_WORKOUTS_LIMIT` (100); from the 100th newest back there may be
+  gaps (two phones), so those months are read from the cloud (`useMonthHistory`) and never
   written to the store, so streaks, records and achievements keep their source. `src/lib/workoutHistory.ts` owns the
   title: day name, or muscles when the name did not come back from the cloud.
 - **Progress calendar and muscle milestones:** `trainingCalendar.ts` owns the fixed

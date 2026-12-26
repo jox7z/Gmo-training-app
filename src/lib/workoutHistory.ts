@@ -1,4 +1,5 @@
 import { dayFocus } from '@/lib/homeToday';
+import { hasValidSetPerformance } from '@/lib/workoutValidation';
 import type { SetEntry, Workout, WorkoutExercise } from '@/store/workouts';
 
 /**
@@ -13,7 +14,7 @@ export function workoutTitle({ routineName, exercises }: Workout): string {
   return focus ? focus[0].toUpperCase() + focus.slice(1) : 'Entrenamiento libre';
 }
 
-const isWorking = (set: SetEntry) => set.isCompleted && !set.isWarmup && set.reps > 0;
+const isWorking = (set: SetEntry) => set.isCompleted && !set.isWarmup && hasValidSetPerformance(set);
 
 export function workingSets(workout: Workout): number {
   return workout.exercises.reduce(
@@ -44,8 +45,9 @@ export function monthRange(month: Date): { from: string; to: string } {
 }
 
 /**
- * Al entrar en un teléfono nuevo solo bajan los últimos `limit` entrenos: con menos,
- * está todo; con más, puede faltar desde el mes del más antiguo hacia atrás.
+ * Al iniciar sesión solo bajan los últimos `limit` entrenos. Hasta el número `limit`
+ * más reciente no falta nada; desde su mes hacia atrás puede haber huecos, aunque el
+ * teléfono guarde alguno más viejo (se entrenó con otro).
  */
 export function isBeyondLocalHistory(
   history: readonly Workout[],
@@ -53,6 +55,6 @@ export function isBeyondLocalHistory(
   limit: number,
 ): boolean {
   if (history.length < limit) return false;
-  const oldest = Math.min(...history.map((workout) => Date.parse(workout.startedAt)));
-  return Date.parse(monthRange(month).from) <= oldest;
+  const starts = history.map((workout) => Date.parse(workout.startedAt)).sort((a, b) => b - a);
+  return Date.parse(monthRange(month).from) <= starts[limit - 1];
 }

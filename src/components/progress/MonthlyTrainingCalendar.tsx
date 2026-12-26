@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { WorkoutRow } from '@/components/profile/WorkoutRow';
 import { FlatRow } from '@/components/ui/FlatRow';
@@ -17,7 +17,7 @@ import {
 } from '@/lib/trainingCalendar';
 import { formatWeight } from '@/lib/units';
 import { formatTrainingTime, workoutSeconds } from '@/lib/weeklyActivity';
-import { bestSet } from '@/lib/workoutHistory';
+import { bestSet, workoutTitle } from '@/lib/workoutHistory';
 import type { Unit } from '@/store/app';
 import type { Workout } from '@/store/workouts';
 import { colors, radius, spacing } from '@/theme/tokens';
@@ -32,6 +32,8 @@ interface Props {
 
 /** Mes con los días entrenados; al tocar uno, sus entrenos salen debajo. */
 export function MonthlyTrainingCalendar({ today, unit, onOpenWorkout }: Props) {
+  // A 320 la cuadrícula usa casi todo el ancho para que cada día se pueda tocar.
+  const narrow = useWindowDimensions().width < 360;
   const [month, setMonth] = useState(() => clampTrainingMonth(new Date()));
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const { history, isLoading, isError, retry } = useMonthHistory(month);
@@ -50,18 +52,37 @@ export function MonthlyTrainingCalendar({ today, unit, onOpenWorkout }: Props) {
     .flatMap((day) => day.workouts)
     .reduce((total, workout) => total + workoutSeconds(workout), 0);
 
+  const count = `${calendar.workoutCount} ${calendar.workoutCount === 1 ? 'entreno' : 'entrenos'}`;
+  const summary = isLoading
+    ? 'Cargando…'
+    : isError
+      ? `${count} · incompleto`
+      : calendar.workoutCount === 0
+        ? 'Sin entrenos'
+        : `${count} · ${formatTrainingTime(seconds)}`;
+  const spoken = `${formatMonth(calendar.anchor)}, ${isError ? 'no se pudo cargar todo el mes' : summary}`;
+  const lastSpoken = useRef(spoken);
+  useEffect(() => {
+    if (lastSpoken.current === spoken) return;
+    lastSpoken.current = spoken;
+    AccessibilityInfo.announceForAccessibility(spoken);
+  }, [spoken]);
+
+  const selectDay = (day: TrainingCalendarDay) => {
+    if (day.key === selectedKey) {
+      setSelectedKey(null);
+      return;
+    }
+    setSelectedKey(day.key);
+    AccessibilityInfo.announceForAccessibility(
+      `${formatDay(day.date)}: ${day.workouts.map(workoutTitle).join(', ')}, debajo del calendario`,
+    );
+  };
+
   const shift = (delta: number) => {
     setMonth((current) => shiftTrainingMonth(current, delta));
     setSelectedKey(null);
   };
-
-  const summary = isLoading
-    ? 'Cargando…'
-    : calendar.workoutCount === 0
-      ? isError
-        ? ''
-        : 'Sin entrenos'
-      : `${calendar.workoutCount} ${calendar.workoutCount === 1 ? 'entreno' : 'entrenos'} · ${formatTrainingTime(seconds)}`;
 
   return (
     <View style={{ gap: spacing.lg }}>
@@ -73,11 +94,11 @@ export function MonthlyTrainingCalendar({ today, unit, onOpenWorkout }: Props) {
           haptic={false}
           style={styles.arrow}
         />
-        <View accessible accessibilityLiveRegion="polite" style={styles.month}>
-          <Text variant="headline" style={{ fontSize: 17, lineHeight: 24 }}>
+        <View accessible style={styles.month}>
+          <Text variant="headline" style={{ fontSize: 17, lineHeight: 24, textAlign: 'center' }}>
             {formatMonth(calendar.anchor)}
           </Text>
-          <Text variant="caption" tone="secondary" numeric>{summary}</Text>
+          <Text variant="caption" tone="secondary" numeric style={{ textAlign: 'center' }}>{summary}</Text>
         </View>
         <IconButton
           name="chevron-right"
@@ -89,7 +110,7 @@ export function MonthlyTrainingCalendar({ today, unit, onOpenWorkout }: Props) {
         />
       </View>
 
-      <View style={{ gap: spacing.xs }}>
+      <View style={[{ gap: spacing.xs }, narrow && { marginHorizontal: -spacing.md }]}>
         <View style={styles.week} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {WEEKDAYS.map((weekday) => (
             <Text key={weekday} variant="caption" tone="muted" style={styles.weekday}>
@@ -104,16 +125,17 @@ export function MonthlyTrainingCalendar({ today, unit, onOpenWorkout }: Props) {
                 key={day.key}
                 day={day}
                 selected={day.key === selected?.key}
-                onPress={() => setSelectedKey(day.key === selectedKey ? null : day.key)}
+                onPress={() => selectDay(day)}
               />
             ))}
           </View>
         ))}
       </View>
 
-      {isError ? (
-        <FlatRow title="No se pudo cargar este mes" value="Reintentar" onPress={() => void retry()} />
-      ) : selected ? (
+      {isError && (
+        <FlatRow title="No se pudo cargar todo el mes" value="Reintentar" onPress={() => void retry()} />
+      )}
+      {selected ? (
         <View>
           <SectionTitle style={{ borderBottomWidth: 0 }}>{formatDay(selected.date)}</SectionTitle>
           {selected.workouts.map((workout) => (
@@ -133,21 +155,23 @@ export function MonthlyTrainingCalendar({ today, unit, onOpenWorkout }: Props) {
 }
 
 function Exercises({ workout, unit }: { workout: Workout; unit: Unit }) {
+  // Con letra grande, el peso baja a su propia línea.
+  const stacked = useWindowDimensions().fontScale >= 1.35;
   return (
     <View style={styles.exercises}>
       {workout.exercises.map((exercise) => {
         const best = bestSet(exercise);
         if (!best) return null;
         const load =
-          best.weightKg > 0 ? `${formatWeight(best.weightKg, unit)} × ${best.reps}` : `${best.reps} reps`;
+          best.weightKg > 0 ? `${formatWeight(best.weightKg, unit)} × ${best.reps}` : `${best.reps} ${best.reps === 1 ? 'rep' : 'reps'}`;
         return (
           <View
             key={exercise.id}
             accessible
             accessibilityLabel={`${exercise.exerciseName}, mejor serie ${load}`}
-            style={styles.exercise}
+            style={stacked ? undefined : styles.exercise}
           >
-            <Text tone="secondary" style={{ flex: 1 }}>{exercise.exerciseName}</Text>
+            <Text tone="secondary" style={!stacked && { flex: 1 }}>{exercise.exerciseName}</Text>
             <Text numeric>{load}</Text>
           </View>
         );
@@ -178,12 +202,13 @@ function CalendarDay({
       onPress={onPress}
       disabled={!trained}
       haptic={false}
+      hitSlop={spacing.xs / 2}
       pressScale={0.94}
       style={[
         styles.day,
         { backgroundColor: trained ? colors.heat[2] : colors.bg.card },
         day.isFuture && { backgroundColor: 'transparent' },
-        day.isToday && { borderWidth: 1, borderColor: colors.text.primary },
+        day.isToday && { borderColor: colors.text.primary },
         selected && { backgroundColor: colors.action.DEFAULT },
       ]}
     >
@@ -231,6 +256,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.sm,
+    // En todos, para que el borde de hoy no agrande su casilla.
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   exercises: { gap: spacing.sm, paddingBottom: spacing.lg },
   exercise: { flexDirection: 'row', gap: spacing.md },

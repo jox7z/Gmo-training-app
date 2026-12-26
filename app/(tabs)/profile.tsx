@@ -21,8 +21,9 @@ import { Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { useTabBarClearance } from '@/components/ui/useTabBarClearance';
 import { evaluateAchievements } from '@/lib/achievements';
+import { useQueryClient } from '@tanstack/react-query';
 import { useProfileCounters } from '@/lib/queries/profile';
-import { useWorkoutTotal } from '@/lib/queries/workouts';
+import { useWorkoutTotal, workoutHistoryKeys } from '@/lib/queries/workouts';
 import { formatPoints, rankProgress } from '@/lib/rankProgress';
 import { useToday } from '@/lib/useToday';
 import { sessionDayLabel } from '@/lib/weeklyActivity';
@@ -48,6 +49,7 @@ export default function Profile() {
   const requestTab = useMainTabsStore((state) => state.requestTab);
   const history = useWorkoutsStore((state) => state.history);
   const total = useWorkoutTotal();
+  const queryClient = useQueryClient();
   const countersQuery = useProfileCounters(profile?.id);
 
   const [selectedWorkout, setSelectedWorkout] = useState<Workout | null>(null);
@@ -94,7 +96,10 @@ export default function Profile() {
         refreshControl={
           <RefreshControl
             refreshing={countersQuery.isRefetching}
-            onRefresh={() => void countersQuery.refetch()}
+            onRefresh={() => {
+              void countersQuery.refetch();
+              void queryClient.invalidateQueries({ queryKey: workoutHistoryKeys.all });
+            }}
             tintColor={colors.primary.DEFAULT}
           />
         }
@@ -137,6 +142,7 @@ export default function Profile() {
           <SectionTitle style={{ borderBottomWidth: 0, paddingBottom: spacing.sm }}>Entrenos</SectionTitle>
           {history.length === 0 ? (
             <EmptyState
+              style={{ paddingHorizontal: 0 }}
               icon="dumbbell"
               title="Aún no hay entrenos"
               description="Los que termines aparecerán aquí."

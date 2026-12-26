@@ -10,7 +10,7 @@ import { useWorkoutsStore, type Workout } from '@/store/workouts';
 export const workoutHistoryKeys = {
   all: ['workoutHistory'] as const,
   month: (userId: string, from: string) => [...workoutHistoryKeys.all, 'month', userId, from] as const,
-  count: (userId: string, local: number) => [...workoutHistoryKeys.all, 'count', userId, local] as const,
+  count: (userId: string) => [...workoutHistoryKeys.all, 'count', userId] as const,
 };
 
 function useRemoteUserId(): string | null {
@@ -26,9 +26,11 @@ export function useMonthHistory(month: Date) {
   const enabled = userId !== null && isBeyondLocalHistory(local, month, REMOTE_WORKOUTS_LIMIT);
   const query = useQuery({
     queryKey: workoutHistoryKeys.month(userId ?? '', from),
-    queryFn: () => getWorkoutsBetween(userId!, from, to),
+    queryFn: ({ signal }) => getWorkoutsBetween(userId!, from, to, signal),
     enabled,
     staleTime: 5 * 60_000,
+    // El cliente de Supabase ya reintenta; repetirlo aquí alarga la espera sin conexión.
+    retry: false,
   });
 
   const remote = enabled ? query.data : undefined;
@@ -52,7 +54,7 @@ export function useWorkoutTotal(): number | null {
   const local = useWorkoutsStore((state) => state.history.length);
   const enabled = userId !== null && local >= REMOTE_WORKOUTS_LIMIT;
   const { data } = useQuery({
-    queryKey: workoutHistoryKeys.count(userId ?? '', local),
+    queryKey: workoutHistoryKeys.count(userId ?? ''),
     queryFn: () => countWorkouts(userId!),
     enabled,
     staleTime: 5 * 60_000,

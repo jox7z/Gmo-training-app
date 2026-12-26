@@ -22,6 +22,7 @@ import { useWorkoutsStore } from '@/store/workouts';
 import { useAchievementsStore } from '@/store/achievements';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { getProfile, syncProfileTimeZone } from '@/lib/repos/profile';
+import { workoutHistoryKeys } from '@/lib/queries/workouts';
 import { getWorkouts } from '@/lib/repos/workouts';
 import { uploadUnsyncedWorkouts } from '@/lib/workoutSync';
 import { reconcileRoutine } from '@/lib/routineSync';
@@ -190,7 +191,10 @@ export default function RootLayout() {
         workouts,
         () => isCurrent(generation),
       );
-      if (uploaded > 0) queryClient.invalidateQueries({ queryKey: ['leaderboard'] });
+      if (uploaded > 0) {
+        queryClient.invalidateQueries({ queryKey: ['leaderboard'] });
+        queryClient.invalidateQueries({ queryKey: workoutHistoryKeys.all });
+      }
     };
 
     const processAuthSnapshot = async (

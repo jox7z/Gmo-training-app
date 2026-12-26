@@ -17,6 +17,7 @@ describe('historial de entrenos', () => {
       sets: [
         makeSet({ weightKg: 100, reps: 3, isWarmup: true }),
         makeSet({ weightKg: 90, reps: 1, isCompleted: false }),
+        makeSet({ weightKg: 9999, reps: 5 }),
         makeSet({ weightKg: 80, reps: 6 }),
         makeSet({ weightKg: 80, reps: 8 }),
         makeSet({ weightKg: 70, reps: 12 }),
@@ -41,6 +42,9 @@ describe('historial de entrenos', () => {
     // El mes del entreno más viejo puede estar a medias.
     expect(isBeyondLocalHistory(history, new Date(2026, 6, 1), 2)).toBe(true);
     expect(isBeyondLocalHistory(history, new Date(2026, 7, 1), 2)).toBe(false);
+    // Un entreno suelto más viejo no significa que lo de en medio esté.
+    const gap = [...history, makeWorkout({ startedAt: new Date(2026, 0, 5, 12).toISOString() })];
+    expect(isBeyondLocalHistory(gap, new Date(2026, 3, 1), 2)).toBe(true);
     // Por debajo del límite, el teléfono ya lo tiene todo.
     expect(isBeyondLocalHistory(history, new Date(2026, 5, 1), 3)).toBe(false);
   });

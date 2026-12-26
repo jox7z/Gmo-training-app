@@ -30,6 +30,8 @@
 - [x] Perfil con los 3 últimos entrenos y "Ver los N entrenos"; en el calendario se toca un día y salen sus entrenos con la mejor serie de cada ejercicio
 - [x] Los meses anteriores a los últimos 100 entrenos se leen de la nube al llegar a ellos; consulta y total comprobados en el proyecto de pruebas (22 en total, 12 en diciembre)
 - [x] 404 pruebas, typecheck y lint 0 errores; visto en Chrome a 390 y 320 con 180 entrenos de ejemplo
+- [x] Consejos de progreso, cuenta y diseño: 17 miembros, 9 pidieron cambios. Corregidos: el error de red tapaba el día elegido, y los huecos de quien entrena con dos teléfonos no se pedían a la nube. Ambos reproducidos y vistos en Chrome con la nube simulada
+- [ ] Para otra tarea: índices de `workout_exercises.workout_id` y `workout_sets.workout_exercise_id` (no existen en `baseline/schema.sql`; medir antes), y Ajustes, que cuenta solo los entrenos del teléfono
 - [ ] Sin probar en dispositivo ni con una cuenta real de más de 100 entrenos
 
 ## Una sesión en varios días, plantillas sin copias y buscador — 2026-12-26
@@ -43,7 +45,7 @@
 - [ ] Mejoras menores del consejo final: sinónimos del buscador a medio escribir, desplazar las pestañas del editor tras "+ Día", y contar días y no sesiones en la copia de datos del teléfono (`downloadUserData.ts`)
 - [ ] `0064` en producción: necesita permiso del usuario y va antes de `main`
 - [ ] Permisos de rutinas públicas (`routine_days` y `routine_day_exercises`, política `ALL` con `is_public`): anterior a este cambio y sin uso en la app; cerrar antes de publicar rutinas
-- [ ] Para otra tarea: buscador en "Cambiar ejercicio" durante el entreno; aviso al cerrar el editor con cambios; casillas de día de 38 pt a 320; sugerencia al cruzar medianoche con la app abierta
+- [ ] Para otra tarea: buscador en "Cambiar ejercicio" durante el entreno; aviso al cerrar el editor con cambios; casillas de día de 38 pt a 320
 - [ ] Sin probar en dispositivo (teclado sobre el selector, atrás de Android, lector de pantalla)
 
 ## Músculos del ejercicio y bíceps nuevo — 2026-12-25

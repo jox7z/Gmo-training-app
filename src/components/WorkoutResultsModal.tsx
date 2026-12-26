@@ -93,7 +93,7 @@ export function WorkoutResultsModal({ visible, workout, onClose }: Props) {
             </View>
             <View style={styles.heroCopy}>
               <Text variant="title" numberOfLines={2}>
-                {workout.routineName ?? workoutTitle(workout)}
+                {workoutTitle(workout)}
               </Text>
               <Text variant="caption" tone="muted" style={styles.heroDate}>
                 {formatDateEs(workout.startedAt)}

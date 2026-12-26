@@ -21,6 +21,7 @@ import { ExerciseMuscleFigure, ExerciseThumb } from '@/components/ExerciseThumb'
 import { formatDuration, toDisplay, fromDisplay, formatWeight } from '@/lib/units';
 import { Icon } from '@/components/Icon';
 import { useQueryClient } from '@tanstack/react-query';
+import { workoutHistoryKeys } from '@/lib/queries/workouts';
 import { saveWorkout } from '@/lib/repos/workouts';
 import { refreshRankPoints } from '@/lib/workoutSync';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -681,6 +682,7 @@ export default function ActiveWorkout() {
               .catch(() => setPointsStatus('unconfirmed'))
               .finally(() => clearTimeout(pointsTimer));
             queryClient.invalidateQueries({ queryKey: ['leaderboard'] });
+            queryClient.invalidateQueries({ queryKey: workoutHistoryKeys.all });
           })
           .catch((e: unknown) => {
             clearTimeout(pointsTimer);

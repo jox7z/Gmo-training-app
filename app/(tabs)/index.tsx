@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text as NativeText, View, useWindowDimensions } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -74,6 +74,8 @@ export default function HomeScreen() {
   const { data: feed } = useFeed();
 
   const now = useToday();
+  // Al cambiar de día, la racha y los días de la semana cambian con él.
+  useEffect(() => useAppStore.getState().refreshWeeklyProgress(), [now]);
   const today = useMemo(
     () => homeToday({ active, routines, activeRoutineId, history, now }),
     [active, activeRoutineId, history, now, routines],
