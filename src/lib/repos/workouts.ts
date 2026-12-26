@@ -129,19 +129,11 @@ export function ensureWorkoutSynced(userId: string, w: Workout): Promise<void> {
   return queueWorkoutSync(userId, w);
 }
 
-export async function getWorkouts(userId: string): Promise<Workout[]> {
-  const { data, error } = await supabase
-    .from('workouts')
-    .select(
-      `*, workout_exercises ( id, exercise_id, position, superset_group_id, group_rest_enabled, workout_sets ( id, set_index, reps, weight_kg, rpe, is_warmup, is_completed, duration_seconds, rest_after_seconds ) )`,
-    )
-    .eq('user_id', userId)
-    .order('started_at', { ascending: false })
-    .limit(REMOTE_WORKOUTS_LIMIT);
+const WORKOUT_TREE =
+  '*, workout_exercises ( id, exercise_id, position, superset_group_id, group_rest_enabled, workout_sets ( id, set_index, reps, weight_kg, rpe, is_warmup, is_completed, duration_seconds, rest_after_seconds ) )';
 
-  if (error) throw error;
-
-  return ((data ?? []) as DbWorkoutRow[]).map((row) => ({
+function toWorkout(row: DbWorkoutRow): Workout {
+  return {
     id: row.id,
     routineDayId: row.routine_day_id ?? undefined,
     routineName: undefined,
@@ -181,5 +173,47 @@ export async function getWorkouts(userId: string): Promise<Workout[]> {
             })),
         };
       }),
-  }));
+  };
+}
+
+export async function getWorkouts(userId: string): Promise<Workout[]> {
+  const { data, error } = await supabase
+    .from('workouts')
+    .select(WORKOUT_TREE)
+    .eq('user_id', userId)
+    .order('started_at', { ascending: false })
+    .limit(REMOTE_WORKOUTS_LIMIT);
+
+  if (error) throw error;
+  return ((data ?? []) as DbWorkoutRow[]).map(toWorkout);
+}
+
+/** Entrenos terminados con inicio en `[from, to)`, para meses que no están en el teléfono. */
+export async function getWorkoutsBetween(
+  userId: string,
+  from: string,
+  to: string,
+): Promise<Workout[]> {
+  const { data, error } = await supabase
+    .from('workouts')
+    .select(WORKOUT_TREE)
+    .eq('user_id', userId)
+    .not('ended_at', 'is', null)
+    .gte('started_at', from)
+    .lt('started_at', to)
+    .order('started_at', { ascending: false });
+
+  if (error) throw error;
+  return ((data ?? []) as DbWorkoutRow[]).map(toWorkout);
+}
+
+export async function countWorkouts(userId: string): Promise<number> {
+  const { count, error } = await supabase
+    .from('workouts')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
+    .not('ended_at', 'is', null);
+
+  if (error) throw error;
+  return count ?? 0;
 }

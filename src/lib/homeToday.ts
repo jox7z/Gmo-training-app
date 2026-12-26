@@ -5,7 +5,7 @@ import {
   suggestRoutineDay,
   weekdayOf,
 } from '@/lib/weeklyPlan';
-import type { Routine, RoutineDay } from '@/store/routines';
+import type { Routine, RoutineDay, RoutineDayExercise } from '@/store/routines';
 import type { Workout } from '@/store/workouts';
 
 /** Lo que cuenta el cartel del inicio: titular, detalle y texto del botón. */
@@ -57,7 +57,9 @@ const AREA: Partial<Record<MuscleGroup, string>> = {
  * Qué se entrena de verdad ese día, según las series de sus ejercicios y no según
  * el nombre: cada quien arma su split a su manera. `null` si no se puede saber.
  */
-export function dayFocus(day: RoutineDay): string | null {
+export function dayFocus(day: {
+  exercises: readonly Pick<RoutineDayExercise, 'exerciseId' | 'targetSets'>[];
+}): string | null {
   const sets = new Map<string, number>();
   let whole = false;
   for (const { exerciseId, targetSets } of day.exercises) {

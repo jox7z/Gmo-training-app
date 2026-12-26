@@ -25,6 +25,13 @@
 - [x] 377 pruebas, typecheck limpio, lint 0 errores
 - [ ] Sin comprobar en el móvil que los cuatro entrenos pendientes llegan al servidor
 
+## Historial de entrenos desde el perfil — 2026-12-26
+
+- [x] Perfil con los 3 últimos entrenos y "Ver los N entrenos"; en el calendario se toca un día y salen sus entrenos con la mejor serie de cada ejercicio
+- [x] Los meses anteriores a los últimos 100 entrenos se leen de la nube al llegar a ellos; consulta y total comprobados en el proyecto de pruebas (22 en total, 12 en diciembre)
+- [x] 404 pruebas, typecheck y lint 0 errores; visto en Chrome a 390 y 320 con 180 entrenos de ejemplo
+- [ ] Sin probar en dispositivo ni con una cuenta real de más de 100 entrenos
+
 ## Una sesión en varios días, plantillas sin copias y buscador — 2026-12-26
 
 - [x] Plantillas con cada sesión una sola vez; la persona marca sus días en Ejercicio y en el paso "¿Qué días?" del registro
