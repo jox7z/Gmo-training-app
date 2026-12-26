@@ -2,7 +2,12 @@ import { supabase } from '@/lib/supabase';
 import { isWeekday } from '@/lib/weeklyPlan';
 import type { Routine, Weekday } from '@/store/routines';
 
-export async function saveRoutine(userId: string, r: Routine): Promise<void> {
+/**
+ * `partial`: el servidor aún no guarda varios días por sesión y solo recibió el
+ * primero; hay que volver a subirla.
+ */
+export async function saveRoutine(userId: string, r: Routine): Promise<'full' | 'partial'> {
+  let result: 'full' | 'partial' = 'full';
   const { error: rErr } = await supabase.from('routines').upsert(
     {
       id: r.id,
@@ -39,6 +44,7 @@ export async function saveRoutine(userId: string, r: Routine): Promise<void> {
         .from('routine_days')
         .upsert(dayRows.map(({ weekdays: _, ...row }) => row), { onConflict: 'id' });
       if (legacyError) throw legacyError;
+      if (r.days.some((day) => (day.weekdays?.length ?? 0) > 1)) result = 'partial';
     }
   }
 
@@ -82,6 +88,7 @@ export async function saveRoutine(userId: string, r: Routine): Promise<void> {
       .not('id', 'in', idList(dayRows));
     if (daysError) throw daysError;
   }
+  return result;
 }
 
 function idList(rows: { id: string }[]): string {
@@ -95,14 +102,18 @@ function isMissingWeekdaysColumn(error: { code?: string; message?: string }): bo
   );
 }
 
-/** Una versión antigua solo escribe `weekday`: si no cuadra con la lista, manda ella. */
-export function readWeekdays(row: {
-  weekday?: unknown;
-  weekdays?: unknown[] | null;
-}): Weekday[] | undefined {
+/**
+ * Las versiones antiguas solo escriben `weekday`. La app siempre guarda ahí el primero
+ * de la lista: si no coincide, o si otra sesión tomó ese día, manda la columna antigua.
+ */
+export function readWeekdays(
+  row: { weekday?: unknown; weekdays?: unknown[] | null },
+  takenByOthers: readonly unknown[] = [],
+): Weekday[] | undefined {
   if (!isWeekday(row.weekday)) return undefined;
   const list = (row.weekdays ?? []).filter(isWeekday);
-  return list.includes(row.weekday) ? list : [row.weekday];
+  if (list[0] !== row.weekday) return [row.weekday];
+  return list.filter((value, index) => index === 0 || !takenByOthers.includes(value));
 }
 
 export async function getRoutines(userId: string): Promise<Routine[]> {
@@ -123,11 +134,14 @@ export async function getRoutines(userId: string): Promise<Routine[]> {
     createdAt: row.created_at,
     days: (row.routine_days as any[])
       .sort((a: any, b: any) => a.day_index - b.day_index)
-      .map((day: any) => ({
+      .map((day: any, _index: number, rows: any[]) => ({
         id: day.id,
         name: day.name,
         notes: day.notes ?? undefined,
-        weekdays: readWeekdays(day),
+        weekdays: readWeekdays(
+          day,
+          rows.filter((other) => other !== day).map((other) => other.weekday),
+        ),
         exercises: (day.routine_day_exercises as any[])
           .sort((a: any, b: any) => a.position - b.position)
           .map((ex: any) => ({

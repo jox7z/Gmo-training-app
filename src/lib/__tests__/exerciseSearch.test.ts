@@ -23,6 +23,13 @@ describe('buscador de ejercicios', () => {
     expect(names('bench press')).toContain('Press de banca');
   });
 
+  it('entiende plurales y sinónimos', () => {
+    expect(names('sentadillas')).toEqual(expect.arrayContaining(['Sentadilla']));
+    expect(names('extensiones').length).toBeGreaterThan(1);
+    expect(searchExercises(EXERCISES, 'abdominales').some((e) => e.muscle === 'core')).toBe(true);
+    expect(searchExercises(EXERCISES, 'pantorrilla').some((e) => e.muscle === 'calves')).toBe(true);
+  });
+
   it('no devuelve nada si no existe', () => {
     expect(names('zzzz')).toEqual([]);
   });

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { uuidv4 } from '@/lib/ids';
+import { isWeekday } from '@/lib/weeklyPlan';
 
 export interface RoutineDayExercise {
   id: string;
@@ -107,14 +108,22 @@ function withoutLegacyReasoning(
   return migrated;
 }
 
-/** Hasta diciembre de 2026 cada sesión guardaba un solo `weekday`. */
+/**
+ * Hasta diciembre de 2026 cada sesión guardaba un solo `weekday`. De paso descarta
+ * lo ilegible para que un dato roto no impida cargar las rutinas.
+ */
 function withWeekdayList(routine: Routine): Routine {
   return {
     ...routine,
-    days: routine.days.map((day) => {
-      const { weekday, ...rest } = day as RoutineDay & { weekday?: Weekday };
-      return weekday === undefined || rest.weekdays ? rest : { ...rest, weekdays: [weekday] };
-    }),
+    days: routine.days
+      .filter((day) => !!day && typeof day === 'object')
+      .map((day) => {
+        const { weekday, weekdays, ...rest } = day as RoutineDay & { weekday?: unknown };
+        const list = (Array.isArray(weekdays) ? weekdays : [weekday]).filter(isWeekday);
+        return list.length > 0
+          ? { ...rest, weekdays: [...new Set(list)].sort((a, b) => a - b) }
+          : rest;
+      }),
   };
 }
 

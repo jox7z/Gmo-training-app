@@ -30,7 +30,7 @@ export function Chip({
   style,
   testID,
 }: ChipProps) {
-  const foreground = selected ? colors.primary.DEFAULT : colors.text.secondary;
+  const foreground = selected ? colors.ink : colors.text.secondary;
 
   const handlePress = () => {
     if (haptic) {
@@ -61,7 +61,7 @@ export function Chip({
       {icon ? <Icon name={icon} size={spacing.lg} color={foreground} filled={selected} /> : null}
       <Text
         variant="caption"
-        tone={selected ? 'brand' : 'secondary'}
+        tone={selected ? 'ink' : 'secondary'}
         weight={selected ? 'bold' : 'semibold'}
         numberOfLines={1}
       >
@@ -87,8 +87,8 @@ const styles = {
     backgroundColor: colors.bg.elevated,
   },
   selected: {
-    borderColor: colors.primary.glow,
-    backgroundColor: colors.primary.muted,
+    borderColor: colors.action.DEFAULT,
+    backgroundColor: colors.action.DEFAULT,
   },
   disabled: {
     opacity: 0.45,

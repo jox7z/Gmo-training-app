@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import * as Haptics from 'expo-haptics';
 
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -25,12 +26,14 @@ export function WeekdaySelector({ days, dayId, onChange }: Props) {
           <PressableScale
             key={value}
             accessibilityRole="checkbox"
-            accessibilityLabel={
-              owner ? `${label}, ahora es de ${owner.name}` : label
-            }
+            accessibilityLabel={`${session?.name}, ${label}${owner ? `, ahora es de ${owner.name}` : ''}`}
             accessibilityHint={owner ? `Pasa el ${label.toLowerCase()} a ${session?.name}` : undefined}
             accessibilityState={{ checked: selected }}
-            onPress={() => onChange(toggleWeekday(days, dayId, value))}
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {});
+              onChange(toggleWeekday(days, dayId, value));
+            }}
+            haptic={false}
             pressScale={0.95}
             style={{
               flex: 1,

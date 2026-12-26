@@ -33,6 +33,11 @@ export function SessionWeekPlanner({ days, onChange }: Props) {
           <WeekdaySelector days={days} dayId={day.id} onChange={onChange} />
         </View>
       ))}
+      {days.length > 1 ? (
+        <Text variant="caption" tone="secondary">
+          Si marcas un día que ya es de otra sesión, pasa a esta.
+        </Text>
+      ) : null}
     </View>
   );
 }

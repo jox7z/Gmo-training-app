@@ -25,6 +25,17 @@
 - [x] 377 pruebas, typecheck limpio, lint 0 errores
 - [ ] Sin comprobar en el móvil que los cuatro entrenos pendientes llegan al servidor
 
+## Una sesión en varios días, plantillas sin copias y buscador — 2026-12-26
+
+- [x] Plantillas con cada sesión una sola vez; la persona marca sus días en Ejercicio y en el paso "¿Qué días?" del registro
+- [x] Buscador en el selector de ejercicios (nombre, músculo, equipo, plurales y nombre en inglés)
+- [x] `0064` aplicada y verificada en pruebas (`20261226011423`); tres días por sesión guardados y recuperados desde la nube en un navegador limpio
+- [x] 400 pruebas, typecheck y lint 0 errores; visto en Chrome a 390 y 320
+- [ ] `0064` en producción: necesita permiso del usuario y va antes de `main`
+- [ ] Permisos de rutinas públicas (`routine_days` y `routine_day_exercises`, política `ALL` con `is_public`): anterior a este cambio y sin uso en la app; cerrar antes de publicar rutinas
+- [ ] Para otra tarea: buscador en "Cambiar ejercicio" durante el entreno; aviso al cerrar el editor con cambios; casillas de día de 38 pt a 320; sugerencia al cruzar medianoche con la app abierta
+- [ ] Sin probar en dispositivo (teclado sobre el selector, atrás de Android, lector de pantalla)
+
 ## Músculos del ejercicio y bíceps nuevo — 2026-12-25
 
 - [x] Ejercicio, Información: silueta de frente y de espalda, principal en naranja y ayudantes en durazno (elección provisional del usuario); sin chips ni cuadros con icono

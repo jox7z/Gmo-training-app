@@ -10,6 +10,7 @@ import {
   weekdayOf,
 } from '@/lib/weeklyPlan';
 import { calculatePlannedMuscleVolume } from '@/lib/muscleVolume';
+import { computeRoutineQualityScore } from '@/lib/routineQualityScore';
 import type { Routine, RoutineDay } from '@/store/routines';
 
 import { makeWorkout } from './helpers/fixtures';
@@ -93,6 +94,17 @@ describe('weeklyPlan', () => {
       expect(statuses([done('upper', 13), done('upper', 15)], 15)[3]).toBe('done');
     });
 
+    test('no salda días anteriores a crear la rutina', () => {
+      // Creada el miércoles 15; Upper toca lunes y jueves.
+      const recent = { ...twice, createdAt: at(15).toISOString() };
+      const week = buildWeekPlan(recent, [done('upper', 15)], at(15));
+      expect(week[0].status).not.toBe('done');
+      expect(week[3].status).toBe('done');
+      const late = buildWeekPlan(recent, [done('upper', 17)], at(18));
+      expect(late[3].status).toBe('done');
+      expect(suggestRoutineDay(recent, [done('upper', 17)], at(18))?.day.id).not.toBe('upper');
+    });
+
     test('dos veces el mismo día cuentan como una', () => {
       expect(statuses([done('upper', 13), done('upper', 13)], 14)[3]).toBe('upcoming');
     });
@@ -114,6 +126,15 @@ describe('weeklyPlan', () => {
       const double = sets([{ ...makeDay('a'), weekdays: [0, 3] }])!;
       expect(double.totalSets).toBe(single.totalSets * 2);
       expect(double.frequency).toBe(2);
+      const copies = [{ ...makeDay('a'), weekdays: [0 as const] }, { ...makeDay('b'), weekdays: [3 as const] }];
+      expect(computeRoutineQualityScore({ days: [{ ...makeDay('a'), weekdays: [0, 3] }] }).score).toBe(
+        computeRoutineQualityScore({ days: copies }).score,
+      );
+    });
+
+    test('una sesión sin días no cuenta si las demás sí los tienen', () => {
+      const days: RoutineDay[] = [{ ...makeDay('a'), weekdays: [0] }, makeDay('b')];
+      expect(expandWeek(days).map((day) => day.id)).toEqual(['a']);
     });
   });
 

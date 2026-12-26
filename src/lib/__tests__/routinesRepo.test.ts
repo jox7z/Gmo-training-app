@@ -81,7 +81,7 @@ describe('saveRoutine', () => {
       method: 'upsert',
       error: { code: 'PGRST204', message: "Could not find the 'weekdays' column" },
     }];
-    await saveRoutine('u', routine);
+    expect(await saveRoutine('u', routine)).toBe('partial');
     expect(upserts()).toHaveLength(2);
     expect((upserts()[1].args[0] as object[])[0]).toHaveProperty('weekday', 0);
     expect((upserts()[1].args[0] as object[])[0]).not.toHaveProperty('weekdays');
@@ -96,6 +96,13 @@ describe('saveRoutine', () => {
 });
 
 describe('readWeekdays', () => {
+  it('una versión antigua que movió un día manda sobre la lista', () => {
+    // Estaba lunes y jueves; la app antigua la pasó al jueves.
+    expect(readWeekdays({ weekday: 3, weekdays: [0, 3] })).toEqual([3]);
+    // Otra sesión pasó al jueves: ya no puede ser también de esta.
+    expect(readWeekdays({ weekday: 0, weekdays: [0, 3] }, [3])).toEqual([0]);
+  });
+
   it('usa la lista salvo que una versión antigua cambiara el día', () => {
     expect(readWeekdays({ weekday: 0, weekdays: [0, 3] })).toEqual([0, 3]);
     expect(readWeekdays({ weekday: 2, weekdays: [0, 3] })).toEqual([2]);

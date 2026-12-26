@@ -6,6 +6,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Icon } from '@/components/Icon';
 import { ExercisePicker } from '@/components/ExercisePicker';
@@ -89,6 +90,12 @@ export default function RoutineBuilder() {
     setActiveDayIdx(routine.days.length);
   };
 
+  const removeDay = () => {
+    setRoutine({ ...routine, days: routine.days.filter((_, i) => i !== activeDayIdx) });
+    setActiveDayIdx(Math.max(0, activeDayIdx - 1));
+    setCopiedFrom(null);
+  };
+
   const removeExercise = (exId: string) => {
     const days = routine.days.map((d, i) =>
       i === activeDayIdx ? { ...d, exercises: d.exercises.filter((e) => e.id !== exId) } : d,
@@ -109,7 +116,7 @@ export default function RoutineBuilder() {
 
   const handleSave = () => {
     if (totalExercises === 0) return;
-    storeRoutine(routine);
+    if (!storeRoutine(routine).ok) return;
     router.replace('/(tabs)');
   };
 
@@ -130,11 +137,15 @@ export default function RoutineBuilder() {
         </Text>
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: 140 }}>
+      <ScrollView
+        contentContainerStyle={{ padding: spacing.lg, paddingBottom: 140 }}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Sesiones de la rutina */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
           style={{ flexGrow: 0 }}
           contentContainerStyle={{ gap: spacing.sm }}
         >
@@ -144,6 +155,8 @@ export default function RoutineBuilder() {
             return (
               <PressableScale
                 key={d.id}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
                 onPress={() => setActiveDayIdx(i)}
                 pressScale={0.95}
                 style={{
@@ -193,6 +206,18 @@ export default function RoutineBuilder() {
           </PressableScale>
         </ScrollView>
 
+        <Input
+          label="Nombre del día"
+          value={day.name}
+          onChangeText={(name) =>
+            setRoutine({
+              ...routine,
+              days: routine.days.map((d, i) => (i === activeDayIdx ? { ...d, name } : d)),
+            })
+          }
+          containerStyle={{ marginTop: spacing.lg }}
+        />
+
         <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
           <Text variant="label" tone="muted">Días en que toca</Text>
           <WeekdaySelector
@@ -200,6 +225,12 @@ export default function RoutineBuilder() {
             dayId={day.id}
             onChange={(days) => setRoutine({ ...routine, days })}
           />
+          <Text variant="caption" tone="muted">
+            Puedes marcar varios. Si un día es de otra sesión, pasa a esta.
+          </Text>
+          {routine.days.length > 1 ? (
+            <Button title={`Quitar ${day.name || 'este día'}`} variant="ghost" size="sm" onPress={removeDay} />
+          ) : null}
         </View>
 
         {/* Acciones copiar/pegar del día activo */}

@@ -21,17 +21,17 @@ Read this before changing routine editor, quick builder, exercise picker, weekly
   same source day can be pasted into several targets. Both screens share
   `src/components/ExercisePicker.tsx` — edit the picker there, not in a screen.
 - **Exercise search:** `searchExercises` (`src/lib/exerciseSearch.ts`) matches name, muscle, equipment and the English
-  name, without accents and in any word order. Typing resets the muscle filter to "Todos"; a chip then narrows.
+  name, without accents, plurals or a fixed word order. Typing resets the muscle filter to "Todos"; a chip then narrows.
 - **Templates (user decision 2026-12-26):** `src/data/routineTemplates.ts` lists each session **once** ("Upper", "Lower"),
   never A/B copies. Choosing one leads to `SessionWeekPlanner`, where the user marks the weekdays of each session
-  before saving; onboarding shows it under the selected card. Someone who wants a different workout on one day adds
+  before saving; onboarding has its own "¿Qué días?" step (skipped for Personalizada). Someone who wants a different workout on one day adds
   that day in the editor. Routines saved earlier with A/B days stay as they are.
 - **Weekly plan:** `RoutineDay.weekdays` is an optional, never empty, sorted list (0 = Monday … 6 = Sunday): one session
   can fall on several weekdays, and each weekday belongs to one session (`toggleWeekday` moves it).
   `src/lib/weeklyPlan.ts` owns spreading (`spreadWeekdays`), week status and the CTA suggestion:
   today, then missed this week, then next. Training a session on its weekday completes that weekday; on another day it
-  completes the first one still pending; twice in one day counts once. Always use the suggestion's own `weekday`.
-  Volume and quality use `expandWeek`, so a session on two weekdays counts twice. Routines without weekdays keep the
+  completes the first one still pending, never one before the routine existed; twice in one day counts once. Always use the suggestion's own `weekday`.
+  Volume and quality use `expandWeek`, so a session on two weekdays counts twice and one without weekdays does not count when others have them. Routines without weekdays keep the
   history rotation in `routineSchedule.ts`. Empty days are never suggested or started.
 - **Multiple routines (#45):** a user keeps up to `MAX_ROUTINES = 2` routines (user decision 2026-12-21; may grow with a future subscription). Restoring from the server keeps only the newest `MAX_ROUTINES`; extra remote routines stay in the database untouched
   (`src/store/routines.ts`). `upsertRoutine` edits in place by id or appends; the saved
@@ -61,7 +61,8 @@ Read this before changing routine editor, quick builder, exercise picker, weekly
   `saveRoutine` deletes removed days/exercises last. Migration
   `0054` adds `routine_days.weekday` (live `20261217145303`). `0064` adds `routine_days.weekdays` (list); the client also
   writes the first weekday to the old column, and `readWeekdays` trusts the old column when an older app changed it.
-  Without `0064` the client saves only the first weekday remotely and keeps the list on the device. The eleven live
+  Without `0064` `saveRoutine` returns `partial`: the first weekday is saved and the routine stays pending until the
+  whole list goes up. Logging out before that loses the extra days, so `0064` goes live before the client. The eleven live
   migrations `20260806211650`–`20260806212532` are mirrored byte for byte.
   `20260806211650` and `20260806212157` are the live versions of `0051`/`0052`;
   those numeric files are superseded and must never be pushed.

@@ -82,9 +82,13 @@ export function toggleWeekday(
   });
 }
 
-/** Cada vez que se entrena en la semana, por separado: para sumar volumen y frecuencia. */
+/**
+ * Cada vez que se entrena en la semana, por separado: para sumar volumen y frecuencia.
+ * Si alguna sesión tiene días, las que no tienen no se entrenan esa semana.
+ */
 export function expandWeek(days: readonly RoutineDay[]): RoutineDay[] {
-  return days.flatMap((day) =>
+  const scheduled = days.filter((day) => (day.weekdays?.length ?? 0) > 0);
+  return (scheduled.length > 0 ? scheduled : days).flatMap((day) =>
     (day.weekdays?.length ?? 0) > 1
       ? day.weekdays!.map((weekday) => ({
           ...day,
@@ -110,11 +114,16 @@ function civilDate(value: Date, offsetDays = 0): Date {
 
 /**
  * Qué días de una sesión quedan hechos. Entrenarla en su día cuenta para ese día;
- * hacerla en otro salda el primero que falte.
+ * hacerla en otro salda el primero que falte. `isOwed` deja fuera los días anteriores
+ * a crear la rutina: nadie los debía.
  */
-function doneWeekdays(planned: readonly Weekday[], trained = new Set<Weekday>()): Weekday[] {
+function doneWeekdays(
+  planned: readonly Weekday[],
+  trained: ReadonlySet<Weekday> = new Set(),
+  isOwed: (weekday: Weekday) => boolean,
+): Weekday[] {
   const onTime = planned.filter((weekday) => trained.has(weekday));
-  const pending = planned.filter((weekday) => !trained.has(weekday));
+  const pending = planned.filter((weekday) => !trained.has(weekday) && isOwed(weekday));
   return [...onTime, ...pending.slice(0, trained.size - onTime.length)];
 }
 
@@ -134,13 +143,14 @@ export function buildWeekPlan(
     const weekdays = trained.get(routineDayId) ?? new Set<Weekday>();
     trained.set(routineDayId, weekdays.add(weekdayOf(date)));
   }
-  const done = new Set(
-    routine.days.flatMap((day) => doneWeekdays(day.weekdays ?? [], trained.get(day.id))),
-  );
   const createdAt = new Date(routine.createdAt);
   const createdDay = Number.isFinite(createdAt.getTime())
     ? civilDate(createdAt).getTime()
     : Number.NEGATIVE_INFINITY;
+  const isOwed = (weekday: Weekday) => civilDate(weekStart, weekday).getTime() >= createdDay;
+  const done = new Set(
+    routine.days.flatMap((day) => doneWeekdays(day.weekdays ?? [], trained.get(day.id), isOwed)),
+  );
 
   return WEEKDAYS.map(({ value }) => {
     const isToday = value === today;
@@ -151,7 +161,7 @@ export function buildWeekPlan(
       else if (isToday) status = 'today';
       else if (value > today) status = 'upcoming';
       // Los días previos a crear la rutina no cuentan como pendientes.
-      else if (civilDate(weekStart, value).getTime() >= createdDay) status = 'missed';
+      else if (isOwed(value)) status = 'missed';
       else status = 'upcoming';
     }
     return { weekday: value, isToday, day, status };

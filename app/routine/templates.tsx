@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { BackHandler, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,6 +22,17 @@ export default function TemplatesModal() {
   const options = useMemo(() => famousRoutineOptions(), []);
   const [routine, setRoutine] = useState<Routine | null>(null);
 
+  // En el segundo paso, el atrás de Android vuelve a la lista igual que la flecha.
+  const choosingDays = routine !== null;
+  useEffect(() => {
+    if (!choosingDays) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      setRoutine(null);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [choosingDays]);
+
   const planned = routine?.days.reduce((total, day) => total + (day.weekdays?.length ?? 0), 0) ?? 0;
 
   const save = () => {
@@ -33,12 +44,13 @@ export default function TemplatesModal() {
     <Screen scroll={false} padded={false}>
       <ScreenHeader
         title={routine ? routine.name : 'Plantillas'}
-        subtitle={routine ? 'Marca los días en que haces cada sesión' : 'Elige una; luego marcas tus días'}
+        subtitle={routine ? 'Marca uno o varios días por sesión' : 'Elige una; luego marcas tus días'}
         onBack={routine ? () => setRoutine(null) : undefined}
         backAccessibilityLabel={routine ? 'Volver a las plantillas' : undefined}
         border
       />
       <ScrollView
+        key={choosingDays ? 'days' : 'list'}
         contentContainerStyle={{
           width: '100%',
           maxWidth: 600,

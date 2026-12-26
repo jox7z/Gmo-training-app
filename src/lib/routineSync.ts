@@ -20,8 +20,9 @@ async function flushPending(userId: string): Promise<boolean> {
   const { routines, pendingIds } = useRoutinesStore.getState();
   for (const routine of routines.filter((r) => pendingIds.includes(r.id))) {
     try {
-      await saveRoutine(userId, routine);
-      useRoutinesStore.getState().markRoutineSynced(routine);
+      const result = await saveRoutine(userId, routine);
+      // A medias sigue pendiente sin avisar: en el teléfono está completa.
+      if (result === 'full') useRoutinesStore.getState().markRoutineSynced(routine);
     } catch (error) {
       ok = false;
       console.warn('[Routines] No se pudo sincronizar la rutina.', error);

@@ -163,7 +163,10 @@ export function homeToday({
       kind: 'done',
       title: 'Hoy ya cumpliste.',
       accent: 'cumpliste.',
-      detail: `Lo próximo: ${dayTitle(day)}${weekday ? `, ${weekday}` : ''}.`,
+      detail:
+        reason === 'missed'
+          ? `Pendiente del ${weekday}: ${dayTitle(day)}.`
+          : `Lo próximo: ${dayTitle(day)}${weekday ? `, ${weekday}` : ''}.`,
       action: 'Entrenar más',
       ...target,
     };

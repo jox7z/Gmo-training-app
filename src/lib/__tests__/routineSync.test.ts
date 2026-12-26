@@ -11,7 +11,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }));
 jest.mock('@/lib/repos/routines', () => ({
   getRoutines: jest.fn(async () => []),
-  saveRoutine: jest.fn(async () => undefined),
+  saveRoutine: jest.fn(async () => 'full'),
   deleteRoutineRemote: jest.fn(async () => undefined),
 }));
 
@@ -52,10 +52,21 @@ describe('routineSync', () => {
     expect(store().pendingIds).toEqual([]);
   });
 
+  it('una subida sin todos los días sigue pendiente hasta que se completa', async () => {
+    store().upsertRoutine(make('a'));
+    save.mockResolvedValueOnce('partial');
+    expect(await syncRoutineToCloud('u')).toBe(true);
+    expect(store().pendingIds).toEqual(['a']);
+    save.mockResolvedValueOnce('full');
+    await syncRoutineToCloud('u');
+    expect(store().pendingIds).toEqual([]);
+  });
+
   it('una edición durante la subida sigue pendiente', async () => {
     store().upsertRoutine(make('a'));
     save.mockImplementationOnce(async () => {
       store().upsertRoutine({ ...make('a'), name: 'editada' });
+      return 'full';
     });
     await syncRoutineToCloud('u');
     expect(store().pendingIds).toEqual(['a']);

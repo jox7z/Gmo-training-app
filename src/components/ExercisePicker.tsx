@@ -1,12 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   FlatList,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
   ScrollView,
   TextInput,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,6 +20,7 @@ import { Chip } from '@/components/ui/Chip';
 import { IconButton } from '@/components/ui/IconButton';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
+import { useReduceMotion } from '@/components/ui/useReduceMotion';
 import {
   EQUIPMENT_LABELS,
   EXERCISES,
@@ -42,6 +46,7 @@ interface Props {
  */
 export function ExercisePicker({ visible, onClose, group, onGroupChange, onSelect }: Props) {
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const [query, setQuery] = useState('');
 
   const results = useMemo(() => {
@@ -50,6 +55,35 @@ export function ExercisePicker({ visible, onClose, group, onGroupChange, onSelec
       muscles.length > 0 ? EXERCISES.filter((item) => muscles.includes(item.muscle)) : EXERCISES;
     return searchExercises(list, query);
   }, [group, query]);
+
+  const listRef = useRef<FlatList<Exercise>>(null);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const reduceMotion = useReduceMotion();
+
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
+  // Los mejores resultados están arriba: se vuelve al principio en cada búsqueda.
+  useEffect(() => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [group, query]);
+
+  const count = results.length;
+  useEffect(() => {
+    if (!visible || !query.trim()) return;
+    const timer = setTimeout(() => {
+      AccessibilityInfo.announceForAccessibility(
+        count === 0 ? 'Sin resultados' : `${count} ${count === 1 ? 'ejercicio' : 'ejercicios'}`,
+      );
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [visible, query, count]);
 
   const close = () => {
     setQuery('');
@@ -63,16 +97,17 @@ export function ExercisePicker({ visible, onClose, group, onGroupChange, onSelec
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={close}>
+    <Modal visible={visible} animationType={reduceMotion ? 'none' : 'slide'} transparent onRequestClose={close}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1, backgroundColor: colors.bg.overlay, justifyContent: 'flex-end' }}
       >
-        {/* Alto fijo para que no salte al filtrar */}
+        {/* Alto fijo para que no salte al filtrar; con teclado usa todo lo que queda */}
         <View
           accessibilityViewIsModal
           style={{
-            height: '88%',
+            height: keyboardOpen ? '100%' : '88%',
+            maxHeight: windowHeight - insets.top,
             paddingTop: spacing.lg,
             borderTopLeftRadius: radius.xl,
             borderTopRightRadius: radius.xl,
@@ -162,6 +197,7 @@ export function ExercisePicker({ visible, onClose, group, onGroupChange, onSelec
           </ScrollView>
 
           <FlatList<Exercise>
+            ref={listRef}
             data={results}
             keyExtractor={(item) => item.id}
             style={{ marginTop: spacing.md, flex: 1 }}
@@ -183,7 +219,7 @@ export function ExercisePicker({ visible, onClose, group, onGroupChange, onSelec
             )}
             ListEmptyComponent={
               <View style={{ alignItems: 'center', gap: spacing.md, paddingTop: spacing['2xl'] }}>
-                <Text weight="bold">{`No hay ejercicios con «${query.trim()}»`}</Text>
+                <Text weight="bold" style={{ textAlign: 'center' }}>{`No hay ejercicios con «${query.trim()}»`}</Text>
                 {group !== 'all' ? (
                   <Button
                     title="Buscar en todos"
@@ -192,7 +228,7 @@ export function ExercisePicker({ visible, onClose, group, onGroupChange, onSelec
                     onPress={() => onGroupChange('all')}
                   />
                 ) : (
-                  <Text tone="secondary">Prueba con otra palabra o elige un músculo.</Text>
+                  <Text tone="secondary" style={{ textAlign: 'center' }}>Prueba con otra palabra o elige un músculo.</Text>
                 )}
               </View>
             }

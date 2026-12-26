@@ -213,7 +213,10 @@ export default function RoutineEditor() {
         <Button title="Guardar" size="sm" onPress={handleSave} />
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: 120 }}>
+      <ScrollView
+        contentContainerStyle={{ padding: spacing.lg, paddingBottom: 120 }}
+        keyboardShouldPersistTaps="handled"
+      >
         <Input
           label="Nombre de la rutina"
           value={routine.name}
@@ -229,7 +232,12 @@ export default function RoutineEditor() {
           />
         ) : null}
         {/* Tabs de días */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: spacing.xl }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          style={{ marginTop: spacing.xl }}
+        >
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
             {routine.days.map((d, i) => {
               const active = i === activeDayIdx;
