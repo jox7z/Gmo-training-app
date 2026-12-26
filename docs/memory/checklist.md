@@ -31,6 +31,8 @@
 - [x] Los meses anteriores a los últimos 100 entrenos se leen de la nube al llegar a ellos; consulta y total comprobados en el proyecto de pruebas (22 en total, 12 en diciembre)
 - [x] 404 pruebas, typecheck y lint 0 errores; visto en Chrome a 390 y 320 con 180 entrenos de ejemplo
 - [x] Consejos de progreso, cuenta y diseño: 17 miembros, 9 pidieron cambios. Corregidos: el error de red tapaba el día elegido, y los huecos de quien entrena con dos teléfonos no se pedían a la nube. Ambos reproducidos y vistos en Chrome con la nube simulada
+- [x] Segunda ronda (los 9 que pidieron cambios) y consejo final (calidad, progreso, cuenta, diseño y requisitos): todos aprueban
+- [x] Los botones desactivados se veían activos en toda la app (`PressableScale` pisaba su opacidad); corregido en la raíz
 - [ ] Para otra tarea: índices de `workout_exercises.workout_id` y `workout_sets.workout_exercise_id` (no existen en `baseline/schema.sql`; medir antes), Ajustes, Fuerza y Músculos, que leen solo los entrenos del teléfono; bajar los entrenos hechos en otro teléfono al volver a la app, y límite de tiempo si la carga de un mes se cuelga
 - [ ] Sin probar en dispositivo ni con una cuenta real de más de 100 entrenos
 
