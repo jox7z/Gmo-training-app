@@ -240,7 +240,7 @@ function MuscleFocus({ exercise }: { exercise: Exercise }) {
   const figure = Math.min(140, Math.floor((width - spacing.lg * 3) / 2));
 
   return (
-    <View style={styles.focus}>
+    <View>
       <FlatSectionTitle>Músculos</FlatSectionTitle>
       {map ? (
         <>
@@ -716,6 +716,9 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   scrollContent: {
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
     gap: spacing.lg,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
@@ -795,11 +798,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.lg,
     paddingVertical: spacing.lg,
-  },
-  focus: {
-    width: '100%',
-    maxWidth: 600,
-    alignSelf: 'center',
   },
   factText: {
     flex: 1,
