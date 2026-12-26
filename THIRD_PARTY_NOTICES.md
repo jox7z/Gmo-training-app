@@ -52,6 +52,11 @@ Las adaptaciones mantienen la licencia CC BY-SA 4.0. El origen de cada dibujo es
 [assets/exercises/SOURCES.md](assets/exercises/SOURCES.md), y la app muestra los créditos
 en Ajustes → Créditos y licencias.
 
+## Siluetas de los mapas musculares (MIT)
+
+[react-native-body-highlighter](https://www.npmjs.com/package/react-native-body-highlighter), © 2022 ELABBASSI
+Hicham, sin modificar. El texto completo está en `node_modules/react-native-body-highlighter/LICENSE`.
+
 ## Icono del bíceps (CC BY 4.0)
 
 `src/components/BicepIcon.tsx` usa `biceps-flexed-bold` y `biceps-flexed-outline` de

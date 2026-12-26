@@ -40,6 +40,14 @@ export const CREDITS: readonly Credit[] = [
     licenseUrl: 'https://opensource.org/license/mit',
   },
   {
+    title: 'react-native-body-highlighter',
+    author: '© 2022 ELABBASSI Hicham',
+    use: 'Siluetas de los mapas musculares.',
+    url: 'https://www.npmjs.com/package/react-native-body-highlighter',
+    license: 'Licencia MIT',
+    licenseUrl: 'https://opensource.org/license/mit',
+  },
+  {
     title: 'Solar',
     author: '480 Design',
     use: 'Icono del bíceps.',

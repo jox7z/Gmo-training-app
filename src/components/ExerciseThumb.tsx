@@ -6,14 +6,9 @@ import { Icon } from '@/components/Icon';
 import { MuscleMap, type MuscleKey } from '@/components/MuscleMap';
 import { Text } from '@/components/ui/Text';
 import { exerciseImage } from '@/data/exerciseImages';
-import { exerciseMuscleMap, type ExerciseMuscleMap } from '@/lib/exerciseThumb';
+import { exerciseMuscleMap, musclesOnSide, type ExerciseMuscleMap } from '@/lib/exerciseThumb';
+import { useAppStore } from '@/store/app';
 import { colors, radius, spacing } from '@/theme/tokens';
-
-/** Principal y ayudantes de un ejercicio. No es la escala de volumen (`colors.heat`). */
-export const MUSCLE_ROLE_COLORS = {
-  primary: colors.primary.DEFAULT,
-  secondary: colors.ember[200],
-} as const;
 
 interface Props {
   exerciseId?: string;
@@ -127,22 +122,21 @@ export function ExerciseSilhouette({
   map,
   width,
   view = map.view,
-  gender,
 }: {
   map: ExerciseMuscleMap;
   width: number;
   /** Por defecto, la cara donde se ve mejor el músculo principal. */
   view?: ExerciseMuscleMap['view'];
-  gender?: 'male' | 'female';
 }) {
+  const gender = useAppStore((state) => state.profile?.sex ?? 'male');
   const fills: Partial<Record<MuscleKey, string>> = {};
   const priority: Partial<Record<MuscleKey, number>> = {};
-  for (const muscle of map.secondary) {
-    fills[muscle] = MUSCLE_ROLE_COLORS.secondary;
+  for (const muscle of musclesOnSide(map.secondary, view)) {
+    fills[muscle] = colors.muscleRole.secondary;
     priority[muscle] = 1;
   }
-  for (const muscle of map.primary) {
-    fills[muscle] = MUSCLE_ROLE_COLORS.primary;
+  for (const muscle of musclesOnSide(map.primary, view)) {
+    fills[muscle] = colors.muscleRole.primary;
     priority[muscle] = 2;
   }
 

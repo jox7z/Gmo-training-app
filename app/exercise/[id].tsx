@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
-import { ExerciseSilhouette, MUSCLE_ROLE_COLORS } from '@/components/ExerciseThumb';
+import { ExerciseSilhouette } from '@/components/ExerciseThumb';
 import { MascotState } from '@/components/MascotState';
 import { ExerciseHero } from '@/components/workout/ExerciseHero';
 import { Button } from '@/components/ui/Button';
@@ -28,7 +28,7 @@ import {
   type ExerciseSessionDetail,
   type ExerciseTrendMetric,
 } from '@/lib/exerciseDetails';
-import { muscleMapFor, muscleNames } from '@/lib/exerciseThumb';
+import { muscleMapFor, muscleNames, muscleRoleLabel } from '@/lib/exerciseThumb';
 import { instructionSteps } from '@/lib/instructionSteps';
 import { formatWeight, toDisplay } from '@/lib/units';
 import { useAppStore, type Unit } from '@/store/app';
@@ -236,29 +236,28 @@ function InformationTab({ exercise }: { exercise: Exercise }) {
 /** Qué trabaja: silueta de frente y de espalda, y la misma marca de color en cada fila. */
 function MuscleFocus({ exercise }: { exercise: Exercise }) {
   const { width } = useWindowDimensions();
-  const gender = useAppStore((state) => state.profile?.sex ?? 'male');
   const map = muscleMapFor(exercise);
   const figure = Math.min(140, Math.floor((width - spacing.lg * 3) / 2));
 
   return (
-    <View>
+    <View style={styles.focus}>
       <FlatSectionTitle>Músculos</FlatSectionTitle>
       {map ? (
         <>
           <View style={styles.figures}>
-            <ExerciseSilhouette map={map} width={figure} view="front" gender={gender} />
-            <ExerciseSilhouette map={map} width={figure} view="back" gender={gender} />
+            <ExerciseSilhouette map={map} width={figure} view="front" />
+            <ExerciseSilhouette map={map} width={figure} view="back" />
           </View>
           <FactRow
-            swatch={MUSCLE_ROLE_COLORS.primary}
+            swatch={colors.muscleRole.primary}
             title={muscleNames(map.primary)}
-            value={map.primary.length > 1 ? 'Principales' : 'Principal'}
+            value={muscleRoleLabel('primary', map.primary.length)}
           />
           {map.secondary.length > 0 ? (
             <FactRow
-              swatch={MUSCLE_ROLE_COLORS.secondary}
+              swatch={colors.muscleRole.secondary}
               title={muscleNames(map.secondary)}
-              value={map.secondary.length > 1 ? 'Ayudan' : 'Ayuda'}
+              value={muscleRoleLabel('secondary', map.secondary.length)}
             />
           ) : null}
         </>
@@ -271,14 +270,20 @@ function MuscleFocus({ exercise }: { exercise: Exercise }) {
   );
 }
 
+/** Con letra grande el valor baja a su propia línea: al lado aplastaría los nombres. */
 function FactRow({ title, value, swatch }: { title: string; value: string; swatch?: string }) {
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= 1.35;
+
   return (
     <View accessible accessibilityLabel={`${title}: ${value}`} style={styles.factRow}>
       {swatch ? <View style={[styles.swatch, { backgroundColor: swatch }]} /> : null}
-      <Text weight="semibold" style={styles.flex}>
-        {title}
-      </Text>
-      <Text tone="secondary">{value}</Text>
+      <View style={[styles.factText, stacked && styles.factTextStacked]}>
+        <Text weight="semibold" style={stacked ? undefined : styles.flex}>
+          {title}
+        </Text>
+        <Text tone="secondary">{value}</Text>
+      </View>
     </View>
   );
 }
@@ -759,6 +764,8 @@ const styles = StyleSheet.create({
   },
   instructionCard: {
     gap: spacing.lg,
+    // El título ya trae su línea.
+    borderTopWidth: 0,
   },
   stepRow: {
     flexDirection: 'row',
@@ -789,8 +796,24 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     paddingVertical: spacing.lg,
   },
+  focus: {
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
+  },
+  factText: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  factTextStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 2,
+  },
   factRow: {
-    minHeight: 52,
+    minHeight: 56,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,

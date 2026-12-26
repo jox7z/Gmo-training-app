@@ -1,6 +1,6 @@
 import { EXERCISES, type Exercise } from '@/data/exercises';
 import { exerciseImage } from '@/data/exerciseImages';
-import { exerciseMuscleMap, muscleMapFor, muscleNames } from '@/lib/exerciseThumb';
+import { exerciseMuscleMap, muscleMapFor, muscleNames, musclesOnSide } from '@/lib/exerciseThumb';
 
 function exercise(muscle: Exercise['muscle'], secondary?: Exercise['secondary']): Exercise {
   return {
@@ -23,7 +23,7 @@ describe('mapa muscular de un ejercicio sin dibujo', () => {
       view: 'front',
       primary: ['chest'],
       secondary: ['triceps', 'front_delt'],
-      label: 'Músculos: pecho, tríceps, hombro frontal',
+      label: 'Principal: pecho. Ayudantes: tríceps, hombro frontal',
     });
   });
 
@@ -31,6 +31,24 @@ describe('mapa muscular de un ejercicio sin dibujo', () => {
     expect(muscleNames(['glutes', 'hamstrings'])).toBe('Glúteos, isquiotibiales');
     expect(muscleNames(['chest'])).toBe('Pecho');
     expect(muscleNames([])).toBe('');
+  });
+
+  it('no pinta el hombro posterior por delante ni el frontal por detrás', () => {
+    const delts = ['front_delt', 'lateral_delt', 'rear_delt'] as const;
+    expect(musclesOnSide(delts, 'front')).toEqual(['front_delt', 'lateral_delt']);
+    expect(musclesOnSide(delts, 'back')).toEqual(['lateral_delt', 'rear_delt']);
+    expect(musclesOnSide(['quads', 'glutes'], 'front')).toEqual(['quads', 'glutes']);
+  });
+
+  it('todo músculo del catálogo se ve en alguna de las dos caras', () => {
+    for (const e of EXERCISES) {
+      const map = muscleMapFor(e);
+      for (const muscle of [...(map?.primary ?? []), ...(map?.secondary ?? [])]) {
+        expect(
+          musclesOnSide([muscle], 'front').length + musclesOnSide([muscle], 'back').length,
+        ).toBeGreaterThan(0);
+      }
+    }
   });
 
   it('en cuerpo completo resalta los músculos listados y elige la vista mayoritaria', () => {
