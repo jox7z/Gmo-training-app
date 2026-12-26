@@ -1,8 +1,7 @@
-import {
-  View,
-  type GestureResponderEvent,
-  type StyleProp,
-  type ViewStyle,
+import type {
+  GestureResponderEvent,
+  StyleProp,
+  ViewStyle,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Icon, type IconName } from '@/components/Icon';
@@ -88,18 +87,16 @@ export function IconButton({
         variant === 'surface' && styles.surface,
         variant === 'primary' && styles.primary,
         selected && variant !== 'primary' && styles.selected,
+        disabled && styles.disabled,
         style,
       ]}
     >
-      {/* La opacidad animada de PressableScale pisaría esta en el contenedor. */}
-      <View style={disabled && styles.disabled}>
-        <Icon
-          name={name}
-          size={dimensions.icon}
-          color={foreground}
-          filled={filled || selected}
-        />
-      </View>
+      <Icon
+        name={name}
+        size={dimensions.icon}
+        color={foreground}
+        filled={filled || selected}
+      />
     </PressableScale>
   );
 }

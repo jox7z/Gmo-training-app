@@ -132,9 +132,6 @@ export function MonthlyTrainingCalendar({ today, unit, onOpenWorkout }: Props) {
         ))}
       </View>
 
-      {isError && (
-        <FlatRow title="No se pudo cargar todo el mes" value="Reintentar" onPress={() => void retry()} />
-      )}
       {selected ? (
         <View>
           <SectionTitle style={{ borderBottomWidth: 0 }}>{formatDay(selected.date)}</SectionTitle>
@@ -150,6 +147,9 @@ export function MonthlyTrainingCalendar({ today, unit, onOpenWorkout }: Props) {
           Toca un día marcado para ver su entreno.
         </Text>
       ) : null}
+      {isError && (
+        <FlatRow title="No se pudo cargar todo el mes" value="Reintentar" onPress={() => void retry()} />
+      )}
     </View>
   );
 }
@@ -210,6 +210,7 @@ function CalendarDay({
         day.isFuture && { backgroundColor: 'transparent' },
         day.isToday && { borderColor: colors.text.primary },
         selected && { backgroundColor: colors.action.DEFAULT },
+        selected && day.isToday && { borderColor: colors.primary.DEFAULT },
       ]}
     >
       <Text

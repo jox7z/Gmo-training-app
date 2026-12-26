@@ -43,7 +43,8 @@ export function useMonthHistory(month: Date) {
   return {
     history,
     isLoading: enabled && query.isLoading,
-    isError: enabled && query.isError,
+    // Con el mes ya cargado, un refresco fallido no lo deja incompleto.
+    isError: enabled && query.isError && !query.data,
     retry: query.refetch,
   };
 }
