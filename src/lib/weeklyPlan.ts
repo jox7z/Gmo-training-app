@@ -34,6 +34,8 @@ export interface WeekPlanEntry {
 
 export interface RoutineSuggestion {
   day: RoutineDay;
+  /** Día concreto que se propone; una sesión puede tocar varios. */
+  weekday?: Weekday;
   /** `rotation`: la rutina no tiene días de la semana asignados. */
   reason: 'today' | 'missed' | 'upcoming' | 'rotation';
 }
@@ -46,38 +48,74 @@ export function weekdayOf(date: Date): Weekday {
   return ((date.getDay() + 6) % 7) as Weekday;
 }
 
-/** Reparte los días en la semana; a partir del octavo quedan sin asignar. */
-export function withDefaultWeekdays(days: RoutineDay[]): RoutineDay[] {
-  const slots = DEFAULT_WEEKDAYS[Math.min(days.length, 7)] ?? [];
-  return days.map((day, index) => ({ ...day, weekday: slots[index] }));
-}
-
-export function firstFreeWeekday(days: readonly RoutineDay[]): Weekday | undefined {
-  return WEEKDAYS.find(({ value }) => !days.some((day) => day.weekday === value))?.value;
-}
-
-/** Asigna un día; si ya estaba ocupado, ambos días se intercambian. */
-export function assignWeekday(
-  days: RoutineDay[],
-  dayId: string,
-  weekday: Weekday | undefined,
-): RoutineDay[] {
-  const previous = days.find((day) => day.id === dayId)?.weekday;
-  return days.map((day) => {
-    if (day.id === dayId) return { ...day, weekday };
-    if (weekday !== undefined && day.weekday === weekday) {
-      return { ...day, weekday: previous };
-    }
-    return day;
+/**
+ * Reparte las sesiones entre `perWeek` días, alternándolas: Upper y Lower en
+ * cuatro días quedan lunes y jueves, martes y viernes. Toda sesión recibe al
+ * menos un día; a partir de la octava quedan sin asignar.
+ */
+export function spreadWeekdays(days: RoutineDay[], perWeek: number = days.length): RoutineDay[] {
+  const slots = DEFAULT_WEEKDAYS[Math.min(Math.max(perWeek, days.length), 7)] ?? [];
+  return days.map((day, index) => {
+    const weekdays = slots.filter((_, slot) => slot % days.length === index);
+    return { ...day, weekdays: weekdays.length > 0 ? weekdays : undefined };
   });
 }
 
+export function firstFreeWeekday(days: readonly RoutineDay[]): Weekday | undefined {
+  return WEEKDAYS.find(({ value }) => !days.some((day) => day.weekdays?.includes(value)))?.value;
+}
+
+/** Marca o quita un día de la semana; si era de otra sesión, pasa a esta. */
+export function toggleWeekday(
+  days: RoutineDay[],
+  dayId: string,
+  weekday: Weekday,
+): RoutineDay[] {
+  return days.map((day) => {
+    const has = day.weekdays?.includes(weekday) ?? false;
+    if (day.id !== dayId && !has) return day;
+    const weekdays =
+      day.id === dayId && !has
+        ? [...(day.weekdays ?? []), weekday].sort((a, b) => a - b)
+        : day.weekdays!.filter((value) => value !== weekday);
+    return { ...day, weekdays: weekdays.length > 0 ? weekdays : undefined };
+  });
+}
+
+/** Cada vez que se entrena en la semana, por separado: para sumar volumen y frecuencia. */
+export function expandWeek(days: readonly RoutineDay[]): RoutineDay[] {
+  return days.flatMap((day) =>
+    (day.weekdays?.length ?? 0) > 1
+      ? day.weekdays!.map((weekday) => ({
+          ...day,
+          id: `${day.id}:${weekday}`,
+          weekdays: [weekday],
+        }))
+      : [day],
+  );
+}
+
+/** "L J" para las etiquetas; vacío si la sesión no tiene días. */
+export function weekdaysShort(day: RoutineDay): string {
+  return (day.weekdays ?? []).map((value) => WEEKDAYS[value].short).join(' ');
+}
+
 export function hasWeeklyPlan(routine: Routine | null | undefined): boolean {
-  return !!routine?.days.some((day) => isWeekday(day.weekday));
+  return !!routine?.days.some((day) => (day.weekdays?.length ?? 0) > 0);
 }
 
 function civilDate(value: Date, offsetDays = 0): Date {
   return new Date(value.getFullYear(), value.getMonth(), value.getDate() + offsetDays);
+}
+
+/**
+ * Qué días de una sesión quedan hechos. Entrenarla en su día cuenta para ese día;
+ * hacerla en otro salda el primero que falte.
+ */
+function doneWeekdays(planned: readonly Weekday[], trained = new Set<Weekday>()): Weekday[] {
+  const onTime = planned.filter((weekday) => trained.has(weekday));
+  const pending = planned.filter((weekday) => !trained.has(weekday));
+  return [...onTime, ...pending.slice(0, trained.size - onTime.length)];
 }
 
 /** Semana civil local en curso, siempre con siete entradas. */
@@ -89,13 +127,15 @@ export function buildWeekPlan(
   const today = weekdayOf(now);
   const weekStart = civilDate(now, -today);
   const weekEnd = civilDate(weekStart, 7);
-  const doneIds = new Set(
-    history
-      .filter((workout) => {
-        const startedAt = new Date(workout.startedAt).getTime();
-        return startedAt >= weekStart.getTime() && startedAt < weekEnd.getTime();
-      })
-      .map((workout) => workout.routineDayId),
+  const trained = new Map<string, Set<Weekday>>();
+  for (const { routineDayId, startedAt } of history) {
+    const date = new Date(startedAt);
+    if (!routineDayId || date < weekStart || date >= weekEnd) continue;
+    const weekdays = trained.get(routineDayId) ?? new Set<Weekday>();
+    trained.set(routineDayId, weekdays.add(weekdayOf(date)));
+  }
+  const done = new Set(
+    routine.days.flatMap((day) => doneWeekdays(day.weekdays ?? [], trained.get(day.id))),
   );
   const createdAt = new Date(routine.createdAt);
   const createdDay = Number.isFinite(createdAt.getTime())
@@ -104,10 +144,10 @@ export function buildWeekPlan(
 
   return WEEKDAYS.map(({ value }) => {
     const isToday = value === today;
-    const day = routine.days.find((item) => item.weekday === value) ?? null;
+    const day = routine.days.find((item) => item.weekdays?.includes(value)) ?? null;
     let status: WeekPlanStatus = 'rest';
     if (day?.exercises.length) {
-      if (doneIds.has(day.id)) status = 'done';
+      if (done.has(value)) status = 'done';
       else if (isToday) status = 'today';
       else if (value > today) status = 'upcoming';
       // Los días previos a crear la rutina no cuentan como pendientes.
@@ -145,12 +185,13 @@ export function suggestRoutineDay(
   if (!pick?.day) return null;
   return {
     day: pick.day,
+    weekday: pick.weekday,
     reason: pick.status === 'today' || pick.status === 'missed' ? pick.status : 'upcoming',
   };
 }
 
-export function describeSuggestion({ day, reason }: RoutineSuggestion): string {
-  const weekday = WEEKDAYS.find(({ value }) => value === day.weekday)?.label.toLowerCase();
+export function describeSuggestion({ day, weekday: value, reason }: RoutineSuggestion): string {
+  const weekday = value === undefined ? '' : WEEKDAYS[value].label.toLowerCase();
   if (reason === 'today') return `Hoy toca: ${day.name}`;
   if (reason === 'missed') return `Pendiente del ${weekday}: ${day.name}`;
   if (reason === 'upcoming') return `Lo próximo: ${day.name}, ${weekday}`;

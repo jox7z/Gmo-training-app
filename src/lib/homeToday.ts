@@ -154,9 +154,9 @@ export function homeToday({
     };
   }
 
-  const { day, reason } = suggestion;
+  const { day, weekday: value, reason } = suggestion;
   const target = { routineId: routine.id, dayId: day.id };
-  const weekday = WEEKDAYS.find(({ value }) => value === day.weekday)?.label.toLowerCase();
+  const weekday = value === undefined ? undefined : WEEKDAYS[value].label.toLowerCase();
 
   if (reason !== 'today' && history.some((workout) => sameDay(workout.startedAt, now))) {
     return {

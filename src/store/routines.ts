@@ -19,8 +19,11 @@ export interface RoutineDay {
   id: string;
   name: string;
   notes?: string;
-  /** Sin valor: el día no está fijado a la semana. */
-  weekday?: Weekday;
+  /**
+   * Días de la semana en que toca, de menor a mayor. Una sesión puede repetirse.
+   * Sin valor (nunca vacío): no está fijada a la semana.
+   */
+  weekdays?: Weekday[];
   exercises: RoutineDayExercise[];
 }
 
@@ -104,6 +107,17 @@ function withoutLegacyReasoning(
   return migrated;
 }
 
+/** Hasta diciembre de 2026 cada sesión guardaba un solo `weekday`. */
+function withWeekdayList(routine: Routine): Routine {
+  return {
+    ...routine,
+    days: routine.days.map((day) => {
+      const { weekday, ...rest } = day as RoutineDay & { weekday?: Weekday };
+      return weekday === undefined || rest.weekdays ? rest : { ...rest, weekdays: [weekday] };
+    }),
+  };
+}
+
 function isRoutineShape(value: unknown): value is Routine {
   const r = value as Routine | null;
   return (
@@ -163,7 +177,8 @@ export const useRoutinesStore = create<State>((set, get) => {
     const routines: Routine[] = (Array.isArray(data?.routines) ? data.routines : [])
       .filter(isRoutineShape)
       .filter((r: Routine) => r.id !== 'seed-ppl')
-      .map(withoutLegacyReasoning);
+      .map(withoutLegacyReasoning)
+      .map(withWeekdayList);
     const ids = new Set(routines.map((r) => r.id));
     let activeRoutineId =
       typeof data?.activeRoutineId === 'string' ? data.activeRoutineId : null;

@@ -113,7 +113,7 @@ the only place that decides where the user goes. Key invariants there:
 ### Edge functions (Deno) — `supabase/functions/`
 - `generate_routine/` — authenticated heuristic routine structure. It returns
   editable days/exercises without scores, reasoning or automatic advice. The client
-  currently uses its local equivalent and has no edge-function entry point.
+  has no entry point for it: templates live in `src/data/routineTemplates.ts`.
   > The **AI coach was fully removed** (migration `0040_drop_ai_coach.sql`): the
   > `coach/` function, the `coach.tsx` screen + `src/lib/{coach,queries/coach,repos/coach}.ts`,
   > and the DB objects `ai_usage_log`, `ai_response_cache`, `ai_conversations`,

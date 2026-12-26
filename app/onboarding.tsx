@@ -20,7 +20,10 @@ import { convertBodyWeightInput, parseBodyWeightInput } from '@/lib/units';
 import { formatBirthDateInput, parseBirthDate } from '@/lib/birthDate';
 import { HEALTH_DATA_CONSENT_TEXT, HEALTH_DATA_CONSENT_VERSION } from '@/lib/legal';
 import { isUsernameValid } from '@/lib/passwordPolicy';
+import { SessionWeekPlanner } from '@/components/routines/SessionWeekPlanner';
 import { famousRoutineOptions } from '@/data/routineTemplates';
+import { spreadWeekdays, weekdaysShort } from '@/lib/weeklyPlan';
+import type { RoutineDay } from '@/store/routines';
 import { useStoreRoutine } from '@/lib/useStoreRoutine';
 import { DEFAULT_WORKOUT_VISIBILITY } from '@/lib/workoutVisibility';
 
@@ -91,10 +94,13 @@ export default function Onboarding() {
   const [error, setError] = useState<string | null>(null);
   const [usernameOverride, setUsernameOverride] = useState<string | null>(null);
 
-  // Las 5 plantillas, incluida la de lunes a viernes.
   // Estables: ids generados una sola vez, no se remontan las tarjetas.
   const options = useMemo(() => famousRoutineOptions(), []);
   const [selectedRoutineIdx, setSelectedRoutineIdx] = useState(0);
+  // Días marcados a mano; `null` = el reparto propuesto para su frecuencia.
+  const [plannedDays, setPlannedDays] = useState<RoutineDay[] | null>(null);
+  const chosenOption = options[selectedRoutineIdx] ?? options[0];
+  const chosenDays = plannedDays ?? spreadWeekdays(chosenOption.routine.days, days);
   // Opción de rutina personalizada (no crea rutina aquí, navega al editor).
   const [customSelected, setCustomSelected] = useState(false);
   // Reset selection a 0 cuando options cambia (aunque options es estable, por defensa).
@@ -228,10 +234,7 @@ export default function Onboarding() {
         });
       } else {
         // Plantilla famosa seleccionada: crear rutina y navegar a tabs.
-        const chosenOption = options[selectedRoutineIdx] ?? options[0];
-        if (chosenOption) {
-          storeRoutine(chosenOption.routine);
-        }
+        storeRoutine({ ...chosenOption.routine, days: chosenDays });
         await completeOnboarding();
         setProfileComplete(true);
         router.replace('/(tabs)');
@@ -445,7 +448,7 @@ export default function Onboarding() {
                 {[2, 3, 4, 5, 6].map((n) => (
                   <Pressable
                     key={n}
-                    onPress={() => setDays(n)}
+                    onPress={() => { setDays(n); setPlannedDays(null); }}
                     style={{
                       width: 44,
                       height: 44,
@@ -472,17 +475,30 @@ export default function Onboarding() {
           <Section title="Elige tu rutina" subtitle="Puedes editarla después cuando quieras">
             {options.map((opt, i) => {
               const iconNames = ['trophy', 'dumbbell', 'lightning', 'fire'] as const;
+              const selected = !customSelected && selectedRoutineIdx === i;
               return (
-                <ChoiceCard
-                  key={opt.routine.id}
-                  selected={!customSelected && selectedRoutineIdx === i}
-                  onPress={() => { setSelectedRoutineIdx(i); setCustomSelected(false); }}
-                  icon={iconNames[i % 4]}
-                  iconColor={colors.primary.DEFAULT}
-                  title={opt.label}
-                  desc={opt.summary}
-                  badge="Famosa"
-                />
+                <View key={opt.routine.id}>
+                  <ChoiceCard
+                    selected={selected}
+                    onPress={() => {
+                      if (selectedRoutineIdx !== i) setPlannedDays(null);
+                      setSelectedRoutineIdx(i);
+                      setCustomSelected(false);
+                    }}
+                    icon={iconNames[i % 4]}
+                    iconColor={colors.primary.DEFAULT}
+                    title={opt.label}
+                    desc={opt.summary}
+                  />
+                  {selected ? (
+                    <View style={{ marginBottom: spacing.lg }}>
+                      <Text variant="caption" tone="secondary">
+                        Marca los días en que haces cada sesión.
+                      </Text>
+                      <SessionWeekPlanner days={chosenDays} onChange={setPlannedDays} />
+                    </View>
+                  ) : null}
+                </View>
               );
             })}
             {/* Tarjeta de rutina personalizada */}
@@ -542,10 +558,12 @@ export default function Onboarding() {
               ) : (
                 <>
                   <Text variant="heading" style={{ marginTop: 4 }}>
-                    {(options[selectedRoutineIdx] ?? options[0]).label}
+                    {chosenOption.label}
                   </Text>
                   <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
-                    {(options[selectedRoutineIdx] ?? options[0]).summary}
+                    {chosenDays
+                      .map((day) => (day.weekdays ? `${day.name} ${weekdaysShort(day)}` : day.name))
+                      .join(' · ')}
                   </Text>
                 </>
               )}

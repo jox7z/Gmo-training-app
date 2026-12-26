@@ -1,117 +1,97 @@
-/**
- * Modal selector de rutinas famosas predefinidas.
- * Accesible desde el estado vacío de la pestaña Rutinas y desde la hoja "Mis rutinas".
- */
+import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { useMemo } from 'react';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { SessionWeekPlanner } from '@/components/routines/SessionWeekPlanner';
+import { FlatRow } from '@/components/ui/FlatRow';
+import { PosterButton } from '@/components/ui/PosterButton';
 import { Screen } from '@/components/ui/Screen';
-import { Card } from '@/components/ui/Card';
-import { Text } from '@/components/ui/Text';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { Button } from '@/components/ui/Button';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { Text } from '@/components/ui/Text';
 import { famousRoutineOptions } from '@/data/routineTemplates';
 import { useStoreRoutine } from '@/lib/useStoreRoutine';
+import type { Routine } from '@/store/routines';
+import { colors, spacing } from '@/theme/tokens';
 
+/** Plantillas en dos pasos: cuál, y qué días toca cada sesión. */
 export default function TemplatesModal() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const storeRoutine = useStoreRoutine();
-  // Una sola generación con ids frescos; evita regenerar (y remontar) en cada render.
   const options = useMemo(() => famousRoutineOptions(), []);
+  const [routine, setRoutine] = useState<Routine | null>(null);
 
-  const handleSelect = (idx: number) => {
-    const opt = options[idx];
-    if (!opt) return;
+  const planned = routine?.days.reduce((total, day) => total + (day.weekdays?.length ?? 0), 0) ?? 0;
+
+  const save = () => {
     // Con el límite, el hook avisa con un toast y nos quedamos en la pantalla.
-    const result = storeRoutine(opt.routine);
-    if (result.ok) router.back();
+    if (routine && storeRoutine(routine).ok) router.back();
   };
 
   return (
     <Screen scroll={false} padded={false}>
       <ScreenHeader
-        title="Plantillas famosas"
-        subtitle="Se añadirá a tus rutinas y pasará a ser la activa"
+        title={routine ? routine.name : 'Plantillas'}
+        subtitle={routine ? 'Marca los días en que haces cada sesión' : 'Elige una; luego marcas tus días'}
+        onBack={routine ? () => setRoutine(null) : undefined}
+        backAccessibilityLabel={routine ? 'Volver a las plantillas' : undefined}
         border
       />
-
       <ScrollView
         contentContainerStyle={{
-          padding: spacing.lg,
+          width: '100%',
+          maxWidth: 600,
+          alignSelf: 'center',
+          paddingHorizontal: spacing.lg,
           paddingBottom: spacing['3xl'],
-          gap: spacing.md,
         }}
       >
-        {options.map((opt, i) => (
-          // Card de plantilla con entrada escalonada
-          <Animated.View
-            key={opt.routine.id}
-            entering={FadeInDown.delay(Math.min(i, 8) * 60).springify().damping(18)}
-          >
-            <Card variant="raised" padding="lg" style={{ gap: spacing.sm }}>
-              {/* Badge "Famosa" */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                <View
-                  style={{
-                    backgroundColor: colors.primary.muted,
-                    borderRadius: radius.sm,
-                    paddingHorizontal: 8,
-                    paddingVertical: 2,
-                  }}
-                >
-                  <Text
-                    variant="caption"
-                    weight="bold"
-                    style={{ color: colors.primary.DEFAULT, fontSize: 10 }}
-                  >
-                    FAMOSA
-                  </Text>
-                </View>
-                <Text variant="heading">{opt.label}</Text>
-              </View>
-
-              <Text variant="caption" tone="secondary">
-                {opt.summary}
-              </Text>
-
-              {/* Lista de días */}
-              <View style={{ gap: 4, marginTop: spacing.xs }}>
-                {opt.routine.days.map((day) => (
-                  <View
-                    key={day.id}
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}
-                  >
-                    <View
-                      style={{
-                        width: 6,
-                        height: 6,
-                        borderRadius: radius.full,
-                        backgroundColor: colors.primary.DEFAULT,
-                      }}
-                    />
-                    <Text variant="caption" tone="secondary">
-                      <Text variant="caption" weight="semibold">
-                        {day.name}
-                      </Text>
-                      {' · '}
-                      {day.exercises.length} ejercicios
-                    </Text>
-                  </View>
-                ))}
-              </View>
-
-              <Button
-                title="Añadir rutina"
-                onPress={() => handleSelect(i)}
-                fullWidth
-                style={{ marginTop: spacing.sm }}
-              />
-            </Card>
-          </Animated.View>
-        ))}
+        {routine ? (
+          <>
+            <SessionWeekPlanner
+              days={routine.days}
+              onChange={(days) => setRoutine({ ...routine, days })}
+            />
+            <Text variant="caption" tone="secondary" style={{ marginTop: spacing.sm }}>
+              ¿Quieres algo distinto un día? Guarda y agrégale otro día en Mis rutinas, Editar.
+            </Text>
+          </>
+        ) : (
+          options.map((option, index) => (
+            <FlatRow
+              key={option.routine.id}
+              divider={index > 0}
+              title={option.label}
+              subtitle={
+                option.routine.days.length > 1
+                  ? option.routine.days.map((day) => day.name).join(' · ')
+                  : option.summary
+              }
+              accessibilityHint="Sigue con los días de la semana"
+              onPress={() => setRoutine(option.routine)}
+            />
+          ))
+        )}
       </ScrollView>
+      {routine ? (
+        <View
+          style={{
+            gap: spacing.md,
+            padding: spacing.lg,
+            paddingBottom: insets.bottom + spacing.lg,
+            borderTopWidth: 1,
+            borderTopColor: colors.border,
+          }}
+        >
+          <Text tone="secondary" style={{ textAlign: 'center' }}>
+            {planned === 0
+              ? 'Sin días marcados se alternan en orden'
+              : `${planned} ${planned === 1 ? 'día' : 'días'} a la semana`}
+          </Text>
+          <PosterButton title="Guardar rutina" onPress={save} />
+        </View>
+      ) : null}
     </Screen>
   );
 }

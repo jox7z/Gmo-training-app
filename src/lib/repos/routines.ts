@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { isWeekday } from '@/lib/weeklyPlan';
-import { Routine } from '@/store/routines';
+import type { Routine, Weekday } from '@/store/routines';
 
 export async function saveRoutine(userId: string, r: Routine): Promise<void> {
   const { error: rErr } = await supabase.from('routines').upsert(
@@ -23,19 +23,21 @@ export async function saveRoutine(userId: string, r: Routine): Promise<void> {
     day_index: index,
     name: day.name,
     notes: day.notes ?? null,
+    // El primero también va en la columna antigua, que leen las versiones previas.
+    weekday: day.weekdays?.[0] ?? null,
+    weekdays: day.weekdays ?? null,
   }));
   if (dayRows.length > 0) {
-    const { error } = await supabase.from('routine_days').upsert(
-      dayRows.map((row, index) => ({ ...row, weekday: r.days[index].weekday ?? null })),
-      { onConflict: 'id' },
-    );
-    if (error && !isMissingWeekdayColumn(error)) throw error;
+    const { error } = await supabase
+      .from('routine_days')
+      .upsert(dayRows, { onConflict: 'id' });
+    if (error && !isMissingWeekdaysColumn(error)) throw error;
     if (error) {
-      // Live aún sin la migración 0054: se guarda todo menos el día de la
-      // semana, que permanece en el dispositivo.
+      // Servidor sin la migración 0064: guarda el primer día; la lista completa
+      // permanece en el dispositivo.
       const { error: legacyError } = await supabase
         .from('routine_days')
-        .upsert(dayRows, { onConflict: 'id' });
+        .upsert(dayRows.map(({ weekdays: _, ...row }) => row), { onConflict: 'id' });
       if (legacyError) throw legacyError;
     }
   }
@@ -86,11 +88,21 @@ function idList(rows: { id: string }[]): string {
   return `(${rows.map((row) => row.id).join(',')})`;
 }
 
-function isMissingWeekdayColumn(error: { code?: string; message?: string }): boolean {
+function isMissingWeekdaysColumn(error: { code?: string; message?: string }): boolean {
   return (
     (error.code === 'PGRST204' || error.code === '42703') &&
-    !!error.message?.includes('weekday')
+    !!error.message?.includes('weekdays')
   );
+}
+
+/** Una versión antigua solo escribe `weekday`: si no cuadra con la lista, manda ella. */
+export function readWeekdays(row: {
+  weekday?: unknown;
+  weekdays?: unknown[] | null;
+}): Weekday[] | undefined {
+  if (!isWeekday(row.weekday)) return undefined;
+  const list = (row.weekdays ?? []).filter(isWeekday);
+  return list.includes(row.weekday) ? list : [row.weekday];
 }
 
 export async function getRoutines(userId: string): Promise<Routine[]> {
@@ -115,7 +127,7 @@ export async function getRoutines(userId: string): Promise<Routine[]> {
         id: day.id,
         name: day.name,
         notes: day.notes ?? undefined,
-        weekday: isWeekday(day.weekday) ? day.weekday : undefined,
+        weekdays: readWeekdays(day),
         exercises: (day.routine_day_exercises as any[])
           .sort((a: any, b: any) => a.position - b.position)
           .map((ex: any) => ({

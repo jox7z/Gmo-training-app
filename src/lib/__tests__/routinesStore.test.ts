@@ -60,6 +60,19 @@ describe('routines store (varias rutinas)', () => {
     expect(store().upsertRoutine({ ...make('r0'), name: 'x' }).ok).toBe(true);
   });
 
+  it('convierte el día único guardado antes en una lista', async () => {
+    const old = { ...make('a'), days: [
+      { id: 'd1', name: 'Upper', weekday: 3, exercises: [] },
+      { id: 'd2', name: 'Lower', exercises: [] },
+    ] };
+    getItem.mockResolvedValueOnce(JSON.stringify({ routines: [old], pendingIds: [] }));
+    await store().hydrate();
+    expect(store().routines[0].days).toEqual([
+      { id: 'd1', name: 'Upper', weekdays: [3], exercises: [] },
+      { id: 'd2', name: 'Lower', exercises: [] },
+    ]);
+  });
+
   it('setActiveRoutine persiste e ignora ids desconocidos', async () => {
     store().upsertRoutine(make('a'));
     store().upsertRoutine(make('b'));

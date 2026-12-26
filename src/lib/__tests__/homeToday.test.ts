@@ -25,8 +25,8 @@ const routine: Routine = {
   splitType: 'custom',
   createdAt: new Date(2026, 5, 1).toISOString(),
   days: [
-    { id: 'push', name: 'Empuje', weekday: 0, exercises: [exercise, { ...exercise, id: 'f' }] },
-    { id: 'ppl', name: 'PPL B', weekday: 2, exercises: [exercise] },
+    { id: 'push', name: 'Empuje', weekdays: [0], exercises: [exercise, { ...exercise, id: 'f' }] },
+    { id: 'ppl', name: 'PPL B', weekdays: [2], exercises: [exercise] },
   ],
 };
 const done = (routineDayId: string, day: number) =>
@@ -97,7 +97,7 @@ describe('qué se entrena de verdad, se llame como se llame', () => {
   const day = (name: string, ...items: [string, number][]) => ({
     id: 'd',
     name,
-    weekday: 0 as const,
+    weekdays: [0 as const],
     exercises: items.map(([exerciseId, targetSets], i) => ({
       ...exercise, id: `i${i}`, exerciseId, targetSets,
     })),

@@ -5,8 +5,7 @@
  */
 import { nid } from '@/store/routines';
 import type { Routine, RoutineDay, RoutineDayExercise } from '@/store/routines';
-import type { RoutineOption } from '@/lib/routineGenerator';
-import { withDefaultWeekdays } from '@/lib/weeklyPlan';
+import { spreadWeekdays } from '@/lib/weeklyPlan';
 
 // Parámetros por defecto de hipertrofia
 const DEFAULT_SETS = 3;
@@ -49,248 +48,98 @@ function makeDay(name: string, exerciseIds: string[]): RoutineDay {
   };
 }
 
-function makeRoutine(
-  name: string,
-  description: string,
-  splitType: string,
-  days: RoutineDay[],
-): Routine {
-  return {
-    id: nid(),
-    name,
-    description,
-    splitType,
-    isAiGenerated: false,
-    createdAt: new Date().toISOString(),
-    days: withDefaultWeekdays(days),
-  };
-}
-
-// ─── Full Body 3 días ────────────────────────────────────────────────────────
-
-function buildFullBody3(): RoutineOption {
-  const dayExercises = [
-    'squat',
-    'bench-press',
-    'barbell-row',
-    'overhead-press',
-    'romanian-deadlift',
-    'plank',
-  ];
-
-  const days = ['Full Body A', 'Full Body B', 'Full Body C'].map((name) =>
-    makeDay(name, dayExercises),
-  );
-
-  const routine = makeRoutine(
-    'Full Body 3 días',
-    'Tres sesiones iguales por semana que estimulan todo el cuerpo con alta frecuencia.',
-    'full_body',
-    days,
-  );
-
-  return {
-    routine,
-    label: 'Full Body 3 días',
-    summary: '3 días · full body a / full body b / full body c',
-  };
-}
-
-// ─── Upper / Lower 4 días ────────────────────────────────────────────────────
-
-function buildUpperLower4(): RoutineOption {
-  const upperExercises = [
-    'bench-press',
-    'barbell-row',
-    'overhead-press',
-    'lat-pulldown',
-    'lateral-raise',
-    'biceps-curl',
-    'triceps-pushdown',
-  ];
-
-  const lowerExercises = [
-    'squat',
-    'romanian-deadlift',
-    'leg-press',
-    'leg-curl',
-    'hip-thrust',
-    'standing-calf',
-  ];
-
-  const days = [
-    makeDay('Upper A', upperExercises),
-    makeDay('Lower A', lowerExercises),
-    makeDay('Upper B', upperExercises),
-    makeDay('Lower B', lowerExercises),
-  ];
-
-  const routine = makeRoutine(
-    'Upper / Lower 4 días',
-    'Split clásico de 4 días con dos estímulos semanales por grupo muscular.',
-    'upper_lower',
-    days,
-  );
-
-  return {
-    routine,
-    label: 'Upper / Lower 4 días',
-    summary: '4 días · upper a / lower a / upper b / lower b',
-  };
-}
-
-// ─── PPL + Upper / Lower 5 días ──────────────────────────────────────────────
-
-function buildPPLUpperLower5(): RoutineOption {
-  const days = [
-    makeDay('Push', [
-      'bench-press',
-      'overhead-press',
-      'incline-db-press',
-      'lateral-raise',
-      'triceps-pushdown',
-    ]),
-    makeDay('Pull', ['barbell-row', 'lat-pulldown', 'pull-up', 'face-pull', 'biceps-curl']),
-    makeDay('Legs', ['squat', 'romanian-deadlift', 'leg-press', 'leg-curl', 'standing-calf']),
-    makeDay('Upper', [
-      'incline-db-press',
-      'barbell-row',
-      'lateral-raise',
-      'hammer-curl',
-      'skull-crusher',
-    ]),
-    makeDay('Lower', ['deadlift', 'lunges', 'hip-thrust', 'leg-curl', 'plank']),
-  ];
-
-  return {
-    routine: makeRoutine(
-      'Lunes a viernes',
-      'Cinco sesiones entre semana: push, pull, legs, upper y lower, con el fin de semana libre.',
-      'ppl_upper_lower',
-      days,
-    ),
-    label: 'Lunes a viernes',
-    summary: '5 días · push / pull / legs / upper / lower',
-  };
-}
-
-// ─── Push / Pull / Legs 6 días ───────────────────────────────────────────────
-
-function buildPPL6(): RoutineOption {
-  const pushExercises = [
-    'bench-press',
-    'overhead-press',
-    'incline-db-press',
-    'lateral-raise',
-    'triceps-pushdown',
-    'skull-crusher',
-  ];
-
-  const pullExercises = [
-    'deadlift',
-    'barbell-row',
-    'pull-up',
-    'lat-pulldown',
-    'face-pull',
-    'biceps-curl',
-    'hammer-curl',
-  ];
-
-  const legsExercises = [
-    'squat',
-    'romanian-deadlift',
-    'leg-press',
-    'leg-curl',
-    'hip-thrust',
-    'standing-calf',
-  ];
-
-  const days = [
-    makeDay('Push A', pushExercises),
-    makeDay('Pull A', pullExercises),
-    makeDay('Legs A', legsExercises),
-    makeDay('Push B', pushExercises),
-    makeDay('Pull B', pullExercises),
-    makeDay('Legs B', legsExercises),
-  ];
-
-  const routine = makeRoutine(
-    'Push / Pull / Legs',
-    'El split más popular para hipertrofia avanzada: 6 días con doble frecuencia por grupo.',
-    'ppl',
-    days,
-  );
-
-  return {
-    routine,
-    label: 'Push / Pull / Legs',
-    summary: '6 días · push a / pull a / legs a / push b / pull b / legs b',
-  };
-}
-
-// ─── Arnold Split 6 días ─────────────────────────────────────────────────────
-
-function buildArnold6(): RoutineOption {
-  const chestBackExercises = [
-    'bench-press',
-    'incline-db-press',
-    'cable-fly',
-    'pull-up',
-    'barbell-row',
-    'lat-pulldown',
-  ];
-
-  const shouldersArmsExercises = [
-    'overhead-press',
-    'lateral-raise',
-    'rear-delt-fly',
-    'biceps-curl',
-    'hammer-curl',
-    'triceps-pushdown',
-    'skull-crusher',
-  ];
-
-  const legsExercises = [
-    'squat',
-    'leg-press',
-    'lunges',
-    'romanian-deadlift',
-    'leg-curl',
-    'standing-calf',
-  ];
-
-  const days = [
-    makeDay('Pecho + Espalda A', chestBackExercises),
-    makeDay('Hombros + Brazos A', shouldersArmsExercises),
-    makeDay('Piernas A', legsExercises),
-    makeDay('Pecho + Espalda B', chestBackExercises),
-    makeDay('Hombros + Brazos B', shouldersArmsExercises),
-    makeDay('Piernas B', legsExercises),
-  ];
-
-  const routine = makeRoutine(
-    'Arnold Split',
-    'El split de Arnold Schwarzenegger: pecho/espalda, hombros/brazos y piernas, 6 días.',
-    'arnold',
-    days,
-  );
-
-  return {
-    routine,
-    label: 'Arnold Split',
-    summary: '6 días · pecho+espalda / hombros+brazos / piernas (×2)',
-  };
-}
-
-// ─── Export principal ─────────────────────────────────────────────────────────
-
-/** IDs de splitType que corresponden a plantillas famosas. */
-export const FAMOUS_SPLIT_TYPES = new Set(['full_body', 'upper_lower', 'ppl_upper_lower', 'ppl', 'arnold']);
-
 /**
- * Genera y devuelve las opciones de rutinas famosas.
- * Se llama con FRESH ids en cada invocación (usa nid() internamente).
+ * Cada sesión aparece una sola vez: quien quiera entrenarla dos o más días lo marca
+ * en su semana, y quien quiera variantes agrega su propio día en el editor.
  */
+const TEMPLATES: readonly {
+  label: string;
+  description: string;
+  splitType: string;
+  /** Días que se proponen marcados; la persona los cambia antes de guardar. */
+  suggestedDays: number;
+  sessions: readonly (readonly [name: string, exerciseIds: string[]])[];
+}[] = [
+  {
+    label: 'Full Body',
+    description: 'Todo el cuerpo en cada sesión.',
+    splitType: 'full_body',
+    suggestedDays: 3,
+    sessions: [
+      ['Full Body', ['squat', 'bench-press', 'barbell-row', 'overhead-press', 'romanian-deadlift', 'plank']],
+    ],
+  },
+  {
+    label: 'Upper / Lower',
+    description: 'Un día la parte de arriba y otro la de abajo.',
+    splitType: 'upper_lower',
+    suggestedDays: 4,
+    sessions: [
+      ['Upper', ['bench-press', 'barbell-row', 'overhead-press', 'lat-pulldown', 'lateral-raise', 'biceps-curl', 'triceps-pushdown']],
+      ['Lower', ['squat', 'romanian-deadlift', 'leg-press', 'leg-curl', 'hip-thrust', 'standing-calf']],
+    ],
+  },
+  {
+    label: 'Push / Pull / Legs',
+    description: 'Empujes, tirones y piernas por separado.',
+    splitType: 'ppl',
+    suggestedDays: 6,
+    sessions: [
+      ['Push', ['bench-press', 'overhead-press', 'incline-db-press', 'lateral-raise', 'triceps-pushdown', 'skull-crusher']],
+      ['Pull', ['deadlift', 'barbell-row', 'pull-up', 'lat-pulldown', 'face-pull', 'biceps-curl', 'hammer-curl']],
+      ['Legs', ['squat', 'romanian-deadlift', 'leg-press', 'leg-curl', 'hip-thrust', 'standing-calf']],
+    ],
+  },
+  {
+    label: 'PPL + Upper / Lower',
+    description: 'Cinco sesiones distintas para repartir en la semana.',
+    splitType: 'ppl_upper_lower',
+    suggestedDays: 5,
+    sessions: [
+      ['Push', ['bench-press', 'overhead-press', 'incline-db-press', 'lateral-raise', 'triceps-pushdown']],
+      ['Pull', ['barbell-row', 'lat-pulldown', 'pull-up', 'face-pull', 'biceps-curl']],
+      ['Legs', ['squat', 'romanian-deadlift', 'leg-press', 'leg-curl', 'standing-calf']],
+      ['Upper', ['incline-db-press', 'barbell-row', 'lateral-raise', 'hammer-curl', 'skull-crusher']],
+      ['Lower', ['deadlift', 'lunges', 'hip-thrust', 'leg-curl', 'plank']],
+    ],
+  },
+  {
+    label: 'Arnold Split',
+    description: 'Pecho con espalda, hombros con brazos y piernas.',
+    splitType: 'arnold',
+    suggestedDays: 6,
+    sessions: [
+      ['Pecho y espalda', ['bench-press', 'incline-db-press', 'cable-fly', 'pull-up', 'barbell-row', 'lat-pulldown']],
+      ['Hombros y brazos', ['overhead-press', 'lateral-raise', 'rear-delt-fly', 'biceps-curl', 'hammer-curl', 'triceps-pushdown', 'skull-crusher']],
+      ['Piernas', ['squat', 'leg-press', 'lunges', 'romanian-deadlift', 'leg-curl', 'standing-calf']],
+    ],
+  },
+];
+
+export interface RoutineOption {
+  routine: Routine;
+  label: string;
+  summary: string;
+  suggestedDays: number;
+}
+
+/** Genera las plantillas con ids nuevos en cada llamada. */
 export function famousRoutineOptions(): RoutineOption[] {
-  return [buildFullBody3(), buildUpperLower4(), buildPPLUpperLower5(), buildPPL6(), buildArnold6()];
+  return TEMPLATES.map(({ label, description, splitType, suggestedDays, sessions }) => ({
+    label,
+    summary: description,
+    suggestedDays,
+    routine: {
+      id: nid(),
+      name: label,
+      description,
+      splitType,
+      isAiGenerated: false,
+      createdAt: new Date().toISOString(),
+      days: spreadWeekdays(
+        sessions.map(([name, exerciseIds]) => makeDay(name, exerciseIds)),
+        suggestedDays,
+      ),
+    },
+  }));
 }
