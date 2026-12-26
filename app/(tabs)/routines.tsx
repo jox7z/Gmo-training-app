@@ -93,6 +93,15 @@ export default function Routines() {
     });
   };
 
+  const editRoutine = (focus?: 'days') => {
+    if (!activeRoutine) return;
+    // Se abre en la sesión que toca, que es la que se suele querer ajustar.
+    router.push({
+      pathname: '/routine/[id]',
+      params: { id: activeRoutine.id, dayId: activeWorkoutDay?.id ?? suggestion?.day.id, focus },
+    });
+  };
+
   const detail = activeWorkout
     ? `${activeWorkout.routineName ?? 'Sesión abierta'}, en curso`
     : suggestion
@@ -161,17 +170,21 @@ export default function Routines() {
               planned={hasWeeklyPlan(activeRoutine)}
               disabled={!!activeWorkout}
               onStartDay={startDay}
-              onAssign={() =>
-                router.push({ pathname: '/routine/[id]', params: { id: activeRoutine.id } })
-              }
+              onAssign={() => editRoutine('days')}
             />
           </View>
 
+          <FlatRow
+            title="Editar rutina"
+            accessibilityHint="Cambia los ejercicios, las series y los días"
+            subtitle={activeWorkout ? 'Se aplica a tu próximo entreno' : undefined}
+            onPress={() => editRoutine()}
+          />
           <View ref={setRowTarget} collapsable={false}>
             <FlatRow
               title="Mis rutinas"
               value={activeRoutine.name}
-              accessibilityHint="Cambiar, editar, duplicar o crear rutinas"
+              accessibilityHint="Cambiar, duplicar, borrar o crear rutinas"
               onPress={() => {
                 setSheetTrigger(rowTarget);
                 setSheetOpen(true);

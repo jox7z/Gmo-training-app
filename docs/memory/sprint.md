@@ -25,6 +25,7 @@ Orden = lo que más desbloquea el lanzamiento:
 7. Sin issue: borrar 8 ramas viejas (`feat/roadmap-sprint1`…`7`, `chore/expo-sdk-58-oedysx`); #29 cerrado sin borrarlas
 
 ## Hecho (sprint)
+- 2026-12-26 Editar rutina a un toque y con el dibujo de cada ejercicio; falta probarlo en el móvil
 - 2026-12-26 Perfil con 3 entrenos y el resto por día en el calendario; falta probarlo en el móvil
 - 2026-12-26 Rutinas: una sesión en varios días, plantillas sin A/B y buscador; `0064` en producción (`20261226030814`); falta probarlo en el móvil
 - 2026-12-26 Ejercicio: siluetas con principal y ayudantes, un solo bíceps en la app; falta probar en el móvil

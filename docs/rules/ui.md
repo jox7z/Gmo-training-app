@@ -97,7 +97,7 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   reduced. Never start an entrance or native-modal animation before the system
   preference resolves.
 - **Reduce Motion:** active-workout phase/rest-mascot/summary motion,
-  routine-editor entrances and repeating PR effects resolve to static state and
+  repeating PR effects resolve to static state and
   stop stale animations. Set splashes, rotating rest phrases and pulsing progress
   are retired.
 - **Edit profile** opens static: no staggered entrances (user decision 2026-12-25).
@@ -110,9 +110,8 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   for genuine circles such as avatars, dots, rings and circular indicators.
 - **Press feedback:** use `src/components/ui/PressableScale.tsx` (Reanimated spring
   scale + optional haptic) instead of bare `Pressable` for tappable cards/icons.
-  `Button` has its own built-in effect — don't wrap it. List items in the training
-  section animate with `FadeInDown` (stagger capped at `Math.min(i, 8)`) +
-  `LinearTransition`; never put `entering`/`layout` on FlashList items (recycler crash).
+  `Button` has its own built-in effect — don't wrap it. Routine-editor lists do not
+  animate in or when changing session (user decision 2026-12-26); never put `entering`/`layout` on FlashList items (recycler crash).
 - **Main tab bar:** `app/(tabs)/_layout.tsx` uses Expo Router `NativeTabs`
   (`expo-router/native-tabs`): the system tab bar (Liquid Glass on iOS 26+, minimizes on
   scroll down; Material 3 on Android with a tinted indicator pill). Tabs change by tapping

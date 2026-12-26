@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
 import { Alert, View, ScrollView, type ScrollViewInstance } from 'react-native';
-import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen } from '@/components/ui/Screen';
@@ -15,10 +14,10 @@ import { colors, spacing, radius } from '@/theme/tokens';
 import { Routine, RoutineDayExercise, nid } from '@/store/routines';
 import { Goal } from '@/store/app';
 import { useStoreRoutine } from '@/lib/useStoreRoutine';
+import { RoutineExerciseRow } from '@/components/routines/RoutineExerciseRow';
 import { WeekdaySelector } from '@/components/routines/WeekdaySelector';
 import { firstFreeWeekday, spreadWeekdays, weekdaysShort } from '@/lib/weeklyPlan';
 import { pickSplit, repsForMultipleGoals, restSecondsForMultipleGoals } from '@/lib/routineGenerator';
-import { exerciseById, MUSCLE_GROUP_LABELS, EQUIPMENT_LABELS } from '@/data/exercises';
 
 /**
  * Constructor rápido de rutina personalizada (onboarding).
@@ -112,6 +111,15 @@ export default function RoutineBuilder() {
     ]);
   };
 
+  const updateSets = (exId: string, targetSets: number) => {
+    const days = routine.days.map((d, i) =>
+      i === activeDayIdx
+        ? { ...d, exercises: d.exercises.map((e) => (e.id === exId ? { ...e, targetSets } : e)) }
+        : d,
+    );
+    setRoutine({ ...routine, days });
+  };
+
   const removeExercise = (exId: string) => {
     const days = routine.days.map((d, i) =>
       i === activeDayIdx ? { ...d, exercises: d.exercises.filter((e) => e.id !== exId) } : d,
@@ -149,7 +157,7 @@ export default function RoutineBuilder() {
       >
         <Text variant="title">Tu rutina</Text>
         <Text variant="body" tone="secondary" style={{ marginTop: 4 }}>
-          Marca los días y agrega ejercicios a cada sesión
+          Agrega ejercicios a cada sesión y marca sus días
         </Text>
       </View>
 
@@ -179,7 +187,7 @@ export default function RoutineBuilder() {
                 style={{
                   paddingVertical: 10,
                   paddingHorizontal: 16,
-                  borderRadius: radius.full,
+                  borderRadius: radius.sm,
                   backgroundColor: active ? colors.action.DEFAULT : colors.bg.elevated,
                   borderWidth: 1,
                   borderColor: active
@@ -213,7 +221,7 @@ export default function RoutineBuilder() {
               minHeight: 44,
               justifyContent: 'center',
               paddingHorizontal: spacing.lg,
-              borderRadius: radius.full,
+              borderRadius: radius.sm,
               borderWidth: 1,
               borderStyle: 'dashed',
               borderColor: colors.border,
@@ -222,6 +230,35 @@ export default function RoutineBuilder() {
             <Text tone="brand" weight="bold">+ Día</Text>
           </PressableScale>
         </ScrollView>
+
+        <View style={{ marginTop: spacing.lg }}>
+          {day.exercises.length === 0 ? (
+            <Card variant="raised" padding="xl" style={{ alignItems: 'center' }}>
+              <Icon name="dumbbell" size={40} color={colors.text.muted} />
+              <Text variant="heading" style={{ marginTop: spacing.sm }}>Día vacío</Text>
+              <Text variant="caption" tone="secondary" style={{ marginTop: 4, textAlign: 'center' }}>
+                Agrega ejercicios o copia los de otro día.
+              </Text>
+            </Card>
+          ) : (
+            day.exercises.map((e) => (
+              <RoutineExerciseRow
+                key={e.id}
+                exercise={e}
+                onChangeSets={(targetSets) => updateSets(e.id, targetSets)}
+                onRemove={() => removeExercise(e.id)}
+              />
+            ))
+          )}
+        </View>
+
+        <Button
+          title="+ Agregar ejercicio"
+          variant="secondary"
+          onPress={() => setPickerOpen(true)}
+          style={{ marginTop: spacing.md }}
+          fullWidth
+        />
 
         <Input
           label="Nombre del día"
@@ -232,7 +269,7 @@ export default function RoutineBuilder() {
               days: routine.days.map((d, i) => (i === activeDayIdx ? { ...d, name } : d)),
             })
           }
-          containerStyle={{ marginTop: spacing.lg }}
+          containerStyle={{ marginTop: spacing['2xl'] }}
         />
 
         <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
@@ -269,68 +306,6 @@ export default function RoutineBuilder() {
             style={{ flex: 1 }}
           />
         </View>
-
-        <View style={{ marginTop: spacing.lg }}>
-          {day.exercises.length === 0 ? (
-            <Card variant="raised" padding="xl" style={{ alignItems: 'center' }}>
-              <Icon name="dumbbell" size={40} color={colors.text.muted} />
-              <Text variant="heading" style={{ marginTop: spacing.sm }}>Día vacío</Text>
-              <Text variant="caption" tone="secondary" style={{ marginTop: 4, textAlign: 'center' }}>
-                Agrega ejercicios o copia los de otro día.
-              </Text>
-            </Card>
-          ) : (
-            day.exercises.map((e) => {
-              const ex = exerciseById(e.exerciseId);
-              return (
-                <Animated.View
-                  key={e.id}
-                  entering={FadeInDown.springify().damping(18)}
-                  layout={LinearTransition.springify().damping(18)}
-                >
-                  <Card padding="md" style={{ marginBottom: spacing.sm }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-                      <View style={{ flex: 1 }}>
-                        <Text weight="semibold" numberOfLines={2}>{ex?.name ?? e.exerciseId}</Text>
-                        <Text variant="caption" tone="muted" style={{ marginTop: 2 }}>
-                          {ex ? `${MUSCLE_GROUP_LABELS[ex.muscle]} · ${EQUIPMENT_LABELS[ex.equipment]} · ` : ''}
-                          {e.targetSets}×{e.targetRepsMin}-{e.targetRepsMax}
-                        </Text>
-                      </View>
-                      {/* Botón quitar ejercicio */}
-                      <PressableScale
-                        onPress={() => removeExercise(e.id)}
-                        hitSlop={12}
-                        pressScale={0.88}
-                        haptic={false}
-                        style={{
-                          width: 36,
-                          height: 36,
-                          borderRadius: 18,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          backgroundColor: colors.dangerSoft,
-                          borderWidth: 1,
-                          borderColor: colors.danger,
-                        }}
-                      >
-                        <Icon name="close" size={20} color={colors.danger} />
-                      </PressableScale>
-                    </View>
-                  </Card>
-                </Animated.View>
-              );
-            })
-          )}
-        </View>
-
-        <Button
-          title="+ Agregar ejercicio"
-          variant="secondary"
-          onPress={() => setPickerOpen(true)}
-          style={{ marginTop: spacing.md }}
-          fullWidth
-        />
       </ScrollView>
 
       <View
