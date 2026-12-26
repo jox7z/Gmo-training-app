@@ -55,5 +55,8 @@ Read this before changing migrations, the live migration ledger, RPCs, workout s
   column name (`publish_workout.workout_id`).
 - **Profile bio:** `0063_profile_bio` adds `profiles.bio` (public, max 160, reviewed by `trg_moderate_text`, column
   SELECT for `authenticated`). Live `20261225033532`, applied 2026-12-25 after the test project.
+- **Several weekdays per session:** `0064_routine_day_weekdays` adds `routine_days.weekdays smallint[]` (1–7 values of 0–6,
+  or NULL). Test project `20261226011423`; **pending live: needs the user's approval and goes before the client**.
+  Contract in `docs/rules/routines.md`.
 - Owners in Claude Code: `database-engineer` (SQL, Auth config), `edge-function-engineer` (functions) and
   `database-security-reviewer` (read-only review).

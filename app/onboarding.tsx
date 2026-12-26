@@ -270,7 +270,7 @@ export default function Onboarding() {
         colors={[colors.primary.muted, 'transparent']}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 320 }}
       />
-      <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingBottom: 120 }}>
+      <ScrollView key={step} contentContainerStyle={{ padding: spacing.xl, paddingBottom: 120 }}>
         <View style={{ height: 8, flexDirection: 'row', gap: 6, marginBottom: spacing['2xl'] }}>
           {STEPS.map((_, i) => (
             <View

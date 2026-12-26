@@ -6,8 +6,8 @@ let syncQueue: Promise<unknown> = Promise.resolve();
 /**
  * Sube cada rutina con cambios pendientes y luego borra en Supabase las rutinas
  * eliminadas en el dispositivo. Todo va en serie para que una versión vieja nunca
- * pise a la nueva. `false` = algo sigue pendiente; se reintenta en la próxima
- * sincronización de sesión.
+ * pise a la nueva. `false` = algo falló; se reintenta en la próxima sincronización
+ * de sesión, igual que una subida parcial, que no cuenta como fallo.
  */
 export function syncRoutineToCloud(userId: string): Promise<boolean> {
   const run = syncQueue.then(() => flushPending(userId));

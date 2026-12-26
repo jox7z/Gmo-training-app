@@ -17,6 +17,14 @@ const ALIASES: Partial<Record<MuscleGroup, string>> = {
   back: 'dorsales',
 };
 
+/** Otros nombres del mismo movimiento en Latinoamérica. */
+const SYNONYMS: Record<string, string> = {
+  lagartija: 'flexion',
+  desplante: 'zancada',
+  desplant: 'zancada',
+  estocada: 'zancada',
+};
+
 /** "Sentadillas" → "sentadilla", "extensiones" → "extension". */
 function singular(word: string): string {
   if (word.length > 5 && /[^aeiou]es$/.test(word)) return word.slice(0, -2);
@@ -53,7 +61,7 @@ function indexOf(exercise: Exercise) {
  * en cualquier orden. Primero lo que empieza igual, luego lo que lo contiene en el nombre.
  */
 export function searchExercises(list: readonly Exercise[], query: string): readonly Exercise[] {
-  const words = normalize(query).split(' ').filter(Boolean).map(singular);
+  const words = normalize(query).split(' ').filter(Boolean).map(singular).map((word) => SYNONYMS[word] ?? word);
   if (words.length === 0) return list;
   const phrase = words.join(' ');
   const rank = ({ name }: { name: string }) =>

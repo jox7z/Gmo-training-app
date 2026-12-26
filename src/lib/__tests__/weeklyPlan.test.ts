@@ -135,6 +135,8 @@ describe('weeklyPlan', () => {
     test('una sesión sin días no cuenta si las demás sí los tienen', () => {
       const days: RoutineDay[] = [{ ...makeDay('a'), weekdays: [0] }, makeDay('b')];
       expect(expandWeek(days).map((day) => day.id)).toEqual(['a']);
+      const emptyDay = { ...days[0], exercises: [] };
+      expect(expandWeek([emptyDay, days[1]]).map((day) => day.id)).toEqual(['a', 'b']);
     });
   });
 

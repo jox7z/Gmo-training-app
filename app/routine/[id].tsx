@@ -185,7 +185,7 @@ export default function RoutineEditor() {
   };
 
   return (
-    <Screen padded={false}>
+    <Screen scroll={false} padded={false}>
       <View
         style={{
           flexDirection: 'row',

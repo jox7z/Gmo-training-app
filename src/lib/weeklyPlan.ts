@@ -88,7 +88,9 @@ export function toggleWeekday(
  */
 export function expandWeek(days: readonly RoutineDay[]): RoutineDay[] {
   const scheduled = days.filter((day) => (day.weekdays?.length ?? 0) > 0);
-  return (scheduled.length > 0 ? scheduled : days).flatMap((day) =>
+  // Como en la sugerencia, un día vacío no basta para tener plan semanal.
+  const planned = scheduled.some((day) => day.exercises.length > 0);
+  return (planned ? scheduled : days).flatMap((day) =>
     (day.weekdays?.length ?? 0) > 1
       ? day.weekdays!.map((weekday) => ({
           ...day,

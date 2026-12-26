@@ -31,6 +31,7 @@
 - [x] Buscador en el selector de ejercicios (nombre, músculo, equipo, plurales y nombre en inglés)
 - [x] `0064` aplicada y verificada en pruebas (`20261226011423`); tres días por sesión guardados y recuperados desde la nube en un navegador limpio
 - [x] 400 pruebas, typecheck y lint 0 errores; visto en Chrome a 390 y 320
+- [x] Consejos de rutinas, datos y diseño: 16 miembros en la primera ronda (5 pidieron cambios, 2 fallos corregidos) y 9 en la segunda, no los 16: todos aprueban con la condición de `0064` antes de `main`
 - [ ] `0064` en producción: necesita permiso del usuario y va antes de `main`
 - [ ] Permisos de rutinas públicas (`routine_days` y `routine_day_exercises`, política `ALL` con `is_public`): anterior a este cambio y sin uso en la app; cerrar antes de publicar rutinas
 - [ ] Para otra tarea: buscador en "Cambiar ejercicio" durante el entreno; aviso al cerrar el editor con cambios; casillas de día de 38 pt a 320; sugerencia al cruzar medianoche con la app abierta

@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
-import { View, ScrollView } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { Alert, View, ScrollView, type ScrollViewInstance } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
@@ -27,6 +28,8 @@ import { exerciseById, MUSCLE_GROUP_LABELS, EQUIPMENT_LABELS } from '@/data/exer
 export default function RoutineBuilder() {
   const { daysPerWeek, goalsJson } = useLocalSearchParams<{ daysPerWeek?: string; goalsJson?: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const tabsRef = useRef<ScrollViewInstance>(null);
   const storeRoutine = useStoreRoutine();
 
   const daysNum = clampDays(parseInt(daysPerWeek ?? '4', 10));
@@ -88,12 +91,25 @@ export default function RoutineBuilder() {
       ],
     });
     setActiveDayIdx(routine.days.length);
+    // La pestaña nueva queda al final: se desplaza cuando ya está pintada.
+    requestAnimationFrame(() => tabsRef.current?.scrollToEnd({ animated: false }));
   };
 
   const removeDay = () => {
     setRoutine({ ...routine, days: routine.days.filter((_, i) => i !== activeDayIdx) });
     setActiveDayIdx(Math.max(0, activeDayIdx - 1));
     setCopiedFrom(null);
+  };
+
+  const confirmRemoveDay = () => {
+    if (day.exercises.length === 0) {
+      removeDay();
+      return;
+    }
+    Alert.alert('Quitar día', `Se quitará ${day.name || 'este día'} con sus ejercicios.`, [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Quitar', style: 'destructive', onPress: removeDay },
+    ]);
   };
 
   const removeExercise = (exId: string) => {
@@ -123,7 +139,7 @@ export default function RoutineBuilder() {
   const canPaste = copiedFrom !== null && copiedFrom !== activeDayIdx && routine.days[copiedFrom]?.exercises.length > 0;
 
   return (
-    <Screen padded={false}>
+    <Screen scroll={false} padded={false}>
       <View
         style={{
           padding: spacing.lg,
@@ -138,11 +154,12 @@ export default function RoutineBuilder() {
       </View>
 
       <ScrollView
-        contentContainerStyle={{ padding: spacing.lg, paddingBottom: 140 }}
+        contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + 140 }}
         keyboardShouldPersistTaps="handled"
       >
         {/* Sesiones de la rutina */}
         <ScrollView
+          ref={tabsRef}
           horizontal
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -229,7 +246,7 @@ export default function RoutineBuilder() {
             Puedes marcar varios. Si un día es de otra sesión, pasa a esta.
           </Text>
           {routine.days.length > 1 ? (
-            <Button title={`Quitar ${day.name || 'este día'}`} variant="ghost" size="sm" onPress={removeDay} />
+            <Button title={`Quitar ${day.name || 'este día'}`} variant="ghost" size="sm" onPress={confirmRemoveDay} />
           ) : null}
         </View>
 
@@ -323,6 +340,7 @@ export default function RoutineBuilder() {
           left: 0,
           right: 0,
           padding: spacing.lg,
+          paddingBottom: insets.bottom + spacing.lg,
           backgroundColor: colors.bg.base,
           borderTopWidth: 1,
           borderTopColor: colors.border,
