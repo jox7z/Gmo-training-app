@@ -59,10 +59,11 @@ Read this before changing routine editor, quick builder, exercise picker, weekly
   Live `routines` has no unique constraint on `user_id` and RLS `routines write own`
   (`ALL`, `auth.uid() = user_id`) covers insert/update/delete; days/exercises cascade.
   `saveRoutine` deletes removed days/exercises last. Migration
-  `0054` adds `routine_days.weekday` (live `20261217145303`). `0064` adds `routine_days.weekdays` (list); the client also
+  `0054` adds `routine_days.weekday` (live `20261217145303`). `0064` (live `20261226030814`) adds
+  `routine_days.weekdays` (list); the client also
   writes the first weekday to the old column, and `readWeekdays` trusts the old column when an older app changed it.
-  Without `0064` `saveRoutine` returns `partial`: the first weekday is saved and the routine stays pending until the
-  whole list goes up. Logging out before that loses the extra days, so `0064` goes live before the client. The eleven live
+  If a server lacks `0064`, `saveRoutine` returns `partial`: the first weekday is saved and the routine stays pending until the
+  whole list goes up. Logging out before that loses the extra days. The eleven live
   migrations `20260806211650`–`20260806212532` are mirrored byte for byte.
   `20260806211650` and `20260806212157` are the live versions of `0051`/`0052`;
   those numeric files are superseded and must never be pushed.

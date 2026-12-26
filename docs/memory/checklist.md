@@ -45,7 +45,7 @@
 - [x] Consejos de rutinas, datos y diseño: 16 miembros en la primera ronda (5 pidieron cambios, 2 fallos corregidos) y 9 en la segunda, no los 16: todos aprueban con la condición de `0064` antes de `main`
 - [x] Consejo final (calidad de código, rutinas y requisitos): aprobado con la misma condición
 - [ ] Mejoras menores del consejo final: sinónimos del buscador a medio escribir, desplazar las pestañas del editor tras "+ Día", y contar días y no sesiones en la copia de datos del teléfono (`downloadUserData.ts`)
-- [ ] `0064` en producción: necesita permiso del usuario y va antes de `main`
+- [x] `0064` aplicada en producción el 2026-12-26 (`20261226030814`), con permiso del usuario: columna, límite, permisos y políticas comprobados solo con lecturas; 18 días de rutina antes y después, 10 con `weekday`, ninguno con `weekdays`
 - [ ] Permisos de rutinas públicas (`routine_days` y `routine_day_exercises`, política `ALL` con `is_public`): anterior a este cambio y sin uso en la app; cerrar antes de publicar rutinas
 - [ ] Para otra tarea: buscador en "Cambiar ejercicio" durante el entreno; aviso al cerrar el editor con cambios; casillas de día de 38 pt a 320
 - [ ] Sin probar en dispositivo (teclado sobre el selector, atrás de Android, lector de pantalla)
