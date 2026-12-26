@@ -157,7 +157,7 @@ export default function RoutineBuilder() {
       >
         <Text variant="title">Tu rutina</Text>
         <Text variant="body" tone="secondary" style={{ marginTop: 4 }}>
-          Marca los días y agrega ejercicios a cada sesión
+          Agrega ejercicios a cada sesión y marca sus días
         </Text>
       </View>
 
@@ -187,7 +187,7 @@ export default function RoutineBuilder() {
                 style={{
                   paddingVertical: 10,
                   paddingHorizontal: 16,
-                  borderRadius: radius.full,
+                  borderRadius: radius.sm,
                   backgroundColor: active ? colors.action.DEFAULT : colors.bg.elevated,
                   borderWidth: 1,
                   borderColor: active
@@ -221,7 +221,7 @@ export default function RoutineBuilder() {
               minHeight: 44,
               justifyContent: 'center',
               paddingHorizontal: spacing.lg,
-              borderRadius: radius.full,
+              borderRadius: radius.sm,
               borderWidth: 1,
               borderStyle: 'dashed',
               borderColor: colors.border,
@@ -230,6 +230,35 @@ export default function RoutineBuilder() {
             <Text tone="brand" weight="bold">+ Día</Text>
           </PressableScale>
         </ScrollView>
+
+        <View style={{ marginTop: spacing.lg }}>
+          {day.exercises.length === 0 ? (
+            <Card variant="raised" padding="xl" style={{ alignItems: 'center' }}>
+              <Icon name="dumbbell" size={40} color={colors.text.muted} />
+              <Text variant="heading" style={{ marginTop: spacing.sm }}>Día vacío</Text>
+              <Text variant="caption" tone="secondary" style={{ marginTop: 4, textAlign: 'center' }}>
+                Agrega ejercicios o copia los de otro día.
+              </Text>
+            </Card>
+          ) : (
+            day.exercises.map((e) => (
+              <RoutineExerciseRow
+                key={e.id}
+                exercise={e}
+                onChangeSets={(targetSets) => updateSets(e.id, targetSets)}
+                onRemove={() => removeExercise(e.id)}
+              />
+            ))
+          )}
+        </View>
+
+        <Button
+          title="+ Agregar ejercicio"
+          variant="secondary"
+          onPress={() => setPickerOpen(true)}
+          style={{ marginTop: spacing.md }}
+          fullWidth
+        />
 
         <Input
           label="Nombre del día"
@@ -240,7 +269,7 @@ export default function RoutineBuilder() {
               days: routine.days.map((d, i) => (i === activeDayIdx ? { ...d, name } : d)),
             })
           }
-          containerStyle={{ marginTop: spacing.lg }}
+          containerStyle={{ marginTop: spacing['2xl'] }}
         />
 
         <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
@@ -277,35 +306,6 @@ export default function RoutineBuilder() {
             style={{ flex: 1 }}
           />
         </View>
-
-        <View style={{ marginTop: spacing.lg }}>
-          {day.exercises.length === 0 ? (
-            <Card variant="raised" padding="xl" style={{ alignItems: 'center' }}>
-              <Icon name="dumbbell" size={40} color={colors.text.muted} />
-              <Text variant="heading" style={{ marginTop: spacing.sm }}>Día vacío</Text>
-              <Text variant="caption" tone="secondary" style={{ marginTop: 4, textAlign: 'center' }}>
-                Agrega ejercicios o copia los de otro día.
-              </Text>
-            </Card>
-          ) : (
-            day.exercises.map((e) => (
-              <RoutineExerciseRow
-                key={e.id}
-                exercise={e}
-                onChangeSets={(targetSets) => updateSets(e.id, targetSets)}
-                onRemove={() => removeExercise(e.id)}
-              />
-            ))
-          )}
-        </View>
-
-        <Button
-          title="+ Agregar ejercicio"
-          variant="secondary"
-          onPress={() => setPickerOpen(true)}
-          style={{ marginTop: spacing.md }}
-          fullWidth
-        />
       </ScrollView>
 
       <View

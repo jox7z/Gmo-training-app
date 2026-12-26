@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { Alert, View, ScrollView } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { Alert, View, ScrollView, type ScrollViewInstance } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
@@ -31,10 +31,11 @@ const EMPTY_ROUTINE = (): Routine => ({
 });
 
 export default function RoutineEditor() {
-  const { id, origin, dayId } = useLocalSearchParams<{
+  const { id, origin, dayId, focus } = useLocalSearchParams<{
     id: string;
     origin?: string;
     dayId?: string;
+    focus?: 'days';
   }>();
   const router = useRouter();
   const requestMainTab = useMainTabsStore((state) => state.requestTab);
@@ -46,6 +47,9 @@ export default function RoutineEditor() {
   const [activeDayIdx, setActiveDayIdx] = useState(() =>
     Math.max(0, routine.days.findIndex((d) => d.id === dayId)),
   );
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const tabsRef = useRef<ScrollViewInstance>(null);
+  const focusDays = useRef(focus === 'days');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerGroup, setPickerGroup] = useState<string>('all');
 
@@ -189,6 +193,16 @@ export default function RoutineEditor() {
     router.back();
   };
 
+  // Al crear se nombra primero; al editar, los ejercicios van antes.
+  const nameInput = (
+    <Input
+      label="Nombre de la rutina"
+      value={routine.name}
+      onChangeText={(name) => setRoutine({ ...routine, name })}
+      containerStyle={existing ? { marginTop: spacing.lg } : undefined}
+    />
+  );
+
   return (
     <Screen scroll={false} padded={false}>
       <View
@@ -219,9 +233,11 @@ export default function RoutineEditor() {
       </View>
 
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={{ padding: spacing.lg, paddingBottom: 120 }}
         keyboardShouldPersistTaps="handled"
       >
+        {existing ? null : <View style={{ marginBottom: spacing.xl }}>{nameInput}</View>}
         {!hasExercises && routine.days.length < 5 ? (
           <Button
             title="Crear 5 días: lunes a viernes"
@@ -233,6 +249,7 @@ export default function RoutineEditor() {
         ) : null}
         {/* Tabs de días */}
         <ScrollView
+          ref={tabsRef}
           horizontal
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -244,6 +261,15 @@ export default function RoutineEditor() {
                 // Tab de día — escala suave; long-press para eliminar
                 <PressableScale
                   key={d.id}
+                  onLayout={
+                    active
+                      ? ({ nativeEvent }) =>
+                          tabsRef.current?.scrollTo({
+                            x: Math.max(0, nativeEvent.layout.x - spacing.lg),
+                            animated: false,
+                          })
+                      : undefined
+                  }
                   accessibilityRole="tab"
                   accessibilityLabel={d.name}
                   accessibilityHint={
@@ -328,7 +354,15 @@ export default function RoutineEditor() {
           fullWidth
         />
 
-        <View style={{ marginTop: spacing['2xl'] }}>
+        <View
+          style={{ marginTop: spacing['2xl'] }}
+          onLayout={({ nativeEvent }) => {
+            // "Asignar días" llega directo aquí, por debajo de los ejercicios.
+            if (!focusDays.current) return;
+            focusDays.current = false;
+            scrollRef.current?.scrollTo({ y: nativeEvent.layout.y, animated: false });
+          }}
+        >
           <Input label="Nombre del día" value={day.name} onChangeText={updateDayName} />
           <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
             <Text variant="label" tone="muted">Días en que toca</Text>
@@ -382,12 +416,7 @@ export default function RoutineEditor() {
           ) : null}
         </View>
 
-        <Input
-          label="Nombre de la rutina"
-          value={routine.name}
-          onChangeText={(name) => setRoutine({ ...routine, name })}
-          containerStyle={{ marginTop: spacing.lg }}
-        />
+        {existing ? nameInput : null}
 
         <RoutineQualityCard
           result={routineQuality}

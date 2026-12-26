@@ -93,12 +93,12 @@ export default function Routines() {
     });
   };
 
-  const editRoutine = () => {
+  const editRoutine = (focus?: 'days') => {
     if (!activeRoutine) return;
     // Se abre en la sesión que toca, que es la que se suele querer ajustar.
     router.push({
       pathname: '/routine/[id]',
-      params: { id: activeRoutine.id, dayId: suggestion?.day.id },
+      params: { id: activeRoutine.id, dayId: activeWorkoutDay?.id ?? suggestion?.day.id, focus },
     });
   };
 
@@ -170,14 +170,15 @@ export default function Routines() {
               planned={hasWeeklyPlan(activeRoutine)}
               disabled={!!activeWorkout}
               onStartDay={startDay}
-              onAssign={editRoutine}
+              onAssign={() => editRoutine('days')}
             />
           </View>
 
           <FlatRow
             title="Editar rutina"
             accessibilityHint="Cambia los ejercicios, las series y los días"
-            onPress={editRoutine}
+            subtitle={activeWorkout ? 'Se aplica a tu próximo entreno' : undefined}
+            onPress={() => editRoutine()}
           />
           <View ref={setRowTarget} collapsable={false}>
             <FlatRow

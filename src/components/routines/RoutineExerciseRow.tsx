@@ -1,13 +1,13 @@
 import { useRouter } from 'expo-router';
-import { View } from 'react-native';
+import { AccessibilityInfo, Platform, View } from 'react-native';
 
 import { ExerciseThumb } from '@/components/ExerciseThumb';
 import { IconButton } from '@/components/ui/IconButton';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
-import { exerciseById } from '@/data/exercises';
+import { exerciseById, MUSCLE_GROUP_LABELS } from '@/data/exercises';
 import type { RoutineDayExercise } from '@/store/routines';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, fontSize, radius, spacing } from '@/theme/tokens';
 
 const MAX_SETS = 20;
 
@@ -20,9 +20,20 @@ interface Props {
 /** Ejercicio de una sesión: dibujo, nombre y series. Sin animación al cambiar de sesión. */
 export function RoutineExerciseRow({ exercise, onChangeSets, onRemove }: Props) {
   const router = useRouter();
-  const { exerciseId, targetSets } = exercise;
+  const { exerciseId, targetSets, targetRepsMin, targetRepsMax } = exercise;
   const known = exerciseById(exerciseId);
   const name = known?.name ?? exerciseId;
+  const detail = [known && MUSCLE_GROUP_LABELS[known.muscle], `${targetRepsMin}-${targetRepsMax} reps`]
+    .filter(Boolean)
+    .join(' · ');
+
+  const changeSets = (sets: number) => {
+    onChangeSets(sets);
+    // La región viva del total solo existe en Android.
+    if (Platform.OS === 'ios') {
+      AccessibilityInfo.announceForAccessibility(`${sets} ${sets === 1 ? 'serie' : 'series'}`);
+    }
+  };
 
   return (
     <View
@@ -41,14 +52,17 @@ export function RoutineExerciseRow({ exercise, onChangeSets, onRemove }: Props) 
         accessibilityHint={known ? 'Muestra cómo se hace y qué músculos trabaja' : undefined}
         disabled={!known}
         haptic={false}
-        onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: exerciseId } })}
+        onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: exerciseId, from: 'editor' } })}
       >
         <ExerciseThumb exerciseId={exerciseId} size={72} transition={0} decorative />
       </PressableScale>
 
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text weight="semibold" numberOfLines={2} style={{ flex: 1 }}>{name}</Text>
+          <View style={{ flex: 1 }}>
+            <Text weight="semibold" numberOfLines={2}>{name}</Text>
+            <Text variant="caption" tone="muted">{detail}</Text>
+          </View>
           <IconButton
             name="close"
             accessibilityLabel={`Quitar ${name}`}
@@ -58,16 +72,18 @@ export function RoutineExerciseRow({ exercise, onChangeSets, onRemove }: Props) 
             style={{ width: 44, height: 44, marginRight: -spacing.md }}
           />
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xs }}>
           <SetButton
             symbol="−"
             label={`Quitar una serie de ${name}`}
             disabled={targetSets <= 1}
-            onPress={() => onChangeSets(targetSets - 1)}
+            onPress={() => changeSets(targetSets - 1)}
           />
           <Text
             weight="bold"
             numeric
+            // Con letra muy grande, el botón de sumar se saldría de la pantalla.
+            maxFontSizeMultiplier={1.3}
             accessibilityLiveRegion="polite"
             style={{ minWidth: 68, textAlign: 'center' }}
           >
@@ -77,7 +93,7 @@ export function RoutineExerciseRow({ exercise, onChangeSets, onRemove }: Props) 
             symbol="+"
             label={`Agregar una serie de ${name}`}
             disabled={targetSets >= MAX_SETS}
-            onPress={() => onChangeSets(targetSets + 1)}
+            onPress={() => changeSets(targetSets + 1)}
           />
         </View>
       </View>
@@ -118,7 +134,7 @@ function SetButton({
         disabled && { opacity: 0.4 },
       ]}
     >
-      <Text weight="bold" maxFontSizeMultiplier={1.3} style={{ fontSize: 20, lineHeight: 24 }}>
+      <Text weight="bold" maxFontSizeMultiplier={1.3} style={{ fontSize: fontSize.lg, lineHeight: 24 }}>
         {symbol}
       </Text>
     </PressableScale>

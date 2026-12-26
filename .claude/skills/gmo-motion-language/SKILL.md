@@ -21,7 +21,7 @@ must explain state, preserve continuity, or confirm direct manipulation.
 
 ## Lists and navigation
 
-- Use `FadeInDown` with stagger capped at `Math.min(index, 8)` and `LinearTransition` for supported training lists.
+- No staggered entrances in training lists: the user rejected the wave (profile edit 2026-12-25, routine editor 2026-12-26).
 - Never attach `entering` or `layout` to FlashList items; recycler reuse can crash or visually corrupt rows.
 - Pull-to-refresh may animate an overlay indicator, never the Feed FlashList.
   Gate activation manually by direction dominance and fail when horizontal intent
@@ -43,7 +43,7 @@ must explain state, preserve continuity, or confirm direct manipulation.
   is what the `motion.ts` helpers already do.
 - Stop skeleton pulses and decorative loops. Remove parallax, repeated bounce, and large spatial travel.
 - Active-workout phase transitions, the finite `GmoCharacter` scenes,
-  summary entrances, routine-editor entrances and PR autoplay must become static.
+  summary entrances and PR autoplay must become static.
   Set splashes, rotating rest phrases, pulsing progress and PR glow are retired.
 - Keep essential progress and completion feedback perceivable without depending on animation.
 

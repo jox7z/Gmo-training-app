@@ -47,7 +47,8 @@ Read this before changing routine editor, quick builder, exercise picker, weekly
   and rows for Editar rutina, Mis rutinas, Calidad and Músculos. The last two unfold in place, one at a time, and render only when open.
 - **Editing a routine (user feedback 2026-12-26):** "Editar rutina" is its own row in Ejercicio and opens the editor on
   the suggested session (`dayId`). In the editor the exercises come right after the session tabs; day name, weekdays,
-  copy/delete and routine name go below. `RoutineExerciseRow` (shared with the builder) puts the drawing on the left
+  copy/delete and routine name go below (a new routine is named first). "Asignar días" opens it at the weekdays (`focus=days`).
+  The exercise page opened from here (`from=editor`) hides "Elegir una rutina", which would drop unsaved changes. `RoutineExerciseRow` (shared with the builder) puts the drawing on the left
   with the sets beside it; tapping the drawing opens the exercise. Changing session is instant: no entering or layout
   animation in these lists. Rejected by the user: a read-only session screen, a header "Editar" and a week-assign mode.
 - **"Mis rutinas" UI:** the Routines tab opens `MyRoutinesSheet` (`src/components/routines/`): tap a row to activate, row actions Editar/Duplicar/Borrar (confirm), and template / from-scratch creation disabled with a helper at the limit. Templates and the editor stay on screen when saving returns `limit`.

@@ -51,7 +51,7 @@ const TABS = [
 export default function ExerciseDetailScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ id?: string | string[] }>();
+  const params = useLocalSearchParams<{ id?: string | string[]; from?: string }>();
   const exerciseId = Array.isArray(params.id) ? params.id[0] : params.id;
   const exercise = exerciseId ? exerciseById(exerciseId) : undefined;
   const history = useWorkoutsStore((state) => state.history);
@@ -68,10 +68,14 @@ export default function ExerciseDetailScreen() {
   };
 
   const requestMainTab = useMainTabsStore((state) => state.requestTab);
-  const chooseRoutine = () => {
-    requestMainTab('routines');
-    router.replace('/(tabs)');
-  };
+  // Desde el editor, ir a las rutinas descartaría los cambios sin guardar.
+  const chooseRoutine =
+    params.from === 'editor'
+      ? undefined
+      : () => {
+          requestMainTab('routines');
+          router.replace('/(tabs)');
+        };
 
   if (!exercise) {
     return (
@@ -295,7 +299,7 @@ function HistoryTab({
 }: {
   sessions: ExerciseSessionDetail[];
   unit: Unit;
-  onChooseRoutine: () => void;
+  onChooseRoutine?: () => void;
 }) {
   if (sessions.length === 0) {
     return (
@@ -306,7 +310,9 @@ function HistoryTab({
           mascotSize={120}
           style={styles.mascotEmpty}
         >
-          <Button title="Elegir una rutina" onPress={onChooseRoutine} fullWidth />
+          {onChooseRoutine ? (
+            <Button title="Elegir una rutina" onPress={onChooseRoutine} fullWidth />
+          ) : null}
         </MascotState>
       </Card>
     );
@@ -403,7 +409,7 @@ function RecordsTab({
 }: {
   details: ExerciseDetails;
   unit: Unit;
-  onChooseRoutine: () => void;
+  onChooseRoutine?: () => void;
 }) {
   if (details.sessions.length === 0) {
     return (
@@ -627,7 +633,7 @@ function EmptyState({
   title: string;
   body: string;
   action: string;
-  onAction: () => void;
+  onAction?: () => void;
 }) {
   return (
     <Card variant="section" padding="xl" style={styles.emptyCard}>
@@ -640,7 +646,7 @@ function EmptyState({
       <Text tone="secondary" style={styles.centeredText}>
         {body}
       </Text>
-      <Button title={action} onPress={onAction} fullWidth />
+      {onAction ? <Button title={action} onPress={onAction} fullWidth /> : null}
     </Card>
   );
 }
