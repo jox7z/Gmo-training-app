@@ -173,7 +173,8 @@ export default function RoutineEditor() {
   // Cubre la ✕, el botón atrás de Android y deslizar en iPhone. En web no hay `Alert`.
   const [leaving, setLeaving] = useState(false);
   const allowLeaving = usePreventRemove(
-    routine !== initial && !leaving && Platform.OS !== 'web',
+    // Sin perfil la sesión se cerró: nada debe retener el editor ni guardar para otra cuenta.
+    routine !== initial && !leaving && profile !== null && Platform.OS !== 'web',
     ({ repeat }) => {
       Alert.alert('¿Descartar los cambios?', 'Lo que cambiaste en esta rutina no se ha guardado.', [
         { text: 'Seguir editando', style: 'cancel' },
