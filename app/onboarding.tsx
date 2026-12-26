@@ -20,11 +20,14 @@ import { convertBodyWeightInput, parseBodyWeightInput } from '@/lib/units';
 import { formatBirthDateInput, parseBirthDate } from '@/lib/birthDate';
 import { HEALTH_DATA_CONSENT_TEXT, HEALTH_DATA_CONSENT_VERSION } from '@/lib/legal';
 import { isUsernameValid } from '@/lib/passwordPolicy';
+import { SessionWeekPlanner } from '@/components/routines/SessionWeekPlanner';
 import { famousRoutineOptions } from '@/data/routineTemplates';
+import { spreadWeekdays, weekdaysShort } from '@/lib/weeklyPlan';
+import type { RoutineDay } from '@/store/routines';
 import { useStoreRoutine } from '@/lib/useStoreRoutine';
 import { DEFAULT_WORKOUT_VISIBILITY } from '@/lib/workoutVisibility';
 
-const STEPS = ['welcome', 'profile', 'level', 'goal', 'frequency', 'routine', 'final'] as const;
+const STEPS = ['welcome', 'profile', 'level', 'goal', 'frequency', 'routine', 'schedule', 'final'] as const;
 type Step = (typeof STEPS)[number];
 
 const GOAL_OPTIONS: {
@@ -91,10 +94,14 @@ export default function Onboarding() {
   const [error, setError] = useState<string | null>(null);
   const [usernameOverride, setUsernameOverride] = useState<string | null>(null);
 
-  // Las 5 plantillas, incluida la de lunes a viernes.
   // Estables: ids generados una sola vez, no se remontan las tarjetas.
   const options = useMemo(() => famousRoutineOptions(), []);
   const [selectedRoutineIdx, setSelectedRoutineIdx] = useState(0);
+  // Días marcados a mano; `null` = el reparto propuesto para su frecuencia.
+  const [plannedDays, setPlannedDays] = useState<RoutineDay[] | null>(null);
+  const chosenOption = options[selectedRoutineIdx] ?? options[0];
+  const chosenDays = plannedDays ?? spreadWeekdays(chosenOption.routine.days, days);
+  const plannedCount = chosenDays.reduce((total, day) => total + (day.weekdays?.length ?? 0), 0);
   // Opción de rutina personalizada (no crea rutina aquí, navega al editor).
   const [customSelected, setCustomSelected] = useState(false);
   // Reset selection a 0 cuando options cambia (aunque options es estable, por defensa).
@@ -139,8 +146,13 @@ export default function Onboarding() {
     setGoals((prev) => (prev.includes(g) ? prev.filter((x) => x !== g) : [...prev, g]));
 
   const idx = STEPS.indexOf(step);
-  const next = () => setStep(STEPS[Math.min(STEPS.length - 1, idx + 1)]);
-  const back = () => setStep(STEPS[Math.max(0, idx - 1)]);
+  // Con rutina personalizada los días se marcan en el constructor.
+  const go = (delta: 1 | -1) => {
+    const target = STEPS[Math.min(STEPS.length - 1, Math.max(0, idx + delta))];
+    setStep(target === 'schedule' && customSelected ? STEPS[idx + delta * 2] : target);
+  };
+  const next = () => go(1);
+  const back = () => go(-1);
 
   const finish = async () => {
     setError(null);
@@ -228,10 +240,7 @@ export default function Onboarding() {
         });
       } else {
         // Plantilla famosa seleccionada: crear rutina y navegar a tabs.
-        const chosenOption = options[selectedRoutineIdx] ?? options[0];
-        if (chosenOption) {
-          storeRoutine(chosenOption.routine);
-        }
+        storeRoutine({ ...chosenOption.routine, days: chosenDays });
         await completeOnboarding();
         setProfileComplete(true);
         router.replace('/(tabs)');
@@ -261,7 +270,7 @@ export default function Onboarding() {
         colors={[colors.primary.muted, 'transparent']}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 320 }}
       />
-      <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingBottom: 120 }}>
+      <ScrollView key={step} contentContainerStyle={{ padding: spacing.xl, paddingBottom: 120 }}>
         <View style={{ height: 8, flexDirection: 'row', gap: 6, marginBottom: spacing['2xl'] }}>
           {STEPS.map((_, i) => (
             <View
@@ -445,7 +454,11 @@ export default function Onboarding() {
                 {[2, 3, 4, 5, 6].map((n) => (
                   <Pressable
                     key={n}
-                    onPress={() => setDays(n)}
+                    onPress={() => {
+                      if (n === days) return;
+                      setDays(n);
+                      setPlannedDays(null);
+                    }}
                     style={{
                       width: 44,
                       height: 44,
@@ -472,16 +485,20 @@ export default function Onboarding() {
           <Section title="Elige tu rutina" subtitle="Puedes editarla después cuando quieras">
             {options.map((opt, i) => {
               const iconNames = ['trophy', 'dumbbell', 'lightning', 'fire'] as const;
+              const selected = !customSelected && selectedRoutineIdx === i;
               return (
                 <ChoiceCard
                   key={opt.routine.id}
-                  selected={!customSelected && selectedRoutineIdx === i}
-                  onPress={() => { setSelectedRoutineIdx(i); setCustomSelected(false); }}
+                  selected={selected}
+                  onPress={() => {
+                    if (selectedRoutineIdx !== i) setPlannedDays(null);
+                    setSelectedRoutineIdx(i);
+                    setCustomSelected(false);
+                  }}
                   icon={iconNames[i % 4]}
                   iconColor={colors.primary.DEFAULT}
                   title={opt.label}
                   desc={opt.summary}
-                  badge="Famosa"
                 />
               );
             })}
@@ -494,6 +511,17 @@ export default function Onboarding() {
               title="Personalizada"
               desc="Créala desde cero a tu gusto"
             />
+          </Section>
+        )}
+
+        {step === 'schedule' && (
+          <Section title="¿Qué días?" subtitle="Marca uno o varios días por sesión">
+            <SessionWeekPlanner days={chosenDays} onChange={setPlannedDays} />
+            <Text tone="secondary" style={{ marginTop: spacing.lg }}>
+              {plannedCount === 0
+                ? 'Sin días marcados se alternan en orden.'
+                : `${plannedCount} ${plannedCount === 1 ? 'día marcado' : 'días marcados'}. Tu meta es de ${days}.`}
+            </Text>
           </Section>
         )}
 
@@ -536,16 +564,18 @@ export default function Onboarding() {
                 <>
                   <Text variant="heading" style={{ marginTop: 4 }}>Personalizada</Text>
                   <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
-                    Montarás tus {days} días eligiendo ejercicios en el siguiente paso.
+                    Montarás tus sesiones y marcarás sus días en el siguiente paso.
                   </Text>
                 </>
               ) : (
                 <>
                   <Text variant="heading" style={{ marginTop: 4 }}>
-                    {(options[selectedRoutineIdx] ?? options[0]).label}
+                    {chosenOption.label}
                   </Text>
                   <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
-                    {(options[selectedRoutineIdx] ?? options[0]).summary}
+                    {chosenDays
+                      .map((day) => (day.weekdays ? `${day.name} ${weekdaysShort(day)}` : day.name))
+                      .join(' · ')}
                   </Text>
                 </>
               )}
@@ -664,7 +694,13 @@ function ChoiceCard({
   multi?: boolean;
 }) {
   return (
-    <Pressable onPress={onPress} style={{ marginBottom: spacing.md }}>
+    <Pressable
+      accessibilityRole={multi ? 'checkbox' : 'radio'}
+      accessibilityLabel={`${title}. ${desc}`}
+      accessibilityState={{ checked: selected }}
+      onPress={onPress}
+      style={{ marginBottom: spacing.md }}
+    >
       <Card
         variant={selected ? 'glow' : 'default'}
         padding="lg"

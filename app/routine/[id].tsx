@@ -12,7 +12,7 @@ import { colors, spacing, radius } from '@/theme/tokens';
 import { useRoutinesStore, Routine, RoutineDay, RoutineDayExercise, nid } from '@/store/routines';
 import { useAppStore } from '@/store/app';
 import { useStoreRoutine } from '@/lib/useStoreRoutine';
-import { assignWeekday, firstFreeWeekday, WEEKDAYS, withDefaultWeekdays } from '@/lib/weeklyPlan';
+import { firstFreeWeekday, spreadWeekdays, weekdaysShort } from '@/lib/weeklyPlan';
 import { WeekdaySelector } from '@/components/routines/WeekdaySelector';
 import { exerciseById } from '@/data/exercises';
 import { Icon } from '@/components/Icon';
@@ -27,7 +27,7 @@ const EMPTY_ROUTINE = (): Routine => ({
   id: nid(),
   name: 'Nueva rutina',
   splitType: 'custom',
-  days: [{ id: nid(), name: 'Día 1', weekday: 0, exercises: [] }],
+  days: [{ id: nid(), name: 'Día 1', weekdays: [0], exercises: [] }],
   createdAt: new Date().toISOString(),
 });
 
@@ -61,7 +61,13 @@ export default function RoutineEditor() {
   );
 
   const addDay = () => {
-    const newDay: RoutineDay = { id: nid(), name: `Día ${routine.days.length + 1}`, exercises: [], weekday: firstFreeWeekday(routine.days) };
+    const free = firstFreeWeekday(routine.days);
+    const newDay: RoutineDay = {
+      id: nid(),
+      name: `Día ${routine.days.length + 1}`,
+      exercises: [],
+      weekdays: free === undefined ? undefined : [free],
+    };
     setRoutine({ ...routine, days: [...routine.days, newDay] });
     setActiveDayIdx(routine.days.length);
   };
@@ -70,7 +76,7 @@ export default function RoutineEditor() {
     const days = Array.from({ length: 5 }, (_, i): RoutineDay =>
       routine.days[i] ?? { id: nid(), name: `Día ${i + 1}`, exercises: [] },
     );
-    setRoutine({ ...routine, days: withDefaultWeekdays(days) });
+    setRoutine({ ...routine, days: spreadWeekdays(days) });
   };
 
   const pasteDay = () => {
@@ -179,7 +185,7 @@ export default function RoutineEditor() {
   };
 
   return (
-    <Screen padded={false}>
+    <Screen scroll={false} padded={false}>
       <View
         style={{
           flexDirection: 'row',
@@ -207,7 +213,10 @@ export default function RoutineEditor() {
         <Button title="Guardar" size="sm" onPress={handleSave} />
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: 120 }}>
+      <ScrollView
+        contentContainerStyle={{ padding: spacing.lg, paddingBottom: 120 }}
+        keyboardShouldPersistTaps="handled"
+      >
         <Input
           label="Nombre de la rutina"
           value={routine.name}
@@ -223,7 +232,12 @@ export default function RoutineEditor() {
           />
         ) : null}
         {/* Tabs de días */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: spacing.xl }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          style={{ marginTop: spacing.xl }}
+        >
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
             {routine.days.map((d, i) => {
               const active = i === activeDayIdx;
@@ -259,7 +273,7 @@ export default function RoutineEditor() {
                       color: active ? colors.ink : colors.text.secondary,
                     }}
                   >
-                    {d.weekday !== undefined ? `${WEEKDAYS[d.weekday].short} · ` : ''}
+                    {d.weekdays ? `${weekdaysShort(d)} · ` : ''}
                     {d.name}
                   </Text>
                 </PressableScale>
@@ -289,14 +303,16 @@ export default function RoutineEditor() {
 
         <View style={{ marginTop: spacing.lg }}>
           <Input label="Nombre del día" value={day.name} onChangeText={updateDayName} />
-          <View style={{ marginTop: spacing.lg }}>
+          <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
+            <Text variant="label" tone="muted">Días en que toca</Text>
             <WeekdaySelector
               days={routine.days}
-              activeDayId={day.id}
-              onChange={(weekday) =>
-                setRoutine({ ...routine, days: assignWeekday(routine.days, day.id, weekday) })
-              }
+              dayId={day.id}
+              onChange={(days) => setRoutine({ ...routine, days })}
             />
+            <Text variant="caption" tone="muted">
+              Puedes marcar varios. Si un día es de otra sesión, pasa a esta.
+            </Text>
           </View>
           {routine.days.length > 1 ? (
             <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg }}>

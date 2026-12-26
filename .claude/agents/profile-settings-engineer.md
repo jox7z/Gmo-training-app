@@ -26,6 +26,7 @@ Read completely before acting:
 - `app/profile/edit.tsx`
 - `app/profile/settings.tsx`
 - `src/components/Avatar.tsx`
+- `src/components/profile/WorkoutRow.tsx`
 - `src/lib/avatarColor.ts`
 - `src/lib/birthDate.ts`
 - `src/lib/queries/profile.ts`

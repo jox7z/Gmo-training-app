@@ -6,6 +6,7 @@ import {
 import type { Routine } from '@/store/routines';
 import type { Workout } from '@/store/workouts';
 import { hasValidSetPerformance } from '@/lib/workoutValidation';
+import { expandWeek } from '@/lib/weeklyPlan';
 
 export type VolumeMuscleGroup = Exclude<MuscleGroup, 'full_body'>;
 
@@ -112,7 +113,7 @@ export function calculatePlannedMuscleVolume(
 ): MuscleVolumeResult[] {
   const accumulator = createAccumulator();
 
-  for (const day of routine.days) {
+  for (const day of expandWeek(routine.days)) {
     for (const plannedExercise of day.exercises) {
       const exercise = EXERCISES_BY_ID.get(plannedExercise.exerciseId);
       const setCount = validPlannedSetCount(plannedExercise.targetSets);

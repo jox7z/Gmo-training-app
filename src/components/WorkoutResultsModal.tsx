@@ -17,6 +17,7 @@ import { formatWeight, toDisplay } from '@/lib/units';
 import { useAppStore } from '@/store/app';
 import type { Workout } from '@/store/workouts';
 import { colors, fontSize, radius, spacing } from '@/theme/tokens';
+import { workoutTitle } from '@/lib/workoutHistory';
 
 interface Props {
   visible: boolean;
@@ -92,7 +93,7 @@ export function WorkoutResultsModal({ visible, workout, onClose }: Props) {
             </View>
             <View style={styles.heroCopy}>
               <Text variant="title" numberOfLines={2}>
-                {workout.routineName ?? 'Entrenamiento libre'}
+                {workoutTitle(workout)}
               </Text>
               <Text variant="caption" tone="muted" style={styles.heroDate}>
                 {formatDateEs(workout.startedAt)}

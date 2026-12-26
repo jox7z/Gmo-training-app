@@ -30,6 +30,13 @@ interface Props {
 
 const MIN_TARGET = 44;
 
+/** Días de entreno a la semana; sin días marcados, cuántas sesiones se alternan. */
+function weekSummary({ days }: Routine): string {
+  const planned = days.reduce((total, day) => total + (day.weekdays?.length ?? 0), 0);
+  if (planned > 0) return `${planned} ${planned === 1 ? 'día' : 'días'} a la semana`;
+  return `${days.length} ${days.length === 1 ? 'sesión' : 'sesiones'}`;
+}
+
 function ActionLink({
   label,
   accessibilityLabel,
@@ -163,7 +170,7 @@ export function MyRoutinesSheet({ visible, onClose, returnFocusTarget }: Props) 
           >
             <PressableScale
               accessibilityRole="button"
-              accessibilityLabel={`${routine.name}, ${routine.days.length} días${isActive ? ', activa' : ''}`}
+              accessibilityLabel={`${routine.name}, ${weekSummary(routine)}${isActive ? ', activa' : ''}`}
               accessibilityHint={isActive ? undefined : 'Activar esta rutina'}
               accessibilityState={{ selected: isActive }}
               onPress={() => select(routine)}
@@ -179,7 +186,7 @@ export function MyRoutinesSheet({ visible, onClose, returnFocusTarget }: Props) 
               </Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
                 <Text variant="caption" tone="secondary">
-                  {routine.days.length} {routine.days.length === 1 ? 'día' : 'días'}
+                  {weekSummary(routine)}
                 </Text>
                 {isActive ? (
                   <Text

@@ -48,12 +48,15 @@ Read this before changing migrations, the live migration ledger, RPCs, workout s
   `join_league`/`league_standings`/`close_league_weeks`/`league_closes_at`/`local_week_start`, public
   `get_my_league()`, `get_my_last_league_result()`, `set_league_opt_out(boolean)` (EXECUTE only
   `authenticated`) and pg_cron job `weekly-league-close` (`15 12 * * 1`). Contract in `docs/rules/ranks.md`.
-  Next free number: `0064`.
+  Next free number: `0065`.
 - **Publishing fix:** `0062_fix_publish_workout_ambiguous_id` (live `20261222155008`, applied 2026-12-22
   after a rolled-back live test) qualifies `workout_id` in `publish_workout`; before it, every workout
   publication failed with `column reference "workout_id" is ambiguous`. In PL/pgSQL always qualify parameters that share a
   column name (`publish_workout.workout_id`).
 - **Profile bio:** `0063_profile_bio` adds `profiles.bio` (public, max 160, reviewed by `trg_moderate_text`, column
   SELECT for `authenticated`). Live `20261225033532`, applied 2026-12-25 after the test project.
+- **Several weekdays per session:** `0064_routine_day_weekdays` adds `routine_days.weekdays smallint[]` (1–7 values of 0–6,
+  or NULL). Live `20261226030814`, applied 2026-12-26 after the test project (`20261226011423`).
+  Contract in `docs/rules/routines.md`.
 - Owners in Claude Code: `database-engineer` (SQL, Auth config), `edge-function-engineer` (functions) and
   `database-security-reviewer` (read-only review).

@@ -25,6 +25,31 @@
 - [x] 377 pruebas, typecheck limpio, lint 0 errores
 - [ ] Sin comprobar en el móvil que los cuatro entrenos pendientes llegan al servidor
 
+## Historial de entrenos desde el perfil — 2026-12-26
+
+- [x] Perfil con los 3 últimos entrenos y "Ver los N entrenos"; en el calendario se toca un día y salen sus entrenos con la mejor serie de cada ejercicio
+- [x] Los meses anteriores a los últimos 100 entrenos se leen de la nube al llegar a ellos; consulta y total comprobados en el proyecto de pruebas (22 en total, 12 en diciembre)
+- [x] 404 pruebas, typecheck y lint 0 errores; visto en Chrome a 390 y 320 con 180 entrenos de ejemplo
+- [x] Consejos de progreso, cuenta y diseño: 17 miembros, 9 pidieron cambios. Corregidos: el error de red tapaba el día elegido, y los huecos de quien entrena con dos teléfonos no se pedían a la nube. Ambos reproducidos y vistos en Chrome con la nube simulada
+- [x] Segunda ronda (los 9 que pidieron cambios) y consejo final (calidad, progreso, cuenta, diseño y requisitos): todos aprueban
+- [x] Los botones desactivados se veían activos en toda la app (`PressableScale` pisaba su opacidad); corregido en la raíz
+- [ ] Para otra tarea: índices de `workout_exercises.workout_id` y `workout_sets.workout_exercise_id` (no existen en `baseline/schema.sql`; medir antes), Ajustes, Fuerza y Músculos, que leen solo los entrenos del teléfono; bajar los entrenos hechos en otro teléfono al volver a la app, y límite de tiempo si la carga de un mes se cuelga
+- [ ] Sin probar en dispositivo ni con una cuenta real de más de 100 entrenos
+
+## Una sesión en varios días, plantillas sin copias y buscador — 2026-12-26
+
+- [x] Plantillas con cada sesión una sola vez; la persona marca sus días en Ejercicio y en el paso "¿Qué días?" del registro
+- [x] Buscador en el selector de ejercicios (nombre, músculo, equipo, plurales y nombre en inglés)
+- [x] `0064` aplicada y verificada en pruebas (`20261226011423`); tres días por sesión guardados y recuperados desde la nube en un navegador limpio
+- [x] 400 pruebas, typecheck y lint 0 errores; visto en Chrome a 390 y 320
+- [x] Consejos de rutinas, datos y diseño: 16 miembros en la primera ronda (5 pidieron cambios, 2 fallos corregidos) y 9 en la segunda, no los 16: todos aprueban con la condición de `0064` antes de `main`
+- [x] Consejo final (calidad de código, rutinas y requisitos): aprobado con la misma condición
+- [ ] Mejoras menores del consejo final: sinónimos del buscador a medio escribir, desplazar las pestañas del editor tras "+ Día", y contar días y no sesiones en la copia de datos del teléfono (`downloadUserData.ts`)
+- [x] `0064` aplicada en producción el 2026-12-26 (`20261226030814`), con permiso del usuario: columna, límite, permisos y políticas comprobados solo con lecturas; 18 días de rutina antes y después, 10 con `weekday`, ninguno con `weekdays`
+- [ ] Permisos de rutinas públicas (`routine_days` y `routine_day_exercises`, política `ALL` con `is_public`): anterior a este cambio y sin uso en la app; cerrar antes de publicar rutinas
+- [ ] Para otra tarea: buscador en "Cambiar ejercicio" durante el entreno; aviso al cerrar el editor con cambios; casillas de día de 38 pt a 320
+- [ ] Sin probar en dispositivo (teclado sobre el selector, atrás de Android, lector de pantalla)
+
 ## Músculos del ejercicio y bíceps nuevo — 2026-12-25
 
 - [x] Ejercicio, Información: silueta de frente y de espalda, principal en naranja y ayudantes en durazno (elección provisional del usuario); sin chips ni cuadros con icono

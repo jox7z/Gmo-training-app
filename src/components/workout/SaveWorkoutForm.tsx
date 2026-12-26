@@ -17,7 +17,9 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
 import { WorkoutMetric } from '@/components/workout/WorkoutMetric';
 import { isAlreadyPublished, publishErrorMessage } from '@/lib/publishError';
+import { useQueryClient } from '@tanstack/react-query';
 import { usePublishWorkout } from '@/lib/queries/feed';
+import { workoutHistoryKeys } from '@/lib/queries/workouts';
 import { ensureWorkoutSynced } from '@/lib/repos/workouts';
 import { uploadPostPhoto } from '@/lib/storage/photos';
 import { formatDuration, toDisplay } from '@/lib/units';
@@ -62,6 +64,7 @@ export function SaveWorkoutForm({ workout, userId, header, onSaved, onSkip }: Sa
   const defaultVisibility = useAppStore((s) => s.profile?.defaultWorkoutVisibility);
   const markWorkoutPublished = useWorkoutsStore((s) => s.markWorkoutPublished);
   const publish = usePublishWorkout();
+  const queryClient = useQueryClient();
 
   const [title, setTitle] = useState(() =>
     (workout.routineName ?? 'Entrenamiento libre').slice(0, MAX_TITLE),
@@ -112,6 +115,7 @@ export function SaveWorkoutForm({ workout, userId, header, onSaved, onSkip }: Sa
     setError(null);
     try {
       await ensureWorkoutSynced(userId, workout);
+      void queryClient.invalidateQueries({ queryKey: workoutHistoryKeys.all });
       if (photoUri && uploaded.current?.uri !== photoUri) {
         uploaded.current = { uri: photoUri, url: await uploadPostPhoto(photoUri) };
       }

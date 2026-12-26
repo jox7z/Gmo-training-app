@@ -5,6 +5,7 @@ import {
   type VolumeMuscleGroup,
 } from '@/lib/muscleVolume';
 import type { Routine } from '@/store/routines';
+import { expandWeek } from '@/lib/weeklyPlan';
 
 export type RoutineQualityLabel =
   | 'Muy baja'
@@ -105,7 +106,8 @@ export function computeRoutineQualityScore(
   const frequencyScore = average(
     coveredMuscles.map((item) => scoreFrequency(item.frequency)),
   );
-  const structure = structureBreakdown(routine.days);
+  const week = expandWeek(routine.days);
+  const structure = structureBreakdown(week);
 
   const breakdown: RoutineQualityBreakdown = {
     coverage: component(coverage.score, COMPONENT_WEIGHTS.coverage, {
@@ -119,7 +121,7 @@ export function computeRoutineQualityScore(
       assessedMuscles: coveredMuscles.length,
     }),
     structure: component(structure.score, COMPONENT_WEIGHTS.structure, {
-      totalDays: routine.days.length,
+      totalDays: week.length,
       nonEmptyDays: structure.nonEmptyDays,
       emptyDays: structure.emptyDays,
       extremeDensityDays: structure.extremeDensityDays,

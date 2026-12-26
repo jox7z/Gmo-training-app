@@ -78,7 +78,7 @@ export function SegmentedControl<T extends string>({
               styles.segment,
               fitContent && styles.fitSegment,
               selected && styles.selected,
-              segmentDisabled && styles.disabledSegment,
+              !disabled && option.disabled && styles.disabledSegment,
             ]}
           >
             {option.icon ? (

@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react';
-import { View, ScrollView } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { Alert, View, ScrollView, type ScrollViewInstance } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Icon } from '@/components/Icon';
 import { ExercisePicker } from '@/components/ExercisePicker';
@@ -13,19 +15,21 @@ import { colors, spacing, radius } from '@/theme/tokens';
 import { Routine, RoutineDayExercise, nid } from '@/store/routines';
 import { Goal } from '@/store/app';
 import { useStoreRoutine } from '@/lib/useStoreRoutine';
-import { WEEKDAYS, withDefaultWeekdays } from '@/lib/weeklyPlan';
+import { WeekdaySelector } from '@/components/routines/WeekdaySelector';
+import { firstFreeWeekday, spreadWeekdays, weekdaysShort } from '@/lib/weeklyPlan';
 import { pickSplit, repsForMultipleGoals, restSecondsForMultipleGoals } from '@/lib/routineGenerator';
 import { exerciseById, MUSCLE_GROUP_LABELS, EQUIPMENT_LABELS } from '@/data/exercises';
 
 /**
  * Constructor rápido de rutina personalizada (onboarding).
- * A diferencia del editor completo (`routine/[id].tsx`) los días vienen fijados
- * por la frecuencia elegida en el onboarding: aquí solo se eligen ejercicios,
- * con copiar/pegar entre días para montar splits simétricos rápido.
+ * Las sesiones salen de la frecuencia elegida en el onboarding: aquí se marcan sus
+ * días, se eligen ejercicios y se puede agregar una sesión propia.
  */
 export default function RoutineBuilder() {
   const { daysPerWeek, goalsJson } = useLocalSearchParams<{ daysPerWeek?: string; goalsJson?: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const tabsRef = useRef<ScrollViewInstance>(null);
   const storeRoutine = useStoreRoutine();
 
   const daysNum = clampDays(parseInt(daysPerWeek ?? '4', 10));
@@ -72,6 +76,42 @@ export default function RoutineBuilder() {
     setPickerOpen(false);
   };
 
+  const addDay = () => {
+    const free = firstFreeWeekday(routine.days);
+    setRoutine({
+      ...routine,
+      days: [
+        ...routine.days,
+        {
+          id: nid(),
+          name: `Día ${routine.days.length + 1}`,
+          exercises: [],
+          weekdays: free === undefined ? undefined : [free],
+        },
+      ],
+    });
+    setActiveDayIdx(routine.days.length);
+    // La pestaña nueva queda al final: se desplaza cuando ya está pintada.
+    requestAnimationFrame(() => tabsRef.current?.scrollToEnd({ animated: false }));
+  };
+
+  const removeDay = () => {
+    setRoutine({ ...routine, days: routine.days.filter((_, i) => i !== activeDayIdx) });
+    setActiveDayIdx(Math.max(0, activeDayIdx - 1));
+    setCopiedFrom(null);
+  };
+
+  const confirmRemoveDay = () => {
+    if (day.exercises.length === 0) {
+      removeDay();
+      return;
+    }
+    Alert.alert('Quitar día', `Se quitará ${day.name || 'este día'} con sus ejercicios.`, [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Quitar', style: 'destructive', onPress: removeDay },
+    ]);
+  };
+
   const removeExercise = (exId: string) => {
     const days = routine.days.map((d, i) =>
       i === activeDayIdx ? { ...d, exercises: d.exercises.filter((e) => e.id !== exId) } : d,
@@ -92,14 +132,14 @@ export default function RoutineBuilder() {
 
   const handleSave = () => {
     if (totalExercises === 0) return;
-    storeRoutine(routine);
+    if (!storeRoutine(routine).ok) return;
     router.replace('/(tabs)');
   };
 
   const canPaste = copiedFrom !== null && copiedFrom !== activeDayIdx && routine.days[copiedFrom]?.exercises.length > 0;
 
   return (
-    <Screen padded={false}>
+    <Screen scroll={false} padded={false}>
       <View
         style={{
           padding: spacing.lg,
@@ -109,15 +149,20 @@ export default function RoutineBuilder() {
       >
         <Text variant="title">Tu rutina</Text>
         <Text variant="body" tone="secondary" style={{ marginTop: 4 }}>
-          {daysNum} días/semana · agrega ejercicios día por día
+          Marca los días y agrega ejercicios a cada sesión
         </Text>
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: 140 }}>
-        {/* Tabs de días (fijos: los define la frecuencia del onboarding) */}
+      <ScrollView
+        contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + 140 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Sesiones de la rutina */}
         <ScrollView
+          ref={tabsRef}
           horizontal
           showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
           style={{ flexGrow: 0 }}
           contentContainerStyle={{ gap: spacing.sm }}
         >
@@ -127,6 +172,8 @@ export default function RoutineBuilder() {
             return (
               <PressableScale
                 key={d.id}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
                 onPress={() => setActiveDayIdx(i)}
                 pressScale={0.95}
                 style={{
@@ -146,7 +193,7 @@ export default function RoutineBuilder() {
                 }}
               >
                 <Text weight="bold" tone={active ? 'ink' : 'secondary'}>
-                  {d.weekday !== undefined ? `${WEEKDAYS[d.weekday].short} · ` : ''}
+                  {d.weekdays ? `${weekdaysShort(d)} · ` : ''}
                   {d.name}
                 </Text>
                 {d.exercises.length > 0 && (
@@ -157,7 +204,51 @@ export default function RoutineBuilder() {
               </PressableScale>
             );
           })}
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel="Agregar día"
+            onPress={addDay}
+            pressScale={0.95}
+            style={{
+              minHeight: 44,
+              justifyContent: 'center',
+              paddingHorizontal: spacing.lg,
+              borderRadius: radius.full,
+              borderWidth: 1,
+              borderStyle: 'dashed',
+              borderColor: colors.border,
+            }}
+          >
+            <Text tone="brand" weight="bold">+ Día</Text>
+          </PressableScale>
         </ScrollView>
+
+        <Input
+          label="Nombre del día"
+          value={day.name}
+          onChangeText={(name) =>
+            setRoutine({
+              ...routine,
+              days: routine.days.map((d, i) => (i === activeDayIdx ? { ...d, name } : d)),
+            })
+          }
+          containerStyle={{ marginTop: spacing.lg }}
+        />
+
+        <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
+          <Text variant="label" tone="muted">Días en que toca</Text>
+          <WeekdaySelector
+            days={routine.days}
+            dayId={day.id}
+            onChange={(days) => setRoutine({ ...routine, days })}
+          />
+          <Text variant="caption" tone="muted">
+            Puedes marcar varios. Si un día es de otra sesión, pasa a esta.
+          </Text>
+          {routine.days.length > 1 ? (
+            <Button title={`Quitar ${day.name || 'este día'}`} variant="ghost" size="sm" onPress={confirmRemoveDay} />
+          ) : null}
+        </View>
 
         {/* Acciones copiar/pegar del día activo */}
         <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg }}>
@@ -249,6 +340,7 @@ export default function RoutineBuilder() {
           left: 0,
           right: 0,
           padding: spacing.lg,
+          paddingBottom: insets.bottom + spacing.lg,
           backgroundColor: colors.bg.base,
           borderTopWidth: 1,
           borderTopColor: colors.border,
@@ -302,12 +394,14 @@ function parseGoals(json?: string): Goal[] {
 
 function createEmptyRoutine(daysPerWeek: number): Routine {
   const split = pickSplit(daysPerWeek);
-  const dayNames = split.dayNames.slice(0, daysPerWeek);
   return {
     id: nid(),
     name: 'Mi rutina personalizada',
     splitType: split.id,
-    days: withDefaultWeekdays(dayNames.map((name) => ({ id: nid(), name, exercises: [] }))),
+    days: spreadWeekdays(
+      split.dayNames.map((name) => ({ id: nid(), name, exercises: [] })),
+      daysPerWeek,
+    ),
     createdAt: new Date().toISOString(),
   };
 }

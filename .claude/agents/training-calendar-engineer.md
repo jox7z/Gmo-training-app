@@ -31,6 +31,8 @@ Read completely before acting:
 - `src/components/profile/WeeklyActivityChart.tsx`
 - `src/lib/trainingCalendar.ts`
 - `src/lib/trainingHeatmap.ts`
+- `src/lib/workoutHistory.ts`
+- `src/lib/queries/workouts.ts`
 - `src/lib/weeklyActivity.ts`
 
 ## Always

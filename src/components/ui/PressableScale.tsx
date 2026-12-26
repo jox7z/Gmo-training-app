@@ -3,7 +3,7 @@
  * Usa react-native-reanimated para spring suave en scale + opacidad.
  * Soporta vibración háptica configurable.
  */
-import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -54,9 +54,13 @@ export function PressableScale({
   const scale = useSharedValue(1);
   const opacity = useSharedValue(1);
 
+  // El estilo animado pisa la opacidad de `style` (por ejemplo, la de desactivado).
+  const ownOpacity = StyleSheet.flatten(style)?.opacity;
+  const baseOpacity = typeof ownOpacity === 'number' ? ownOpacity : 1;
+
   const animStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
-    opacity: opacity.value,
+    opacity: opacity.value * baseOpacity,
   }));
 
   const handlePressIn = (e: Parameters<NonNullable<PressableProps['onPressIn']>>[0]) => {

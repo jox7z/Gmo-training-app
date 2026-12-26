@@ -26,6 +26,7 @@ Read completely before acting:
 - `app/routine/builder.tsx`
 - `app/routine/templates.tsx`
 - `src/components/ExercisePicker.tsx`
+- `src/lib/exerciseSearch.ts`
 - `src/components/routines/MyRoutinesSheet.tsx`
 - `src/components/routines/WeekdaySelector.tsx`
 - `src/data/routineTemplates.ts`

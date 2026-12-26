@@ -1,4 +1,4 @@
-import { saveRoutine } from '@/lib/repos/routines';
+import { readWeekdays, saveRoutine } from '@/lib/repos/routines';
 import type { Routine } from '@/store/routines';
 
 type Call = { table: string; method: string; args: unknown[] };
@@ -43,7 +43,7 @@ const routine: Routine = {
   splitType: 'custom',
   createdAt: '',
   days: [
-    { id: 'd1', name: 'Push', weekday: 0, exercises: [exercise] },
+    { id: 'd1', name: 'Push', weekdays: [0, 3], exercises: [exercise] },
     { id: 'd2', name: 'Pull', exercises: [] },
   ],
 };
@@ -69,16 +69,22 @@ describe('saveRoutine', () => {
     }
   });
 
-  it('guarda sin weekday si la columna aún no existe', async () => {
+  it('guarda todos los días y el primero en la columna antigua', async () => {
+    await saveRoutine('u', routine);
+    expect((upserts()[0].args[0] as object[])[0]).toMatchObject({ weekday: 0, weekdays: [0, 3] });
+    expect((upserts()[0].args[0] as object[])[1]).toMatchObject({ weekday: null, weekdays: null });
+  });
+
+  it('guarda el primer día si la columna nueva aún no existe', async () => {
     mockErrors = [{
       table: 'routine_days',
       method: 'upsert',
-      error: { code: 'PGRST204', message: "Could not find the 'weekday' column" },
+      error: { code: 'PGRST204', message: "Could not find the 'weekdays' column" },
     }];
-    await saveRoutine('u', routine);
+    expect(await saveRoutine('u', routine)).toBe('partial');
     expect(upserts()).toHaveLength(2);
-    expect((upserts()[0].args[0] as object[])[0]).toHaveProperty('weekday', 0);
-    expect((upserts()[1].args[0] as object[])[0]).not.toHaveProperty('weekday');
+    expect((upserts()[1].args[0] as object[])[0]).toHaveProperty('weekday', 0);
+    expect((upserts()[1].args[0] as object[])[0]).not.toHaveProperty('weekdays');
   });
 
   it('no borra nada si falla la subida', async () => {
@@ -86,5 +92,22 @@ describe('saveRoutine', () => {
     mockErrors = [{ table: 'routine_day_exercises', method: 'upsert', error }];
     await expect(saveRoutine('u', routine)).rejects.toBe(error);
     expect(mockCalls.some((c) => c.method === 'delete')).toBe(false);
+  });
+});
+
+describe('readWeekdays', () => {
+  it('una versión antigua que movió un día manda sobre la lista', () => {
+    // Estaba lunes y jueves; la app antigua la pasó al jueves.
+    expect(readWeekdays({ weekday: 3, weekdays: [0, 3] })).toEqual([3]);
+    // Otra sesión pasó al jueves: ya no puede ser también de esta.
+    expect(readWeekdays({ weekday: 0, weekdays: [0, 3] }, [3])).toEqual([0]);
+  });
+
+  it('usa la lista salvo que una versión antigua cambiara el día', () => {
+    expect(readWeekdays({ weekday: 0, weekdays: [0, 3] })).toEqual([0, 3]);
+    expect(readWeekdays({ weekday: 2, weekdays: [0, 3] })).toEqual([2]);
+    expect(readWeekdays({ weekday: null, weekdays: [0, 3] })).toBeUndefined();
+    expect(readWeekdays({ weekday: 4 })).toEqual([4]);
+    expect(readWeekdays({ weekday: 9, weekdays: [9] })).toBeUndefined();
   });
 });

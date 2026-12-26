@@ -1,13 +1,16 @@
 import { famousRoutineOptions } from '@/data/routineTemplates';
 import {
-  assignWeekday,
   buildWeekPlan,
   describeSuggestion,
+  expandWeek,
   firstFreeWeekday,
+  spreadWeekdays,
   suggestRoutineDay,
+  toggleWeekday,
   weekdayOf,
-  withDefaultWeekdays,
 } from '@/lib/weeklyPlan';
+import { calculatePlannedMuscleVolume } from '@/lib/muscleVolume';
+import { computeRoutineQualityScore } from '@/lib/routineQualityScore';
 import type { Routine, RoutineDay } from '@/store/routines';
 
 import { makeWorkout } from './helpers/fixtures';
@@ -32,7 +35,7 @@ const routine: Routine = {
   name: 'Semana',
   splitType: 'custom',
   createdAt: new Date(2026, 5, 1).toISOString(),
-  days: withDefaultWeekdays(['push', 'pull', 'legs', 'upper', 'lower'].map(makeDay)),
+  days: spreadWeekdays(['push', 'pull', 'legs', 'upper', 'lower'].map(makeDay)),
 };
 // 13 de julio de 2026 es lunes.
 const at = (day: number) => new Date(2026, 6, day, 10);
@@ -46,20 +49,95 @@ describe('weeklyPlan', () => {
   });
 
   test('cinco días ocupan lunes a viernes', () => {
-    expect(routine.days.map((day) => day.weekday)).toEqual([0, 1, 2, 3, 4]);
+    expect(routine.days.map((day) => day.weekdays)).toEqual([[0], [1], [2], [3], [4]]);
     expect(firstFreeWeekday(routine.days)).toBe(5);
   });
 
   test('a partir del octavo día no repite día de la semana', () => {
-    const days = withDefaultWeekdays(Array.from({ length: 8 }, (_, i) => makeDay(`d${i}`)));
-    expect(days[7].weekday).toBeUndefined();
+    const days = spreadWeekdays(Array.from({ length: 8 }, (_, i) => makeDay(`d${i}`)));
+    expect(days[7].weekdays).toBeUndefined();
     expect(firstFreeWeekday(days)).toBeUndefined();
   });
 
-  test('asignar un día ocupado intercambia ambos', () => {
-    const days = assignWeekday(routine.days, 'push', 4);
-    expect(days.find((day) => day.id === 'push')?.weekday).toBe(4);
-    expect(days.find((day) => day.id === 'lower')?.weekday).toBe(0);
+  test('reparte pocas sesiones entre más días, alternándolas', () => {
+    const days = spreadWeekdays([makeDay('upper'), makeDay('lower')], 4);
+    expect(days.map((day) => day.weekdays)).toEqual([[0, 3], [1, 4]]);
+    expect(spreadWeekdays([makeDay('full')], 3)[0].weekdays).toEqual([0, 2, 4]);
+    // Nunca deja una sesión sin día por elegir menos días que sesiones.
+    expect(spreadWeekdays([makeDay('a'), makeDay('b'), makeDay('c')], 2)).toHaveLength(3);
+    expect(spreadWeekdays([makeDay('a'), makeDay('b'), makeDay('c')], 2)[2].weekdays).toEqual([4]);
+  });
+
+  test('marcar un día lo añade, lo quita o se lo pasa de otra sesión', () => {
+    const days = spreadWeekdays([makeDay('upper'), makeDay('lower')], 4);
+    expect(toggleWeekday(days, 'upper', 6)[0].weekdays).toEqual([0, 3, 6]);
+    expect(toggleWeekday(days, 'upper', 0)[0].weekdays).toEqual([3]);
+    const moved = toggleWeekday(days, 'upper', 1);
+    expect(moved.map((day) => day.weekdays)).toEqual([[0, 1, 3], [4]]);
+    expect(toggleWeekday([{ ...makeDay('a'), weekdays: [2] }], 'a', 2)[0].weekdays).toBeUndefined();
+  });
+
+  describe('una sesión en varios días', () => {
+    const twice = { ...routine, days: spreadWeekdays([makeDay('upper'), makeDay('lower')], 4) };
+    const statuses = (history: ReturnType<typeof done>[], day: number) =>
+      buildWeekPlan(twice, history, at(day)).map((entry) => entry.status);
+
+    test('hacerla el lunes no da por hecho el jueves', () => {
+      expect(statuses([done('upper', 13)], 14)).toEqual([
+        'done', 'today', 'rest', 'upcoming', 'upcoming', 'rest', 'rest',
+      ]);
+    });
+
+    test('hacerla otro día salda primero la que faltaba', () => {
+      expect(statuses([done('upper', 14)], 15)[0]).toBe('done');
+      expect(statuses([done('upper', 14)], 15)[3]).toBe('upcoming');
+      expect(statuses([done('upper', 13), done('upper', 15)], 15)[3]).toBe('done');
+    });
+
+    test('no salda días anteriores a crear la rutina', () => {
+      // Creada el miércoles 15; Upper toca lunes y jueves.
+      const recent = { ...twice, createdAt: at(15).toISOString() };
+      const week = buildWeekPlan(recent, [done('upper', 15)], at(15));
+      expect(week[0].status).not.toBe('done');
+      expect(week[3].status).toBe('done');
+      const late = buildWeekPlan(recent, [done('upper', 17)], at(18));
+      expect(late[3].status).toBe('done');
+      expect(suggestRoutineDay(recent, [done('upper', 17)], at(18))?.day.id).not.toBe('upper');
+    });
+
+    test('dos veces el mismo día cuentan como una', () => {
+      expect(statuses([done('upper', 13), done('upper', 13)], 14)[3]).toBe('upcoming');
+    });
+
+    test('la sugerencia dice el día que toca, no el primero de la sesión', () => {
+      const next = suggestRoutineDay(twice, [done('upper', 13), done('lower', 14)], at(15));
+      expect(next).toMatchObject({ day: { id: 'upper' }, weekday: 3, reason: 'upcoming' });
+      expect(describeSuggestion(next!)).toBe('Lo próximo: upper, jueves');
+    });
+
+    test('cuenta dos veces en el volumen y la calidad', () => {
+      expect(expandWeek(twice.days)).toHaveLength(4);
+      expect(new Set(expandWeek(twice.days).map((day) => day.id)).size).toBe(4);
+      const once = { days: [makeDay('a')] };
+      expect(expandWeek(once.days)).toEqual(once.days);
+      const sets = (days: RoutineDay[]) =>
+        calculatePlannedMuscleVolume({ days }).find((item) => item.muscle === 'quads');
+      const single = sets([{ ...makeDay('a'), weekdays: [0] }])!;
+      const double = sets([{ ...makeDay('a'), weekdays: [0, 3] }])!;
+      expect(double.totalSets).toBe(single.totalSets * 2);
+      expect(double.frequency).toBe(2);
+      const copies = [{ ...makeDay('a'), weekdays: [0 as const] }, { ...makeDay('b'), weekdays: [3 as const] }];
+      expect(computeRoutineQualityScore({ days: [{ ...makeDay('a'), weekdays: [0, 3] }] }).score).toBe(
+        computeRoutineQualityScore({ days: copies }).score,
+      );
+    });
+
+    test('una sesión sin días no cuenta si las demás sí los tienen', () => {
+      const days: RoutineDay[] = [{ ...makeDay('a'), weekdays: [0] }, makeDay('b')];
+      expect(expandWeek(days).map((day) => day.id)).toEqual(['a']);
+      const emptyDay = { ...days[0], exercises: [] };
+      expect(expandWeek([emptyDay, days[1]]).map((day) => day.id)).toEqual(['a', 'b']);
+    });
   });
 
   test('marca hecho, pendiente, hoy, próximo y descanso', () => {
@@ -108,8 +186,14 @@ describe('weeklyPlan', () => {
     expect(suggestRoutineDay({ ...routine, days: [days[0]] }, [], at(15))).toBeNull();
   });
 
-  test('la plantilla de cinco días va de lunes a viernes', () => {
-    const option = famousRoutineOptions().find((item) => item.routine.days.length === 5);
-    expect(option?.routine.days.map((day) => day.weekday)).toEqual([0, 1, 2, 3, 4]);
+  test('las plantillas no repiten sesiones ni usan letras', () => {
+    for (const { routine: template, suggestedDays } of famousRoutineOptions()) {
+      const names = template.days.map((day) => day.name);
+      expect(new Set(names).size).toBe(names.length);
+      for (const name of names) expect(name).not.toMatch(/ ([A-C]|\d)$/);
+      expect(template.days.flatMap((day) => day.weekdays ?? [])).toHaveLength(suggestedDays);
+    }
+    const upperLower = famousRoutineOptions().find((item) => item.label === 'Upper / Lower');
+    expect(upperLower?.routine.days.map((day) => day.name)).toEqual(['Upper', 'Lower']);
   });
 });

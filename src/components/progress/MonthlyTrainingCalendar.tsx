@@ -1,586 +1,266 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AppState,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-  type GestureResponderEvent,
-  type HostInstance,
-} from 'react-native';
+import { AccessibilityInfo, StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { Icon } from '@/components/Icon';
-import { WorkoutResultsModal } from '@/components/WorkoutResultsModal';
-import { Card } from '@/components/ui/Card';
+import { WorkoutRow } from '@/components/profile/WorkoutRow';
+import { FlatRow } from '@/components/ui/FlatRow';
 import { IconButton } from '@/components/ui/IconButton';
+import { SectionTitle } from '@/components/ui/PosterTitle';
 import { PressableScale } from '@/components/ui/PressableScale';
-import { Sheet } from '@/components/ui/Sheet';
-import { Stat } from '@/components/ui/Stat';
 import { Text } from '@/components/ui/Text';
+import { useMonthHistory } from '@/lib/queries/workouts';
 import {
   buildTrainingCalendarMonth,
   canNavigateToNextTrainingMonth,
   clampTrainingMonth,
   shiftTrainingMonth,
   type TrainingCalendarDay,
-  type TrainingDensity,
 } from '@/lib/trainingCalendar';
+import { formatWeight } from '@/lib/units';
+import { formatTrainingTime, workoutSeconds } from '@/lib/weeklyActivity';
+import { bestSet, workoutTitle } from '@/lib/workoutHistory';
+import type { Unit } from '@/store/app';
 import type { Workout } from '@/store/workouts';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'] as const;
 
-const DENSITY_COLORS: Readonly<Record<TrainingDensity, string>> = {
-  0: colors.surfaceVeil,
-  1: colors.heat[0],
-  2: colors.heat[2],
-  3: colors.heat[3],
-};
-
 interface Props {
-  history: readonly Workout[];
-  streakWeeks: number;
-  daysThisWeek: number;
-  weeklyGoalDays: number;
+  today: Date;
+  unit: Unit;
+  onOpenWorkout: (workout: Workout) => void;
 }
 
-export function MonthlyTrainingCalendar({
-  history,
-  streakWeeks,
-  daysThisWeek,
-  weeklyGoalDays,
-}: Props) {
-  const { fontScale } = useWindowDimensions();
-  const stackStats = fontScale >= 1.35;
-  const [now, setNow] = useState(() => new Date());
-  const [visibleMonth, setVisibleMonth] = useState(() =>
-    clampTrainingMonth(new Date()),
-  );
-  const [selectedWorkout, setSelectedWorkout] = useState<Workout | null>(null);
-  const [dayChoices, setDayChoices] = useState<TrainingCalendarDay | null>(null);
-  const daySheetReturnFocusTarget = useRef<HostInstance | number | null>(null);
-
-  useEffect(() => {
-    let midnightTimer: ReturnType<typeof setTimeout>;
-
-    const refreshDate = () => {
-      const nextNow = new Date();
-      setNow(nextNow);
-      setVisibleMonth((current) => clampTrainingMonth(current, nextNow));
-    };
-    const scheduleMidnight = () => {
-      const current = new Date();
-      const nextMidnight = new Date(
-        current.getFullYear(),
-        current.getMonth(),
-        current.getDate() + 1,
-        0,
-        0,
-        1,
-      );
-      midnightTimer = setTimeout(() => {
-        refreshDate();
-        scheduleMidnight();
-      }, Math.max(1_000, nextMidnight.getTime() - current.getTime()));
-    };
-
-    scheduleMidnight();
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state !== 'active') return;
-      clearTimeout(midnightTimer);
-      refreshDate();
-      scheduleMidnight();
-    });
-
-    return () => {
-      clearTimeout(midnightTimer);
-      subscription.remove();
-    };
-  }, []);
+/** Mes con los días entrenados; al tocar uno, sus entrenos salen debajo. */
+export function MonthlyTrainingCalendar({ today, unit, onOpenWorkout }: Props) {
+  // A 320 la cuadrícula usa casi todo el ancho para que cada día se pueda tocar.
+  const narrow = useWindowDimensions().width < 360;
+  const [month, setMonth] = useState(() => clampTrainingMonth(new Date()));
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const { history, isLoading, isError, retry } = useMonthHistory(month);
 
   const calendar = useMemo(
-    () => buildTrainingCalendarMonth(history, visibleMonth, now),
-    [history, now, visibleMonth],
+    () => buildTrainingCalendarMonth(history, month, endOfDay(today)),
+    [history, month, today],
   );
-  const canGoNext = canNavigateToNextTrainingMonth(visibleMonth, now);
+  const weeks = Array.from({ length: 6 }, (_, row) => calendar.days.slice(row * 7, row * 7 + 7))
+    // La sexta semana suele ser entera del mes siguiente.
+    .filter((week) => week.some((day) => day.inMonth));
+  const selected =
+    calendar.days.find((day) => day.inMonth && day.key === selectedKey && day.workoutCount > 0) ?? null;
+  const seconds = calendar.days
+    .filter((day) => day.inMonth)
+    .flatMap((day) => day.workouts)
+    .reduce((total, workout) => total + workoutSeconds(workout), 0);
 
-  const openDay = (
-    day: TrainingCalendarDay,
-    returnFocusTarget: HostInstance | number,
-  ) => {
-    if (!day.inMonth || day.isFuture || day.workouts.length === 0) return;
-    if (day.workouts.length === 1) {
-      setSelectedWorkout(day.workouts[0]);
+  const count = `${calendar.workoutCount} ${calendar.workoutCount === 1 ? 'entreno' : 'entrenos'}`;
+  const summary = isLoading
+    ? 'Cargando…'
+    : isError
+      ? `${count} · incompleto`
+      : calendar.workoutCount === 0
+        ? 'Sin entrenos'
+        : `${count} · ${formatTrainingTime(seconds)}`;
+  const spoken = `${formatMonth(calendar.anchor)}, ${isError ? 'no se pudo cargar todo el mes' : summary}`;
+  const lastSpoken = useRef(spoken);
+  useEffect(() => {
+    if (lastSpoken.current === spoken) return;
+    lastSpoken.current = spoken;
+    AccessibilityInfo.announceForAccessibility(spoken);
+  }, [spoken]);
+
+  const selectDay = (day: TrainingCalendarDay) => {
+    if (day.key === selectedKey) {
+      setSelectedKey(null);
       return;
     }
-    daySheetReturnFocusTarget.current = returnFocusTarget;
-    setDayChoices(day);
+    setSelectedKey(day.key);
+    AccessibilityInfo.announceForAccessibility(
+      `${formatDay(day.date)}: ${day.workouts.map(workoutTitle).join(', ')}, debajo del calendario`,
+    );
+  };
+
+  const shift = (delta: number) => {
+    setMonth((current) => shiftTrainingMonth(current, delta));
+    setSelectedKey(null);
   };
 
   return (
-    <>
-      <Card variant="section" padding={0} style={styles.card}>
-        <View style={styles.header}>
-          <View style={styles.headerCopy}>
-            <Text variant="heading">Calendario</Text>
-            <Text variant="caption" tone="muted">
-              Sesiones terminadas por día
-            </Text>
-          </View>
-          <View style={styles.monthNavigation}>
-            <IconButton
-              name="chevron-left"
-              accessibilityLabel="Ver mes anterior"
-              onPress={() =>
-                setVisibleMonth((current) =>
-                  shiftTrainingMonth(current, -1, now),
-                )
-              }
-              variant="surface"
-              size="md"
-              haptic={false}
-            />
-            <IconButton
-              name="chevron-right"
-              accessibilityLabel="Ver mes siguiente"
-              onPress={() =>
-                setVisibleMonth((current) =>
-                  shiftTrainingMonth(current, 1, now),
-                )
-              }
-              variant="surface"
-              size="md"
-              disabled={!canGoNext}
-              haptic={false}
-            />
-          </View>
-        </View>
-
-        <View style={styles.monthTitleRow}>
-          <Text
-            variant="subheading"
-            weight="bold"
-            style={styles.monthTitle}
-          >
+    <View style={{ gap: spacing.lg }}>
+      <View style={styles.header}>
+        <IconButton
+          name="chevron-left"
+          accessibilityLabel="Mes anterior"
+          onPress={() => shift(-1)}
+          haptic={false}
+          style={styles.arrow}
+        />
+        <View accessible style={styles.month}>
+          <Text variant="headline" style={{ fontSize: 17, lineHeight: 24, textAlign: 'center' }}>
             {formatMonth(calendar.anchor)}
           </Text>
-          <Text variant="caption" tone="secondary" numeric>
-            {calendar.workoutCount}{' '}
-            {calendar.workoutCount === 1 ? 'sesión' : 'sesiones'}
-          </Text>
+          <Text variant="caption" tone="secondary" numeric style={{ textAlign: 'center' }}>{summary}</Text>
         </View>
+        <IconButton
+          name="chevron-right"
+          accessibilityLabel="Mes siguiente"
+          onPress={() => shift(1)}
+          disabled={!canNavigateToNextTrainingMonth(month)}
+          haptic={false}
+          style={styles.arrow}
+        />
+      </View>
 
-        <View style={[styles.stats, stackStats && styles.statsStacked]}>
-          <Stat
-            label="Racha actual"
-            value={streakWeeks}
-            unit={streakWeeks === 1 ? 'semana' : 'semanas'}
-            icon="fire"
-            tone="accent"
-            size="md"
-            labelNumberOfLines={2}
-            style={styles.stat}
-          />
-          <View
-            style={[
-              styles.statDivider,
-              stackStats && styles.statDividerStacked,
-            ]}
-          />
-          <Stat
-            label="Días del mes"
-            value={calendar.daysTrained}
-            icon="calendar"
-            size="md"
-            labelNumberOfLines={2}
-            style={styles.stat}
-          />
+      <View style={[{ gap: spacing.xs }, narrow && { marginHorizontal: -spacing.md }]}>
+        <View style={styles.week} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {WEEKDAYS.map((weekday) => (
+            <Text key={weekday} variant="caption" tone="muted" style={styles.weekday}>
+              {weekday}
+            </Text>
+          ))}
         </View>
-        <Text variant="caption" tone="muted" style={styles.goal}>
-          Semana actual: {daysThisWeek} de {weeklyGoalDays}{' '}
-          {weeklyGoalDays === 1 ? 'día' : 'días'} del objetivo
-        </Text>
-
-        <View style={styles.calendar} accessibilityLabel="Calendario mensual">
-          <View style={styles.weekdayRow}>
-            {WEEKDAYS.map((weekday) => (
-              <Text
-                key={weekday}
-                variant="label"
-                tone="muted"
-                style={styles.weekday}
-              >
-                {weekday}
-              </Text>
-            ))}
-          </View>
-
-          <View style={styles.weekGrid}>
-            {Array.from({ length: 6 }, (_, rowIndex) => (
-              <View key={rowIndex} style={styles.weekRow}>
-                {calendar.days
-                  .slice(rowIndex * 7, rowIndex * 7 + 7)
-                  .map((day) => (
-                    <CalendarDay
-                      key={day.key}
-                      day={day}
-                      onPress={(event) => openDay(day, event.currentTarget)}
-                    />
-                  ))}
-              </View>
-            ))}
-          </View>
-        </View>
-
-        <View
-          style={styles.legend}
-          accessibilityLabel="Intensidad por cantidad de sesiones"
-        >
-          {(
-            [
-              { density: 0, label: '0' },
-              { density: 1, label: '1' },
-              { density: 2, label: '2' },
-              { density: 3, label: '3+' },
-            ] as const
-          ).map((item) => (
-            <View key={item.density} style={styles.legendItem}>
-              <View
-                style={[
-                  styles.legendSwatch,
-                  { backgroundColor: DENSITY_COLORS[item.density] },
-                ]}
+        {weeks.map((week) => (
+          <View key={week[0].key} style={styles.week}>
+            {week.map((day) => (
+              <CalendarDay
+                key={day.key}
+                day={day}
+                selected={day.key === selected?.key}
+                onPress={() => selectDay(day)}
               />
-              <Text variant="caption" tone="secondary" numeric>
-                {item.label}
-              </Text>
+            ))}
+          </View>
+        ))}
+      </View>
+
+      {selected ? (
+        <View>
+          <SectionTitle style={{ borderBottomWidth: 0 }}>{formatDay(selected.date)}</SectionTitle>
+          {selected.workouts.map((workout) => (
+            <View key={workout.id}>
+              <WorkoutRow workout={workout} when={formatTime(workout.startedAt)} onPress={onOpenWorkout} />
+              <Exercises workout={workout} unit={unit} />
             </View>
           ))}
-          <Text variant="caption" tone="muted" style={styles.legendLabel}>
-            sesiones por día
-          </Text>
         </View>
-      </Card>
+      ) : calendar.workoutCount > 0 ? (
+        <Text tone="secondary" style={{ textAlign: 'center' }}>
+          Toca un día marcado para ver su entreno.
+        </Text>
+      ) : null}
+      {isError && (
+        <FlatRow title="No se pudo cargar todo el mes" value="Reintentar" onPress={() => void retry()} />
+      )}
+    </View>
+  );
+}
 
-      <Sheet
-        visible={dayChoices !== null}
-        onClose={() => setDayChoices(null)}
-        title={dayChoices ? formatLongDate(dayChoices.date) : 'Sesiones del día'}
-        subtitle={
-          dayChoices
-            ? `${dayChoices.workoutCount} sesiones registradas`
-            : undefined
-        }
-        scroll
-        maxHeightRatio={0.7}
-        returnFocusTarget={daySheetReturnFocusTarget.current}
-      >
-        {dayChoices?.workouts.map((workout) => (
-          <PressableScale
-            key={workout.id}
-            accessibilityRole="button"
-            accessibilityLabel={`${workout.routineName ?? 'Entrenamiento libre'}, ${formatTime(workout.startedAt)}`}
-            accessibilityHint="Abre el registro de esta sesión"
-            onPress={() => {
-              daySheetReturnFocusTarget.current = null;
-              setDayChoices(null);
-              setSelectedWorkout(workout);
-            }}
-            haptic={false}
-            pressScale={0.98}
-            style={styles.workoutRow}
+function Exercises({ workout, unit }: { workout: Workout; unit: Unit }) {
+  // Con letra grande, el peso baja a su propia línea.
+  const stacked = useWindowDimensions().fontScale >= 1.35;
+  return (
+    <View style={styles.exercises}>
+      {workout.exercises.map((exercise) => {
+        const best = bestSet(exercise);
+        if (!best) return null;
+        const load =
+          best.weightKg > 0 ? `${formatWeight(best.weightKg, unit)} × ${best.reps}` : `${best.reps} ${best.reps === 1 ? 'rep' : 'reps'}`;
+        return (
+          <View
+            key={exercise.id}
+            accessible
+            accessibilityLabel={`${exercise.exerciseName}, mejor serie ${load}`}
+            style={stacked ? undefined : styles.exercise}
           >
-            <View style={styles.workoutIcon}>
-              <Icon
-                name="dumbbell"
-                size={spacing.lg}
-                color={colors.primary.DEFAULT}
-              />
-            </View>
-            <View style={styles.workoutCopy}>
-              <Text weight="bold" numberOfLines={1}>
-                {workout.routineName ?? 'Entrenamiento libre'}
-              </Text>
-              <Text variant="caption" tone="muted">
-                {formatTime(workout.startedAt)} · {workout.exercises.length}{' '}
-                {workout.exercises.length === 1 ? 'ejercicio' : 'ejercicios'}
-              </Text>
-            </View>
-            <Icon
-              name="chevron-right"
-              size={spacing.lg}
-              color={colors.text.secondary}
-            />
-          </PressableScale>
-        ))}
-      </Sheet>
-
-      <WorkoutResultsModal
-        visible={selectedWorkout !== null}
-        workout={selectedWorkout}
-        onClose={() => setSelectedWorkout(null)}
-      />
-    </>
+            <Text tone="secondary" style={!stacked && { flex: 1 }}>{exercise.exerciseName}</Text>
+            <Text numeric>{load}</Text>
+          </View>
+        );
+      })}
+    </View>
   );
 }
 
 function CalendarDay({
   day,
+  selected,
   onPress,
 }: {
   day: TrainingCalendarDay;
-  onPress: (event: GestureResponderEvent) => void;
+  selected: boolean;
+  onPress: () => void;
 }) {
-  const canOpen =
-    day.inMonth && !day.isFuture && day.workoutCount > 0;
-  const countLabel =
-    day.workoutCount >= 3 ? '3+' : day.workoutCount > 0 ? day.workoutCount : '';
+  if (!day.inMonth) return <View style={styles.day} />;
+  const trained = day.workoutCount > 0;
+  const count = `${day.workoutCount} ${day.workoutCount === 1 ? 'entreno' : 'entrenos'}`;
 
   return (
     <PressableScale
-      accessible={day.inMonth}
-      accessibilityRole={canOpen ? 'button' : 'text'}
-      accessibilityLabel={
-        day.inMonth
-          ? `${formatLongDate(day.date)}, ${
-              day.workoutCount === 0
-                ? 'sin sesiones'
-                : `${day.workoutCount} ${
-                    day.workoutCount === 1 ? 'sesión' : 'sesiones'
-                  }`
-            }${day.isToday ? ', hoy' : ''}`
-          : undefined
-      }
-      accessibilityHint={
-        canOpen
-          ? day.workoutCount === 1
-            ? 'Abre el registro de la sesión'
-            : 'Permite elegir una sesión de este día'
-          : undefined
-      }
+      accessibilityRole={trained ? 'button' : 'text'}
+      accessibilityLabel={`${formatDay(day.date)}${day.isToday ? ', hoy' : ''}, ${trained ? count : 'sin entrenos'}`}
+      accessibilityHint={trained ? 'Muestra lo que entrenaste ese día' : undefined}
+      accessibilityState={trained ? { selected } : undefined}
       onPress={onPress}
-      disabled={!canOpen}
+      disabled={!trained}
       haptic={false}
+      hitSlop={spacing.xs / 2}
       pressScale={0.94}
       style={[
         styles.day,
-        day.inMonth && {
-          backgroundColor: DENSITY_COLORS[day.density],
-        },
-        !day.inMonth && styles.dayOutside,
-        day.isFuture && styles.dayFuture,
-        day.isToday && styles.dayToday,
+        { backgroundColor: trained ? colors.heat[2] : colors.bg.card },
+        day.isFuture && { backgroundColor: 'transparent' },
+        day.isToday && { borderColor: colors.text.primary },
+        selected && { backgroundColor: colors.action.DEFAULT },
+        selected && day.isToday && { borderColor: colors.primary.DEFAULT },
       ]}
     >
       <Text
-        variant="caption"
-        tone={
-          !day.inMonth || day.isFuture
-            ? 'muted'
-            : 'primary'
-        }
-        weight={day.isToday ? 'bold' : 'semibold'}
         numeric
+        maxFontSizeMultiplier={1.4}
+        weight={trained ? 'bold' : 'regular'}
+        tone={selected ? 'ink' : trained ? 'primary' : 'muted'}
       >
         {day.dayOfMonth}
-      </Text>
-      <Text
-        variant="caption"
-        tone={day.workoutCount > 0 ? 'primary' : 'secondary'}
-        weight="bold"
-        numeric
-        style={styles.dayCount}
-      >
-        {countLabel}
       </Text>
     </PressableScale>
   );
 }
 
+/** `today` puede ser de hace horas: así entra también lo que se acaba de terminar. */
+function endOfDay(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59);
+}
+
 function formatMonth(date: Date): string {
-  const label = date.toLocaleDateString('es-ES', {
-    month: 'long',
-    year: 'numeric',
-  });
+  const label = date.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }).replace(' de ', ' ');
   return label.charAt(0).toLocaleUpperCase('es') + label.slice(1);
 }
 
-function formatLongDate(date: Date): string {
-  return date.toLocaleDateString('es-ES', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+function formatDay(date: Date): string {
+  const label = date.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
+  return label.charAt(0).toLocaleUpperCase('es') + label.slice(1);
 }
 
 function formatTime(iso: string): string {
-  const date = new Date(iso);
-  if (!Number.isFinite(date.getTime())) return 'Hora sin datos';
-  return date.toLocaleTimeString('es-ES', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 }
 
 const styles = StyleSheet.create({
-  card: {
-    marginHorizontal: -spacing.lg,
-  },
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-  },
-  headerCopy: {
-    flex: 1,
-    gap: spacing.xs,
-    minWidth: 0,
-  },
-  monthNavigation: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.lg,
-  },
-  monthTitleRow: {
-    alignItems: 'flex-start',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.md,
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-  },
-  monthTitle: {
-    flexShrink: 1,
-    minWidth: 0,
-  },
-  stats: {
-    alignItems: 'stretch',
-    flexDirection: 'row',
-    marginHorizontal: spacing.lg,
-    marginTop: spacing.md,
-    paddingVertical: spacing.md,
-    borderTopColor: colors.border,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  stat: {
-    flex: 1,
-    minWidth: 0,
-  },
-  statDivider: {
-    backgroundColor: colors.border,
-    marginHorizontal: spacing.md,
-    width: StyleSheet.hairlineWidth,
-  },
-  statsStacked: {
-    flexDirection: 'column',
-    gap: spacing.md,
-  },
-  statDividerStacked: {
-    height: StyleSheet.hairlineWidth,
-    marginHorizontal: 0,
-    width: '100%',
-  },
-  goal: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-  },
-  calendar: {
-    marginTop: spacing.lg,
-  },
-  weekdayRow: {
-    columnGap: spacing.xs,
-    flexDirection: 'row',
-    paddingHorizontal: spacing.xs,
-  },
-  weekday: {
-    flex: 1,
-    paddingVertical: spacing.sm,
-    textAlign: 'center',
-  },
-  weekGrid: {
-    gap: spacing.xs,
-  },
-  weekRow: {
-    columnGap: spacing.xs,
-    flexDirection: 'row',
-    paddingHorizontal: spacing.xs,
-  },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  month: { flex: 1, alignItems: 'center' },
+  arrow: { width: 44, height: 44 },
+  week: { flexDirection: 'row', gap: spacing.xs },
+  weekday: { flex: 1, textAlign: 'center' },
   day: {
+    flex: 1,
+    minHeight: 44,
+    aspectRatio: 1,
     alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.sm,
+    // En todos, para que el borde de hoy no agrande su casilla.
+    borderWidth: 1,
     borderColor: 'transparent',
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    flex: 1,
-    justifyContent: 'center',
-    minHeight: 48,
-    minWidth: 0,
-    paddingVertical: spacing.xs,
   },
-  dayOutside: {
-    backgroundColor: 'transparent',
-    opacity: 0.35,
-  },
-  dayFuture: {
-    backgroundColor: 'transparent',
-  },
-  dayToday: {
-    borderColor: colors.text.primary,
-  },
-  dayCount: {
-    minHeight: 18,
-  },
-  legend: {
-    alignItems: 'center',
-    borderTopColor: colors.border,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-    padding: spacing.lg,
-  },
-  legendItem: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.xs,
-  },
-  legendSwatch: {
-    borderColor: colors.border,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    height: spacing.md,
-    width: spacing.md,
-  },
-  legendLabel: {
-    flexShrink: 1,
-  },
-  workoutRow: {
-    alignItems: 'center',
-    backgroundColor: colors.bg.elevated,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: spacing.md,
-    minHeight: spacing['4xl'],
-    padding: spacing.md,
-  },
-  workoutIcon: {
-    alignItems: 'center',
-    backgroundColor: colors.primary.muted,
-    borderRadius: radius.sm,
-    height: spacing['2xl'],
-    justifyContent: 'center',
-    width: spacing['2xl'],
-  },
-  workoutCopy: {
-    flex: 1,
-    gap: spacing.xs,
-    minWidth: 0,
-  },
+  exercises: { gap: spacing.sm, paddingBottom: spacing.lg },
+  exercise: { flexDirection: 'row', gap: spacing.md },
 });

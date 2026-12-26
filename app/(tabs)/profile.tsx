@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { RefreshControl, Share, View, useWindowDimensions } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
+import { RefreshControl, ScrollView, Share, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,6 +8,7 @@ import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { RankEmblem } from '@/components/RankEmblem';
 import { RankBar } from '@/components/profile/RankBar';
+import { WorkoutRow } from '@/components/profile/WorkoutRow';
 import { WeeklyActivityChart } from '@/components/profile/WeeklyActivityChart';
 import { WorkoutResultsModal } from '@/components/WorkoutResultsModal';
 import { Button } from '@/components/ui/Button';
@@ -21,16 +21,19 @@ import { Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { useTabBarClearance } from '@/components/ui/useTabBarClearance';
 import { evaluateAchievements } from '@/lib/achievements';
+import { useQueryClient } from '@tanstack/react-query';
 import { useProfileCounters } from '@/lib/queries/profile';
+import { useWorkoutTotal, workoutHistoryKeys } from '@/lib/queries/workouts';
 import { formatPoints, rankProgress } from '@/lib/rankProgress';
 import { useToday } from '@/lib/useToday';
-import { formatTrainingTime, sessionDayLabel, workoutSeconds } from '@/lib/weeklyActivity';
+import { sessionDayLabel } from '@/lib/weeklyActivity';
 import { useAppStore, type UserProfile } from '@/store/app';
 import { useMainTabsStore } from '@/store/mainTabs';
 import { useWorkoutsStore, type Workout } from '@/store/workouts';
 import { colors, spacing } from '@/theme/tokens';
 
-const COLUMN = { width: '100%', maxWidth: 600, alignSelf: 'center' } as const;
+/** El resto se ve en el calendario: la lista completa no cabe en el perfil. */
+const RECENT_WORKOUTS = 3;
 
 const PHOTO = 64;
 
@@ -45,6 +48,8 @@ export default function Profile() {
   const profile = useAppStore((state) => state.profile);
   const requestTab = useMainTabsStore((state) => state.requestTab);
   const history = useWorkoutsStore((state) => state.history);
+  const total = useWorkoutTotal();
+  const queryClient = useQueryClient();
   const countersQuery = useProfileCounters(profile?.id);
 
   const [selectedWorkout, setSelectedWorkout] = useState<Workout | null>(null);
@@ -78,73 +83,96 @@ export default function Profile() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg.base }} edges={['top']}>
       <StatusBar style="light" />
 
-      <FlashList<Workout>
-        data={history}
-        extraData={today}
-        keyExtractor={(workout) => workout.id}
-        renderItem={({ item }) => (
-          <WorkoutRow workout={item} today={today} onPress={setSelectedWorkout} />
-        )}
-        ListHeaderComponent={
-          <View
-            style={{ ...COLUMN, paddingHorizontal: spacing.lg, paddingTop: spacing.lg, gap: spacing.xl }}
-          >
-            <Identity
-              profile={profile}
-              followers={countersQuery.data?.followers}
-              following={countersQuery.data?.following}
-              onEdit={() => router.push('/profile/edit')}
-              onShare={() => void handleShareProfile()}
-              onOpenConnections={(type) =>
-                router.push({ pathname: '/profile/connections', params: { type } })
-              }
-            />
-
-            <WeeklyActivityChart history={history} />
-
-            <View>
-              <RankRow points={profile.rankPoints} onPress={() => router.push('/profile/my-rank')} />
-              <FlatRow
-                title="Logros"
-                value={`${achievements.unlocked} de ${achievements.total}`}
-                accessibilityHint="Abre tus medallas"
-                onPress={() => router.push('/achievements')}
-              />
-              <FlatRow
-                title="Publicaciones"
-                accessibilityHint="Abre lo que has publicado"
-                onPress={() => router.push('/profile/my-posts')}
-              />
-              <FlatRow
-                title="Ajustes"
-                accessibilityHint="Cuenta, unidades, privacidad y cierre de sesión"
-                onPress={() => router.push('/profile/settings')}
-              />
-            </View>
-
-            <SectionTitle style={{ borderBottomWidth: 0, paddingBottom: spacing.sm }}>
-              Entrenos
-            </SectionTitle>
-          </View>
-        }
-        ListEmptyComponent={
-          <EmptyState
-            icon="dumbbell"
-            title="Aún no hay entrenos"
-            description="Los que termines aparecerán aquí."
-            action={{ label: 'Ir a rutinas', onPress: () => requestTab('routines') }}
-          />
-        }
-        contentContainerStyle={{ paddingBottom: tabBarClearance + spacing.xl }}
+      <ScrollView
+        contentContainerStyle={{
+          width: '100%',
+          maxWidth: 600,
+          alignSelf: 'center',
+          gap: spacing.xl,
+          paddingHorizontal: spacing.lg,
+          paddingTop: spacing.lg,
+          paddingBottom: tabBarClearance + spacing.xl,
+        }}
         refreshControl={
           <RefreshControl
             refreshing={countersQuery.isRefetching}
-            onRefresh={() => void countersQuery.refetch()}
+            onRefresh={() => {
+              void countersQuery.refetch();
+              void queryClient.invalidateQueries({ queryKey: workoutHistoryKeys.all });
+            }}
             tintColor={colors.primary.DEFAULT}
           />
         }
         showsVerticalScrollIndicator={false}
-      />
+      >
+        <Identity
+          profile={profile}
+          followers={countersQuery.data?.followers}
+          following={countersQuery.data?.following}
+          onEdit={() => router.push('/profile/edit')}
+          onShare={() => void handleShareProfile()}
+          onOpenConnections={(type) =>
+            router.push({ pathname: '/profile/connections', params: { type } })
+          }
+        />
+
+        <WeeklyActivityChart history={history} />
+
+        <View>
+          <RankRow points={profile.rankPoints} onPress={() => router.push('/profile/my-rank')} />
+          <FlatRow
+            title="Logros"
+            value={`${achievements.unlocked} de ${achievements.total}`}
+            accessibilityHint="Abre tus medallas"
+            onPress={() => router.push('/achievements')}
+          />
+          <FlatRow
+            title="Publicaciones"
+            accessibilityHint="Abre lo que has publicado"
+            onPress={() => router.push('/profile/my-posts')}
+          />
+          <FlatRow
+            title="Ajustes"
+            accessibilityHint="Cuenta, unidades, privacidad y cierre de sesión"
+            onPress={() => router.push('/profile/settings')}
+          />
+        </View>
+
+        <View>
+          <SectionTitle style={{ borderBottomWidth: 0, paddingBottom: spacing.sm }}>Entrenos</SectionTitle>
+          {history.length === 0 ? (
+            <EmptyState
+              style={{ paddingHorizontal: 0 }}
+              icon="dumbbell"
+              title="Aún no hay entrenos"
+              description="Los que termines aparecerán aquí."
+              action={{ label: 'Ir a rutinas', onPress: () => requestTab('routines') }}
+            />
+          ) : (
+            <>
+              {history.slice(0, RECENT_WORKOUTS).map((workout) => (
+                <WorkoutRow
+                  key={workout.id}
+                  workout={workout}
+                  when={sessionDayLabel(workout.startedAt, today)}
+                  onPress={setSelectedWorkout}
+                />
+              ))}
+              <FlatRow
+                title={
+                  history.length <= RECENT_WORKOUTS
+                    ? 'Ver en el calendario'
+                    : total === null
+                      ? 'Ver todos los entrenos'
+                      : `Ver los ${total.toLocaleString('es-ES')} entrenos`
+                }
+                accessibilityHint="Abre el calendario para elegir un día"
+                onPress={() => router.push('/profile/training-calendar')}
+              />
+            </>
+          )}
+        </View>
+      </ScrollView>
 
       <WorkoutResultsModal
         visible={!!selectedWorkout}
@@ -283,56 +311,6 @@ function RankRow({ points, onPress }: { points: number; onPress: () => void }) {
       </View>
       <Text variant="caption" tone="secondary" numeric>{remaining}</Text>
       <Icon name="chevron-right" size={spacing.lg} color={colors.text.muted} />
-    </PressableScale>
-  );
-}
-
-function WorkoutRow({
-  workout,
-  today,
-  onPress,
-}: {
-  workout: Workout;
-  today: Date;
-  onPress: (workout: Workout) => void;
-}) {
-  const sets = workout.exercises.reduce(
-    (total, exercise) =>
-      total + exercise.sets.filter((set) => set.isCompleted && !set.isWarmup).length,
-    0,
-  );
-  const name = workout.routineName ?? 'Entrenamiento libre';
-  const day = sessionDayLabel(workout.startedAt, today);
-  const facts = `${formatTrainingTime(workoutSeconds(workout))} · ${sets} ${sets === 1 ? 'serie' : 'series'}`;
-
-  return (
-    <PressableScale
-      accessibilityRole="button"
-      accessibilityLabel={`${name}, ${day}, ${facts}`}
-      accessibilityHint="Muestra el registro completo de la sesión"
-      onPress={() => onPress(workout)}
-      pressScale={0.99}
-      haptic={false}
-      style={{
-        ...COLUMN,
-        paddingHorizontal: spacing.lg,
-        paddingVertical: spacing.md,
-        borderTopWidth: 1,
-        borderTopColor: colors.border,
-        gap: 2,
-      }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.md }}>
-        <Text weight="bold" numberOfLines={1} style={{ flex: 1 }}>
-          {name}
-        </Text>
-        <Text variant="caption" tone="muted">
-          {day}
-        </Text>
-      </View>
-      <Text variant="caption" tone="secondary">
-        {facts}
-      </Text>
     </PressableScale>
   );
 }
