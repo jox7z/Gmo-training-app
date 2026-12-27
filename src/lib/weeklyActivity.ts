@@ -68,12 +68,24 @@ export function formatTrainingTime(seconds: number): string {
   return `${(Math.round(minutes / 6) / 10).toString().replace('.', ',')} h`;
 }
 
+/** Días civiles locales entre dos fechas. */
+function daysBetween(from: Date, to: Date): number {
+  const civil = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
+  return civil(to) - civil(from);
+}
+
+/** "hoy", "ayer" o "hace 4 días". */
+export function daysAgoLabel(iso: string, now: Date): string {
+  const days = daysBetween(new Date(iso), now);
+  if (days <= 0) return 'hoy';
+  return days === 1 ? 'ayer' : `hace ${days} días`;
+}
+
 /** Día corto de una sesión: "Hoy", "Ayer", "Domingo" o "15 dic". */
 export function sessionDayLabel(iso: string, now: Date = new Date()): string {
   const date = new Date(iso);
   if (!Number.isFinite(date.getTime())) return '';
-  const civil = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
-  const days = civil(now) - civil(date);
+  const days = daysBetween(date, now);
   if (days === 0) return 'Hoy';
   if (days === 1) return 'Ayer';
   if (days > 1 && days < 7) {

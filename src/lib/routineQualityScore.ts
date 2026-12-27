@@ -95,8 +95,10 @@ const MAX_STANDARD_EXERCISES_PER_DAY = 10;
 
 export function computeRoutineQualityScore(
   routine: Pick<Routine, 'days'>,
+  /** Meta semanal: cuántas sesiones se hacen cuando la rutina va en orden. */
+  perWeek?: number,
 ): RoutineQualityScore {
-  const volume = calculatePlannedMuscleVolume(routine);
+  const volume = calculatePlannedMuscleVolume(routine, { perWeek });
   const coveredMuscles = volume.filter((item) => item.totalSets > 0);
 
   const coverage = coverageBreakdown(volume);
@@ -106,7 +108,7 @@ export function computeRoutineQualityScore(
   const frequencyScore = average(
     coveredMuscles.map((item) => scoreFrequency(item.frequency)),
   );
-  const week = expandWeek(routine.days);
+  const week = expandWeek(routine.days, perWeek);
   const structure = structureBreakdown(week);
 
   const breakdown: RoutineQualityBreakdown = {

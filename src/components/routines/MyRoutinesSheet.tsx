@@ -34,7 +34,7 @@ const MIN_TARGET = 44;
 function weekSummary({ days }: Routine): string {
   const planned = days.reduce((total, day) => total + (day.weekdays?.length ?? 0), 0);
   if (planned > 0) return `${planned} ${planned === 1 ? 'día' : 'días'} a la semana`;
-  return `${days.length} ${days.length === 1 ? 'sesión' : 'sesiones'}`;
+  return `${days.length} ${days.length === 1 ? 'sesión' : 'sesiones en orden'}`;
 }
 
 function ActionLink({

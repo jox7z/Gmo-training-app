@@ -559,6 +559,10 @@ export default function RootLayout() {
               options={{ animation: 'fade', gestureEnabled: false }}
             />
             <Stack.Screen
+              name="routine/schedule"
+              options={{ animation: 'slide_from_right' }}
+            />
+            <Stack.Screen
               name="routine/templates"
               options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
             />

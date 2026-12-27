@@ -14,7 +14,7 @@ Read this before changing routine editor, quick builder, exercise picker, weekly
   editor (rename routine/days, add/remove days, set steppers). `app/routine/builder.tsx`
   is the *quick builder* shown right after onboarding when the user picks
   "Personalizada": sessions come from the chosen weekly frequency (`pickSplit(days)`
-  in `src/lib/routineGenerator.ts`), the user marks their weekdays, adds exercises, adds a day
+  in `src/lib/routineGenerator.ts`), the user adds exercises, adds a day
   and copies/pastes a whole day into another. Defaults for
   sets/reps/rest come from `repsForMultipleGoals` / `restSecondsForMultipleGoals`
   using the `goalsJson` param. Paste regenerates ids at *paste* time (not copy) so the
@@ -23,9 +23,14 @@ Read this before changing routine editor, quick builder, exercise picker, weekly
 - **Exercise search:** `searchExercises` (`src/lib/exerciseSearch.ts`) matches name, muscle, equipment and the English
   name, without accents, plurals or a fixed word order. Typing resets the muscle filter to "Todos"; a chip then narrows.
 - **Templates (user decision 2026-12-26):** `src/data/routineTemplates.ts` lists each session **once** ("Upper", "Lower"),
-  never A/B copies. Choosing one leads to `SessionWeekPlanner`, where the user marks the weekdays of each session
-  before saving; onboarding has its own "¿Qué días?" step (skipped for Personalizada). Someone who wants a different workout on one day adds
-  that day in the editor. Routines saved earlier with A/B days stay as they are.
+  never A/B copies, and without weekdays. Choosing one shows `TrainingModePicker` before saving; onboarding and the
+  builder do not ask for weekdays. Someone who wants a different workout adds a session in the editor. Routines saved
+  earlier with A/B days stay as they are.
+- **In order by default (proposed to the user 2026-12-27, on trial in the branch):** a routine without weekdays is trained in
+  rotation: what comes next depends on the last session done, and nothing is ever "pending". Fixed weekdays are optional and are
+  chosen in "Cómo entrenas" (`app/routine/schedule.tsx`). There is no mode field: having weekdays *is* the fixed mode, so
+  routines that already had them keep them. `rotationOrder` (`routineSchedule.ts`) owns the list. In order, volume and
+  quality repeat the sessions up to `weeklyGoalDays` (`expandWeek(days, perWeek)`): always pass it.
 - **Weekly plan:** `RoutineDay.weekdays` is an optional, never empty, sorted list (0 = Monday … 6 = Sunday): one session
   can fall on several weekdays, and each weekday belongs to one session (`toggleWeekday` moves it).
   `src/lib/weeklyPlan.ts` owns spreading (`spreadWeekdays`), week status and the CTA suggestion:
@@ -41,13 +46,14 @@ Read this before changing routine editor, quick builder, exercise picker, weekly
   column) and drives the weekly plan, the CTA suggestion and the quality score.
   `removeRoutine` falls back to the most recently created remaining routine, or null.
   `duplicateRoutine` regenerates routine/day/exercise ids and does not change the active one.
-- **Ejercicio tab (harmonised layout, approved 2026-12-23):** `PosterTitle` "Tu semana." with `describeSuggestion`
+- **Ejercicio tab (harmonised layout, approved 2026-12-23):** in order, "Te toca <sesión>.", the weekly goal bar and
+  `RotationList`; with fixed days, `PosterTitle` "Tu semana." with `describeSuggestion`
   as its line, one `PosterButton` (`startLabel`: "Empezar pierna", or "Empezar" when the name is long; "Continuar"
   with an open session), `WeekPlanList` (seven flat rows with the same `DayDot` as Inicio; tapping a day starts it)
-  and rows for Editar rutina, Mis rutinas, Calidad and Músculos. The last two unfold in place, one at a time, and render only when open.
+  and rows for Editar rutina, Cómo entrenas, Mis rutinas, Calidad and Músculos. The last two unfold in place, one at a time, and render only when open.
 - **Editing a routine (user feedback 2026-12-26):** "Editar rutina" is its own row in Ejercicio and opens the editor on
   the suggested session (`dayId`). In the editor the exercises come right after the session tabs; day name, weekdays,
-  copy/delete and routine name go below (a new routine is named first). "Asignar días" opens it at the weekdays (`focus=days`).
+  copy/delete and routine name go below (a new routine is named first). Weekdays appear there only with fixed days.
   Session tabs stay fixed above the list, and leaving with unsaved changes asks first (`usePreventRemove`).
   The exercise page opened from here (`from=editor`) hides "Elegir una rutina", which would drop unsaved changes. `RoutineExerciseRow` (shared with the builder) puts the drawing on the left
   with the sets beside it; tapping the drawing opens the exercise. Changing session is instant: no entering or layout

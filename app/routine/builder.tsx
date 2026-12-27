@@ -15,14 +15,12 @@ import { Routine, RoutineDayExercise, nid } from '@/store/routines';
 import { Goal } from '@/store/app';
 import { useStoreRoutine } from '@/lib/useStoreRoutine';
 import { RoutineExerciseRow } from '@/components/routines/RoutineExerciseRow';
-import { WeekdaySelector } from '@/components/routines/WeekdaySelector';
-import { firstFreeWeekday, spreadWeekdays, weekdaysShort } from '@/lib/weeklyPlan';
 import { pickSplit, repsForMultipleGoals, restSecondsForMultipleGoals } from '@/lib/routineGenerator';
 
 /**
  * Constructor rápido de rutina personalizada (onboarding).
- * Las sesiones salen de la frecuencia elegida en el onboarding: aquí se marcan sus
- * días, se eligen ejercicios y se puede agregar una sesión propia.
+ * Las sesiones salen de la frecuencia elegida en el onboarding y se entrenan en
+ * orden: aquí se eligen ejercicios y se puede agregar una sesión propia.
  */
 export default function RoutineBuilder() {
   const { daysPerWeek, goalsJson } = useLocalSearchParams<{ daysPerWeek?: string; goalsJson?: string }>();
@@ -76,7 +74,6 @@ export default function RoutineBuilder() {
   };
 
   const addDay = () => {
-    const free = firstFreeWeekday(routine.days);
     setRoutine({
       ...routine,
       days: [
@@ -85,7 +82,6 @@ export default function RoutineBuilder() {
           id: nid(),
           name: `Día ${routine.days.length + 1}`,
           exercises: [],
-          weekdays: free === undefined ? undefined : [free],
         },
       ],
     });
@@ -157,7 +153,7 @@ export default function RoutineBuilder() {
       >
         <Text variant="title">Tu rutina</Text>
         <Text variant="body" tone="secondary" style={{ marginTop: 4 }}>
-          Agrega ejercicios a cada sesión y marca sus días
+          Agrega ejercicios a cada sesión
         </Text>
       </View>
 
@@ -201,7 +197,6 @@ export default function RoutineBuilder() {
                 }}
               >
                 <Text weight="bold" tone={active ? 'ink' : 'secondary'}>
-                  {d.weekdays ? `${weekdaysShort(d)} · ` : ''}
                   {d.name}
                 </Text>
                 {d.exercises.length > 0 && (
@@ -273,15 +268,6 @@ export default function RoutineBuilder() {
         />
 
         <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
-          <Text variant="label" tone="muted">Días en que toca</Text>
-          <WeekdaySelector
-            days={routine.days}
-            dayId={day.id}
-            onChange={(days) => setRoutine({ ...routine, days })}
-          />
-          <Text variant="caption" tone="muted">
-            Puedes marcar varios. Si un día es de otra sesión, pasa a esta.
-          </Text>
           {routine.days.length > 1 ? (
             <Button title={`Quitar ${day.name || 'este día'}`} variant="ghost" size="sm" onPress={confirmRemoveDay} />
           ) : null}
@@ -373,10 +359,7 @@ function createEmptyRoutine(daysPerWeek: number): Routine {
     id: nid(),
     name: 'Mi rutina personalizada',
     splitType: split.id,
-    days: spreadWeekdays(
-      split.dayNames.map((name) => ({ id: nid(), name, exercises: [] })),
-      daysPerWeek,
-    ),
+    days: split.dayNames.map((name) => ({ id: nid(), name, exercises: [] })),
     createdAt: new Date().toISOString(),
   };
 }

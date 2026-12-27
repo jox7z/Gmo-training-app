@@ -25,6 +25,9 @@ Read completely before acting:
 - `app/(tabs)/index.tsx`
 - `app/(tabs)/routines.tsx`
 - `src/components/routines/SessionWeekPlanner.tsx`
+- `src/components/routines/RotationList.tsx`
+- `src/components/routines/TrainingModePicker.tsx`
+- `app/routine/schedule.tsx`
 - `src/components/routines/WeekPlanList.tsx`
 - `src/components/ui/DayDot.tsx`
 - `src/lib/homeToday.ts`

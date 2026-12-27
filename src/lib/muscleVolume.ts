@@ -109,11 +109,11 @@ export function classifyMuscleVolume(totalSets: number): MuscleVolumeZone {
 
 export function calculatePlannedMuscleVolume(
   routine: RoutineVolumeInput,
-  options: MuscleVolumeOptions = {},
+  options: MuscleVolumeOptions & { perWeek?: number } = {},
 ): MuscleVolumeResult[] {
   const accumulator = createAccumulator();
 
-  for (const day of expandWeek(routine.days)) {
+  for (const day of expandWeek(routine.days, options.perWeek)) {
     for (const plannedExercise of day.exercises) {
       const exercise = EXERCISES_BY_ID.get(plannedExercise.exerciseId);
       const setCount = validPlannedSetCount(plannedExercise.targetSets);

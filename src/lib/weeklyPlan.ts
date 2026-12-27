@@ -84,21 +84,29 @@ export function toggleWeekday(
 
 /**
  * Cada vez que se entrena en la semana, por separado: para sumar volumen y frecuencia.
- * Si alguna sesión tiene días, las que no tienen no se entrenan esa semana.
+ * Si alguna sesión tiene días, las que no tienen no se entrenan esa semana. En orden,
+ * las sesiones se repiten hasta `perWeek`, y cada una cuenta al menos una vez.
  */
-export function expandWeek(days: readonly RoutineDay[]): RoutineDay[] {
-  const scheduled = days.filter((day) => (day.weekdays?.length ?? 0) > 0);
+export function expandWeek(days: readonly RoutineDay[], perWeek = 0): RoutineDay[] {
   // Como en la sugerencia, un día vacío no basta para tener plan semanal.
-  const planned = scheduled.some((day) => day.exercises.length > 0);
-  return (planned ? scheduled : days).flatMap((day) =>
-    (day.weekdays?.length ?? 0) > 1
-      ? day.weekdays!.map((weekday) => ({
-          ...day,
-          id: `${day.id}:${weekday}`,
-          weekdays: [weekday],
-        }))
-      : [day],
-  );
+  const trainable = days.filter((day) => day.exercises.length > 0);
+  if (trainable.some((day) => day.weekdays?.length)) {
+    return days.flatMap((day) =>
+      (day.weekdays ?? []).map((weekday) => ({
+        ...day,
+        id: `${day.id}:${weekday}`,
+        weekdays: [weekday],
+      })),
+    );
+  }
+  const repeats = trainable.length > 0 ? Math.max(0, perWeek - trainable.length) : 0;
+  return [
+    ...days,
+    ...Array.from({ length: repeats }, (_, index) => {
+      const day = trainable[index % trainable.length];
+      return { ...day, id: `${day.id}:${index}` };
+    }),
+  ];
 }
 
 /** "L J" para las etiquetas; vacío si la sesión no tiene días. */

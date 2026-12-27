@@ -1,4 +1,6 @@
 import { famousRoutineOptions } from '@/data/routineTemplates';
+import { lastTrained, rotationOrder } from '@/lib/routineSchedule';
+import { daysAgoLabel } from '@/lib/weeklyActivity';
 import {
   buildWeekPlan,
   describeSuggestion,
@@ -132,9 +134,25 @@ describe('weeklyPlan', () => {
       );
     });
 
+    test('en orden, las sesiones se repiten hasta la meta semanal', () => {
+      const days = [makeDay('upper'), makeDay('lower')];
+      const week = expandWeek(days, 4);
+      expect(week.map((day) => day.id.split(':')[0])).toEqual(['upper', 'lower', 'upper', 'lower']);
+      expect(new Set(week.map((day) => day.id)).size).toBe(4);
+      // Con más sesiones que días, cada una cuenta una vez.
+      expect(expandWeek(days, 1)).toHaveLength(2);
+      expect(expandWeek([{ ...makeDay('a'), exercises: [] }], 4)).toHaveLength(1);
+      // Con días fijos manda lo marcado, no la meta.
+      expect(expandWeek([{ ...makeDay('a'), weekdays: [0] }], 4)).toHaveLength(1);
+      const fixed = spreadWeekdays(days, 4);
+      expect(computeRoutineQualityScore({ days }, 4).score).toBe(
+        computeRoutineQualityScore({ days: fixed }, 4).score,
+      );
+    });
+
     test('una sesión sin días no cuenta si las demás sí los tienen', () => {
       const days: RoutineDay[] = [{ ...makeDay('a'), weekdays: [0] }, makeDay('b')];
-      expect(expandWeek(days).map((day) => day.id)).toEqual(['a']);
+      expect(expandWeek(days).map((day) => day.id)).toEqual(['a:0']);
       const emptyDay = { ...days[0], exercises: [] };
       expect(expandWeek([emptyDay, days[1]]).map((day) => day.id)).toEqual(['a', 'b']);
     });
@@ -186,12 +204,26 @@ describe('weeklyPlan', () => {
     expect(suggestRoutineDay({ ...routine, days: [days[0]] }, [], at(15))).toBeNull();
   });
 
+  test('en orden, lista desde la que toca y dice cuándo se hizo cada una', () => {
+    const days = [makeDay('push'), makeDay('pull'), makeDay('legs')];
+    const history = [done('push', 13), done('pull', 14), done('push', 10)];
+    const order = rotationOrder({ ...routine, days }, history);
+    expect(order.map(({ day }) => day.id)).toEqual(['legs', 'push', 'pull']);
+    expect(order.map(({ lastAt }) => lastAt && new Date(lastAt).getDate())).toEqual([null, 13, 14]);
+    expect(lastTrained(order)?.day.id).toBe('pull');
+    expect(lastTrained(rotationOrder({ ...routine, days }, []))).toBeNull();
+    expect(daysAgoLabel(order[1].lastAt!, at(15))).toBe('hace 2 días');
+    expect(daysAgoLabel(order[2].lastAt!, at(15))).toBe('ayer');
+    expect(daysAgoLabel(at(15).toISOString(), at(15))).toBe('hoy');
+  });
+
   test('las plantillas no repiten sesiones ni usan letras', () => {
-    for (const { routine: template, suggestedDays } of famousRoutineOptions()) {
+    for (const { routine: template } of famousRoutineOptions()) {
       const names = template.days.map((day) => day.name);
       expect(new Set(names).size).toBe(names.length);
       for (const name of names) expect(name).not.toMatch(/ ([A-C]|\d)$/);
-      expect(template.days.flatMap((day) => day.weekdays ?? [])).toHaveLength(suggestedDays);
+      // Van en orden: los días fijos son opcionales.
+      expect(template.days.some((day) => day.weekdays)).toBe(false);
     }
     const upperLower = famousRoutineOptions().find((item) => item.label === 'Upper / Lower');
     expect(upperLower?.routine.days.map((day) => day.name)).toEqual(['Upper', 'Lower']);

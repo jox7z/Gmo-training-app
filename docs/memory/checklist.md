@@ -25,6 +25,16 @@
 - [x] 377 pruebas, typecheck limpio, lint 0 errores
 - [ ] Sin comprobar en el móvil que los cuatro entrenos pendientes llegan al servidor
 
+## Entrenar en orden, con días fijos opcionales — 2026-12-27 (en la rama, a prueba)
+
+- [x] Sin días asignados, Ejercicio dice qué sesión toca según la última hecha; "Cómo entrenas" cambia entre en orden y días fijos sin perder lo marcado
+- [x] Registro, plantillas y constructor sin pedir días; las rutinas que ya tenían días no cambian
+- [x] Volumen y calidad en orden usan la meta semanal (misma nota que con días fijos en Upper / Lower)
+- [x] 406 pruebas, typecheck y lint 0 errores; visto en Chrome a 390 y 320
+- [ ] Al pasar a días fijos a mitad de semana, los días ya pasados salen como pendientes
+- [ ] Consejos pendientes hasta que el usuario lo pruebe y decida; no pasar a `main` antes
+- [ ] Sin probar en dispositivo
+
 ## Editar la rutina con menos pasos — 2026-12-26
 
 - [x] "Editar rutina" a un toque desde Ejercicio, abre en la sesión que toca; dibujo a la izquierda y series al lado; Upper y Lower cambian sin animación (medido: las filas no se mueven)

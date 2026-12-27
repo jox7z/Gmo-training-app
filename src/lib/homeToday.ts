@@ -86,7 +86,8 @@ export function startLabel(day: RoutineDay): string {
   return label.length <= 20 ? label : 'Empezar';
 }
 
-function dayTitle(day: RoutineDay): string {
+/** Cómo se nombra una sesión dentro de una frase: "pierna", no "Día 2". */
+export function dayTitle(day: RoutineDay): string {
   return (VAGUE_NAME.test(day.name.trim()) && dayFocus(day)) || inSentence(day.name);
 }
 

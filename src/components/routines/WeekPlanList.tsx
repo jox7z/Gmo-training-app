@@ -1,7 +1,6 @@
 import { View } from 'react-native';
 
 import { DayDot } from '@/components/ui/DayDot';
-import { FlatRow } from '@/components/ui/FlatRow';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { type HomeDayStatus } from '@/lib/homeToday';
@@ -22,28 +21,13 @@ function dotStatus({ status, isToday }: WeekPlanEntry): HomeDayStatus {
 
 interface Props {
   week: WeekPlanEntry[];
-  /** false = la rutina aún no tiene días de la semana asignados. */
-  planned: boolean;
   /** Con una sesión en curso no se puede empezar otra. */
   disabled: boolean;
   onStartDay: (dayId: string) => void;
-  onAssign: () => void;
 }
 
 /** Semana de lunes a domingo; tocar un día lo empieza, también fuera de fecha. */
-export function WeekPlanList({ week, planned, disabled, onStartDay, onAssign }: Props) {
-  if (!planned) {
-    return (
-      <FlatRow
-        divider={false}
-        title="Asignar días"
-        subtitle="Mientras tanto se alternan en orden"
-        accessibilityHint="Elige qué entrenas cada día de la semana"
-        onPress={onAssign}
-      />
-    );
-  }
-
+export function WeekPlanList({ week, disabled, onStartDay }: Props) {
   return (
     <View>
       {week.map((entry) => {

@@ -5,7 +5,6 @@
  */
 import { nid } from '@/store/routines';
 import type { Routine, RoutineDay, RoutineDayExercise } from '@/store/routines';
-import { spreadWeekdays } from '@/lib/weeklyPlan';
 
 // Parámetros por defecto de hipertrofia
 const DEFAULT_SETS = 3;
@@ -56,15 +55,12 @@ const TEMPLATES: readonly {
   label: string;
   description: string;
   splitType: string;
-  /** Días que se proponen marcados; la persona los cambia antes de guardar. */
-  suggestedDays: number;
   sessions: readonly (readonly [name: string, exerciseIds: string[]])[];
 }[] = [
   {
     label: 'Full Body',
     description: 'Todo el cuerpo en cada sesión.',
     splitType: 'full_body',
-    suggestedDays: 3,
     sessions: [
       ['Full Body', ['squat', 'bench-press', 'barbell-row', 'overhead-press', 'romanian-deadlift', 'plank']],
     ],
@@ -73,7 +69,6 @@ const TEMPLATES: readonly {
     label: 'Upper / Lower',
     description: 'Un día la parte de arriba y otro la de abajo.',
     splitType: 'upper_lower',
-    suggestedDays: 4,
     sessions: [
       ['Upper', ['bench-press', 'barbell-row', 'overhead-press', 'lat-pulldown', 'lateral-raise', 'biceps-curl', 'triceps-pushdown']],
       ['Lower', ['squat', 'romanian-deadlift', 'leg-press', 'leg-curl', 'hip-thrust', 'standing-calf']],
@@ -83,7 +78,6 @@ const TEMPLATES: readonly {
     label: 'Push / Pull / Legs',
     description: 'Empujes, tirones y piernas por separado.',
     splitType: 'ppl',
-    suggestedDays: 6,
     sessions: [
       ['Push', ['bench-press', 'overhead-press', 'incline-db-press', 'lateral-raise', 'triceps-pushdown', 'skull-crusher']],
       ['Pull', ['deadlift', 'barbell-row', 'pull-up', 'lat-pulldown', 'face-pull', 'biceps-curl', 'hammer-curl']],
@@ -94,7 +88,6 @@ const TEMPLATES: readonly {
     label: 'PPL + Upper / Lower',
     description: 'Cinco sesiones distintas para repartir en la semana.',
     splitType: 'ppl_upper_lower',
-    suggestedDays: 5,
     sessions: [
       ['Push', ['bench-press', 'overhead-press', 'incline-db-press', 'lateral-raise', 'triceps-pushdown']],
       ['Pull', ['barbell-row', 'lat-pulldown', 'pull-up', 'face-pull', 'biceps-curl']],
@@ -107,7 +100,6 @@ const TEMPLATES: readonly {
     label: 'Arnold Split',
     description: 'Pecho con espalda, hombros con brazos y piernas.',
     splitType: 'arnold',
-    suggestedDays: 6,
     sessions: [
       ['Pecho y espalda', ['bench-press', 'incline-db-press', 'cable-fly', 'pull-up', 'barbell-row', 'lat-pulldown']],
       ['Hombros y brazos', ['overhead-press', 'lateral-raise', 'rear-delt-fly', 'biceps-curl', 'hammer-curl', 'triceps-pushdown', 'skull-crusher']],
@@ -120,15 +112,13 @@ export interface RoutineOption {
   routine: Routine;
   label: string;
   summary: string;
-  suggestedDays: number;
 }
 
 /** Genera las plantillas con ids nuevos en cada llamada. */
 export function famousRoutineOptions(): RoutineOption[] {
-  return TEMPLATES.map(({ label, description, splitType, suggestedDays, sessions }) => ({
+  return TEMPLATES.map(({ label, description, splitType, sessions }) => ({
     label,
     summary: description,
-    suggestedDays,
     routine: {
       id: nid(),
       name: label,
@@ -136,10 +126,7 @@ export function famousRoutineOptions(): RoutineOption[] {
       splitType,
       isAiGenerated: false,
       createdAt: new Date().toISOString(),
-      days: spreadWeekdays(
-        sessions.map(([name, exerciseIds]) => makeDay(name, exerciseIds)),
-        suggestedDays,
-      ),
+      days: sessions.map(([name, exerciseIds]) => makeDay(name, exerciseIds)),
     },
   }));
 }

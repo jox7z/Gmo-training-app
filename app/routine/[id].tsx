@@ -11,7 +11,7 @@ import { colors, spacing, radius } from '@/theme/tokens';
 import { useRoutinesStore, Routine, RoutineDay, RoutineDayExercise, nid } from '@/store/routines';
 import { useAppStore } from '@/store/app';
 import { useStoreRoutine } from '@/lib/useStoreRoutine';
-import { firstFreeWeekday, spreadWeekdays, weekdaysShort } from '@/lib/weeklyPlan';
+import { firstFreeWeekday, hasWeeklyPlan, weekdaysShort } from '@/lib/weeklyPlan';
 import { RoutineExerciseRow } from '@/components/routines/RoutineExerciseRow';
 import { WeekdaySelector } from '@/components/routines/WeekdaySelector';
 import { Icon } from '@/components/Icon';
@@ -26,31 +26,31 @@ const EMPTY_ROUTINE = (): Routine => ({
   id: nid(),
   name: 'Nueva rutina',
   splitType: 'custom',
-  days: [{ id: nid(), name: 'Día 1', weekdays: [0], exercises: [] }],
+  days: [{ id: nid(), name: 'Día 1', exercises: [] }],
   createdAt: new Date().toISOString(),
 });
 
 export default function RoutineEditor() {
-  const { id, origin, dayId, focus } = useLocalSearchParams<{
+  const { id, origin, dayId } = useLocalSearchParams<{
     id: string;
     origin?: string;
     dayId?: string;
-    focus?: 'days';
   }>();
   const router = useRouter();
   const requestMainTab = useMainTabsStore((state) => state.requestTab);
   const existing = useRoutinesStore((s) => s.routines.find((r) => r.id === id));
   const storeRoutine = useStoreRoutine();
   const profile = useAppStore((s) => s.profile);
+  const perWeek = profile?.weeklyGoalDays;
 
   const [initial] = useState<Routine>(() => existing ?? EMPTY_ROUTINE());
   const [routine, setRoutine] = useState(initial);
+  // En orden no hay días que marcar. Se fija al abrir: quitar el último no oculta el selector.
+  const fixedDays = hasWeeklyPlan(initial);
   const [activeDayIdx, setActiveDayIdx] = useState(() =>
     Math.max(0, routine.days.findIndex((d) => d.id === dayId)),
   );
-  const scrollRef = useRef<ScrollViewInstance>(null);
   const tabsRef = useRef<ScrollViewInstance>(null);
-  const focusDays = useRef(focus === 'days');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerGroup, setPickerGroup] = useState<string>('all');
 
@@ -62,16 +62,16 @@ export default function RoutineEditor() {
   const canPaste = !!copiedDay?.exercises.length && copiedDay.id !== day.id;
   const hasExercises = routine.days.some((d) => d.exercises.length > 0);
   const plannedVolume = useMemo(
-    () => calculatePlannedMuscleVolume(routine),
-    [routine],
+    () => calculatePlannedMuscleVolume(routine, { perWeek }),
+    [perWeek, routine],
   );
   const routineQuality = useMemo(
-    () => computeRoutineQualityScore(routine),
-    [routine],
+    () => computeRoutineQualityScore(routine, perWeek),
+    [perWeek, routine],
   );
 
   const addDay = () => {
-    const free = firstFreeWeekday(routine.days);
+    const free = fixedDays ? firstFreeWeekday(routine.days) : undefined;
     const newDay: RoutineDay = {
       id: nid(),
       name: `Día ${routine.days.length + 1}`,
@@ -82,11 +82,11 @@ export default function RoutineEditor() {
     setActiveDayIdx(routine.days.length);
   };
 
-  const applyWorkWeek = () => {
+  const createFiveDays = () => {
     const days = Array.from({ length: 5 }, (_, i): RoutineDay =>
       routine.days[i] ?? { id: nid(), name: `Día ${i + 1}`, exercises: [] },
     );
-    setRoutine({ ...routine, days: spreadWeekdays(days) });
+    setRoutine({ ...routine, days });
   };
 
   const pasteDay = () => {
@@ -337,16 +337,15 @@ export default function RoutineEditor() {
       </ScrollView>
 
       <ScrollView
-        ref={scrollRef}
         contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: 120 }}
         keyboardShouldPersistTaps="handled"
       >
         {existing ? null : <View style={{ marginBottom: spacing.xl }}>{nameInput}</View>}
         {!hasExercises && routine.days.length < 5 ? (
           <Button
-            title="Crear 5 días: lunes a viernes"
+            title="Crear 5 días"
             variant="secondary"
-            onPress={applyWorkWeek}
+            onPress={createFiveDays}
             style={{ marginBottom: spacing.lg }}
             fullWidth
           />
@@ -381,25 +380,21 @@ export default function RoutineEditor() {
 
         <View
           style={{ marginTop: spacing['2xl'] }}
-          onLayout={({ nativeEvent }) => {
-            // "Asignar días" llega directo aquí, por debajo de los ejercicios.
-            if (!focusDays.current) return;
-            focusDays.current = false;
-            scrollRef.current?.scrollTo({ y: nativeEvent.layout.y, animated: false });
-          }}
         >
           <Input label="Nombre del día" value={day.name} onChangeText={updateDayName} />
-          <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
-            <Text variant="label" tone="muted">Días en que toca</Text>
-            <WeekdaySelector
-              days={routine.days}
-              dayId={day.id}
-              onChange={(days) => setRoutine({ ...routine, days })}
-            />
-            <Text variant="caption" tone="muted">
-              Puedes marcar varios. Si un día es de otra sesión, pasa a esta.
-            </Text>
-          </View>
+          {fixedDays ? (
+            <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
+              <Text variant="label" tone="muted">Días en que toca</Text>
+              <WeekdaySelector
+                days={routine.days}
+                dayId={day.id}
+                onChange={(days) => setRoutine({ ...routine, days })}
+              />
+              <Text variant="caption" tone="muted">
+                Puedes marcar varios. Si un día es de otra sesión, pasa a esta.
+              </Text>
+            </View>
+          ) : null}
           {routine.days.length > 1 ? (
             <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg }}>
               <Button
