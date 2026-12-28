@@ -6,7 +6,6 @@ import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Icon } from '@/components/Icon';
 import { ExercisePicker } from '@/components/ExercisePicker';
@@ -14,6 +13,8 @@ import { colors, spacing, radius } from '@/theme/tokens';
 import { Routine, RoutineDayExercise, nid } from '@/store/routines';
 import { Goal } from '@/store/app';
 import { useStoreRoutine } from '@/lib/useStoreRoutine';
+import { sessionName, withSessionNames } from '@/lib/weeklyPlan';
+import { SessionNameInput } from '@/components/routines/SessionNameInput';
 import { RoutineExerciseRow } from '@/components/routines/RoutineExerciseRow';
 import { pickSplit, repsForMultipleGoals, restSecondsForMultipleGoals } from '@/lib/routineGenerator';
 
@@ -136,7 +137,7 @@ export default function RoutineBuilder() {
 
   const handleSave = () => {
     if (totalExercises === 0) return;
-    if (!storeRoutine(routine).ok) return;
+    if (!storeRoutine({ ...routine, days: withSessionNames(routine.days) }).ok) return;
     router.replace('/(tabs)');
   };
 
@@ -197,7 +198,7 @@ export default function RoutineBuilder() {
                 }}
               >
                 <Text weight="bold" tone={active ? 'ink' : 'secondary'}>
-                  {d.name}
+                  {sessionName(d, i)}
                 </Text>
                 {d.exercises.length > 0 && (
                   <Text variant="caption" tone={active ? 'ink' : 'muted'} numeric>
@@ -227,6 +228,19 @@ export default function RoutineBuilder() {
         </ScrollView>
 
         <View style={{ marginTop: spacing.lg }}>
+          <SessionNameInput
+            key={day.id}
+            name={day.name}
+            onChange={(name) =>
+              setRoutine({
+                ...routine,
+                days: routine.days.map((d, i) => (i === activeDayIdx ? { ...d, name } : d)),
+              })
+            }
+          />
+        </View>
+
+        <View style={{ marginTop: spacing.lg }}>
           {day.exercises.length === 0 ? (
             <Card variant="raised" padding="xl" style={{ alignItems: 'center' }}>
               <Icon name="dumbbell" size={40} color={colors.text.muted} />
@@ -253,18 +267,6 @@ export default function RoutineBuilder() {
           onPress={() => setPickerOpen(true)}
           style={{ marginTop: spacing.md }}
           fullWidth
-        />
-
-        <Input
-          label="Nombre del día"
-          value={day.name}
-          onChangeText={(name) =>
-            setRoutine({
-              ...routine,
-              days: routine.days.map((d, i) => (i === activeDayIdx ? { ...d, name } : d)),
-            })
-          }
-          containerStyle={{ marginTop: spacing['2xl'] }}
         />
 
         <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>

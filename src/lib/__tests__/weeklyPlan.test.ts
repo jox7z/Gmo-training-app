@@ -5,6 +5,7 @@ import {
   buildWeekPlan,
   describeSuggestion,
   expandWeek,
+  withSessionNames,
   firstFreeWeekday,
   spreadWeekdays,
   suggestRoutineDay,
@@ -215,6 +216,11 @@ describe('weeklyPlan', () => {
     expect(daysAgoLabel(order[1].lastAt!, at(15))).toBe('hace 2 días');
     expect(daysAgoLabel(order[2].lastAt!, at(15))).toBe('ayer');
     expect(daysAgoLabel(at(15).toISOString(), at(15))).toBe('hoy');
+  });
+
+  test('una sesión sin nombre se guarda como "Día n"', () => {
+    const days = [{ ...makeDay('a'), name: ' Upper ' }, { ...makeDay('b'), name: '  ' }];
+    expect(withSessionNames(days).map((day) => day.name)).toEqual(['Upper', 'Día 2']);
   });
 
   test('las plantillas no repiten sesiones ni usan letras', () => {

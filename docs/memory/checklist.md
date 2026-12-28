@@ -31,6 +31,7 @@
 - [x] Registro, plantillas y constructor sin pedir días; las rutinas que ya tenían días no cambian
 - [x] Volumen y calidad en orden usan la meta semanal (misma nota que con días fijos en Upper / Lower)
 - [x] 406 pruebas, typecheck y lint 0 errores; visto en Chrome a 390 y 320
+- [x] 2026-12-28: nombre y días de cada sesión justo bajo las pestañas; desde cero empieza en "L · Día 1" y ya no hay "Crear 5 días"
 - [ ] Al pasar a días fijos a mitad de semana, los días ya pasados salen como pendientes
 - [ ] Consejos pendientes hasta que el usuario lo pruebe y decida; no pasar a `main` antes
 - [ ] Sin probar en dispositivo

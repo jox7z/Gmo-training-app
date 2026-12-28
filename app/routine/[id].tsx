@@ -11,8 +11,15 @@ import { colors, spacing, radius } from '@/theme/tokens';
 import { useRoutinesStore, Routine, RoutineDay, RoutineDayExercise, nid } from '@/store/routines';
 import { useAppStore } from '@/store/app';
 import { useStoreRoutine } from '@/lib/useStoreRoutine';
-import { firstFreeWeekday, hasWeeklyPlan, weekdaysShort } from '@/lib/weeklyPlan';
+import {
+  firstFreeWeekday,
+  hasWeeklyPlan,
+  sessionName,
+  weekdaysShort,
+  withSessionNames,
+} from '@/lib/weeklyPlan';
 import { RoutineExerciseRow } from '@/components/routines/RoutineExerciseRow';
+import { SessionNameInput } from '@/components/routines/SessionNameInput';
 import { WeekdaySelector } from '@/components/routines/WeekdaySelector';
 import { Icon } from '@/components/Icon';
 import { ExercisePicker } from '@/components/ExercisePicker';
@@ -26,7 +33,7 @@ const EMPTY_ROUTINE = (): Routine => ({
   id: nid(),
   name: 'Nueva rutina',
   splitType: 'custom',
-  days: [{ id: nid(), name: 'Día 1', exercises: [] }],
+  days: [{ id: nid(), name: 'Día 1', weekdays: [0], exercises: [] }],
   createdAt: new Date().toISOString(),
 });
 
@@ -45,7 +52,8 @@ export default function RoutineEditor() {
 
   const [initial] = useState<Routine>(() => existing ?? EMPTY_ROUTINE());
   const [routine, setRoutine] = useState(initial);
-  // En orden no hay días que marcar. Se fija al abrir: quitar el último no oculta el selector.
+  // En orden no hay días que marcar; una rutina nueva empieza con lunes. Se fija al
+  // abrir: quitar el último no oculta el selector.
   const fixedDays = hasWeeklyPlan(initial);
   const [activeDayIdx, setActiveDayIdx] = useState(() =>
     Math.max(0, routine.days.findIndex((d) => d.id === dayId)),
@@ -80,13 +88,6 @@ export default function RoutineEditor() {
     };
     setRoutine({ ...routine, days: [...routine.days, newDay] });
     setActiveDayIdx(routine.days.length);
-  };
-
-  const createFiveDays = () => {
-    const days = Array.from({ length: 5 }, (_, i): RoutineDay =>
-      routine.days[i] ?? { id: nid(), name: `Día ${i + 1}`, exercises: [] },
-    );
-    setRoutine({ ...routine, days });
   };
 
   const pasteDay = () => {
@@ -196,7 +197,7 @@ export default function RoutineEditor() {
       return;
     }
     // Con el límite, el hook avisa con un toast y nos quedamos editando.
-    if (!storeRoutine(routine).ok) return;
+    if (!storeRoutine({ ...routine, days: withSessionNames(routine.days) }).ok) return;
     setLeaving(true);
     allowLeaving();
     if (origin === 'onboarding') {
@@ -216,13 +217,13 @@ export default function RoutineEditor() {
     router.back();
   };
 
-  // Al crear se nombra primero; al editar, los ejercicios van antes.
+  // Al crear se nombra primero; al editar va al final.
   const nameInput = (
     <Input
       label="Nombre de la rutina"
       value={routine.name}
       onChangeText={(name) => setRoutine({ ...routine, name })}
-      containerStyle={existing ? { marginTop: spacing.lg } : undefined}
+      containerStyle={existing ? { marginTop: spacing.lg } : { padding: spacing.lg, paddingBottom: 0 }}
     />
   );
 
@@ -255,6 +256,7 @@ export default function RoutineEditor() {
         <Button title="Guardar" size="sm" onPress={handleSave} />
       </View>
 
+      {existing ? null : nameInput}
       {/* Fijas: cambiar de sesión siempre está a mano, también al asignar días. */}
       <ScrollView
         ref={tabsRef}
@@ -281,7 +283,7 @@ export default function RoutineEditor() {
                     : undefined
                 }
                 accessibilityRole="tab"
-                accessibilityLabel={d.name}
+                accessibilityLabel={sessionName(d, i)}
                 accessibilityHint={
                   routine.days.length > 1
                     ? 'Mantén presionado para eliminar este día'
@@ -309,7 +311,7 @@ export default function RoutineEditor() {
                   }}
                 >
                   {d.weekdays ? `${weekdaysShort(d)} · ` : ''}
-                  {d.name}
+                  {sessionName(d, i)}
                 </Text>
               </PressableScale>
             );
@@ -340,16 +342,21 @@ export default function RoutineEditor() {
         contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: 120 }}
         keyboardShouldPersistTaps="handled"
       >
-        {existing ? null : <View style={{ marginBottom: spacing.xl }}>{nameInput}</View>}
-        {!hasExercises && routine.days.length < 5 ? (
-          <Button
-            title="Crear 5 días"
-            variant="secondary"
-            onPress={createFiveDays}
-            style={{ marginBottom: spacing.lg }}
-            fullWidth
-          />
-        ) : null}
+        <View style={{ gap: spacing.md, marginBottom: spacing.lg }}>
+          <SessionNameInput key={day.id} name={day.name} onChange={updateDayName} />
+          {fixedDays ? (
+            <WeekdaySelector
+              days={routine.days}
+              dayId={day.id}
+              onChange={(days) => setRoutine({ ...routine, days })}
+            />
+          ) : null}
+          {fixedDays && !existing ? (
+            <Text variant="caption" tone="muted">
+              Marca los días en que toca. Pueden ser varios.
+            </Text>
+          ) : null}
+        </View>
         <View>
           {day.exercises.length === 0 && (
             <Card variant="section" padding="xl" style={{ alignItems: 'center' }}>
@@ -378,23 +385,7 @@ export default function RoutineEditor() {
           fullWidth
         />
 
-        <View
-          style={{ marginTop: spacing['2xl'] }}
-        >
-          <Input label="Nombre del día" value={day.name} onChangeText={updateDayName} />
-          {fixedDays ? (
-            <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
-              <Text variant="label" tone="muted">Días en que toca</Text>
-              <WeekdaySelector
-                days={routine.days}
-                dayId={day.id}
-                onChange={(days) => setRoutine({ ...routine, days })}
-              />
-              <Text variant="caption" tone="muted">
-                Puedes marcar varios. Si un día es de otra sesión, pasa a esta.
-              </Text>
-            </View>
-          ) : null}
+        <View style={{ marginTop: spacing.lg }}>
           {routine.days.length > 1 ? (
             <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg }}>
               <Button

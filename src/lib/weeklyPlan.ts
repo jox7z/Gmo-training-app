@@ -109,6 +109,16 @@ export function expandWeek(days: readonly RoutineDay[], perWeek = 0): RoutineDay
   ];
 }
 
+/** Mientras se escribe el nombre puede quedar vacío: se muestra "Día 2". */
+export function sessionName(day: RoutineDay, index: number): string {
+  return day.name.trim() || `Día ${index + 1}`;
+}
+
+/** Al guardar, ninguna sesión queda sin nombre. */
+export function withSessionNames(days: readonly RoutineDay[]): RoutineDay[] {
+  return days.map((day, index) => ({ ...day, name: sessionName(day, index) }));
+}
+
 /** "L J" para las etiquetas; vacío si la sesión no tiene días. */
 export function weekdaysShort(day: RoutineDay): string {
   return (day.weekdays ?? []).map((value) => WEEKDAYS[value].short).join(' ');

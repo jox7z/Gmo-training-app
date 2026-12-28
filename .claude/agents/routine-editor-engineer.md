@@ -29,6 +29,7 @@ Read completely before acting:
 - `src/lib/exerciseSearch.ts`
 - `src/components/routines/MyRoutinesSheet.tsx`
 - `src/components/routines/RoutineExerciseRow.tsx`
+- `src/components/routines/SessionNameInput.tsx`
 - `src/components/routines/WeekdaySelector.tsx`
 - `src/data/routineTemplates.ts`
 - `src/lib/routineGenerator.ts`

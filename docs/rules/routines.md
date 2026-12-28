@@ -52,8 +52,11 @@ Read this before changing routine editor, quick builder, exercise picker, weekly
   with an open session), `WeekPlanList` (seven flat rows with the same `DayDot` as Inicio; tapping a day starts it)
   and rows for Editar rutina, Cómo entrenas, Mis rutinas, Calidad and Músculos. The last two unfold in place, one at a time, and render only when open.
 - **Editing a routine (user feedback 2026-12-26):** "Editar rutina" is its own row in Ejercicio and opens the editor on
-  the suggested session (`dayId`). In the editor the exercises come right after the session tabs; day name, weekdays,
+  the suggested session (`dayId`). In the editor the exercises come right after the session's name and weekdays;
   copy/delete and routine name go below (a new routine is named first). Weekdays appear there only with fixed days.
+  User change 2026-12-28: the session name (`SessionNameInput`) and its weekdays go right under the tabs, above the
+  exercises. A routine from scratch starts as "L · Día 1" (Monday marked), each "+ Día" takes the next free weekday, and the
+  "Crear 5 días" button was removed: do not bring it back.
   Session tabs stay fixed above the list, and leaving with unsaved changes asks first (`usePreventRemove`).
   The exercise page opened from here (`from=editor`) hides "Elegir una rutina", which would drop unsaved changes. `RoutineExerciseRow` (shared with the builder) puts the drawing on the left
   with the sets beside it; tapping the drawing opens the exercise. Changing session is instant: no entering or layout
