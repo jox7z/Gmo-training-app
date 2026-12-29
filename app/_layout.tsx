@@ -130,11 +130,6 @@ export default function RootLayout() {
     };
   }, [router]);
 
-  // Un aviso de descanso que quedó de antes no debe sonar sin sesión ni en otra cuenta.
-  useEffect(() => {
-    if (isSupabaseConfigured && authChecked && !hasSession) void cancelRestEnd();
-  }, [authChecked, hasSession]);
-
   // 1. Hydrate AsyncStorage (app + routines + workouts — local stores, not gated behind auth)
   useEffect(() => {
     const routinesHydrate = useRoutinesStore.getState().hydrate;
@@ -302,6 +297,8 @@ export default function RootLayout() {
         ? useAppStore.getState().resetLocalData()
         : null;
       if (mustResetLocal) {
+        // Un aviso de descanso pendiente no debe sonar sin sesión ni en otra cuenta.
+        void cancelRestEnd();
         setHasSession(false);
         if (crossesOwner) setAuthChecked(false);
         useAppStore.getState().setProfileComplete(null);

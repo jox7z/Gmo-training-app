@@ -30,6 +30,7 @@ export function TrainingModePicker({ days, perWeek, lastWeekdays, onChange }: Pr
   });
 
   const choose = (next: boolean) => {
+    if (next === fixed) return;
     setFixed(next);
     if (next) onChange(marked, planned(marked));
     else onChange(days.map((day) => ({ ...day, weekdays: undefined })), true);

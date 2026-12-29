@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AccessibilityInfo, Animated, View, Pressable, Alert, Dimensions, ScrollView, Keyboard, KeyboardAvoidingView, Platform, InputAccessoryView, Modal, FlatList, type HostInstance } from 'react-native';
+  AccessibilityInfo, Animated, View, Pressable, Alert, Dimensions, ScrollView, type ScrollViewInstance, Keyboard, KeyboardAvoidingView, Platform, InputAccessoryView, Modal, FlatList, type HostInstance } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -1793,6 +1793,8 @@ function RestPhase({
     return { scene, phrase: gmoLine(scene, completedSets) };
   });
   const gains = gmoGainsForStreak(useAppStore((s) => s.streakWeeks));
+  const scroll = useRef<ScrollViewInstance>(null);
+  const viewport = useRef(0);
   // "Ruta" vive dentro de la fase: al terminar el descanso se desmonta y se cierra.
   const [puzzleOpen, setPuzzleOpen] = useState(false);
   const [puzzleTrigger, setPuzzleTrigger] = useState<HostInstance | number | null>(null);
@@ -1851,6 +1853,10 @@ function RestPhase({
       </View>
 
       <ScrollView
+        ref={scroll}
+        onLayout={({ nativeEvent }) => {
+          viewport.current = nativeEvent.layout.height;
+        }}
         style={{ flex: 1, alignSelf: 'stretch', minHeight: 0 }}
         contentContainerStyle={{
           flexGrow: 1,
@@ -1876,6 +1882,12 @@ function RestPhase({
         <RestTimerControls
           restTimer={restTimer}
           ownRest={ownRest}
+          finished={countdown !== undefined && elapsed >= countdown}
+          onOpened={(bottom) => {
+            // En pantallas bajas los tiempos se abren bajo el borde: se acercan solos.
+            const hidden = bottom - viewport.current;
+            if (hidden > 0) scroll.current?.scrollTo({ y: hidden, animated: false });
+          }}
           onChangeTimer={onChangeTimer}
           onAdjust={onAdjust}
         />
@@ -1928,22 +1940,34 @@ function RestPhase({
 function RestTimerControls({
   restTimer,
   ownRest,
+  finished,
+  onOpened,
   onChangeTimer,
   onAdjust,
 }: {
   restTimer: number | undefined;
   ownRest: number | undefined;
+  /** Con el tiempo cumplido ya no hay nada que quitar. */
+  finished: boolean;
+  /** Avisa del borde inferior de los tiempos al desplegarlos. */
+  onOpened: (bottom: number) => void;
   onChangeTimer: (seconds: number | undefined) => void;
   onAdjust: (delta: number) => void;
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <View style={{ alignSelf: 'stretch', gap: spacing.md, marginTop: spacing.md }}>
+    <View
+      style={{ alignSelf: 'stretch', gap: spacing.md, marginTop: spacing.md }}
+      onLayout={({ nativeEvent: { layout } }) => {
+        if (open) onOpened(layout.y + layout.height);
+      }}
+    >
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: spacing.sm }}>
         {restTimer !== undefined ? (
           <Chip
             label={`−${REST_STEP} s`}
             accessibilityLabel={`Quitar ${REST_STEP} segundos`}
+            disabled={finished}
             onPress={() => onAdjust(-REST_STEP)}
           />
         ) : null}

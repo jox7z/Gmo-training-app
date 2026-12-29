@@ -96,6 +96,11 @@ describe('saveRoutine', () => {
     expect(await saveRoutine('u', timed)).toBe('full');
     expect(rows()[0]).toHaveProperty('rest_timer_seconds', 90);
 
+    // "Sin tiempo" es una elección, no un dato ausente.
+    const untimed = { ...routine, days: [{ ...routine.days[0], exercises: [{ ...exercise, restTimerSeconds: 0 }] }] };
+    expect(await saveRoutine('u', untimed)).toBe('full');
+    expect(rows()[1]).toHaveProperty('rest_timer_seconds', 0);
+
     const missing = {
       table: 'routine_day_exercises',
       method: 'upsert',
@@ -103,7 +108,7 @@ describe('saveRoutine', () => {
     };
     mockErrors = [missing];
     expect(await saveRoutine('u', timed)).toBe('partial');
-    expect(rows()[2]).not.toHaveProperty('rest_timer_seconds');
+    expect(rows()[3]).not.toHaveProperty('rest_timer_seconds');
     // Sin ninguna de las dos columnas recientes, cada tabla se guarda sin la suya.
     mockErrors = [
       missing,

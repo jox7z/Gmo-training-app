@@ -32,7 +32,7 @@ Read this before changing routine editor, quick builder, exercise picker, weekly
   routines that already had them keep them. `rotationOrder` (`routineSchedule.ts`) owns the list. In order, volume and
   frequency are a weekly average: one round of the sessions × `weeklyFactor` (`weeklyGoalDays` / sessions), so five sessions
   with a goal of three never count as five. Always pass `perWeek`. Structure is scored on the sessions themselves.
-  Going to "En orden" keeps the previous weekdays in `lastWeekdays` (local) to offer them again. A workout done before the
+  Going to "En orden" keeps the previous weekdays in `lastWeekdays` (local, lost on logout like `daysChangedAt`) to offer them again. A workout done before the
   weekdays last changed counts on its own day only; it never settles a new one.
 - **Weekly plan:** `RoutineDay.weekdays` is an optional, never empty, sorted list (0 = Monday … 6 = Sunday): one session
   can fall on several weekdays, and each weekday belongs to one session (`toggleWeekday` moves it).
