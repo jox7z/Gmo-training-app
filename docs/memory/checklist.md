@@ -30,7 +30,8 @@
 - [x] Tiempo opcional por ejercicio en el editor y en el constructor; cuenta atrás con ±15 s en el descanso, "Descanso listo" al terminar
 - [x] Aviso local al acabar (`expo-notifications`); se retira al empezar la serie, cambiar el tiempo o salir
 - [x] 414 pruebas, typecheck y lint 0 errores; recorrido en Chrome a 390 y 320 con reloj simulado (la web no envía avisos)
-- [ ] `0065` en el proyecto de pruebas y, con permiso del usuario, en producción antes de `main`
+- [x] `0065` aplicada en el proyecto de pruebas (`20261229002302`); 13 filas antes y después
+- [ ] `0065` en producción, con permiso del usuario y antes de `main`
 - [ ] El aviso y su permiso, sin probar en un teléfono; en Android puede llegar algo tarde sin alarmas exactas
 - [ ] Contador en vivo en la pantalla de bloqueo: necesita `expo-widgets` y una compilación propia
 - [ ] Consejos pendientes hasta que el usuario lo pruebe
