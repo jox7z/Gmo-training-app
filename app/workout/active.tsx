@@ -91,12 +91,6 @@ interface LivePrState {
   reps: number;
 }
 
-function formatClock(s: number) {
-  const m = Math.floor(s / 60);
-  const r = s % 60;
-  return `${m}:${String(r).padStart(2, '0')}`;
-}
-
 function parseRestStartedAt(value: string | undefined): number | null {
   if (!value) return null;
   const startedAt = new Date(value).getTime();
@@ -355,7 +349,8 @@ export default function ActiveWorkout() {
         : restTimer;
   const restingName = active?.exercises[exIdx]?.exerciseName;
 
-  const hasNext = active ? nextPosition(active, exIdx, setIdx) !== null : false;
+  const next = active ? nextPosition(active, exIdx, setIdx) : null;
+  const hasNext = next !== null;
 
   // Aviso con el teléfono bloqueado; se retira al seguir, al salir o al cambiar el tiempo.
   // Tras la última serie no hay nada a lo que volver.
@@ -434,7 +429,6 @@ export default function ActiveWorkout() {
     active?.exercises.filter((e, i) => i === exIdx || exerciseStatus(e) !== 'skipped') ?? [];
   const totalEx = counted.length;
   const exerciseNumber = currentEx ? counted.indexOf(currentEx) + 1 : 0;
-  const next = active ? nextPosition(active, exIdx, setIdx) : null;
   const workingSetIndex = currentEx
     ? currentEx.sets
         .slice(0, setIdx)
@@ -1199,7 +1193,7 @@ function WarmupPhase({
               textAlign: 'center',
             }}
           >
-            {formatClock(elapsed)}
+            {formatRest(elapsed)}
           </Text>
 
           <View style={{ height: 1, backgroundColor: colors.border, marginVertical: spacing.lg }} />
@@ -1326,9 +1320,9 @@ function SetPhase({
       <View style={{ gap: spacing.md, paddingTop: spacing.lg }}>
         <SetProgressPills total={totalSets} current={setNumber - 1} completedCount={completedCount} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View accessible accessibilityLabel={`Tiempo de la serie: ${formatClock(elapsed)}`}>
+          <View accessible accessibilityLabel={`Tiempo de la serie: ${formatRest(elapsed)}`}>
             <Text variant="metric" numeric maxFontSizeMultiplier={1.3}>
-              {formatClock(elapsed)}
+              {formatRest(elapsed)}
             </Text>
           </View>
           {/* Solo por hoy: cambiarlo por otro o saltarlo. */}
@@ -1930,6 +1924,7 @@ function RestPhase({
         visible={puzzleOpen}
         onClose={() => setPuzzleOpen(false)}
         restElapsed={elapsed}
+        restCountdown={countdown}
         returnFocusTarget={puzzleTrigger}
       />
     </>

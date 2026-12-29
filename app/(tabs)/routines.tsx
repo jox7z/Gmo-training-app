@@ -18,7 +18,7 @@ import { daysAgoLabel } from '@/lib/weeklyActivity';
 import {
   buildWeekPlan,
   describeSuggestion,
-  hasWeeklyPlan,
+  hasFixedDays,
   suggestRoutineDay,
 } from '@/lib/weeklyPlan';
 import { useToday } from '@/lib/useToday';
@@ -60,10 +60,7 @@ export default function Routines() {
     () => (activeRoutine ? buildWeekPlan(activeRoutine, history, today) : []),
     [activeRoutine, history, today],
   );
-  // Mismo criterio que la sugerencia: un día vacío no basta para tener plan semanal.
-  const fixedDays = hasWeeklyPlan(
-    activeRoutine && { days: activeRoutine.days.filter((day) => day.exercises.length > 0) },
-  );
+  const fixedDays = !!activeRoutine && hasFixedDays(activeRoutine.days);
   const rotation = useMemo(
     () => (activeRoutine && !fixedDays ? rotationOrder(activeRoutine, history) : []),
     [activeRoutine, fixedDays, history],

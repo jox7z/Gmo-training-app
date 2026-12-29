@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { WorkoutMetric } from '@/components/workout/WorkoutMetric';
+import { formatRest, restClock } from '@/lib/restTimer';
 import { runHapticSafely } from '@/lib/haptics';
 import {
   PUZZLE_TIME_LIMIT_MS,
@@ -54,18 +55,16 @@ interface Props {
   onClose: () => void;
   /** Segundos de descanso del mismo reloj que muestra la pantalla. */
   restElapsed: number;
+  /** Tiempo elegido, si hay cuenta atrás. */
+  restCountdown?: number;
   returnFocusTarget?: HostInstance | number | null;
 }
 
-function formatClock(seconds: number) {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-}
-
 function formatResult(ms: number) {
-  return formatClock(Math.max(1, Math.floor(ms / 1000)));
+  return formatRest(Math.max(1, Math.floor(ms / 1000)));
 }
 
-export function RestPuzzle({ visible, onClose, restElapsed, returnFocusTarget }: Props) {
+export function RestPuzzle({ visible, onClose, restElapsed, restCountdown, returnFocusTarget }: Props) {
   const { width, height, fontScale } = useWindowDimensions();
   const side = Math.floor(
     Math.min(width - spacing.lg * 2, MAX_BOARD, Math.max(220, height * 0.46)),
@@ -194,8 +193,8 @@ export function RestPuzzle({ visible, onClose, restElapsed, returnFocusTarget }:
       scroll={fontScale > 1.3 || height < 640}
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md }}>
-        <WorkoutMetric label="Descanso" value={formatClock(restElapsed)} compact />
-        <WorkoutMetric label="Quedan" value={formatClock(remaining)} compact align="right" />
+        <WorkoutMetric {...restClock(restElapsed, restCountdown)} compact />
+        <WorkoutMetric label="Quedan" value={formatRest(remaining)} compact align="right" />
       </View>
 
       {game ? (

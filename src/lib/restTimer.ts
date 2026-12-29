@@ -30,6 +30,14 @@ export function formatRest(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+/** Lo que marca el reloj del descanso, igual en el anillo y en "Ruta". */
+export function restClock(elapsed: number, countdown?: number): { label: string; value: string } {
+  if (countdown === undefined) return { label: 'Descanso', value: formatRest(elapsed) };
+  return elapsed >= countdown
+    ? { label: 'Descanso listo', value: `+${formatRest(elapsed - countdown)}` }
+    : { label: 'Descanso', value: formatRest(countdown - elapsed) };
+}
+
 /** Para el lector de pantalla: 90 → "1 minuto y 30 segundos". */
 export function spokenRest(seconds: number): string {
   if (seconds === 0) return 'sin tiempo';

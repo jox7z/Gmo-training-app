@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 
 import { cancelRestEnd, scheduleRestEnd } from '@/lib/restNotification';
-import { adjustRest, formatRest, resolveRest, spokenRest, validRestTimer } from '@/lib/restTimer';
+import { adjustRest, formatRest, restClock, resolveRest, spokenRest, validRestTimer } from '@/lib/restTimer';
 
 jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),
@@ -38,6 +38,12 @@ describe('descanso por ejercicio', () => {
     expect([30, 60, 150].map(spokenRest)).toEqual([
       '30 segundos', '1 minuto', '2 minutos y 30 segundos',
     ]);
+  });
+
+  it('el reloj baja, avisa al llegar a cero y sin tiempo elegido sube', () => {
+    expect(restClock(4, 90)).toEqual({ label: 'Descanso', value: '1:26' });
+    expect(restClock(90, 90)).toEqual({ label: 'Descanso listo', value: '+0:00' });
+    expect(restClock(65)).toEqual({ label: 'Descanso', value: '1:05' });
   });
 
   it('con el descanso terminado, sumar da tiempo desde ahora y restar no hace nada', () => {

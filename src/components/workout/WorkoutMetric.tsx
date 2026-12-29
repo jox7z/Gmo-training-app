@@ -13,6 +13,8 @@ interface Props {
   align?: 'left' | 'center' | 'right';
   compact?: boolean;
   prominent?: boolean;
+  /** Tamaño de la cifra destacada; por defecto 44. */
+  valueSize?: number;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -35,6 +37,7 @@ export function WorkoutMetric({
   align = 'left',
   compact = false,
   prominent = false,
+  valueSize = 44,
   style,
 }: Props) {
   const alignItems =
@@ -57,7 +60,7 @@ export function WorkoutMetric({
           style={[
             { color: VALUE_COLORS[tone] },
             // El espaciado negativo recorta la última cifra sin este margen.
-            prominent && { fontSize: 44, lineHeight: 54, paddingRight: 3 },
+            prominent && { fontSize: valueSize, lineHeight: 54, paddingRight: 3 },
           ]}
         >
           {value}

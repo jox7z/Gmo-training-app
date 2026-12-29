@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { SessionWeekPlanner } from '@/components/routines/SessionWeekPlanner';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
-import { spreadWeekdays } from '@/lib/weeklyPlan';
+import { hasFixedDays, spreadWeekdays } from '@/lib/weeklyPlan';
 import type { Routine, RoutineDay } from '@/store/routines';
 import { colors, radius, spacing } from '@/theme/tokens';
 
@@ -22,7 +22,7 @@ const planned = (days: readonly RoutineDay[]) => days.some((day) => day.weekdays
 
 /** En orden (sin días) o con días fijos. Volver a días fijos recupera lo marcado. */
 export function TrainingModePicker({ days, perWeek, lastWeekdays, onChange }: Props) {
-  const [fixed, setFixed] = useState(() => planned(days));
+  const [fixed, setFixed] = useState(() => hasFixedDays(days));
   const [marked, setMarked] = useState(() => {
     if (planned(days)) return days;
     const remembered = days.map((day) => ({ ...day, weekdays: lastWeekdays?.[day.id] }));

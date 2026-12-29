@@ -99,7 +99,7 @@ export function expandWeek(days: readonly RoutineDay[]): RoutineDay[] {
 }
 
 /** Como en la sugerencia, un día vacío no basta para tener plan semanal. */
-function hasFixedDays(days: readonly RoutineDay[]): boolean {
+export function hasFixedDays(days: readonly RoutineDay[]): boolean {
   return days.some((day) => day.exercises.length > 0 && day.weekdays?.length);
 }
 

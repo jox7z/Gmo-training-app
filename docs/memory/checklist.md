@@ -29,7 +29,9 @@
 
 - [x] Primera ronda: 23 revisores de entreno, rutinas, cuenta, datos y diseño; 8 pidieron cambios
 - [x] Corregido y comprobado: saltar otro ejercicio reiniciaba el cronómetro de la serie; ±15 s tras terminar el descanso; cambiar los días daba por hechas sesiones futuras; con más sesiones que días el volumen se inflaba; pasar a "En orden" olvidaba los días; permiso de alarma exacta en Android
-- [x] 428 pruebas, typecheck y lint 0 errores; recorrido en Chrome a 390 y 320
+- [x] 429 pruebas, typecheck y lint 0 errores; recorridos de descanso, saltar y días en Chrome a 390 y 320
+- [x] Segunda ronda: 12 de 12 aprueban (los que pidieron cambios y quienes presiden). Consejo final (calidad, cinco áreas y requisitos): lista para probar en iPhone, sin bloqueos
+- [ ] Antes de `main`: prueba del usuario en iPhone (aviso bloqueado, permiso, saltar lo último, descartar) y `0065` en la base real con su permiso, antes que el cliente
 - [ ] Para otra tarea: meta semanal editable en Configuración (decide volumen y calidad en orden), frase sobre avisos en la política de privacidad (revisión del usuario), fila común de `RotationList` y `WeekPlanList`
 
 ## Saltar un ejercicio o hacerlo después — 2026-12-29 (en la rama, a prueba)
@@ -38,7 +40,7 @@
 - [x] Lo saltado no llega al historial ni a la nube, y la rutina no cambia; sin cambios en la base de datos
 - [x] 421 pruebas, typecheck y lint 0 errores; recorrido en Chrome a 390 y 320, también al reabrir a mitad
 - [ ] Alertas al saltar lo último, sin probar en un teléfono (la web no las muestra)
-- [ ] Consejos pendientes hasta que el usuario lo pruebe
+- [x] Consejos hechos el 2026-12-29
 
 ## Descanso elegido por ejercicio y aviso al terminar — 2026-12-29 (en la rama, a prueba)
 
@@ -50,7 +52,7 @@
 - [ ] `0065` en producción, con permiso del usuario y antes de `main`
 - [ ] El aviso y su permiso, sin probar en un teléfono; en Android puede llegar algo tarde sin alarmas exactas
 - [ ] Contador en vivo en la pantalla de bloqueo: necesita `expo-widgets` y una compilación propia
-- [ ] Consejos pendientes hasta que el usuario lo pruebe
+- [x] Consejos hechos el 2026-12-29
 
 ## Entrenar en orden, con días fijos opcionales — 2026-12-27 (en la rama, a prueba)
 
@@ -60,7 +62,7 @@
 - [x] 406 pruebas, typecheck y lint 0 errores; visto en Chrome a 390 y 320
 - [x] 2026-12-28: nombre y días de cada sesión justo bajo las pestañas; desde cero empieza en "L · Día 1" y ya no hay "Crear 5 días"
 - [x] Al pasar a días fijos o cambiarlos a mitad de semana, los días ya pasados no salen como pendientes (`daysChangedAt`, solo en el teléfono)
-- [ ] Consejos pendientes hasta que el usuario lo pruebe y decida; no pasar a `main` antes
+- [x] Consejos hechos el 2026-12-29; no pasar a `main` hasta que el usuario lo pruebe
 - [ ] Sin probar en dispositivo
 
 ## Editar la rutina con menos pasos — 2026-12-26
