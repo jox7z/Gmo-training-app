@@ -44,7 +44,9 @@ Read this before changing active workout, numeric set editor, progress screens, 
   chose: never show it or count down from it. During the rest, `RestRing` counts down, then says "Descanso listo" and keeps
   counting up; ±15 s changes only that rest and the chip only that session. `src/lib/restNotification.ts` schedules one local
   notification for the end and removes it when the next set starts, the time changes or the screen closes. Permission is
-  asked at the first timed rest; without it the clock still works. A live countdown on the lock screen needs `expo-widgets`,
+  asked at the first timed rest; without it the clock still works.
+  After zero, +15 s adds from now and −15 s does nothing. No alert after the last set. Android needs exact alarms
+  (`SCHEDULE_EXACT_ALARM`, denied by default from Android 14): otherwise the alert may be a little late. A live countdown on the lock screen needs `expo-widgets`,
   which does not run in Expo Go.
 - **Skip or reorder today (user request 2026-12-29, on trial in the branch):** the header text opens `WorkoutExerciseList`
   (set and rest phases, never while logging): go to any exercise, skip it or recover it; "Saltar" is also in the set phase.

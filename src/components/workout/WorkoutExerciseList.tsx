@@ -72,12 +72,22 @@ export function WorkoutExerciseList({
                 alignItems: 'center',
                 gap: spacing.md,
                 paddingVertical: spacing.md,
-                opacity: status === 'pending' ? 1 : 0.55,
+                opacity: status === 'done' ? 0.55 : 1,
               }}
             >
-              <ExerciseThumb exerciseId={exercise.exerciseId} size={48} transition={0} decorative />
+              <ExerciseThumb
+                exerciseId={exercise.exerciseId}
+                size={48}
+                transition={0}
+                decorative
+                style={status === 'skipped' && { opacity: 0.45 }}
+              />
               <View style={{ flex: 1 }}>
-                <Text weight={current ? 'bold' : 'semibold'} numberOfLines={2}>
+                <Text
+                  weight={current ? 'bold' : 'semibold'}
+                  tone={status === 'skipped' ? 'secondary' : 'primary'}
+                  numberOfLines={2}
+                >
                   {exercise.exerciseName}
                 </Text>
                 <Text variant="caption" tone="secondary" numeric>{detail}</Text>

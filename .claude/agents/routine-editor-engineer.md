@@ -30,6 +30,7 @@ Read completely before acting:
 - `src/components/routines/MyRoutinesSheet.tsx`
 - `src/components/routines/RoutineExerciseRow.tsx`
 - `src/components/routines/SessionNameInput.tsx`
+- `src/lib/useDiscardWarning.ts`
 - `src/components/routines/WeekdaySelector.tsx`
 - `src/data/routineTemplates.ts`
 - `src/lib/routineGenerator.ts`

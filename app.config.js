@@ -22,6 +22,8 @@ module.exports = {
     },
     package: 'com.gmo.trainingapp',
     softwareKeyboardLayoutMode: 'pan',
+    // Aviso puntual del descanso. Desde Android 14 viene denegado y el aviso puede tardar algo.
+    permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
   },
   web: {
     bundler: 'metro',

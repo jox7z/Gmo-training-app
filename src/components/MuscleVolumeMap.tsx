@@ -399,7 +399,7 @@ function MuscleDetail({
         </View>
         <View style={styles.metric}>
           <Text variant="heading" weight="bold" numeric>
-            {result.frequency}
+            {result.frequency.toLocaleString('es-ES')}
           </Text>
           <Text variant="caption" tone="secondary">
             {frequencyUnit}
@@ -419,7 +419,7 @@ function MuscleDetail({
               </Text>
               <Text variant="caption" tone="secondary" numeric>
                 {formatEquivalentSets(exercise.equivalentSets)} series ·{' '}
-                {exercise.frequency}×
+                {exercise.frequency.toLocaleString('es-ES')}×
               </Text>
             </View>
           ))}

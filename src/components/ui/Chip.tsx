@@ -13,6 +13,8 @@ export interface ChipProps {
   icon?: IconName;
   accessibilityLabel?: string;
   accessibilityHint?: string;
+  /** Si despliega opciones debajo. */
+  expanded?: boolean;
   haptic?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -26,6 +28,7 @@ export function Chip({
   icon,
   accessibilityLabel = label,
   accessibilityHint,
+  expanded,
   haptic = true,
   style,
   testID,
@@ -44,7 +47,7 @@ export function Chip({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled, selected }}
+      accessibilityState={{ disabled, selected, ...(expanded === undefined ? {} : { expanded }) }}
       onPress={handlePress}
       disabled={disabled}
       haptic={false}

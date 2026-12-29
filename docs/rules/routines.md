@@ -30,7 +30,10 @@ Read this before changing routine editor, quick builder, exercise picker, weekly
   rotation: what comes next depends on the last session done, and nothing is ever "pending". Fixed weekdays are optional and are
   chosen in "Cómo entrenas" (`app/routine/schedule.tsx`). There is no mode field: having weekdays *is* the fixed mode, so
   routines that already had them keep them. `rotationOrder` (`routineSchedule.ts`) owns the list. In order, volume and
-  quality repeat the sessions up to `weeklyGoalDays` (`expandWeek(days, perWeek)`): always pass it.
+  frequency are a weekly average: one round of the sessions × `weeklyFactor` (`weeklyGoalDays` / sessions), so five sessions
+  with a goal of three never count as five. Always pass `perWeek`. Structure is scored on the sessions themselves.
+  Going to "En orden" keeps the previous weekdays in `lastWeekdays` (local) to offer them again. A workout done before the
+  weekdays last changed counts on its own day only; it never settles a new one.
 - **Weekly plan:** `RoutineDay.weekdays` is an optional, never empty, sorted list (0 = Monday … 6 = Sunday): one session
   can fall on several weekdays, and each weekday belongs to one session (`toggleWeekday` moves it).
   `src/lib/weeklyPlan.ts` owns spreading (`spreadWeekdays`), week status and the CTA suggestion:

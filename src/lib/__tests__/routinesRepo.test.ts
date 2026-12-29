@@ -104,6 +104,12 @@ describe('saveRoutine', () => {
     mockErrors = [missing];
     expect(await saveRoutine('u', timed)).toBe('partial');
     expect(rows()[2]).not.toHaveProperty('rest_timer_seconds');
+    // Sin ninguna de las dos columnas recientes, cada tabla se guarda sin la suya.
+    mockErrors = [
+      missing,
+      { table: 'routine_days', method: 'upsert', error: { code: 'PGRST204', message: "'weekdays'" } },
+    ];
+    expect(await saveRoutine('u', timed)).toBe('partial');
     // Si nadie eligió descanso, no falta nada.
     mockErrors = [missing];
     expect(await saveRoutine('u', routine)).toBe('full');

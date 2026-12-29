@@ -60,7 +60,10 @@ export default function Routines() {
     () => (activeRoutine ? buildWeekPlan(activeRoutine, history, today) : []),
     [activeRoutine, history, today],
   );
-  const fixedDays = hasWeeklyPlan(activeRoutine);
+  // Mismo criterio que la sugerencia: un día vacío no basta para tener plan semanal.
+  const fixedDays = hasWeeklyPlan(
+    activeRoutine && { days: activeRoutine.days.filter((day) => day.exercises.length > 0) },
+  );
   const rotation = useMemo(
     () => (activeRoutine && !fixedDays ? rotationOrder(activeRoutine, history) : []),
     [activeRoutine, fixedDays, history],
@@ -119,7 +122,7 @@ export default function Routines() {
     : suggestion
       ? suggestion.reason === 'rotation'
         ? last?.lastAt
-          ? lastTrainedLabel(last.day.name, last.lastAt, today)
+          ? lastTrainedLabel(dayTitle(last.day), last.lastAt, today)
           : 'Tu primera sesión de esta rutina'
         : describeSuggestion(suggestion)
       : activeRoutine

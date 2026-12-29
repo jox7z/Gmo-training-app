@@ -43,7 +43,11 @@ export function spokenRest(seconds: number): string {
     .join(' y ');
 }
 
-/** Ajuste de ±15 s sobre un descanso en marcha: nunca termina antes de lo ya descansado. */
+/**
+ * Ajuste de ±15 s sobre un descanso en marcha. Restar no baja de lo ya descansado; si ya
+ * terminó, sumar da tiempo desde ahora y restar no hace nada.
+ */
 export function adjustRest(target: number, delta: number, elapsed: number): number {
+  if (elapsed >= target) return delta > 0 ? Math.min(MAX_REST, elapsed + delta) : target;
   return Math.min(MAX_REST, Math.max(target + delta, elapsed, MIN_REST));
 }

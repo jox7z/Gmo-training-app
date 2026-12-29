@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import { Alert, Platform, View, ScrollView, type ScrollViewInstance } from 'react-native';
-import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
+import { Alert, View, ScrollView, type ScrollViewInstance } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
@@ -10,10 +10,12 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { colors, spacing, radius } from '@/theme/tokens';
 import { useRoutinesStore, Routine, RoutineDay, RoutineDayExercise, nid } from '@/store/routines';
 import { useAppStore } from '@/store/app';
+import { useDiscardWarning } from '@/lib/useDiscardWarning';
 import { useStoreRoutine } from '@/lib/useStoreRoutine';
 import {
   firstFreeWeekday,
   hasWeeklyPlan,
+  nextSessionName,
   sessionName,
   weekdaysShort,
   withSessionNames,
@@ -48,7 +50,7 @@ export default function RoutineEditor() {
   const existing = useRoutinesStore((s) => s.routines.find((r) => r.id === id));
   const storeRoutine = useStoreRoutine();
   const profile = useAppStore((s) => s.profile);
-  const perWeek = profile?.weeklyGoalDays;
+  const perWeek = profile?.weeklyGoalDays ?? 4;
 
   const [initial] = useState<Routine>(() => existing ?? EMPTY_ROUTINE());
   const [routine, setRoutine] = useState(initial);
@@ -79,10 +81,11 @@ export default function RoutineEditor() {
   );
 
   const addDay = () => {
-    const free = fixedDays ? firstFreeWeekday(routine.days) : undefined;
+    // Si se desmarcaron todos, la rutina va en orden: el día nuevo tampoco lleva.
+    const free = hasWeeklyPlan(routine) ? firstFreeWeekday(routine.days) : undefined;
     const newDay: RoutineDay = {
       id: nid(),
-      name: `Día ${routine.days.length + 1}`,
+      name: nextSessionName(routine.days),
       exercises: [],
       weekdays: free === undefined ? undefined : [free],
     };
@@ -110,7 +113,7 @@ export default function RoutineEditor() {
     if (routine.days.length === 1) return;
     Alert.alert(
       'Eliminar día',
-      `Se eliminará ${routine.days[idx]?.name ?? 'este día'} y sus ejercicios.`,
+      `Se eliminará ${sessionName(routine.days[idx], idx)} y sus ejercicios.`,
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -171,25 +174,7 @@ export default function RoutineEditor() {
     setRoutine({ ...routine, days });
   };
 
-  // Cubre la ✕, el botón atrás de Android y deslizar en iPhone. En web no hay `Alert`.
-  const [leaving, setLeaving] = useState(false);
-  const allowLeaving = usePreventRemove(
-    // Sin perfil la sesión se cerró: nada debe retener el editor ni guardar para otra cuenta.
-    routine !== initial && !leaving && profile !== null && Platform.OS !== 'web',
-    ({ repeat }) => {
-      Alert.alert('¿Descartar los cambios?', 'Lo que cambiaste en esta rutina no se ha guardado.', [
-        { text: 'Seguir editando', style: 'cancel' },
-        {
-          text: 'Descartar',
-          style: 'destructive',
-          onPress: () => {
-            setLeaving(true);
-            repeat();
-          },
-        },
-      ]);
-    },
-  );
+  const allowLeaving = useDiscardWarning(routine !== initial);
 
   const handleSave = () => {
     if (!hasExercises) {
@@ -198,7 +183,6 @@ export default function RoutineEditor() {
     }
     // Con el límite, el hook avisa con un toast y nos quedamos editando.
     if (!storeRoutine({ ...routine, days: withSessionNames(routine.days) }).ok) return;
-    setLeaving(true);
     allowLeaving();
     if (origin === 'onboarding') {
       requestMainTab('routines');
@@ -398,7 +382,7 @@ export default function RoutineEditor() {
                 style={{ flex: 1 }}
               />
               <Button
-                title={canPaste && copiedDay ? `Pegar ${copiedDay.name}` : 'Pegar'}
+                title={canPaste && copiedDay ? `Pegar ${sessionName(copiedDay, routine.days.indexOf(copiedDay))}` : 'Pegar'}
                 variant="secondary"
                 size="sm"
                 disabled={!canPaste}
@@ -410,7 +394,7 @@ export default function RoutineEditor() {
           {routine.days.length > 1 ? (
             <PressableScale
               accessibilityRole="button"
-              accessibilityLabel={`Eliminar ${day.name}`}
+              accessibilityLabel={`Eliminar ${sessionName(day, activeDayIdx)}`}
               accessibilityHint="Pide confirmación antes de eliminar el día y sus ejercicios"
               onPress={() => confirmRemoveDay(activeDayIdx)}
               haptic={false}

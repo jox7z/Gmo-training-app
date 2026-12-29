@@ -5,26 +5,34 @@ import { SessionWeekPlanner } from '@/components/routines/SessionWeekPlanner';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { spreadWeekdays } from '@/lib/weeklyPlan';
-import type { RoutineDay } from '@/store/routines';
+import type { Routine, RoutineDay } from '@/store/routines';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 interface Props {
   days: RoutineDay[];
   /** Meta semanal: con ella se proponen los primeros días. */
   perWeek: number;
-  onChange: (days: RoutineDay[]) => void;
+  /** Días que tenía antes de ir en orden. */
+  lastWeekdays?: Routine['lastWeekdays'];
+  /** `ready` es falso con "Días fijos" y ninguno marcado. */
+  onChange: (days: RoutineDay[], ready: boolean) => void;
 }
 
 const planned = (days: readonly RoutineDay[]) => days.some((day) => day.weekdays);
 
 /** En orden (sin días) o con días fijos. Volver a días fijos recupera lo marcado. */
-export function TrainingModePicker({ days, perWeek, onChange }: Props) {
+export function TrainingModePicker({ days, perWeek, lastWeekdays, onChange }: Props) {
   const [fixed, setFixed] = useState(() => planned(days));
-  const [marked, setMarked] = useState(() => (planned(days) ? days : spreadWeekdays(days, perWeek)));
+  const [marked, setMarked] = useState(() => {
+    if (planned(days)) return days;
+    const remembered = days.map((day) => ({ ...day, weekdays: lastWeekdays?.[day.id] }));
+    return planned(remembered) ? remembered : spreadWeekdays(days, perWeek);
+  });
 
   const choose = (next: boolean) => {
     setFixed(next);
-    onChange(next ? marked : days.map((day) => ({ ...day, weekdays: undefined })));
+    if (next) onChange(marked, planned(marked));
+    else onChange(days.map((day) => ({ ...day, weekdays: undefined })), true);
   };
 
   return (
@@ -50,9 +58,12 @@ export function TrainingModePicker({ days, perWeek, onChange }: Props) {
           days={days}
           onChange={(next) => {
             setMarked(next);
-            onChange(next);
+            onChange(next, planned(next));
           }}
         />
+      ) : null}
+      {fixed && !planned(days) ? (
+        <Text variant="caption" tone="brand">Marca al menos un día o elige “En orden”.</Text>
       ) : null}
     </View>
   );

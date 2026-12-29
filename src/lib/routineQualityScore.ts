@@ -108,7 +108,7 @@ export function computeRoutineQualityScore(
   const frequencyScore = average(
     coveredMuscles.map((item) => scoreFrequency(item.frequency)),
   );
-  const week = expandWeek(routine.days, perWeek);
+  const week = expandWeek(routine.days);
   const structure = structureBreakdown(week);
 
   const breakdown: RoutineQualityBreakdown = {
@@ -175,11 +175,12 @@ function coverageBreakdown(volume: readonly MuscleVolumeResult[]): {
 }
 
 function scoreFrequency(frequency: number): number {
-  if (frequency <= 0) return 0;
-  if (frequency === 1) return 55;
-  if (frequency === 2) return 100;
-  if (frequency === 3) return 85;
-  return 70;
+  // En orden la frecuencia es una media: entre dos valores enteros se interpola.
+  const scores = [0, 55, 100, 85, 70];
+  const capped = clamp(frequency, 0, scores.length - 1);
+  const low = Math.floor(capped);
+  const high = Math.min(low + 1, scores.length - 1);
+  return scores[low] + (scores[high] - scores[low]) * (capped - low);
 }
 
 function structureBreakdown(days: Routine['days']): {

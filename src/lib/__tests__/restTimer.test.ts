@@ -40,6 +40,12 @@ describe('descanso por ejercicio', () => {
     ]);
   });
 
+  it('con el descanso terminado, sumar da tiempo desde ahora y restar no hace nada', () => {
+    expect(adjustRest(90, 15, 200)).toBe(215);
+    expect(adjustRest(90, 15, 90)).toBe(105);
+    expect(adjustRest(90, -15, 200)).toBe(90);
+  });
+
   it('restar tiempo no baja de lo ya descansado', () => {
     expect(adjustRest(90, 15, 10)).toBe(105);
     expect(adjustRest(90, -15, 10)).toBe(75);

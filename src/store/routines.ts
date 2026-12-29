@@ -44,6 +44,8 @@ export interface Routine {
    * deja pendiente el lunes. Solo vive en el teléfono.
    */
   daysChangedAt?: string;
+  /** Días que tenía cada sesión antes de pasar a "En orden", para recuperarlos. Solo en el teléfono. */
+  lastWeekdays?: Record<string, Weekday[]>;
 }
 
 /** Máximo de rutinas por usuario (la UI bloquea la siguiente). */
@@ -245,6 +247,11 @@ export const useRoutinesStore = create<State>((set, get) => {
     const existing = previous !== undefined;
     if (previous && weekdaysKey(previous) !== weekdaysKey(r)) {
       r = { ...r, daysChangedAt: new Date().toISOString() };
+      if (!r.days.some((day) => day.weekdays?.length)) {
+        r.lastWeekdays = Object.fromEntries(
+          previous.days.flatMap((day) => (day.weekdays ? [[day.id, day.weekdays]] : [])),
+        );
+      }
     }
     if (!existing && routines.length >= MAX_ROUTINES) return { ok: false, reason: 'limit' };
     commit({
@@ -301,6 +308,7 @@ export const useRoutinesStore = create<State>((set, get) => {
       name: `${r.name} (copia)`,
       createdAt: new Date().toISOString(),
       daysChangedAt: undefined,
+      lastWeekdays: undefined,
       days: r.days.map((day) => ({
         ...day,
         id: nid(),

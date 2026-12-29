@@ -210,7 +210,8 @@ export default function SettingsScreen() {
         <Row label="Meta semanal" value={`${profile.weeklyGoalDays} días`} />
         <Row
           label="Descanso estándar"
-          subtitle="Entre series, en los ejercicios sin tiempo propio"
+          subtitle="Entre series, si el ejercicio no tiene el suyo. Solo en este teléfono"
+          expanded={restOpen}
           value={restLabel(standardRest)}
           onPress={() => setRestOpen((open) => !open)}
           last={restOpen}
@@ -218,7 +219,7 @@ export default function SettingsScreen() {
         {restOpen ? (
           <View
             style={{
-              paddingLeft: spacing.lg,
+              paddingHorizontal: spacing.lg,
               paddingBottom: spacing.lg,
               borderBottomWidth: 1,
               borderBottomColor: colors.border,
@@ -344,6 +345,7 @@ function Row({
   value,
   onPress,
   last,
+  expanded,
 }: {
   icon?: IconName;
   label: string;
@@ -351,9 +353,16 @@ function Row({
   value?: string;
   onPress?: () => void;
   last?: boolean;
+  /** Si la fila despliega contenido debajo, si está abierto. */
+  expanded?: boolean;
 }) {
   return (
-    <Pressable onPress={onPress}>
+    <Pressable
+      onPress={onPress}
+      accessible
+      accessibilityRole={onPress ? 'button' : 'text'}
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
+    >
       <View
         style={{
           flexDirection: 'row',
@@ -386,9 +395,13 @@ function Row({
           )}
         </View>
         {value && (
-          <Text tone="secondary" weight="semibold" style={{ textTransform: 'capitalize' }}>{value}</Text>
+          <Text tone="secondary" weight="semibold">{value[0].toUpperCase() + value.slice(1)}</Text>
         )}
-        {onPress && <Icon name="chevron-right" size={16} color={colors.text.muted} />}
+        {onPress && (
+          <View style={expanded === undefined ? undefined : { transform: [{ rotate: expanded ? '-90deg' : '90deg' }] }}>
+            <Icon name="chevron-right" size={16} color={colors.text.muted} />
+          </View>
+        )}
       </View>
     </Pressable>
   );

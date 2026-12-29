@@ -6,7 +6,7 @@ import {
 import type { Routine } from '@/store/routines';
 import type { Workout } from '@/store/workouts';
 import { hasValidSetPerformance } from '@/lib/workoutValidation';
-import { expandWeek } from '@/lib/weeklyPlan';
+import { expandWeek, weeklyFactor } from '@/lib/weeklyPlan';
 
 export type VolumeMuscleGroup = Exclude<MuscleGroup, 'full_body'>;
 
@@ -113,7 +113,7 @@ export function calculatePlannedMuscleVolume(
 ): MuscleVolumeResult[] {
   const accumulator = createAccumulator();
 
-  for (const day of expandWeek(routine.days, options.perWeek)) {
+  for (const day of expandWeek(routine.days)) {
     for (const plannedExercise of day.exercises) {
       const exercise = EXERCISES_BY_ID.get(plannedExercise.exerciseId);
       const setCount = validPlannedSetCount(plannedExercise.targetSets);
@@ -129,7 +129,7 @@ export function calculatePlannedMuscleVolume(
     }
   }
 
-  return finishAccumulator(accumulator);
+  return scaleVolume(finishAccumulator(accumulator), weeklyFactor(routine.days, options.perWeek));
 }
 
 export function calculateCompletedMuscleVolume(
@@ -162,6 +162,25 @@ export function calculateCompletedMuscleVolume(
   }
 
   return finishAccumulator(accumulator);
+}
+
+/** Media semanal de una rutina en orden. Lo que se entrena nunca se redondea a cero. */
+function scaleVolume(results: MuscleVolumeResult[], factor: number): MuscleVolumeResult[] {
+  if (factor === 1) return results;
+  const sets = (value: number) =>
+    value > 0 ? Math.max(0.5, normalizeEquivalentSets(value * factor)) : 0;
+  const times = (value: number) => Math.round(value * factor * 10) / 10;
+  return results.map((result) => ({
+    ...result,
+    totalSets: sets(result.totalSets),
+    frequency: times(result.frequency),
+    zone: classifyMuscleVolume(sets(result.totalSets)),
+    exercises: result.exercises.map((exercise) => ({
+      ...exercise,
+      equivalentSets: sets(exercise.equivalentSets),
+      frequency: times(exercise.frequency),
+    })),
+  }));
 }
 
 function validPlannedSetCount(value: number): number {

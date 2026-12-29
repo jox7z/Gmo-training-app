@@ -7,6 +7,7 @@ import { TrainingModePicker } from '@/components/routines/TrainingModePicker';
 import { PosterButton } from '@/components/ui/PosterButton';
 import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { useDiscardWarning } from '@/lib/useDiscardWarning';
 import { useStoreRoutine } from '@/lib/useStoreRoutine';
 import { useAppStore } from '@/store/app';
 import { useRoutinesStore } from '@/store/routines';
@@ -20,10 +21,15 @@ export default function ScheduleScreen() {
   const storeRoutine = useStoreRoutine();
   const routine = useRoutinesStore((state) => state.routines.find((item) => item.id === id));
   const perWeek = useAppStore((state) => state.profile?.weeklyGoalDays ?? 4);
-  const [days, setDays] = useState(routine?.days ?? []);
+  const [initial] = useState(routine?.days ?? []);
+  const [days, setDays] = useState(initial);
+  const [ready, setReady] = useState(true);
+  const allowLeaving = useDiscardWarning(days !== initial);
 
   const save = () => {
-    if (!routine || storeRoutine({ ...routine, days }).ok) router.back();
+    if (routine && !storeRoutine({ ...routine, days }).ok) return;
+    allowLeaving();
+    router.back();
   };
 
   return (
@@ -38,7 +44,15 @@ export default function ScheduleScreen() {
           paddingBottom: spacing['3xl'],
         }}
       >
-        <TrainingModePicker days={days} perWeek={perWeek} onChange={setDays} />
+        <TrainingModePicker
+          days={days}
+          perWeek={perWeek}
+          lastWeekdays={routine?.lastWeekdays}
+          onChange={(next, isReady) => {
+            setDays(next);
+            setReady(isReady);
+          }}
+        />
       </ScrollView>
       <View
         style={{
@@ -48,7 +62,7 @@ export default function ScheduleScreen() {
           borderTopColor: colors.border,
         }}
       >
-        <PosterButton title="Guardar" onPress={save} />
+        <PosterButton title="Guardar" onPress={save} disabled={!ready} />
       </View>
     </Screen>
   );

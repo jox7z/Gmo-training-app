@@ -5,6 +5,7 @@ const ID = 'rest-end';
 const CHANNEL = 'rest';
 
 let version = 0;
+let asked = false;
 let queue: Promise<void> = Promise.resolve();
 
 // Con la app abierta ya se ve el reloj: suena, pero no tapa la pantalla.
@@ -30,7 +31,9 @@ async function canNotify(): Promise<boolean> {
     });
   }
   const current = await Notifications.getPermissionsAsync();
-  if (current.granted || !current.canAskAgain) return current.granted;
+  // Una sola pregunta por apertura: Android deja insistir tras el primer rechazo.
+  if (current.granted || !current.canAskAgain || asked) return current.granted;
+  asked = true;
   return (await Notifications.requestPermissionsAsync()).granted;
 }
 

@@ -22,6 +22,7 @@ export default function TemplatesModal() {
   const options = useMemo(() => famousRoutineOptions(), []);
   const perWeek = useAppStore((state) => state.profile?.weeklyGoalDays ?? 4);
   const [routine, setRoutine] = useState<Routine | null>(null);
+  const [ready, setReady] = useState(true);
 
   // En el segundo paso, el atrás de Android vuelve a la lista igual que la flecha.
   const choosingMode = routine !== null;
@@ -63,7 +64,10 @@ export default function TemplatesModal() {
             <TrainingModePicker
               days={routine.days}
               perWeek={perWeek}
-              onChange={(days) => setRoutine({ ...routine, days })}
+              onChange={(days, isReady) => {
+                setRoutine({ ...routine, days });
+                setReady(isReady);
+              }}
             />
           </View>
         ) : (
@@ -78,7 +82,10 @@ export default function TemplatesModal() {
                   : option.summary
               }
               accessibilityHint="Muestra cómo repartirla antes de guardar"
-              onPress={() => setRoutine(option.routine)}
+              onPress={() => {
+                setRoutine(option.routine);
+                setReady(true);
+              }}
             />
           ))
         )}
@@ -92,7 +99,7 @@ export default function TemplatesModal() {
             borderTopColor: colors.border,
           }}
         >
-          <PosterButton title="Guardar rutina" onPress={save} />
+          <PosterButton title="Guardar rutina" onPress={save} disabled={!ready} />
         </View>
       ) : null}
     </Screen>

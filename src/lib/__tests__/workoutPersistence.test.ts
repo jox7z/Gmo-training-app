@@ -15,6 +15,24 @@ const validWorkout = {
 };
 
 describe('parseWorkoutSnapshot', () => {
+  it('al reabrir conserva lo saltado y el descanso, también "sin tiempo"', () => {
+    const exercise = validWorkout.exercises[0];
+    const active = {
+      ...validWorkout,
+      exercises: [
+        { ...exercise, id: 'a', restTimerSeconds: 0, skipped: true },
+        { ...exercise, id: 'b', restTimerSeconds: 120 },
+        { ...exercise, id: 'c', restTimerSeconds: -1, skipped: 'sí' },
+      ],
+    };
+    const restored = parseWorkoutSnapshot(JSON.stringify({ history: [], active })).active;
+    expect(restored?.exercises.map((e) => [e.restTimerSeconds, e.skipped])).toEqual([
+      [0, true],
+      [120, undefined],
+      [undefined, undefined],
+    ]);
+  });
+
   it('migra totales ausentes desde las series válidas', () => {
     const snapshot = parseWorkoutSnapshot(JSON.stringify({ history: [validWorkout], active: null }));
 

@@ -10,7 +10,8 @@ No sustituye una revisión legal.
 - Aceptar términos y normas antes de crear la cuenta.
 - Textos legales accesibles desde registro y Configuración.
 - Edad mínima de 18 años y consentimiento explícito de datos de salud.
-- Solo permiso de fotos; sin cámara, micrófono, anuncios ni rastreo.
+- Permisos: fotos y, al primer descanso con tiempo, avisos locales (fin del descanso). Android declara además
+  `SCHEDULE_EXACT_ALARM`. Sin cámara, micrófono, anuncios ni rastreo. Revisar con ello la ficha y la política de privacidad.
 - Sin controles que no funcionan.
 
 ## Bloquea la publicación

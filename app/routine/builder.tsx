@@ -13,7 +13,7 @@ import { colors, spacing, radius } from '@/theme/tokens';
 import { Routine, RoutineDayExercise, nid } from '@/store/routines';
 import { Goal } from '@/store/app';
 import { useStoreRoutine } from '@/lib/useStoreRoutine';
-import { sessionName, withSessionNames } from '@/lib/weeklyPlan';
+import { nextSessionName, sessionName, withSessionNames } from '@/lib/weeklyPlan';
 import { SessionNameInput } from '@/components/routines/SessionNameInput';
 import { RoutineExerciseRow } from '@/components/routines/RoutineExerciseRow';
 import { pickSplit, repsForMultipleGoals, restSecondsForMultipleGoals } from '@/lib/routineGenerator';
@@ -81,7 +81,7 @@ export default function RoutineBuilder() {
         ...routine.days,
         {
           id: nid(),
-          name: `Día ${routine.days.length + 1}`,
+          name: nextSessionName(routine.days),
           exercises: [],
         },
       ],
@@ -102,7 +102,7 @@ export default function RoutineBuilder() {
       removeDay();
       return;
     }
-    Alert.alert('Quitar día', `Se quitará ${day.name || 'este día'} con sus ejercicios.`, [
+    Alert.alert('Quitar día', `Se quitará ${sessionName(day, activeDayIdx)} con sus ejercicios.`, [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Quitar', style: 'destructive', onPress: removeDay },
     ]);
@@ -272,7 +272,7 @@ export default function RoutineBuilder() {
 
         <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
           {routine.days.length > 1 ? (
-            <Button title={`Quitar ${day.name || 'este día'}`} variant="ghost" size="sm" onPress={confirmRemoveDay} />
+            <Button title={`Quitar ${sessionName(day, activeDayIdx)}`} variant="ghost" size="sm" onPress={confirmRemoveDay} />
           ) : null}
         </View>
 
@@ -287,7 +287,7 @@ export default function RoutineBuilder() {
             style={{ flex: 1 }}
           />
           <Button
-            title={canPaste ? `Pegar ${routine.days[copiedFrom!].name}` : 'Pegar'}
+            title={canPaste ? `Pegar ${sessionName(routine.days[copiedFrom!], copiedFrom!)}` : 'Pegar'}
             variant="secondary"
             size="sm"
             disabled={!canPaste}

@@ -85,28 +85,31 @@ export function toggleWeekday(
 /**
  * Cada vez que se entrena en la semana, por separado: para sumar volumen y frecuencia.
  * Si alguna sesión tiene días, las que no tienen no se entrenan esa semana. En orden,
- * las sesiones se repiten hasta `perWeek`, y cada una cuenta al menos una vez.
+ * cada sesión sale una vez y `weeklyFactor` dice cuánto toca de media.
  */
-export function expandWeek(days: readonly RoutineDay[], perWeek = 0): RoutineDay[] {
-  // Como en la sugerencia, un día vacío no basta para tener plan semanal.
-  const trainable = days.filter((day) => day.exercises.length > 0);
-  if (trainable.some((day) => day.weekdays?.length)) {
-    return days.flatMap((day) =>
-      (day.weekdays ?? []).map((weekday) => ({
-        ...day,
-        id: `${day.id}:${weekday}`,
-        weekdays: [weekday],
-      })),
-    );
-  }
-  const repeats = trainable.length > 0 ? Math.max(0, perWeek - trainable.length) : 0;
-  return [
-    ...days,
-    ...Array.from({ length: repeats }, (_, index) => {
-      const day = trainable[index % trainable.length];
-      return { ...day, id: `${day.id}:${index}` };
-    }),
-  ];
+export function expandWeek(days: readonly RoutineDay[]): RoutineDay[] {
+  if (!hasFixedDays(days)) return [...days];
+  return days.flatMap((day) =>
+    (day.weekdays ?? []).map((weekday) => ({
+      ...day,
+      id: `${day.id}:${weekday}`,
+      weekdays: [weekday],
+    })),
+  );
+}
+
+/** Como en la sugerencia, un día vacío no basta para tener plan semanal. */
+function hasFixedDays(days: readonly RoutineDay[]): boolean {
+  return days.some((day) => day.exercises.length > 0 && day.weekdays?.length);
+}
+
+/**
+ * Cuántas veces a la semana se hace cada sesión, de media, al ir en orden: dos sesiones
+ * con meta de cuatro días son 2; cinco sesiones con meta de tres, 0,6. Con días fijos es 1.
+ */
+export function weeklyFactor(days: readonly RoutineDay[], perWeek?: number): number {
+  const sessions = days.filter((day) => day.exercises.length > 0).length;
+  return perWeek && sessions > 0 && !hasFixedDays(days) ? perWeek / sessions : 1;
 }
 
 /** Mientras se escribe el nombre puede quedar vacío: se muestra "Día 2". */
@@ -124,8 +127,16 @@ export function weekdaysShort(day: RoutineDay): string {
   return (day.weekdays ?? []).map((value) => WEEKDAYS[value].short).join(' ');
 }
 
-export function hasWeeklyPlan(routine: Routine | null | undefined): boolean {
+export function hasWeeklyPlan(routine: Pick<Routine, 'days'> | null | undefined): boolean {
   return !!routine?.days.some((day) => (day.weekdays?.length ?? 0) > 0);
+}
+
+/** "Día 3" con el primer número libre, para no repetir nombres. */
+export function nextSessionName(days: readonly RoutineDay[]): string {
+  const names = new Set(days.map((day) => day.name.trim()));
+  let number = days.length + 1;
+  while (names.has(`Día ${number}`)) number += 1;
+  return `Día ${number}`;
 }
 
 function civilDate(value: Date, offsetDays = 0): Date {
@@ -140,11 +151,14 @@ function civilDate(value: Date, offsetDays = 0): Date {
 function doneWeekdays(
   planned: readonly Weekday[],
   trained: ReadonlySet<Weekday> = new Set(),
+  /** Entrenos que pueden saldar otro día: los hechos con los días actuales. */
+  makeUps: ReadonlySet<Weekday> = new Set(),
   isOwed: (weekday: Weekday) => boolean,
 ): Weekday[] {
   const onTime = planned.filter((weekday) => trained.has(weekday));
   const pending = planned.filter((weekday) => !trained.has(weekday) && isOwed(weekday));
-  return [...onTime, ...pending.slice(0, trained.size - onTime.length)];
+  const spare = [...makeUps].filter((weekday) => !planned.includes(weekday)).length;
+  return [...onTime, ...pending.slice(0, spare)];
 }
 
 /** Semana civil local en curso, siempre con siete entradas. */
@@ -156,12 +170,18 @@ export function buildWeekPlan(
   const today = weekdayOf(now);
   const weekStart = civilDate(now, -today);
   const weekEnd = civilDate(weekStart, 7);
+  const changedAt = new Date(routine.daysChangedAt ?? 0);
   const trained = new Map<string, Set<Weekday>>();
+  const makeUps = new Map<string, Set<Weekday>>();
   for (const { routineDayId, startedAt } of history) {
     const date = new Date(startedAt);
     if (!routineDayId || date < weekStart || date >= weekEnd) continue;
     const weekdays = trained.get(routineDayId) ?? new Set<Weekday>();
     trained.set(routineDayId, weekdays.add(weekdayOf(date)));
+    // Lo entrenado antes de cambiar los días cuenta en su día, pero no salda los nuevos.
+    if (date >= changedAt) {
+      makeUps.set(routineDayId, (makeUps.get(routineDayId) ?? new Set()).add(weekdayOf(date)));
+    }
   }
   // Desde el día en que se creó o se cambiaron sus días, lo más reciente.
   const owedFrom = Math.max(
@@ -173,7 +193,9 @@ export function buildWeekPlan(
   );
   const isOwed = (weekday: Weekday) => civilDate(weekStart, weekday).getTime() >= owedFrom;
   const done = new Set(
-    routine.days.flatMap((day) => doneWeekdays(day.weekdays ?? [], trained.get(day.id), isOwed)),
+    routine.days.flatMap((day) => 
+      doneWeekdays(day.weekdays ?? [], trained.get(day.id), makeUps.get(day.id), isOwed),
+    ),
   );
 
   return WEEKDAYS.map(({ value }) => {

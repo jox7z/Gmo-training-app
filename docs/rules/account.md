@@ -18,8 +18,8 @@ Read this before changing sign-up, profile, goals, settings, password recovery, 
   enters the editor with `origin=onboarding` and returns explicitly to the requested
   Routines tab instead of relying on `router.back()` after `replace`.
 - **Settings honesty:** workout privacy is valid only with migration `0052` and full
-  RLS/RPC enforcement. Notifications stay absent until native delivery and contextual
-  permission exist.
+  RLS/RPC enforcement. The only notification is the local end-of-rest alert (`docs/rules/workout.md`);
+  push notifications stay absent until native delivery and contextual permission exist.
 - **Password recovery is code-first (#42):** `forgot-password` sends the email and
   opens `/auth/check-email?purpose=reset&email=…`, where the user types the 6-digit
   code (`mailer_otp_length = 6`, `mailer_otp_exp = 3600`). `normalizeOtpCode` /

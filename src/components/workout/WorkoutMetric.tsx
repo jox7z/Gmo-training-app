@@ -56,7 +56,8 @@ export function WorkoutMetric({
           maxFontSizeMultiplier={prominent ? 1.3 : 1.5}
           style={[
             { color: VALUE_COLORS[tone] },
-            prominent && { fontSize: 44, lineHeight: 54 },
+            // El espaciado negativo recorta la última cifra sin este margen.
+            prominent && { fontSize: 44, lineHeight: 54, paddingRight: 3 },
           ]}
         >
           {value}

@@ -55,6 +55,9 @@ describe('routines store (varias rutinas)', () => {
     expect(store().routines[0].daysChangedAt).toBeUndefined();
     store().upsertRoutine({ ...make('a'), days: [{ ...day, weekdays: [0, 3] }] });
     expect(Date.parse(store().routines[0].daysChangedAt!)).not.toBeNaN();
+    // Al pasar a "En orden" recuerda los días para poder volver.
+    store().upsertRoutine({ ...store().routines[0], days: [day] });
+    expect(store().routines[0].lastWeekdays).toEqual({ d: [0, 3] });
   });
 
   it('bloquea una rutina más allá del máximo sin descartarla en silencio', () => {

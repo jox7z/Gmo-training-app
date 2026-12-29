@@ -25,6 +25,13 @@
 - [x] 377 pruebas, typecheck limpio, lint 0 errores
 - [ ] Sin comprobar en el móvil que los cuatro entrenos pendientes llegan al servidor
 
+## Consejo de las cuatro novedades — 2026-12-29
+
+- [x] Primera ronda: 23 revisores de entreno, rutinas, cuenta, datos y diseño; 8 pidieron cambios
+- [x] Corregido y comprobado: saltar otro ejercicio reiniciaba el cronómetro de la serie; ±15 s tras terminar el descanso; cambiar los días daba por hechas sesiones futuras; con más sesiones que días el volumen se inflaba; pasar a "En orden" olvidaba los días; permiso de alarma exacta en Android
+- [x] 428 pruebas, typecheck y lint 0 errores; recorrido en Chrome a 390 y 320
+- [ ] Para otra tarea: meta semanal editable en Configuración (decide volumen y calidad en orden), frase sobre avisos en la política de privacidad (revisión del usuario), fila común de `RotationList` y `WeekPlanList`
+
 ## Saltar un ejercicio o hacerlo después — 2026-12-29 (en la rama, a prueba)
 
 - [x] Lista "Ejercicios de hoy" desde el texto de arriba y "Saltar" en la serie; lo que se deja para después vuelve al final

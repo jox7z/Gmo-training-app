@@ -5,6 +5,8 @@ import {
   buildWeekPlan,
   describeSuggestion,
   expandWeek,
+  nextSessionName,
+  weeklyFactor,
   withSessionNames,
   firstFreeWeekday,
   spreadWeekdays,
@@ -135,20 +137,28 @@ describe('weeklyPlan', () => {
       );
     });
 
-    test('en orden, las sesiones se repiten hasta la meta semanal', () => {
+    test('en orden, volumen y frecuencia son la media de la meta semanal', () => {
       const days = [makeDay('upper'), makeDay('lower')];
-      const week = expandWeek(days, 4);
-      expect(week.map((day) => day.id.split(':')[0])).toEqual(['upper', 'lower', 'upper', 'lower']);
-      expect(new Set(week.map((day) => day.id)).size).toBe(4);
-      // Con más sesiones que días, cada una cuenta una vez.
-      expect(expandWeek(days, 1)).toHaveLength(2);
-      expect(expandWeek([{ ...makeDay('a'), exercises: [] }], 4)).toHaveLength(1);
+      expect(weeklyFactor(days, 4)).toBe(2);
+      // Más sesiones que días: ninguna semana las hace todas.
+      expect(weeklyFactor([...days, makeDay('a'), makeDay('b'), makeDay('c')], 3)).toBeCloseTo(0.6);
+      expect(weeklyFactor([...days, { ...makeDay('x'), exercises: [] }], 4)).toBe(2);
       // Con días fijos manda lo marcado, no la meta.
-      expect(expandWeek([{ ...makeDay('a'), weekdays: [0] }], 4)).toHaveLength(1);
+      expect(weeklyFactor([{ ...makeDay('a'), weekdays: [0] }], 4)).toBe(1);
+      expect(weeklyFactor([], 4)).toBe(1);
+
+      const quads = (list: RoutineDay[], perWeek?: number) =>
+        calculatePlannedMuscleVolume({ days: list }, { perWeek }).find((m) => m.muscle === 'quads')!;
+      const once = quads([makeDay('a')]);
+      expect(quads([makeDay('a')], 3)).toMatchObject({ totalSets: once.totalSets * 3, frequency: 3 });
+      expect(quads([makeDay('a'), { ...makeDay('b'), exercises: makeDay('b').exercises }], 1).frequency).toBe(1);
       const fixed = spreadWeekdays(days, 4);
       expect(computeRoutineQualityScore({ days }, 4).score).toBe(
         computeRoutineQualityScore({ days: fixed }, 4).score,
       );
+      // Sesiones vacías no inventan días de más.
+      const empty = [makeDay('a'), ...[1, 2, 3].map((n) => ({ ...makeDay(`e${n}`), exercises: [] }))];
+      expect(computeRoutineQualityScore({ days: empty }, 7).breakdown.structure.totalDays).toBe(4);
     });
 
     test('una sesión sin días no cuenta si las demás sí los tienen', () => {
@@ -180,6 +190,31 @@ describe('weeklyPlan', () => {
     ).toEqual([2]);
     // Lo entrenado en su día sigue hecho.
     expect(buildWeekPlan(changed, [done('push', 13)], at(16))[0].status).toBe('done');
+  });
+
+  test('lo entrenado antes de cambiar los días no da por hechos los nuevos', () => {
+    // En orden: Upper el martes, Lower el miércoles. El jueves pasa a L/J y M/V.
+    const days: RoutineDay[] = [
+      { ...makeDay('upper'), weekdays: [0, 3] },
+      { ...makeDay('lower'), weekdays: [1, 4] },
+    ];
+    const history = [done('upper', 14), done('lower', 15)];
+    const changed = { ...routine, days, daysChangedAt: at(16).toISOString() };
+    const week = buildWeekPlan(changed, history, at(16));
+    expect(week.map((entry) => entry.status).slice(3, 5)).toEqual(['today', 'upcoming']);
+    expect(suggestRoutineDay(changed, history, at(16))).toMatchObject({
+      day: { id: 'upper' },
+      reason: 'today',
+    });
+    // Después del cambio, adelantar una sesión sí salda su próximo día.
+    const later = { ...changed, daysChangedAt: at(13).toISOString() };
+    expect(buildWeekPlan(later, history, at(16))[0].status).toBe('done');
+  });
+
+  test('los días nuevos no repiten nombre', () => {
+    const named = (...names: string[]) => names.map((name) => ({ ...makeDay(name), name }));
+    expect(nextSessionName(named('Día 1'))).toBe('Día 2');
+    expect(nextSessionName(named('Día 2', 'Día 3'))).toBe('Día 4');
   });
 
   test('prioriza hoy, luego pendiente y luego próximo', () => {

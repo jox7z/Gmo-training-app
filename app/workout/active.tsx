@@ -79,7 +79,7 @@ import { duration as motionDuration, spring as motionSpring } from '@/theme/moti
 /** Tiempo máximo esperando a que el servidor confirme los puntos del entreno. */
 const POINTS_CONFIRM_TIMEOUT_MS = 15_000;
 
-const { height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 
 /** `save`: la sesión ya está guardada y falta decidir nombre, foto y quién la ve. */
 type Phase = 'warmup' | 'set' | 'log' | 'rest' | 'save' | 'summary';
@@ -355,29 +355,37 @@ export default function ActiveWorkout() {
         : restTimer;
   const restingName = active?.exercises[exIdx]?.exerciseName;
 
+  const hasNext = active ? nextPosition(active, exIdx, setIdx) !== null : false;
+
   // Aviso con el teléfono bloqueado; se retira al seguir, al salir o al cambiar el tiempo.
+  // Tras la última serie no hay nada a lo que volver.
   useEffect(() => {
-    if (phase !== 'rest' || restStartedAt === null || countdown === undefined) return;
+    if (phase !== 'rest' || restStartedAt === null || countdown === undefined || !hasNext) return;
     void scheduleRestEnd(restStartedAt + countdown * 1000, `Acabó tu descanso de ${restingName}.`);
     return () => void cancelRestEnd();
-  }, [countdown, phase, restStartedAt, restingName]);
+  }, [countdown, hasNext, phase, restStartedAt, restingName]);
 
-  // Al llegar a cero con la app abierta. Si se vuelve mucho después, no se celebra tarde.
-  const restOver = countdown === undefined ? null : restElapsed - countdown;
+  // Al cruzar el cero con la app abierta, aunque el reloj se salte ese segundo. Si se
+  // vuelve mucho después, no se celebra tarde.
+  const restOver = phase === 'rest' && countdown !== undefined ? restElapsed - countdown : null;
+  const previousOver = useRef<number | null>(null);
   useEffect(() => {
-    if (phase !== 'rest' || restOver !== 0) return;
+    const before = previousOver.current;
+    previousOver.current = restOver;
+    if (before === null || restOver === null || before >= 0 || restOver < 0 || restOver > 3) return;
     void runHapticSafely(() =>
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
     );
     AccessibilityInfo.announceForAccessibility('Descanso listo');
-  }, [phase, restOver]);
+  }, [restOver]);
 
-  // Per-set duration ticker
+  // Per-set duration ticker. Depende de la serie, no del entreno entero: saltar o
+  // recuperar otro ejercicio no debe reiniciar el reloj.
+  const openSet = phase === 'set' ? active?.exercises[exIdx]?.sets[setIdx] : undefined;
+  const timedSetId = openSet && !openSet.isCompleted ? openSet.id : null;
   useEffect(() => {
-    if (!active || phase !== 'set') return;
-    const ex = active.exercises[exIdx];
-    const s = ex?.sets[setIdx];
-    if (!s || s.isCompleted) {
+    if (phase !== 'set') return;
+    if (timedSetId === null) {
       setSetStartedAt(null);
       return;
     }
@@ -388,7 +396,7 @@ export default function ActiveWorkout() {
       setSetTimerElapsed(Math.floor((Date.now() - now) / 1000));
     }, 1000);
     return () => clearInterval(t);
-  }, [active, exIdx, setIdx, phase]);
+  }, [phase, timedSetId]);
 
   // Total workout timer
   useEffect(() => {
@@ -410,18 +418,22 @@ export default function ActiveWorkout() {
   const segments = useMemo(
     () =>
       active
-        ? active.exercises.filter((e) => exerciseStatus(e) !== 'skipped').map((e) => ({
+        ? active.exercises.filter((e, i) => i === exIdx || exerciseStatus(e) !== 'skipped').map((e) => ({
             done: e.sets.filter((s) => s.isCompleted).length,
             total: e.sets.length,
           }))
         : [],
-    [active],
+    [active, exIdx],
   );
 
   // ---- derived state ----
   const currentEx = active?.exercises[exIdx];
   const currentSet = currentEx?.sets[setIdx];
-  const totalEx = active?.exercises.length ?? 0;
+  // Sin los saltados, igual que la barra. El actual cuenta aunque se salte en su descanso.
+  const counted =
+    active?.exercises.filter((e, i) => i === exIdx || exerciseStatus(e) !== 'skipped') ?? [];
+  const totalEx = counted.length;
+  const exerciseNumber = currentEx ? counted.indexOf(currentEx) + 1 : 0;
   const next = active ? nextPosition(active, exIdx, setIdx) : null;
   const workingSetIndex = currentEx
     ? currentEx.sets
@@ -634,6 +646,7 @@ export default function ActiveWorkout() {
     const exercise = active?.exercises[index];
     if (!exercise) return;
     if (exercise.skipped) setSkipped(exercise.id, false);
+    AccessibilityInfo.announceForAccessibility(`Ahora ${exercise.exerciseName}`);
     const latest = useWorkoutsStore.getState().active;
     const position = latest && firstPending(latest, index);
     if (position && !(phase === 'set' && index === exIdx)) goTo(position);
@@ -645,12 +658,18 @@ export default function ActiveWorkout() {
     // Recuperar, saltar otro o saltar durante el descanso no mueve la pantalla.
     if (exercise.skipped || index !== exIdx || phase !== 'set') {
       setSkipped(exercise.id, !exercise.skipped);
+      AccessibilityInfo.announceForAccessibility(
+        `${exercise.exerciseName}, ${exercise.skipped ? 'recuperado' : 'saltado'}`,
+      );
       return;
     }
     const following = nextExercise(active, exIdx);
     if (following && following.exIdx !== exIdx) {
       setSkipped(exercise.id, true);
       goTo(following);
+      AccessibilityInfo.announceForAccessibility(
+        `${exercise.exerciseName}, saltado. Ahora ${active.exercises[following.exIdx].exerciseName}`,
+      );
       return;
     }
     // No queda otro ejercicio: saltar este es terminar.
@@ -826,9 +845,10 @@ export default function ActiveWorkout() {
   let headerContext = routine?.name ?? active?.routineName ?? 'Entrenamiento';
   if (phase === 'set' || phase === 'log') {
     // El nombre ya va en grande en el cartel.
-    headerContext = `Ejercicio ${exIdx + 1} de ${totalEx}`;
+    headerContext = `Ejercicio ${exerciseNumber} de ${totalEx}`;
   } else if (phase === 'rest') {
-    headerContext = `${currentEx?.exerciseName ?? ''} · ${exIdx + 1}/${totalEx}`;
+    // El número va primero: es lo que se pierde si el nombre no cabe.
+    headerContext = `${exerciseNumber}/${totalEx} · ${currentEx?.exerciseName ?? ''}`;
   }
 
   // ---- render ----
@@ -1312,7 +1332,16 @@ function SetPhase({
             </Text>
           </View>
           {/* Solo por hoy: cambiarlo por otro o saltarlo. */}
-          <View style={{ flexDirection: 'row', gap: spacing.xl }}>
+          <View
+            style={{
+              flex: 1,
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              justifyContent: 'flex-end',
+              columnGap: spacing.lg,
+              marginLeft: spacing.md,
+            }}
+          >
           <PressableScale
             onPress={onSwap}
             accessibilityRole="button"
@@ -1339,7 +1368,7 @@ function SetPhase({
             style={{ minHeight: 44, justifyContent: 'center' }}
           >
             <Text weight="semibold" tone="secondary">
-              Saltar
+              {SCREEN_WIDTH >= 360 ? 'Saltar ejercicio' : 'Saltar'}
             </Text>
           </PressableScale>
           </View>
@@ -1835,7 +1864,8 @@ function RestPhase({
           phrase={gmo.phrase}
           scene={gmo.scene}
           gains={gains}
-          mascotSize={Math.max(104, Math.min(144, SCREEN_HEIGHT * 0.16))}
+          // En pantallas bajas cede sitio para que los ±15 s se vean sin deslizar.
+          mascotSize={SCREEN_HEIGHT < 640 ? 72 : Math.max(104, Math.min(144, SCREEN_HEIGHT * 0.16))}
           style={{ paddingVertical: spacing.sm }}
         />
         <RestRing
@@ -1926,6 +1956,7 @@ function RestTimerControls({
               : `Descanso de ${spokenRest(restTimer)}. Cambiar`
           }
           accessibilityHint="Solo cambia este entreno"
+          expanded={open}
           onPress={() => setOpen((value) => !value)}
         />
         {restTimer !== undefined ? (
@@ -1939,6 +1970,7 @@ function RestTimerControls({
       {open ? (
         <RestTimerPicker
           value={ownRest}
+          canSetStandard={false}
           onChange={(seconds) => {
             onChangeTimer(seconds);
             setOpen(false);

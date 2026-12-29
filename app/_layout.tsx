@@ -22,6 +22,7 @@ import { useWorkoutsStore } from '@/store/workouts';
 import { useAchievementsStore } from '@/store/achievements';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { getProfile, syncProfileTimeZone } from '@/lib/repos/profile';
+import { cancelRestEnd } from '@/lib/restNotification';
 import { workoutHistoryKeys } from '@/lib/queries/workouts';
 import { getWorkouts } from '@/lib/repos/workouts';
 import { uploadUnsyncedWorkouts } from '@/lib/workoutSync';
@@ -128,6 +129,11 @@ export default function RootLayout() {
       subscription.remove();
     };
   }, [router]);
+
+  // Un aviso de descanso que quedó de antes no debe sonar sin sesión ni en otra cuenta.
+  useEffect(() => {
+    if (isSupabaseConfigured && authChecked && !hasSession) void cancelRestEnd();
+  }, [authChecked, hasSession]);
 
   // 1. Hydrate AsyncStorage (app + routines + workouts — local stores, not gated behind auth)
   useEffect(() => {

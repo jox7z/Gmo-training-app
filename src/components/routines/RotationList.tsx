@@ -48,7 +48,7 @@ export function RotationList({ entries, today, disabled, onStartDay }: Props) {
             <Text
               weight="semibold"
               tone={isNext ? 'primary' : 'secondary'}
-              numberOfLines={1}
+              numberOfLines={2}
               style={{ flex: 1 }}
             >
               {day.name}
