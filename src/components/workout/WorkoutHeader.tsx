@@ -10,6 +10,8 @@ interface Props {
   elapsedLabel: string | null;
   /** Un segmento por ejercicio de la sesión; vacío oculta la barra. */
   segments: { done: number; total: number }[];
+  /** Abre la lista de ejercicios desde el texto central; null lo deja como texto. */
+  onOpenList: (() => void) | null;
   onClose: () => void;
   /** Termina y guarda la sesión en cualquier momento; null oculta la acción. */
   onFinish: (() => void) | null;
@@ -20,7 +22,7 @@ interface Props {
  * debajo una barra de progreso global segmentada (un segmento por ejercicio).
  * El accent sweep animado vive en la pantalla (depende de un Animated.Value local).
  */
-export function WorkoutHeader({ context, elapsedLabel, segments, onClose, onFinish }: Props) {
+export function WorkoutHeader({ context, elapsedLabel, segments, onOpenList, onClose, onFinish }: Props) {
   return (
     <View style={{ paddingHorizontal: spacing.lg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -35,14 +37,41 @@ export function WorkoutHeader({ context, elapsedLabel, segments, onClose, onFini
         >
           <Icon name="close" size={18} color={colors.text.muted} />
         </PressableScale>
-        <Text
-          variant="caption"
-          tone="muted"
-          numberOfLines={1}
-          style={{ flex: 1, textAlign: 'center', marginHorizontal: spacing.md }}
-        >
-          {context}
-        </Text>
+        {onOpenList ? (
+          <PressableScale
+            onPress={onOpenList}
+            haptic={false}
+            pressScale={0.97}
+            accessibilityRole="button"
+            accessibilityLabel={`${context}. Ver los ejercicios de hoy`}
+            accessibilityHint="Para ir a otro ejercicio o saltarlo"
+            style={{
+              flex: 1,
+              minHeight: 44,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: spacing.xs,
+              marginHorizontal: spacing.sm,
+            }}
+          >
+            <Text variant="caption" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {context}
+            </Text>
+            <View style={{ transform: [{ rotate: '90deg' }] }}>
+              <Icon name="chevron-right" size={14} color={colors.text.secondary} />
+            </View>
+          </PressableScale>
+        ) : (
+          <Text
+            variant="caption"
+            tone="muted"
+            numberOfLines={1}
+            style={{ flex: 1, textAlign: 'center', marginHorizontal: spacing.md }}
+          >
+            {context}
+          </Text>
+        )}
         {elapsedLabel !== null ? (
           <View
             style={{

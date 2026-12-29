@@ -36,6 +36,8 @@ Read completely before acting:
 - `src/lib/plateCalculator.ts`
 - `src/lib/workoutGuards.ts`
 - `src/lib/workoutValidation.ts`
+- `src/components/workout/WorkoutExerciseList.tsx`
+- `src/lib/workoutPosition.ts`
 
 ## Always
 

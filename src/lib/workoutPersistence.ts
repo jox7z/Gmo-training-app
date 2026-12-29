@@ -92,6 +92,7 @@ function normalizeExercise(value: unknown): WorkoutExercise | null {
     ...(validRestTimer(value.restTimerSeconds)
       ? { restTimerSeconds: value.restTimerSeconds as number }
       : {}),
+    ...(value.skipped === true ? { skipped: true } : {}),
   };
 }
 

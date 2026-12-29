@@ -4,6 +4,7 @@ import { uuidv4 } from '@/lib/ids';
 import { parseWorkoutSnapshot } from '@/lib/workoutPersistence';
 import { exerciseById } from '@/data/exercises';
 import type { WorkoutVisibility } from '@/lib/workoutVisibility';
+import { withoutSkipped } from '@/lib/workoutPosition';
 
 export interface SetEntry {
   id: string;
@@ -40,6 +41,8 @@ export interface WorkoutExercise {
   groupRestEnabled?: boolean;
   /** Descanso elegido para este ejercicio, en segundos. Solo vive en el teléfono. */
   restTimerSeconds?: number;
+  /** Saltado hoy. Solo existe mientras la sesión está abierta. */
+  skipped?: boolean;
 }
 
 export interface Workout {
@@ -101,6 +104,8 @@ interface State {
   swapExercise: (exerciseIndex: number, newExerciseId: string) => number;
   /** Cambia el descanso de un ejercicio solo en la sesión abierta. */
   setRestTimer: (workoutExerciseId: string, seconds: number | undefined) => void;
+  /** Salta un ejercicio solo hoy, o lo recupera. */
+  setSkipped: (workoutExerciseId: string, skipped: boolean) => void;
 }
 
 const KEY = 'gmo:workouts:v1';
@@ -364,8 +369,9 @@ export const useWorkoutsStore = create<State>((set, get) => ({
   },
 
   finishWorkout: ({ feeling, photoUri, published }) => {
-    const a = get().active;
-    if (!a) return null;
+    const active = get().active;
+    if (!active) return null;
+    const a = withoutSkipped(active);
     const ended = new Date();
     const duration = Math.floor((ended.getTime() - new Date(a.startedAt).getTime()) / 1000);
     const finished: Workout = {
@@ -522,6 +528,21 @@ export const useWorkoutsStore = create<State>((set, get) => ({
       ...active,
       exercises: active.exercises.map((exercise) =>
         exercise.id === workoutExerciseId ? { ...exercise, restTimerSeconds: seconds } : exercise,
+      ),
+    };
+    set({ active: next });
+    persistSnapshot(get().history, next);
+  },
+
+  setSkipped: (workoutExerciseId, skipped) => {
+    const active = get().active;
+    if (!active) return;
+    const next = {
+      ...active,
+      exercises: active.exercises.map((exercise) =>
+        exercise.id === workoutExerciseId
+          ? { ...exercise, skipped: skipped || undefined }
+          : exercise,
       ),
     };
     set({ active: next });

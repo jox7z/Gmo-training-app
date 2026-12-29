@@ -72,7 +72,7 @@ export function validateWorkoutForFinish(workout: Workout): WorkoutValidationRes
   workout.exercises.forEach((exercise) => {
     exercise.sets.forEach((set, setIndex) => {
       if (!set.isCompleted) {
-        pendingSets += 1;
+        if (!exercise.skipped) pendingSets += 1;
         return;
       }
 

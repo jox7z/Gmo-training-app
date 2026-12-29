@@ -25,6 +25,14 @@
 - [x] 377 pruebas, typecheck limpio, lint 0 errores
 - [ ] Sin comprobar en el móvil que los cuatro entrenos pendientes llegan al servidor
 
+## Saltar un ejercicio o hacerlo después — 2026-12-29 (en la rama, a prueba)
+
+- [x] Lista "Ejercicios de hoy" desde el texto de arriba y "Saltar" en la serie; lo que se deja para después vuelve al final
+- [x] Lo saltado no llega al historial ni a la nube, y la rutina no cambia; sin cambios en la base de datos
+- [x] 421 pruebas, typecheck y lint 0 errores; recorrido en Chrome a 390 y 320, también al reabrir a mitad
+- [ ] Alertas al saltar lo último, sin probar en un teléfono (la web no las muestra)
+- [ ] Consejos pendientes hasta que el usuario lo pruebe
+
 ## Descanso elegido por ejercicio y aviso al terminar — 2026-12-29 (en la rama, a prueba)
 
 - [x] Tiempo opcional por ejercicio en el editor y en el constructor; cuenta atrás con ±15 s en el descanso, "Descanso listo" al terminar

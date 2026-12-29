@@ -61,6 +61,15 @@ import { runHapticSafely } from '@/lib/haptics';
 import { useReduceMotion } from '@/components/ui/useReduceMotion';
 import { RestMascotCoach } from '@/components/workout/RestMascotCoach';
 import { SaveWorkoutForm } from '@/components/workout/SaveWorkoutForm';
+import { WorkoutExerciseList } from '@/components/workout/WorkoutExerciseList';
+import {
+  exerciseStatus,
+  firstPending,
+  nextExercise,
+  nextPosition,
+  resumePending,
+  type WorkoutPosition,
+} from '@/lib/workoutPosition';
 import { WorkoutMetric } from '@/components/workout/WorkoutMetric';
 import { PointsSummary, type PointsStatus } from '@/components/workout/PointsSummary';
 
@@ -98,25 +107,6 @@ function muscleLabel(muscleGroup: string): string | undefined {
   return (MUSCLE_GROUP_LABELS as Record<string, string>)[muscleGroup];
 }
 
-// Réplica pura de advancePosition (sin efectos): a dónde se mueve la sesión
-// después de la serie actual. null = era la última serie del workout.
-function getNextPosition(
-  active: Workout,
-  exIdx: number,
-  setIdx: number,
-): { exercise: WorkoutExercise; setNumber: number; totalSets: number } | null {
-  const currentEx = active.exercises[exIdx];
-  if (!currentEx) return null;
-  if (setIdx + 1 < currentEx.sets.length) {
-    return { exercise: currentEx, setNumber: setIdx + 2, totalSets: currentEx.sets.length };
-  }
-  if (exIdx + 1 < active.exercises.length) {
-    const next = active.exercises[exIdx + 1];
-    return { exercise: next, setNumber: 1, totalSets: next.sets.length };
-  }
-  return null;
-}
-
 function getResumePosition(active: Workout): {
   exIdx: number;
   setIdx: number;
@@ -143,14 +133,8 @@ function getResumePosition(active: Workout): {
     }
   }
 
-  for (let exerciseIndex = 0; exerciseIndex < active.exercises.length; exerciseIndex += 1) {
-    const pendingSetIndex = active.exercises[exerciseIndex].sets.findIndex(
-      (set) => !set.isCompleted,
-    );
-    if (pendingSetIndex >= 0) {
-      return { exIdx: exerciseIndex, setIdx: pendingSetIndex, phase: 'set' };
-    }
-  }
+  const pending = resumePending(active);
+  if (pending) return { ...pending, phase: 'set' };
 
   const lastExerciseIndex = Math.max(0, active.exercises.length - 1);
   const lastSetIndex = Math.max(
@@ -194,10 +178,12 @@ export default function ActiveWorkout() {
   const cancelWorkout = useWorkoutsStore((s) => s.cancelWorkout);
   const swapExercise = useWorkoutsStore((s) => s.swapExercise);
   const setRestTimer = useWorkoutsStore((s) => s.setRestTimer);
+  const setSkipped = useWorkoutsStore((s) => s.setSkipped);
 
   const initialResumePosition = active ? getResumePosition(active) : null;
   const [phase, setPhase] = useState<Phase>(initialResumePosition?.phase ?? 'warmup');
   const [swapOpen, setSwapOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
   const [summaryWorkout, setSummaryWorkout] = useState<Workout | null>(null);
   const [unlockQueue, setUnlockQueue] = useState<UnlockedAchievement[]>([]);
   const [pointsBefore, setPointsBefore] = useState(0);
@@ -422,7 +408,7 @@ export default function ActiveWorkout() {
   const segments = useMemo(
     () =>
       active
-        ? active.exercises.map((e) => ({
+        ? active.exercises.filter((e) => exerciseStatus(e) !== 'skipped').map((e) => ({
             done: e.sets.filter((s) => s.isCompleted).length,
             total: e.sets.length,
           }))
@@ -434,10 +420,7 @@ export default function ActiveWorkout() {
   const currentEx = active?.exercises[exIdx];
   const currentSet = currentEx?.sets[setIdx];
   const totalEx = active?.exercises.length ?? 0;
-  const isLastSet =
-    !!active &&
-    exIdx === totalEx - 1 &&
-    setIdx === (currentEx?.sets.length ?? 1) - 1;
+  const next = active ? nextPosition(active, exIdx, setIdx) : null;
   const workingSetIndex = currentEx
     ? currentEx.sets
         .slice(0, setIdx)
@@ -619,16 +602,6 @@ export default function ActiveWorkout() {
     setSetIdx(0);
   };
 
-  const advancePosition = () => {
-    if (!currentEx) return;
-    if (setIdx + 1 < currentEx.sets.length) {
-      setSetIdx(setIdx + 1);
-    } else if (exIdx + 1 < totalEx) {
-      setExIdx(exIdx + 1);
-      setSetIdx(0);
-    }
-  };
-
   const captureRest = () => {
     const restingExercise =
       useWorkoutsStore.getState().active?.exercises[exIdx];
@@ -643,13 +616,64 @@ export default function ActiveWorkout() {
     });
   };
 
-  const handleNext = () => {
-    captureRest();
+  /** Cierra el descanso, si lo hay, y abre la serie indicada. */
+  const goTo = (position: WorkoutPosition) => {
+    if (phase === 'rest') captureRest();
     setLivePr(null);
     setRestStartedAt(null);
     setRestElapsed(0);
-    advancePosition();
+    setExIdx(position.exIdx);
+    setSetIdx(position.setIdx);
     setPhase('set');
+  };
+
+  const goToExercise = (index: number) => {
+    setListOpen(false);
+    const exercise = active?.exercises[index];
+    if (!exercise) return;
+    if (exercise.skipped) setSkipped(exercise.id, false);
+    const latest = useWorkoutsStore.getState().active;
+    const position = latest && firstPending(latest, index);
+    if (position && !(phase === 'set' && index === exIdx)) goTo(position);
+  };
+
+  const toggleSkip = (index: number) => {
+    const exercise = active?.exercises[index];
+    if (!active || !exercise) return;
+    // Recuperar, saltar otro o saltar durante el descanso no mueve la pantalla.
+    if (exercise.skipped || index !== exIdx || phase !== 'set') {
+      setSkipped(exercise.id, !exercise.skipped);
+      return;
+    }
+    const following = nextExercise(active, exIdx);
+    if (following && following.exIdx !== exIdx) {
+      setSkipped(exercise.id, true);
+      goTo(following);
+      return;
+    }
+    // No queda otro ejercicio: saltar este es terminar.
+    const started = active.exercises.some((item) => item.sets.some((set) => set.isCompleted));
+    const ask = () =>
+      started
+        ? Alert.alert('Es lo último que te queda', '¿Lo saltas y terminas el entreno?', [
+            { text: 'Cancelar', style: 'cancel' },
+            {
+              text: 'Saltar y terminar',
+              onPress: () => {
+                setSkipped(exercise.id, true);
+                finalize();
+              },
+            },
+          ])
+        : Alert.alert(
+            'Aún no hiciste ninguna serie',
+            'Es el único ejercicio que queda. Recupera otro en la lista o sal con la ✕.',
+          );
+    // iOS no muestra una alerta mientras la lista se está cerrando.
+    if (listOpen) {
+      setListOpen(false);
+      setTimeout(ask, 400);
+    } else ask();
   };
 
   const finalize = () => {
@@ -761,8 +785,8 @@ export default function ActiveWorkout() {
   };
 
   const handleRestConfirm = () => {
-    if (isLastSet) requestFinish();
-    else handleNext();
+    if (next) goTo(next);
+    else requestFinish();
   };
 
   const handleCancel = () => {
@@ -790,11 +814,11 @@ export default function ActiveWorkout() {
   };
 
   // Next button label for rest screen
-  const nextLabel = isLastSet
+  const nextLabel = !next
     ? 'Finalizar'
-    : exIdx < totalEx - 1 && setIdx === (currentEx?.sets.length ?? 1) - 1
-      ? 'Siguiente ejercicio'
-      : 'Siguiente serie';
+    : next.exIdx === exIdx
+      ? 'Siguiente serie'
+      : 'Siguiente ejercicio';
 
   // ---- header context text ----
   let headerContext = routine?.name ?? active?.routineName ?? 'Entrenamiento';
@@ -859,6 +883,7 @@ export default function ActiveWorkout() {
           context={headerContext}
           elapsedLabel={active && phase !== 'summary' ? formatDuration(elapsed) : null}
           segments={segments}
+          onOpenList={active && (phase === 'set' || phase === 'rest') ? () => setListOpen(true) : null}
           onClose={handleCancel}
           onFinish={active && phase !== 'warmup' ? requestFinish : null}
         />
@@ -905,6 +930,7 @@ export default function ActiveWorkout() {
             unit={profile.unit}
             onDone={handleSetDone}
             onSwap={() => setSwapOpen(true)}
+            onSkip={() => toggleSkip(exIdx)}
             onOpenDetails={() =>
               router.push(`/exercise/${currentEx.exerciseId}` as Href)
             }
@@ -956,7 +982,15 @@ export default function ActiveWorkout() {
               });
             }}
             nextLabel={nextLabel}
-            next={getNextPosition(active, exIdx, setIdx)}
+            next={
+              next
+                ? {
+                    exercise: active.exercises[next.exIdx],
+                    setNumber: next.setIdx + 1,
+                    totalSets: active.exercises[next.exIdx].sets.length,
+                  }
+                : null
+            }
             currentExercise={currentEx}
             currentSetIdx={setIdx}
             completedSets={active.exercises.reduce(
@@ -970,6 +1004,15 @@ export default function ActiveWorkout() {
           />
         )}
       </Animated.View>
+
+      <WorkoutExerciseList
+        visible={listOpen}
+        exercises={active?.exercises ?? []}
+        currentIndex={exIdx}
+        onClose={() => setListOpen(false)}
+        onGo={goToExercise}
+        onToggleSkip={toggleSkip}
+      />
 
       {/* Cambio de ejercicio solo para esta sesión */}
       <SwapExerciseModal
@@ -1192,6 +1235,7 @@ function SetPhase({
   unit,
   onDone,
   onSwap,
+  onSkip,
   onOpenDetails,
 }: {
   exerciseId: string;
@@ -1205,6 +1249,7 @@ function SetPhase({
   unit: 'kg' | 'lb';
   onDone: () => void;
   onSwap: () => void;
+  onSkip: () => void;
   onOpenDetails: () => void;
 }) {
   const frames = exerciseFrames(exerciseId);
@@ -1263,7 +1308,8 @@ function SetPhase({
               {formatClock(elapsed)}
             </Text>
           </View>
-          {/* ¿Máquina ocupada? Cambia el ejercicio solo por hoy */}
+          {/* Solo por hoy: cambiarlo por otro o saltarlo. */}
+          <View style={{ flexDirection: 'row', gap: spacing.xl }}>
           <PressableScale
             onPress={onSwap}
             accessibilityRole="button"
@@ -1276,9 +1322,24 @@ function SetPhase({
           >
             <Icon name="swap" size={16} color={colors.text.secondary} />
             <Text weight="semibold" tone="secondary">
-              Cambiar ejercicio
+              Cambiar
             </Text>
           </PressableScale>
+          <PressableScale
+            onPress={onSkip}
+            accessibilityRole="button"
+            accessibilityLabel={`Saltar ${exerciseName}`}
+            accessibilityHint="Lo deja fuera solo hoy; tu rutina no cambia"
+            hitSlop={8}
+            haptic={false}
+            pressScale={0.97}
+            style={{ minHeight: 44, justifyContent: 'center' }}
+          >
+            <Text weight="semibold" tone="secondary">
+              Saltar
+            </Text>
+          </PressableScale>
+          </View>
         </View>
         <PosterButton
           title="Serie hecha"

@@ -44,6 +44,11 @@ Read this before changing active workout, numeric set editor, progress screens, 
   notification for the end and removes it when the next set starts, the time changes or the screen closes. Permission is
   asked at the first timed rest; without it the clock still works. A live countdown on the lock screen needs `expo-widgets`,
   which does not run in Expo Go.
+- **Skip or reorder today (user request 2026-12-29, on trial in the branch):** the header text opens `WorkoutExerciseList`
+  (set and rest phases, never while logging): go to any exercise, skip it or recover it; "Saltar" is also in the set phase.
+  `src/lib/workoutPosition.ts` owns what comes next: same exercise, later ones, then those left behind, never skipped ones.
+  `skipped` lives only in the open session: `finishWorkout` removes unfinished skipped exercises (`withoutSkipped`), keeps
+  their completed sets, and never touches the routine. Never fill in made-up sets to move on.
 - **Leaving a workout:** `Terminar` is always available and saves completed sets;
   closing offers resume later or discard. Never make discard the only exit.
 - **Progress metrics:** use only completed, non-warmup sets. Exercise trends expose
