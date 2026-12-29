@@ -10,7 +10,8 @@ import { Text } from '@/components/ui/Text';
 import { RestTimerPicker } from '@/components/workout/RestTimerPicker';
 import { exerciseById, MUSCLE_GROUP_LABELS } from '@/data/exercises';
 import type { RoutineDayExercise } from '@/store/routines';
-import { formatRest, spokenRest } from '@/lib/restTimer';
+import { resolveRest, restLabel, spokenRest } from '@/lib/restTimer';
+import { useRestPreference } from '@/store/restPreference';
 import { colors, fontSize, radius, spacing } from '@/theme/tokens';
 
 const MAX_SETS = 20;
@@ -27,6 +28,7 @@ export function RoutineExerciseRow({ exercise, onChangeSets, onChangeRest, onRem
   const router = useRouter();
   const { exerciseId, targetSets, targetRepsMin, targetRepsMax, restTimerSeconds } = exercise;
   const [restOpen, setRestOpen] = useState(false);
+  const rest = resolveRest(restTimerSeconds, useRestPreference((state) => state.standard));
   const known = exerciseById(exerciseId);
   const name = known?.name ?? exerciseId;
   const detail = [known && MUSCLE_GROUP_LABELS[known.muscle], `${targetRepsMin}-${targetRepsMax} reps`]
@@ -99,7 +101,7 @@ export function RoutineExerciseRow({ exercise, onChangeSets, onChangeRest, onRem
 
       <PressableScale
         accessibilityRole="button"
-        accessibilityLabel={`Descanso de ${name}: ${restTimerSeconds ? spokenRest(restTimerSeconds) : 'sin tiempo'}`}
+        accessibilityLabel={`Descanso de ${name}: ${spokenRest(rest ?? 0)}`}
         accessibilityState={{ expanded: restOpen }}
         onPress={() => setRestOpen((open) => !open)}
         haptic={false}
@@ -108,7 +110,7 @@ export function RoutineExerciseRow({ exercise, onChangeSets, onChangeRest, onRem
       >
         <Icon name="clock" size={16} color={colors.text.secondary} />
         <Text variant="caption" tone="secondary" numeric>
-          Descanso: {restTimerSeconds ? formatRest(restTimerSeconds) : 'sin tiempo'}
+          Descanso: {restLabel(rest)}
         </Text>
         <View style={{ transform: [{ rotate: restOpen ? '-90deg' : '90deg' }] }}>
           <Icon name="chevron-right" size={14} color={colors.text.muted} />

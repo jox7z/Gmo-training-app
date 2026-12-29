@@ -22,6 +22,9 @@ import { useRoutinesStore } from '@/store/routines';
 import { useAchievementsStore } from '@/store/achievements';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { formatDuration } from '@/lib/units';
+import { restLabel } from '@/lib/restTimer';
+import { useRestPreference } from '@/store/restPreference';
+import { StandardRestPicker } from '@/components/workout/RestTimerPicker';
 import { labelGoals } from '@/lib/routineGenerator';
 import { deleteAccount, updateProfile } from '@/lib/repos/profile';
 import { shareUserDataExport } from '@/lib/downloadUserData';
@@ -53,6 +56,8 @@ export default function SettingsScreen() {
   const toast = useToast();
   const confirm = useConfirm();
   const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(null);
+  const standardRest = useRestPreference((s) => s.standard);
+  const [restOpen, setRestOpen] = useState(false);
   const [savingUnit, setSavingUnit] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -203,6 +208,25 @@ export default function SettingsScreen() {
       <Card padding={0}>
         <Row label="Unidad de peso" value={profile.unit.toUpperCase()} onPress={toggleUnit} />
         <Row label="Meta semanal" value={`${profile.weeklyGoalDays} días`} />
+        <Row
+          label="Descanso estándar"
+          subtitle="Entre series, en los ejercicios sin tiempo propio"
+          value={restLabel(standardRest)}
+          onPress={() => setRestOpen((open) => !open)}
+          last={restOpen}
+        />
+        {restOpen ? (
+          <View
+            style={{
+              paddingLeft: spacing.lg,
+              paddingBottom: spacing.lg,
+              borderBottomWidth: 1,
+              borderBottomColor: colors.border,
+            }}
+          >
+            <StandardRestPicker />
+          </View>
+        ) : null}
         <Row label="Nivel" value={profile.level} />
         <Row
           label={profile.goals.length > 1 ? 'Objetivos' : 'Objetivo'}

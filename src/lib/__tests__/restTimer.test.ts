@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 
 import { cancelRestEnd, scheduleRestEnd } from '@/lib/restNotification';
-import { adjustRest, formatRest, spokenRest, validRestTimer } from '@/lib/restTimer';
+import { adjustRest, formatRest, resolveRest, spokenRest, validRestTimer } from '@/lib/restTimer';
 
 jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),
@@ -19,10 +19,18 @@ const mocked = jest.mocked(Notifications);
 
 describe('descanso por ejercicio', () => {
   it('solo acepta tiempos con sentido; lo demás es sin tiempo', () => {
-    expect([90, 5, 3600].map(validRestTimer)).toEqual([90, 5, 3600]);
-    expect([0, 4, 3601, 90.5, '90', null, undefined].map(validRestTimer)).toEqual(
+    expect([90, 5, 3600, 0].map(validRestTimer)).toEqual([90, 5, 3600, 0]);
+    expect([-1, 4, 3601, 90.5, '90', null, undefined].map(validRestTimer)).toEqual(
       Array(7).fill(undefined),
     );
+  });
+
+  it('sin tiempo propio usa el estándar, y 0 lo apaga', () => {
+    expect(resolveRest(undefined, 90)).toBe(90);
+    expect(resolveRest(120, 90)).toBe(120);
+    expect(resolveRest(0, 90)).toBeUndefined();
+    expect(resolveRest(undefined, 0)).toBeUndefined();
+    expect(resolveRest(60, 0)).toBe(60);
   });
 
   it('se lee y se dice bien', () => {

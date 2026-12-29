@@ -39,7 +39,7 @@ export interface WorkoutExercise {
   notes?: string;
   supersetGroupId?: string;
   groupRestEnabled?: boolean;
-  /** Descanso elegido para este ejercicio, en segundos. Solo vive en el teléfono. */
+  /** Descanso propio, en segundos. Sin valor: el estándar; 0: sin tiempo. Solo en el teléfono. */
   restTimerSeconds?: number;
   /** Saltado hoy. Solo existe mientras la sesión está abierta. */
   skipped?: boolean;

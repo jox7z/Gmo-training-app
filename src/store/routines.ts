@@ -12,7 +12,7 @@ export interface RoutineDayExercise {
   targetRir?: number;
   /** Valor por defecto interno; nadie lo elige ni se muestra. */
   restSeconds: number;
-  /** Descanso elegido, en segundos. Sin valor: sin tiempo. */
+  /** Descanso propio, en segundos. Sin valor: el estándar; 0: sin tiempo. */
   restTimerSeconds?: number;
 }
 

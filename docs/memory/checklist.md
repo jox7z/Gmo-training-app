@@ -39,6 +39,7 @@
 - [x] Aviso local al acabar (`expo-notifications`); se retira al empezar la serie, cambiar el tiempo o salir
 - [x] 414 pruebas, typecheck y lint 0 errores; recorrido en Chrome a 390 y 320 con reloj simulado (la web no envía avisos)
 - [x] `0065` aplicada en el proyecto de pruebas (`20261229002302`); 13 filas antes y después
+- [x] Descanso estándar de 1:30, editable o apagable en Ajustes y desde cualquier ejercicio; 422 pruebas. Vive en el teléfono, no en la cuenta
 - [ ] `0065` en producción, con permiso del usuario y antes de `main`
 - [ ] El aviso y su permiso, sin probar en un teléfono; en Android puede llegar algo tarde sin alarmas exactas
 - [ ] Contador en vivo en la pantalla de bloqueo: necesita `expo-widgets` y una compilación propia

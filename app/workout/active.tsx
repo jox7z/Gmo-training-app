@@ -40,7 +40,8 @@ import { RestRing } from '@/components/workout/RestRing';
 import { RestTimerPicker } from '@/components/workout/RestTimerPicker';
 import { Chip } from '@/components/ui/Chip';
 import { cancelRestEnd, scheduleRestEnd } from '@/lib/restNotification';
-import { adjustRest, formatRest, REST_STEP, spokenRest } from '@/lib/restTimer';
+import { adjustRest, formatRest, resolveRest, REST_STEP, spokenRest } from '@/lib/restTimer';
+import { useRestPreference } from '@/store/restPreference';
 import { RestPuzzle } from '@/components/workout/RestPuzzle';
 import {
   BigStepperInput,
@@ -344,7 +345,8 @@ export default function ActiveWorkout() {
     return () => clearInterval(t);
   }, [phase, restStartedAt]);
 
-  const restTimer = active?.exercises[exIdx]?.restTimerSeconds;
+  const ownRest = active?.exercises[exIdx]?.restTimerSeconds;
+  const restTimer = resolveRest(ownRest, useRestPreference((s) => s.standard));
   const countdown =
     restTimer === undefined
       ? undefined
@@ -969,6 +971,7 @@ export default function ActiveWorkout() {
             elapsed={restElapsed}
             countdown={countdown}
             restTimer={restTimer}
+            ownRest={ownRest}
             onChangeTimer={(seconds) => {
               if (!currentEx) return;
               setAdjusted(null);
@@ -1717,6 +1720,7 @@ function RestPhase({
   elapsed,
   countdown,
   restTimer,
+  ownRest,
   onChangeTimer,
   onAdjust,
   nextLabel,
@@ -1732,8 +1736,10 @@ function RestPhase({
   elapsed: number;
   /** Descanso en marcha, con sus ajustes; sin valor no hay cuenta atrás. */
   countdown: number | undefined;
-  /** Descanso elegido para el ejercicio. */
+  /** Descanso que aplica: el del ejercicio o el estándar. */
   restTimer: number | undefined;
+  /** El propio del ejercicio, si tiene. */
+  ownRest: number | undefined;
   onChangeTimer: (seconds: number | undefined) => void;
   onAdjust: (delta: number) => void;
   nextLabel: string;
@@ -1839,6 +1845,7 @@ function RestPhase({
         />
         <RestTimerControls
           restTimer={restTimer}
+          ownRest={ownRest}
           onChangeTimer={onChangeTimer}
           onAdjust={onAdjust}
         />
@@ -1890,10 +1897,12 @@ function RestPhase({
 /** Tiempo de descanso: opcional, y durante el descanso solo cambia esta sesión. */
 function RestTimerControls({
   restTimer,
+  ownRest,
   onChangeTimer,
   onAdjust,
 }: {
   restTimer: number | undefined;
+  ownRest: number | undefined;
   onChangeTimer: (seconds: number | undefined) => void;
   onAdjust: (delta: number) => void;
 }) {
@@ -1929,7 +1938,7 @@ function RestTimerControls({
       </View>
       {open ? (
         <RestTimerPicker
-          value={restTimer}
+          value={ownRest}
           onChange={(seconds) => {
             onChangeTimer(seconds);
             setOpen(false);

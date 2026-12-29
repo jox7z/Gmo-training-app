@@ -89,7 +89,7 @@ function normalizeExercise(value: unknown): WorkoutExercise | null {
     ...(typeof value.groupRestEnabled === 'boolean'
       ? { groupRestEnabled: value.groupRestEnabled }
       : {}),
-    ...(validRestTimer(value.restTimerSeconds)
+    ...(validRestTimer(value.restTimerSeconds) !== undefined
       ? { restTimerSeconds: value.restTimerSeconds as number }
       : {}),
     ...(value.skipped === true ? { skipped: true } : {}),
