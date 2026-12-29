@@ -372,6 +372,7 @@ export default function RoutineEditor() {
               key={e.id}
               exercise={e}
               onChangeSets={(targetSets) => updateExercise(e.id, { targetSets })}
+              onChangeRest={(restTimerSeconds) => updateExercise(e.id, { restTimerSeconds })}
               onRemove={() => removeExercise(e.id)}
             />
           ))}

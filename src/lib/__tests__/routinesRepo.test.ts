@@ -87,6 +87,28 @@ describe('saveRoutine', () => {
     expect((upserts()[1].args[0] as object[])[0]).not.toHaveProperty('weekdays');
   });
 
+  it('guarda el descanso elegido; sin la columna nueva queda pendiente', async () => {
+    const timed = { ...routine, days: [{ ...routine.days[0], exercises: [{ ...exercise, restTimerSeconds: 90 }] }] };
+    const rows = () =>
+      mockCalls
+        .filter((c) => c.table === 'routine_day_exercises' && c.method === 'upsert')
+        .map((c) => (c.args[0] as object[])[0]);
+    expect(await saveRoutine('u', timed)).toBe('full');
+    expect(rows()[0]).toHaveProperty('rest_timer_seconds', 90);
+
+    const missing = {
+      table: 'routine_day_exercises',
+      method: 'upsert',
+      error: { code: 'PGRST204', message: "Could not find the 'rest_timer_seconds' column" },
+    };
+    mockErrors = [missing];
+    expect(await saveRoutine('u', timed)).toBe('partial');
+    expect(rows()[2]).not.toHaveProperty('rest_timer_seconds');
+    // Si nadie eligió descanso, no falta nada.
+    mockErrors = [missing];
+    expect(await saveRoutine('u', routine)).toBe('full');
+  });
+
   it('no borra nada si falla la subida', async () => {
     const error = { code: '23503', message: 'fk' };
     mockErrors = [{ table: 'routine_day_exercises', method: 'upsert', error }];

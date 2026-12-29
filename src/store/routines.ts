@@ -10,7 +10,10 @@ export interface RoutineDayExercise {
   targetRepsMin: number;
   targetRepsMax: number;
   targetRir?: number;
+  /** Valor por defecto interno; nadie lo elige ni se muestra. */
   restSeconds: number;
+  /** Descanso elegido, en segundos. Sin valor: sin tiempo. */
+  restTimerSeconds?: number;
 }
 
 /** 0 = lunes … 6 = domingo. */

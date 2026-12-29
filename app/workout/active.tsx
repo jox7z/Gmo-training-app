@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, View, Pressable, Alert, Dimensions, ScrollView, Keyboard, KeyboardAvoidingView, Platform, InputAccessoryView, Modal, FlatList, type HostInstance } from 'react-native';
+import {
+  AccessibilityInfo, Animated, View, Pressable, Alert, Dimensions, ScrollView, Keyboard, KeyboardAvoidingView, Platform, InputAccessoryView, Modal, FlatList, type HostInstance } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -36,6 +37,10 @@ import { SetProgressPills } from '@/components/workout/SetProgressPills';
 import { ExerciseDemo } from '@/components/workout/ExerciseDemo';
 import { exerciseFrames } from '@/data/exerciseImages';
 import { RestRing } from '@/components/workout/RestRing';
+import { RestTimerPicker } from '@/components/workout/RestTimerPicker';
+import { Chip } from '@/components/ui/Chip';
+import { cancelRestEnd, scheduleRestEnd } from '@/lib/restNotification';
+import { adjustRest, formatRest, REST_STEP, spokenRest } from '@/lib/restTimer';
 import { RestPuzzle } from '@/components/workout/RestPuzzle';
 import {
   BigStepperInput,
@@ -188,6 +193,7 @@ export default function ActiveWorkout() {
   const finishWorkout = useWorkoutsStore((s) => s.finishWorkout);
   const cancelWorkout = useWorkoutsStore((s) => s.cancelWorkout);
   const swapExercise = useWorkoutsStore((s) => s.swapExercise);
+  const setRestTimer = useWorkoutsStore((s) => s.setRestTimer);
 
   const initialResumePosition = active ? getResumePosition(active) : null;
   const [phase, setPhase] = useState<Phase>(initialResumePosition?.phase ?? 'warmup');
@@ -201,6 +207,8 @@ export default function ActiveWorkout() {
   const [setIdx, setSetIdx] = useState(initialResumePosition?.setIdx ?? 0);
   const [restStartedAt, setRestStartedAt] = useState<number | null>(null);
   const [restElapsed, setRestElapsed] = useState(0);
+  // ±15 s: solo cambia el descanso en marcha, identificado por su inicio.
+  const [adjusted, setAdjusted] = useState<{ startedAt: number; seconds: number } | null>(null);
   const [setStartedAt, setSetStartedAt] = useState<number | null>(null);
   const [setTimerElapsed, setSetTimerElapsed] = useState(0);
   const [warmupStartedAt, setWarmupStartedAt] = useState<number | null>(null);
@@ -350,6 +358,32 @@ export default function ActiveWorkout() {
     return () => clearInterval(t);
   }, [phase, restStartedAt]);
 
+  const restTimer = active?.exercises[exIdx]?.restTimerSeconds;
+  const countdown =
+    restTimer === undefined
+      ? undefined
+      : adjusted && adjusted.startedAt === restStartedAt
+        ? adjusted.seconds
+        : restTimer;
+  const restingName = active?.exercises[exIdx]?.exerciseName;
+
+  // Aviso con el teléfono bloqueado; se retira al seguir, al salir o al cambiar el tiempo.
+  useEffect(() => {
+    if (phase !== 'rest' || restStartedAt === null || countdown === undefined) return;
+    void scheduleRestEnd(restStartedAt + countdown * 1000, `Acabó tu descanso de ${restingName}.`);
+    return () => void cancelRestEnd();
+  }, [countdown, phase, restStartedAt, restingName]);
+
+  // Al llegar a cero con la app abierta. Si se vuelve mucho después, no se celebra tarde.
+  const restOver = countdown === undefined ? null : restElapsed - countdown;
+  useEffect(() => {
+    if (phase !== 'rest' || restOver !== 0) return;
+    void runHapticSafely(() =>
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
+    );
+    AccessibilityInfo.announceForAccessibility('Descanso listo');
+  }, [phase, restOver]);
+
   // Per-set duration ticker
   useEffect(() => {
     if (!active || phase !== 'set') return;
@@ -469,6 +503,7 @@ export default function ActiveWorkout() {
           exerciseId: e.exerciseId,
           exerciseName: ex?.name ?? e.exerciseId,
           muscleGroup: ex?.muscle ?? 'core',
+          restTimerSeconds: e.restTimerSeconds,
           sets: Array.from({ length: e.targetSets }, () => ({
             id: Math.random().toString(36).slice(2),
             reps: e.targetRepsMin,
@@ -906,6 +941,20 @@ export default function ActiveWorkout() {
         {phase === 'rest' && active && currentEx && currentSet && (
           <RestPhase
             elapsed={restElapsed}
+            countdown={countdown}
+            restTimer={restTimer}
+            onChangeTimer={(seconds) => {
+              if (!currentEx) return;
+              setAdjusted(null);
+              setRestTimer(currentEx.id, seconds);
+            }}
+            onAdjust={(delta) => {
+              if (countdown === undefined || restStartedAt === null) return;
+              setAdjusted({
+                startedAt: restStartedAt,
+                seconds: adjustRest(countdown, delta, restElapsed),
+              });
+            }}
             nextLabel={nextLabel}
             next={getNextPosition(active, exIdx, setIdx)}
             currentExercise={currentEx}
@@ -1605,6 +1654,10 @@ function LogPhase({
 
 function RestPhase({
   elapsed,
+  countdown,
+  restTimer,
+  onChangeTimer,
+  onAdjust,
   nextLabel,
   next,
   currentExercise,
@@ -1616,6 +1669,12 @@ function RestPhase({
   onConfirm,
 }: {
   elapsed: number;
+  /** Descanso en marcha, con sus ajustes; sin valor no hay cuenta atrás. */
+  countdown: number | undefined;
+  /** Descanso elegido para el ejercicio. */
+  restTimer: number | undefined;
+  onChangeTimer: (seconds: number | undefined) => void;
+  onAdjust: (delta: number) => void;
   nextLabel: string;
   next: { exercise: WorkoutExercise; setNumber: number; totalSets: number } | null;
   currentExercise: WorkoutExercise;
@@ -1714,7 +1773,13 @@ function RestPhase({
         />
         <RestRing
           elapsed={elapsed}
+          countdown={countdown}
           size={Math.max(152, Math.min(200, SCREEN_HEIGHT * 0.23))}
+        />
+        <RestTimerControls
+          restTimer={restTimer}
+          onChangeTimer={onChangeTimer}
+          onAdjust={onAdjust}
         />
 
         <View
@@ -1758,6 +1823,59 @@ function RestPhase({
         returnFocusTarget={puzzleTrigger}
       />
     </>
+  );
+}
+
+/** Tiempo de descanso: opcional, y durante el descanso solo cambia esta sesión. */
+function RestTimerControls({
+  restTimer,
+  onChangeTimer,
+  onAdjust,
+}: {
+  restTimer: number | undefined;
+  onChangeTimer: (seconds: number | undefined) => void;
+  onAdjust: (delta: number) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={{ alignSelf: 'stretch', gap: spacing.md, marginTop: spacing.md }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: spacing.sm }}>
+        {restTimer !== undefined ? (
+          <Chip
+            label={`−${REST_STEP} s`}
+            accessibilityLabel={`Quitar ${REST_STEP} segundos`}
+            onPress={() => onAdjust(-REST_STEP)}
+          />
+        ) : null}
+        <Chip
+          icon="clock"
+          label={restTimer === undefined ? 'Poner tiempo' : formatRest(restTimer)}
+          accessibilityLabel={
+            restTimer === undefined
+              ? 'Poner tiempo de descanso'
+              : `Descanso de ${spokenRest(restTimer)}. Cambiar`
+          }
+          accessibilityHint="Solo cambia este entreno"
+          onPress={() => setOpen((value) => !value)}
+        />
+        {restTimer !== undefined ? (
+          <Chip
+            label={`+${REST_STEP} s`}
+            accessibilityLabel={`Agregar ${REST_STEP} segundos`}
+            onPress={() => onAdjust(REST_STEP)}
+          />
+        ) : null}
+      </View>
+      {open ? (
+        <RestTimerPicker
+          value={restTimer}
+          onChange={(seconds) => {
+            onChangeTimer(seconds);
+            setOpen(false);
+          }}
+        />
+      ) : null}
+    </View>
   );
 }
 

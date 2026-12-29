@@ -25,6 +25,16 @@
 - [x] 377 pruebas, typecheck limpio, lint 0 errores
 - [ ] Sin comprobar en el móvil que los cuatro entrenos pendientes llegan al servidor
 
+## Descanso elegido por ejercicio y aviso al terminar — 2026-12-29 (en la rama, a prueba)
+
+- [x] Tiempo opcional por ejercicio en el editor y en el constructor; cuenta atrás con ±15 s en el descanso, "Descanso listo" al terminar
+- [x] Aviso local al acabar (`expo-notifications`); se retira al empezar la serie, cambiar el tiempo o salir
+- [x] 414 pruebas, typecheck y lint 0 errores; recorrido en Chrome a 390 y 320 con reloj simulado (la web no envía avisos)
+- [ ] `0065` en el proyecto de pruebas y, con permiso del usuario, en producción antes de `main`
+- [ ] El aviso y su permiso, sin probar en un teléfono; en Android puede llegar algo tarde sin alarmas exactas
+- [ ] Contador en vivo en la pantalla de bloqueo: necesita `expo-widgets` y una compilación propia
+- [ ] Consejos pendientes hasta que el usuario lo pruebe
+
 ## Entrenar en orden, con días fijos opcionales — 2026-12-27 (en la rama, a prueba)
 
 - [x] Sin días asignados, Ejercicio dice qué sesión toca según la última hecha; "Cómo entrenas" cambia entre en orden y días fijos sin perder lo marcado

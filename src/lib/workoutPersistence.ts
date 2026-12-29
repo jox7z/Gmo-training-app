@@ -1,3 +1,4 @@
+import { validRestTimer } from '@/lib/restTimer';
 import type { SetEntry, Workout, WorkoutExercise } from '@/store/workouts';
 import { uuidFromText } from '@/lib/ids';
 import { isWorkoutVisibility } from '@/lib/workoutVisibility';
@@ -87,6 +88,9 @@ function normalizeExercise(value: unknown): WorkoutExercise | null {
       : {}),
     ...(typeof value.groupRestEnabled === 'boolean'
       ? { groupRestEnabled: value.groupRestEnabled }
+      : {}),
+    ...(validRestTimer(value.restTimerSeconds)
+      ? { restTimerSeconds: value.restTimerSeconds as number }
       : {}),
   };
 }

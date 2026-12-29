@@ -31,8 +31,13 @@ Published skills complete the GMO rules; when they disagree, the GMO rules win.
 - `src/components/workout/RestRing.tsx`
 - `src/lib/pathPuzzle.ts`
 - `src/lib/pathPuzzleStats.ts`
+- `src/components/workout/RestTimerPicker.tsx`
+- `src/lib/restTimer.ts`
+- `src/lib/restNotification.ts`
 
 ## Always
+
+- The rest timer is optional: no chosen time means no countdown and no notification.
 
 - The timer reports elapsed time only: never infer recovery or prescribe minutes.
 - The puzzle never awards points.

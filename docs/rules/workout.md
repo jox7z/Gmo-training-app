@@ -20,8 +20,8 @@ Read this before changing active workout, numeric set editor, progress screens, 
   facts through the open `WorkoutMetric` hierarchy. Normal progress stays
   cream/neutral (except the set poster and the `BigStepperInput` color fields); orange belongs to explicit records or
   relevant states. Every rest phase includes `RestMascotCoach` with one stable
-  phrase and `restLoop`/`recordLoop` (GMO keeps posing until the next set); Reduce Motion shows one static pose. `RestRing` is elapsed
-  time only and cannot claim recovery or prescribe minutes. Do not restore
+  phrase and `restLoop`/`recordLoop` (GMO keeps posing until the next set); Reduce Motion shows one static pose. `RestRing` shows elapsed
+  time unless the user chose a rest for that exercise (below); it never claims recovery or recommends minutes. Do not restore
   rotating phrases, pulsing progress, set-start splash, ordinary glow or
   decorative gradients; `ExerciseHero` keeps the name below the drawing, without scrim.
 - **Exercise always visible:** the set phase is a poster with the exercise drawing as its main image
@@ -37,6 +37,13 @@ Read this before changing active workout, numeric set editor, progress screens, 
   the sheet closes when the rest phase or screen is left. No points, ranks,
   achievements or server writes; only best time per board size is kept on the
   device (`gmo:ruta:v1`, `src/lib/pathPuzzleStats.ts`). No path or win animation.
+- **Optional rest timer (user request 2026-12-29, on trial in the branch):** each routine exercise may have `restTimerSeconds`,
+  chosen in the editor ("Descanso: sin tiempo"); no value is the default. `restSeconds` is an old internal default nobody
+  chose: never show it or count down from it. During the rest, `RestRing` counts down, then says "Descanso listo" and keeps
+  counting up; ±15 s changes only that rest and the chip only that session. `src/lib/restNotification.ts` schedules one local
+  notification for the end and removes it when the next set starts, the time changes or the screen closes. Permission is
+  asked at the first timed rest; without it the clock still works. A live countdown on the lock screen needs `expo-widgets`,
+  which does not run in Expo Go.
 - **Leaving a workout:** `Terminar` is always available and saves completed sets;
   closing offers resume later or discard. Never make discard the only exit.
 - **Progress metrics:** use only completed, non-warmup sets. Exercise trends expose

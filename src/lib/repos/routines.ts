@@ -1,10 +1,11 @@
 import { supabase } from '@/lib/supabase';
+import { validRestTimer } from '@/lib/restTimer';
 import { isWeekday } from '@/lib/weeklyPlan';
 import type { Routine, Weekday } from '@/store/routines';
 
 /**
- * `partial`: el servidor aún no guarda varios días por sesión y solo recibió el
- * primero; hay que volver a subirla.
+ * `partial`: al servidor le falta una columna reciente (varios días por sesión o
+ * descanso elegido) y no lo recibió todo; hay que volver a subirla.
  */
 export async function saveRoutine(userId: string, r: Routine): Promise<'full' | 'partial'> {
   let result: 'full' | 'partial' = 'full';
@@ -36,7 +37,7 @@ export async function saveRoutine(userId: string, r: Routine): Promise<'full' | 
     const { error } = await supabase
       .from('routine_days')
       .upsert(dayRows, { onConflict: 'id' });
-    if (error && !isMissingWeekdaysColumn(error)) throw error;
+    if (error && !isMissingColumn(error, 'weekdays')) throw error;
     if (error) {
       // Servidor sin la migración 0064: guarda el primer día; la lista completa
       // permanece en el dispositivo.
@@ -59,13 +60,22 @@ export async function saveRoutine(userId: string, r: Routine): Promise<'full' | 
       target_reps_max: ex.targetRepsMax,
       target_rir: ex.targetRir ?? null,
       rest_seconds: ex.restSeconds,
+      rest_timer_seconds: ex.restTimerSeconds ?? null,
     })),
   );
   if (exerciseRows.length > 0) {
     const { error } = await supabase
       .from('routine_day_exercises')
       .upsert(exerciseRows, { onConflict: 'id' });
-    if (error) throw error;
+    if (error && !isMissingColumn(error, 'rest_timer_seconds')) throw error;
+    if (error) {
+      // Servidor sin la migración 0065: el descanso elegido se queda en el dispositivo.
+      const { error: legacyError } = await supabase
+        .from('routine_day_exercises')
+        .upsert(exerciseRows.map(({ rest_timer_seconds: _, ...row }) => row), { onConflict: 'id' });
+      if (legacyError) throw legacyError;
+      if (exerciseRows.some((row) => row.rest_timer_seconds !== null)) result = 'partial';
+    }
   }
 
   // Lo eliminado en el editor se borra al final: si algo falla antes, el
@@ -95,10 +105,10 @@ function idList(rows: { id: string }[]): string {
   return `(${rows.map((row) => row.id).join(',')})`;
 }
 
-function isMissingWeekdaysColumn(error: { code?: string; message?: string }): boolean {
+function isMissingColumn(error: { code?: string; message?: string }, column: string): boolean {
   return (
     (error.code === 'PGRST204' || error.code === '42703') &&
-    !!error.message?.includes('weekdays')
+    !!error.message?.includes(column)
   );
 }
 
@@ -152,6 +162,7 @@ export async function getRoutines(userId: string): Promise<Routine[]> {
             targetRepsMax: ex.target_reps_max,
             targetRir: ex.target_rir ?? undefined,
             restSeconds: ex.rest_seconds,
+            restTimerSeconds: validRestTimer(ex.rest_timer_seconds),
           })),
       })),
   }));

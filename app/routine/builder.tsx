@@ -108,10 +108,10 @@ export default function RoutineBuilder() {
     ]);
   };
 
-  const updateSets = (exId: string, targetSets: number) => {
+  const updateExercise = (exId: string, patch: Partial<RoutineDayExercise>) => {
     const days = routine.days.map((d, i) =>
       i === activeDayIdx
-        ? { ...d, exercises: d.exercises.map((e) => (e.id === exId ? { ...e, targetSets } : e)) }
+        ? { ...d, exercises: d.exercises.map((e) => (e.id === exId ? { ...e, ...patch } : e)) }
         : d,
     );
     setRoutine({ ...routine, days });
@@ -254,7 +254,8 @@ export default function RoutineBuilder() {
               <RoutineExerciseRow
                 key={e.id}
                 exercise={e}
-                onChangeSets={(targetSets) => updateSets(e.id, targetSets)}
+                onChangeSets={(targetSets) => updateExercise(e.id, { targetSets })}
+                onChangeRest={(restTimerSeconds) => updateExercise(e.id, { restTimerSeconds })}
                 onRemove={() => removeExercise(e.id)}
               />
             ))

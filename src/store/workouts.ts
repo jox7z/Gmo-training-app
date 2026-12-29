@@ -38,6 +38,8 @@ export interface WorkoutExercise {
   notes?: string;
   supersetGroupId?: string;
   groupRestEnabled?: boolean;
+  /** Descanso elegido para este ejercicio, en segundos. Solo vive en el teléfono. */
+  restTimerSeconds?: number;
 }
 
 export interface Workout {
@@ -97,6 +99,8 @@ interface State {
    * pendientes pasan al nuevo. Devuelve el índice del ejercicio nuevo.
    */
   swapExercise: (exerciseIndex: number, newExerciseId: string) => number;
+  /** Cambia el descanso de un ejercicio solo en la sesión abierta. */
+  setRestTimer: (workoutExerciseId: string, seconds: number | undefined) => void;
 }
 
 const KEY = 'gmo:workouts:v1';
@@ -511,6 +515,19 @@ export const useWorkoutsStore = create<State>((set, get) => ({
     persistSnapshot(get().history, get().active);
   },
 
+  setRestTimer: (workoutExerciseId, seconds) => {
+    const active = get().active;
+    if (!active) return;
+    const next = {
+      ...active,
+      exercises: active.exercises.map((exercise) =>
+        exercise.id === workoutExerciseId ? { ...exercise, restTimerSeconds: seconds } : exercise,
+      ),
+    };
+    set({ active: next });
+    persistSnapshot(get().history, next);
+  },
+
   swapExercise: (exIdx, newExerciseId) => {
     const a = get().active;
     if (!a) return exIdx;
@@ -528,6 +545,7 @@ export const useWorkoutsStore = create<State>((set, get) => ({
       muscleGroup: meta?.muscle ?? cur.muscleGroup,
       supersetGroupId: cur.supersetGroupId,
       groupRestEnabled: cur.groupRestEnabled,
+      restTimerSeconds: cur.restTimerSeconds,
       sets: (pending.length > 0 ? pending : [{ reps: 8 } as SetEntry]).map((s) => ({
         id: nid(),
         reps: s.reps ?? 8,
