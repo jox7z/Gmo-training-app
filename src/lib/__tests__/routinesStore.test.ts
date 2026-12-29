@@ -48,6 +48,15 @@ describe('routines store (varias rutinas)', () => {
     expect(store().activeRoutineId).toBe('a');
   });
 
+  it('anota cuándo cambian los días, no los nombres ni los ejercicios', () => {
+    const day = { id: 'd', name: 'Upper', exercises: [] };
+    store().upsertRoutine({ ...make('a'), days: [day] });
+    store().upsertRoutine({ ...make('a'), days: [{ ...day, name: 'Torso' }] });
+    expect(store().routines[0].daysChangedAt).toBeUndefined();
+    store().upsertRoutine({ ...make('a'), days: [{ ...day, weekdays: [0, 3] }] });
+    expect(Date.parse(store().routines[0].daysChangedAt!)).not.toBeNaN();
+  });
+
   it('bloquea una rutina más allá del máximo sin descartarla en silencio', () => {
     for (let i = 0; i < MAX_ROUTINES; i += 1) store().upsertRoutine(make(`r${i}`));
     expect(MAX_ROUTINES).toBe(2);

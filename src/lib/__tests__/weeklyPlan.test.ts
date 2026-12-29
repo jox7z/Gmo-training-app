@@ -171,6 +171,17 @@ describe('weeklyPlan', () => {
     expect(buildWeekPlan(recent, [], at(15)).some((e) => e.status === 'missed')).toBe(false);
   });
 
+  test('cambiar los días a mitad de semana no deja pendientes los que ya pasaron', () => {
+    const changed = { ...routine, daysChangedAt: at(15).toISOString() };
+    expect(buildWeekPlan(routine, [], at(16)).filter((e) => e.status === 'missed')).toHaveLength(3);
+    // Desde el miércoles sí cuenta: el jueves, el miércoles queda pendiente.
+    expect(
+      buildWeekPlan(changed, [], at(16)).filter((e) => e.status === 'missed').map((e) => e.weekday),
+    ).toEqual([2]);
+    // Lo entrenado en su día sigue hecho.
+    expect(buildWeekPlan(changed, [done('push', 13)], at(16))[0].status).toBe('done');
+  });
+
   test('prioriza hoy, luego pendiente y luego próximo', () => {
     expect(suggestRoutineDay(routine, [], at(15))).toMatchObject({
       day: { id: 'legs' },

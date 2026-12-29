@@ -1,4 +1,5 @@
-import { ScrollView, View } from 'react-native';
+import { useRef } from 'react';
+import { ScrollView, View, type ScrollViewInstance } from 'react-native';
 
 import { Chip } from '@/components/ui/Chip';
 import { PressableScale } from '@/components/ui/PressableScale';
@@ -68,8 +69,11 @@ function Options({
   onChange: (seconds: number) => void;
   first?: React.ReactNode;
 }) {
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const shown = useRef(false);
   return (
     <ScrollView
+      ref={scrollRef}
       horizontal
       showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
@@ -79,13 +83,25 @@ function Options({
       {first}
       <Chip label="Sin tiempo" selected={value === 0} onPress={() => onChange(0)} />
       {REST_OPTIONS.map((seconds) => (
-        <Chip
+        <View
           key={seconds}
-          label={formatRest(seconds)}
-          accessibilityLabel={`Descanso de ${spokenRest(seconds)}`}
-          selected={value === seconds}
-          onPress={() => onChange(seconds)}
-        />
+          onLayout={({ nativeEvent }) => {
+            // Al abrir, el tiempo elegido queda a la vista; después no se mueve solo.
+            if (shown.current || value !== seconds) return;
+            shown.current = true;
+            scrollRef.current?.scrollTo({
+              x: Math.max(0, nativeEvent.layout.x - spacing['3xl']),
+              animated: false,
+            });
+          }}
+        >
+          <Chip
+            label={formatRest(seconds)}
+            accessibilityLabel={`Descanso de ${spokenRest(seconds)}`}
+            selected={value === seconds}
+            onPress={() => onChange(seconds)}
+          />
+        </View>
       ))}
     </ScrollView>
   );

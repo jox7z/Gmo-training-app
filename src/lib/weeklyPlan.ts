@@ -135,7 +135,7 @@ function civilDate(value: Date, offsetDays = 0): Date {
 /**
  * Qué días de una sesión quedan hechos. Entrenarla en su día cuenta para ese día;
  * hacerla en otro salda el primero que falte. `isOwed` deja fuera los días anteriores
- * a crear la rutina: nadie los debía.
+ * a crear la rutina o a cambiar sus días: nadie los debía.
  */
 function doneWeekdays(
   planned: readonly Weekday[],
@@ -163,11 +163,15 @@ export function buildWeekPlan(
     const weekdays = trained.get(routineDayId) ?? new Set<Weekday>();
     trained.set(routineDayId, weekdays.add(weekdayOf(date)));
   }
-  const createdAt = new Date(routine.createdAt);
-  const createdDay = Number.isFinite(createdAt.getTime())
-    ? civilDate(createdAt).getTime()
-    : Number.NEGATIVE_INFINITY;
-  const isOwed = (weekday: Weekday) => civilDate(weekStart, weekday).getTime() >= createdDay;
+  // Desde el día en que se creó o se cambiaron sus días, lo más reciente.
+  const owedFrom = Math.max(
+    ...[routine.createdAt, routine.daysChangedAt ?? '']
+      .map((value) => new Date(value))
+      .map((date) =>
+        Number.isFinite(date.getTime()) ? civilDate(date).getTime() : Number.NEGATIVE_INFINITY,
+      ),
+  );
+  const isOwed = (weekday: Weekday) => civilDate(weekStart, weekday).getTime() >= owedFrom;
   const done = new Set(
     routine.days.flatMap((day) => doneWeekdays(day.weekdays ?? [], trained.get(day.id), isOwed)),
   );
@@ -180,7 +184,7 @@ export function buildWeekPlan(
       if (done.has(value)) status = 'done';
       else if (isToday) status = 'today';
       else if (value > today) status = 'upcoming';
-      // Los días previos a crear la rutina no cuentan como pendientes.
+      // Los días previos a crearla o a cambiar sus días no cuentan como pendientes.
       else if (isOwed(value)) status = 'missed';
       else status = 'upcoming';
     }

@@ -39,6 +39,11 @@ export interface Routine {
   days: RoutineDay[];
   isAiGenerated?: boolean;
   createdAt: string;
+  /**
+   * Último cambio de días. Los de antes no se deben: pasar a días fijos un jueves no
+   * deja pendiente el lunes. Solo vive en el teléfono.
+   */
+  daysChangedAt?: string;
 }
 
 /** Máximo de rutinas por usuario (la UI bloquea la siguiente). */
@@ -150,6 +155,13 @@ function withId(ids: string[], id: string): string[] {
   return ids.includes(id) ? ids : [...ids, id];
 }
 
+/** Qué sesión toca cada día; nombres y ejercicios no cuentan. */
+function weekdaysKey({ days }: Routine): string {
+  return JSON.stringify(
+    days.filter((day) => day.weekdays?.length).map((day) => [day.id, day.weekdays]),
+  );
+}
+
 /** La más reciente por `createdAt`; si no hay fechas válidas, la primera. */
 function mostRecentId(routines: Routine[]): string | null {
   let best: Routine | null = null;
@@ -229,7 +241,11 @@ export const useRoutinesStore = create<State>((set, get) => {
 
   upsertRoutine: (r) => {
     const { routines, pendingIds, pendingDeleteIds } = get();
-    const existing = routines.some((x) => x.id === r.id);
+    const previous = routines.find((x) => x.id === r.id);
+    const existing = previous !== undefined;
+    if (previous && weekdaysKey(previous) !== weekdaysKey(r)) {
+      r = { ...r, daysChangedAt: new Date().toISOString() };
+    }
     if (!existing && routines.length >= MAX_ROUTINES) return { ok: false, reason: 'limit' };
     commit({
       routines: existing ? routines.map((x) => (x.id === r.id ? r : x)) : [...routines, r],
@@ -284,6 +300,7 @@ export const useRoutinesStore = create<State>((set, get) => {
       id: nid(),
       name: `${r.name} (copia)`,
       createdAt: new Date().toISOString(),
+      daysChangedAt: undefined,
       days: r.days.map((day) => ({
         ...day,
         id: nid(),

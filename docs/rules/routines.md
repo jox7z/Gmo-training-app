@@ -35,7 +35,7 @@ Read this before changing routine editor, quick builder, exercise picker, weekly
   can fall on several weekdays, and each weekday belongs to one session (`toggleWeekday` moves it).
   `src/lib/weeklyPlan.ts` owns spreading (`spreadWeekdays`), week status and the CTA suggestion:
   today, then missed this week, then next. Training a session on its weekday completes that weekday; on another day it
-  completes the first one still pending, never one before the routine existed; twice in one day counts once. Always use the suggestion's own `weekday`.
+  completes the first one still pending, never one before the routine existed or its weekdays last changed (`daysChangedAt`, local only); twice in one day counts once. Always use the suggestion's own `weekday`.
   Volume and quality use `expandWeek`, so a session on two weekdays counts twice and one without weekdays does not count when others have them. Routines without weekdays keep the
   history rotation in `routineSchedule.ts`. Empty days are never suggested or started.
 - **Multiple routines (#45):** a user keeps up to `MAX_ROUTINES = 2` routines (user decision 2026-12-21; may grow with a future subscription). Restoring from the server keeps only the newest `MAX_ROUTINES`; extra remote routines stay in the database untouched
