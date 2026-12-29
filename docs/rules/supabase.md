@@ -58,7 +58,7 @@ Read this before changing migrations, the live migration ledger, RPCs, workout s
 - **Several weekdays per session:** `0064_routine_day_weekdays` adds `routine_days.weekdays smallint[]` (1–7 values of 0–6,
   or NULL). Live `20261226030814`, applied 2026-12-26 after the test project (`20261226011423`).
   Contract in `docs/rules/routines.md`.
-- **Rest timer:** `0065_routine_exercise_rest_timer` adds `routine_day_exercises.rest_timer_seconds smallint` (NULL = standard, 0 = no timer, or 5–3600). Test project `20261229002302`.
+- **Rest timer:** `0065_routine_exercise_rest_timer` adds `routine_day_exercises.rest_timer_seconds smallint` (NULL = standard, 0 = no timer, or 5–3600). Test project `20261229002302` and `20261229163841` (check now allows 0; live gets both in the single `0065` file).
   **Pending live: needs the user's approval and goes before the client.** Without it `saveRoutine` returns `partial`.
 - Owners in Claude Code: `database-engineer` (SQL, Auth config), `edge-function-engineer` (functions) and
   `database-security-reviewer` (read-only review).
