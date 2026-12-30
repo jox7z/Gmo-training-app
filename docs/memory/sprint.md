@@ -25,6 +25,7 @@ Orden = lo que más desbloquea el lanzamiento:
 7. Sin issue: borrar 8 ramas viejas (`feat/roadmap-sprint1`…`7`, `chore/expo-sdk-58-oedysx`); #29 cerrado sin borrarlas
 
 ## Hecho (sprint)
+- 2026-12-30 A prueba en la rama: parte 1 de los pedidos del usuario (récords, Ruta, calentamiento); siguen las partes 2 a 4 (checklist)
 - 2026-12-29 A prueba en la rama: saltar un ejercicio o hacerlo después; consejos hechos, falta el teléfono
 - 2026-12-29 A prueba en la rama: descanso opcional por ejercicio y aviso al terminar; consejos hechos, faltan `0065` y el teléfono
 - 2026-12-27 A prueba en la rama: entrenar en orden por defecto y días fijos opcionales; consejos hechos, falta la opinión del usuario

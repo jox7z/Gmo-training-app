@@ -34,9 +34,14 @@ Read this before changing active workout, numeric set editor, progress screens, 
   generator live in `src/lib/pathPuzzle.ts`; `RestPuzzle` is presentation in the
   shared `Sheet`. Each game is capped at 3 minutes (closing the sheet or
   restarting the path does not reset the clock), the rest clock stays visible, and
-  the sheet closes when the rest phase or screen is left. No points, ranks,
+  the sheet closes when the timed rest ends or the phase or screen is left. A finished board moves on to the next level
+  after 1.5 s (6×6 from level 4; the level lasts while the app is open). No points, ranks,
   achievements or server writes; only best time per board size is kept on the
   device (`gmo:ruta:v1`, `src/lib/pathPuzzleStats.ts`). No path or win animation.
+- **Live record (user request 2026-12-30):** `detectSetRecord` compares the saved set with all history and today's earlier
+  sets: more weight than ever, or more reps than ever at that same weight. No history, no record. `PrCelebration` covers
+  the screen for 4 s (tap closes it), the rest keeps running, and `LivePrBanner` stays in the rest phase.
+- **Warm-up:** shows the session chosen in Inicio or Ejercicio; never ask again for the day there.
 - **Optional rest timer (user request 2026-12-29, on trial in the branch):** a standard rest applies
   to every exercise (starts at 1:30, `DEFAULT_REST`; the user edits or turns it off in Ajustes or from any exercise). An
   exercise may have its own `restTimerSeconds`: no value = standard, 0 = no timer (`resolveRest`). The standard lives on the

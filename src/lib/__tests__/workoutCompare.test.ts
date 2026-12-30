@@ -1,9 +1,9 @@
+import type { Workout } from '@/store/workouts';
 import { describe, expect, test } from '@jest/globals';
 
 import { toDisplay } from '@/lib/units';
 import {
-  detectPRs,
-  detectSetPR,
+  detectSetRecord,
   exerciseTopWeight,
   getCarriedWeightForSet,
   getPreviousSetValue,
@@ -128,59 +128,58 @@ describe('workoutCompare', () => {
     expect(toDisplay(value?.weightKg ?? 0, 'lb')).toBeCloseTo(220.462, 3);
   });
 
-  test('detecta récords de carga sin contar peso corporal', () => {
-    const previous = makeWorkout({
-      exercises: [
-        makeExercise({
-          sets: [makeSet({ weightKg: 80, reps: 8 })],
-        }),
-      ],
-    });
-    const current = makeWorkout({
-      exercises: [
-        makeExercise({
-          sets: [makeSet({ weightKg: 85, reps: 6 })],
-        }),
-        makeExercise({
-          exerciseId: 'push-up',
-          exerciseName: 'Flexiones',
-          sets: [makeSet({ weightKg: 0, reps: 20 })],
-        }),
-      ],
-    });
-
-    const prs = detectPRs([previous], current);
-
-    expect(prs).toEqual(new Set(['bench-press']));
-  });
-
-  test('el PR en vivo exige historial positivo y rechaza warmup/bodyweight', () => {
-    const history = [
+  describe('récord de la serie recién guardada', () => {
+    const past = (...sets: [weightKg: number, reps: number][]) => [
       makeWorkout({
         id: 'histórico',
         startedAt: '2026-07-18T12:00:00.000Z',
         exercises: [
-          makeExercise({ sets: [makeSet({ weightKg: 80, reps: 8 })] }),
+          makeExercise({
+            sets: sets.map(([weightKg, reps], i) => makeSet({ id: `h${i}`, weightKg, reps })),
+          }),
         ],
       }),
     ];
-    const current = makeWorkout({
-      id: 'actual',
-      startedAt: '2026-07-19T12:00:00.000Z',
-      exercises: [
-        makeExercise({
-          sets: [
-            makeSet({ weightKg: 85, isCompleted: false }),
-            makeSet({ weightKg: 100, isWarmup: true, isCompleted: false }),
-            makeSet({ weightKg: 0, isCompleted: false }),
+    /** La última serie es la que se acaba de guardar. */
+    const record = (history: Workout[], ...sets: [weightKg: number, reps: number, warmup?: boolean][]) =>
+      detectSetRecord(
+        history,
+        makeWorkout({
+          id: 'actual',
+          startedAt: '2026-07-19T12:00:00.000Z',
+          exercises: [
+            makeExercise({
+              sets: sets.map(([weightKg, reps, isWarmup = false], i) =>
+                makeSet({ id: `a${i}`, weightKg, reps, isWarmup, isCompleted: i < sets.length - 1 }),
+              ),
+            }),
           ],
         }),
-      ],
+        0,
+        sets.length - 1,
+      );
+
+    test('más peso que nunca', () => {
+      expect(record(past([80, 8]), [82.5, 5])).toEqual({ kind: 'weight', gain: 2.5 });
+      expect(record(past([80, 8]), [80, 8])).toBeNull();
+      // La segunda serie igual ya no supera a la primera de hoy.
+      expect(record(past([80, 8]), [85, 5], [85, 5])).toBeNull();
     });
 
-    expect(detectSetPR(history, current, 0, 0)).toBe(true);
-    expect(detectSetPR([], current, 0, 0)).toBe(false);
-    expect(detectSetPR(history, current, 0, 1)).toBe(false);
-    expect(detectSetPR(history, current, 0, 2)).toBe(false);
+    test('más repeticiones con el mismo peso', () => {
+      expect(record(past([80, 8]), [80, 10])).toEqual({ kind: 'reps', gain: 2 });
+      expect(record(past([80, 8]), [80, 9], [80, 9])).toBeNull();
+      expect(record(past([80, 8]), [80, 9], [80, 10])).toEqual({ kind: 'reps', gain: 1 });
+      // Peso corporal: solo cuentan las repeticiones.
+      expect(record(past([0, 10]), [0, 12])).toEqual({ kind: 'reps', gain: 2 });
+    });
+
+    test('no celebra sin una marca que comparar', () => {
+      expect(record([], [80, 8])).toBeNull();
+      expect(record(past([80, 8]), [60, 15])).toBeNull();
+      expect(record(past([80, 10], [75, 8]), [75, 9])).toBeNull();
+      expect(record(past([0, 10]), [10, 5])).toBeNull();
+      expect(record(past([80, 8]), [100, 8, true])).toBeNull();
+    });
   });
 });

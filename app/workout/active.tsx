@@ -27,7 +27,8 @@ import { saveWorkout } from '@/lib/repos/workouts';
 import { refreshRankPoints } from '@/lib/workoutSync';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import {
-  detectSetPR,
+  detectSetRecord,
+  type SetRecord,
   getCarriedWeightForSet,
   getPreviousSetValue,
   type PreviousSetValue,
@@ -47,6 +48,7 @@ import {
   BigStepperInput,
   type BigStepperInputHandle,
 } from '@/components/workout/BigStepperInput';
+import { PrCelebration } from '@/components/workout/PrCelebration';
 import { LivePrBanner } from '@/components/workout/LivePrBanner';
 import {
   validateSetForCompletion,
@@ -58,6 +60,7 @@ import { useGmoAccessories } from '@/components/useGmoAccessories';
 import { gmoGainsForStreak, gmoLine, summaryHero } from '@/lib/gmoScenes';
 import { rankChange } from '@/lib/rankProgress';
 import { weeklyTrainingProgress, type WeeklyTrainingProgress } from '@/lib/weeklyStreak';
+import { sessionName } from '@/lib/weeklyPlan';
 import { runHapticSafely } from '@/lib/haptics';
 import { useReduceMotion } from '@/components/ui/useReduceMotion';
 import { RestMascotCoach } from '@/components/workout/RestMascotCoach';
@@ -89,6 +92,7 @@ interface LivePrState {
   exerciseName: string;
   weightKg: number;
   reps: number;
+  record: SetRecord;
 }
 
 function parseRestStartedAt(value: string | undefined): number | null {
@@ -157,12 +161,9 @@ export default function ActiveWorkout() {
     routines.find((item) =>
       item.days.some((routineDay) => routineDay.id === active?.routineDayId),
     );
-  // Día seleccionado para HOY: arranca en el día sugerido, pero el usuario
-  // puede cambiarlo durante el calentamiento (solo afecta esta sesión).
-  const [selectedDayId, setSelectedDayId] = useState<string | undefined>(
-    dayId ?? active?.routineDayId,
-  );
-  const day = routine?.days.find((d) => d.id === selectedDayId) ?? routine?.days[0];
+  // La sesión se elige antes de entrar (Inicio o Ejercicio); aquí no se vuelve a preguntar.
+  const day =
+    routine?.days.find((d) => d.id === (dayId ?? active?.routineDayId)) ?? routine?.days[0];
 
   const startWorkout = useWorkoutsStore((s) => s.startWorkout);
   const updateSetById = useWorkoutsStore((s) => s.updateSetById);
@@ -196,6 +197,11 @@ export default function ActiveWorkout() {
   const [warmupElapsed, setWarmupElapsed] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [livePr, setLivePr] = useState<LivePrState | null>(null);
+  // Id de la serie cuya celebración ya se vio; el aviso pequeño queda en el descanso.
+  const [celebratedSetId, setCelebratedSetId] = useState<string | null>(null);
+  const gains = gmoGainsForStreak(useAppStore((s) => s.streakWeeks));
+  const livePrSetId = livePr?.setId ?? null;
+  const endCelebration = useCallback(() => setCelebratedSetId(livePrSetId), [livePrSetId]);
   const restoredWorkoutId = useRef<string | null>(null);
   const autofillWorkoutId = useRef<string | null>(null);
   const enteredSetIds = useRef(new Set<string>());
@@ -570,13 +576,14 @@ export default function ActiveWorkout() {
 
     const latestWorkout = useWorkoutsStore.getState().active;
     if (!latestWorkout) return;
-    const isLivePr = detectSetPR(history, latestWorkout, exIdx, setIdx);
-    if (isLivePr) {
+    const record = detectSetRecord(history, latestWorkout, exIdx, setIdx);
+    if (record) {
       setLivePr({
         setId: latestSet.id,
         exerciseName: latestExercise.exerciseName,
         weightKg: latestSet.weightKg,
         reps: latestSet.reps,
+        record,
       });
     } else {
       setLivePr(null);
@@ -926,9 +933,8 @@ export default function ActiveWorkout() {
         {phase === 'warmup' && routine && day && (
           <WarmupPhase
             elapsed={warmupElapsed}
-            days={routine.days}
-            selectedDayId={day.id}
-            onSelectDay={setSelectedDayId}
+            day={day}
+            name={sessionName(day, routine.days.indexOf(day))}
             onDone={handleWarmupDone}
           />
         )}
@@ -1039,136 +1045,49 @@ export default function ActiveWorkout() {
         onClose={() => setSwapOpen(false)}
         onSelect={handleSwapSelect}
       />
+
+      {phase === 'rest' && livePr && livePr.setId !== celebratedSetId ? (
+        <PrCelebration
+          key={livePr.setId}
+          exerciseName={livePr.exerciseName}
+          weightKg={livePr.weightKg}
+          reps={livePr.reps}
+          record={livePr.record}
+          unit={profile.unit}
+          gains={gains}
+          onDone={endCelebration}
+        />
+      ) : null}
     </View>
   );
 }
 
 // ---- Phase components ----
 
-// Chip de día con "pop" elástico al quedar seleccionado.
-function DayChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const reduceMotion = useReduceMotion();
-
-  useEffect(() => {
-    if (active) {
-      if (reduceMotion) {
-        scale.stopAnimation();
-        scale.setValue(1);
-        return;
-      }
-      scale.setValue(0.9);
-      const animation = Animated.spring(scale, {
-        toValue: 1,
-        friction: 4,
-        tension: 200,
-        useNativeDriver: true,
-      });
-      animation.start();
-      return () => animation.stop();
-    }
-  }, [active, reduceMotion, scale]);
-
-  return (
-    <Animated.View style={{ transform: [{ scale }] }}>
-      <Pressable
-        onPress={onPress}
-        style={{
-          paddingVertical: 10,
-          paddingHorizontal: 18,
-          borderRadius: radius.sm,
-          backgroundColor: active ? colors.action.DEFAULT : colors.bg.elevated,
-          borderWidth: 1,
-          borderColor: active ? colors.action.DEFAULT : colors.border,
-        }}
-      >
-        <Text weight="bold" tone={active ? 'ink' : 'secondary'}>
-          {label}
-        </Text>
-      </Pressable>
-    </Animated.View>
-  );
-}
-
 function WarmupPhase({
   elapsed,
-  days,
-  selectedDayId,
-  onSelectDay,
+  day,
+  name,
   onDone,
 }: {
   elapsed: number;
-  days: RoutineDay[];
-  selectedDayId: string;
-  onSelectDay: (id: string) => void;
+  day: RoutineDay;
+  name: string;
   onDone: () => void;
 }) {
-  const selDay = days.find((d) => d.id === selectedDayId) ?? days[0];
-  const isEmptyDay = !selDay?.exercises.length;
-  const reduceMotion = useReduceMotion();
-
-  // El preview de ejercicios entra con fade + slide cada vez que cambia el día.
-  const previewOpacity = useRef(new Animated.Value(1)).current;
-  const previewY = useRef(new Animated.Value(0)).current;
-  const firstRender = useRef(true);
-
-  useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
-    if (reduceMotion) {
-      previewOpacity.stopAnimation();
-      previewY.stopAnimation();
-      previewOpacity.setValue(1);
-      previewY.setValue(0);
-      return;
-    }
-    previewOpacity.setValue(0);
-    previewY.setValue(14);
-    const animation = Animated.parallel([
-      Animated.timing(previewOpacity, { toValue: 1, duration: 220, useNativeDriver: true }),
-      Animated.spring(previewY, { toValue: 0, friction: 6, tension: 140, useNativeDriver: true }),
-    ]);
-    animation.start();
-    void runHapticSafely(() => Haptics.selectionAsync());
-    return () => animation.stop();
-  }, [previewOpacity, previewY, reduceMotion, selectedDayId]);
-
-  const previewExercises = selDay?.exercises.slice(0, 4) ?? [];
-  const extraCount = Math.max(0, (selDay?.exercises.length ?? 0) - previewExercises.length);
+  const isEmptyDay = !day.exercises.length;
+  const previewExercises = day.exercises.slice(0, 4);
+  const extraCount = day.exercises.length - previewExercises.length;
 
   return (
     <>
-      {/* Selector de día — por si hoy toca improvisar */}
       <View>
-        <Text
-          variant="caption"
-          weight="semibold"
-          tone="muted"
-          style={{
-            marginBottom: spacing.md,
-          }}
-        >
+        <Text variant="caption" weight="semibold" tone="muted">
           Hoy
         </Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-            {days.map((d) => (
-              <DayChip
-                key={d.id}
-                label={d.name}
-                active={d.id === selectedDayId}
-                onPress={() => onSelectDay(d.id)}
-              />
-            ))}
-          </View>
-        </ScrollView>
-        {days.length > 1 && (
-          <Text variant="caption" tone="muted" style={{ marginTop: spacing.sm }}>
-            ¿Cambio de planes? Elige otro día solo por hoy: tu rutina no se modifica.
-          </Text>
-        )}
+        <Text variant="title" weight="black" numberOfLines={2} accessibilityRole="header">
+          {name}
+        </Text>
       </View>
 
       {/* Cronómetro y preview abiertos: el espacio crea la jerarquía. */}
@@ -1198,14 +1117,8 @@ function WarmupPhase({
 
           <View style={{ height: 1, backgroundColor: colors.border, marginVertical: spacing.lg }} />
 
-          {/* Preview animado de lo que toca hoy */}
-          <Animated.View
-            style={{
-              opacity: previewOpacity,
-              transform: [{ translateY: previewY }],
-              gap: spacing.sm,
-            }}
-          >
+          {/* Lo que toca hoy */}
+          <View style={{ gap: spacing.sm }}>
             {previewExercises.map((e) => (
               <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
                 <ExerciseThumb exerciseId={e.exerciseId} size={40} />
@@ -1222,7 +1135,7 @@ function WarmupPhase({
                 +{extraCount} más
               </Text>
             )}
-          </Animated.View>
+          </View>
         </View>
       </View>
 
@@ -1232,7 +1145,7 @@ function WarmupPhase({
           tone="secondary"
           style={{ textAlign: 'center', marginBottom: spacing.md }}
         >
-          Este día no tiene ejercicios. Elige otro o agrégalos en tu rutina.
+          Este día no tiene ejercicios. Agrégalos en tu rutina.
         </Text>
       ) : null}
       <PosterButton title="Empezar" disabled={isEmptyDay} onPress={onDone} />
@@ -1794,6 +1707,11 @@ function RestPhase({
   const [puzzleTrigger, setPuzzleTrigger] = useState<HostInstance | number | null>(null);
   // Y si la pantalla pierde el foco (otra ruta encima), también se cierra.
   useFocusEffect(useCallback(() => () => setPuzzleOpen(false), []));
+  // Al cumplirse el descanso se cierra sola; se puede volver a abrir a propósito.
+  const finished = countdown !== undefined && elapsed >= countdown;
+  useEffect(() => {
+    if (finished) setPuzzleOpen(false);
+  }, [finished]);
 
   return (
     <>
@@ -1839,6 +1757,7 @@ function RestPhase({
               exerciseName={livePr.exerciseName}
               weightKg={livePr.weightKg}
               reps={livePr.reps}
+              record={livePr.record}
               unit={unit}
               onDismiss={onDismissLivePr}
             />
@@ -1876,7 +1795,7 @@ function RestPhase({
         <RestTimerControls
           restTimer={restTimer}
           ownRest={ownRest}
-          finished={countdown !== undefined && elapsed >= countdown}
+          finished={finished}
           onOpened={(bottom) => {
             // En pantallas bajas los tiempos se abren bajo el borde: se acercan solos.
             const hidden = bottom - viewport.current;

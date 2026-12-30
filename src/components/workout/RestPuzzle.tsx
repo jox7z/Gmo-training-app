@@ -40,10 +40,16 @@ const MAX_BOARD = 360;
 /** Margen de cada casilla que el arrastre ignora, para no rozar esquinas. */
 const DRAG_DEAD_ZONE = 0.08;
 
-// Alternancia 5/6 entre partidas mientras la app siga abierta.
-let gamesStarted = 0;
+/** Lo que se ve la ruta completa antes de pasar al siguiente nivel. */
+const NEXT_LEVEL_MS = 1500;
+/** Desde este nivel el tablero crece a 6×6. */
+const BIG_BOARD_LEVEL = 4;
+
+// Se conserva entre descansos mientras la app siga abierta.
+let currentLevel = 1;
 
 interface Game {
+  level: number;
   puzzle: PathPuzzle;
   path: number[];
   startedAt: number;
@@ -83,11 +89,11 @@ export function RestPuzzle({ visible, onClose, restElapsed, restCountdown, retur
   }, []);
 
   const newGame = useCallback(() => {
-    const size = fitsSix && gamesStarted % 2 === 1 ? 6 : 5;
-    gamesStarted += 1;
+    const size = fitsSix && currentLevel >= BIG_BOARD_LEVEL ? 6 : 5;
     const startedAt = Date.now();
     setNow(startedAt);
     commit({
+      level: currentLevel,
       puzzle: generatePuzzle({ size, seed: startedAt }),
       path: [],
       startedAt,
@@ -118,11 +124,12 @@ export function RestPuzzle({ visible, onClose, restElapsed, restCountdown, retur
         return;
       }
       commit({ ...current, path, result: { kind: 'won', ms: elapsedMs } });
+      currentLevel = current.level + 1;
       void runHapticSafely(() =>
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
       );
       AccessibilityInfo.announceForAccessibility(
-        `¡Ruta completa en ${formatResult(elapsedMs)}!`,
+        `¡Nivel ${current.level} completo en ${formatResult(elapsedMs)}!`,
       );
       void savePathPuzzleTime(current.puzzle.size, elapsedMs).then((stats) =>
         setBestMs(stats.bestMs),
@@ -138,6 +145,14 @@ export function RestPuzzle({ visible, onClose, restElapsed, restCountdown, retur
   useEffect(() => {
     if (visible && !gameRef.current) newGame();
   }, [newGame, visible]);
+
+  // Nivel completo: se ve un momento y llega el siguiente.
+  const won = game?.result?.kind === 'won';
+  useEffect(() => {
+    if (!visible || !won) return;
+    const timer = setTimeout(newGame, NEXT_LEVEL_MS);
+    return () => clearTimeout(timer);
+  }, [newGame, visible, won]);
 
   // El límite cuenta desde que se creó la partida: cerrar la hoja no lo pausa.
   const playing = game !== null && game.result === null;
@@ -185,7 +200,7 @@ export function RestPuzzle({ visible, onClose, restElapsed, restCountdown, retur
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Ruta"
+      title={game ? `Ruta · Nivel ${game.level}` : 'Ruta'}
       closeAccessibilityLabel="Cerrar Ruta"
       returnFocusTarget={returnFocusTarget}
       maxHeightRatio={0.95}
@@ -209,7 +224,7 @@ export function RestPuzzle({ visible, onClose, restElapsed, restCountdown, retur
               style={{ textAlign: 'center' }}
             >
               {game.result?.kind === 'won'
-                ? `¡Ruta completa en ${formatResult(game.result.ms)}!`
+                ? `¡Nivel ${game.level} completo en ${formatResult(game.result.ms)}!`
                 : game.result?.kind === 'timeout'
                   ? 'Se acabó el tiempo'
                   : 'Empieza en el 1, pasa los números en orden y llena todas las casillas.'}

@@ -1,4 +1,4 @@
-import type { Workout, WorkoutExercise } from '@/store/workouts';
+import type { SetEntry, Workout, WorkoutExercise } from '@/store/workouts';
 
 export interface PreviousSetValue {
   /** Peso guardado en kg. Conversión ocurre solo en UI. */
@@ -109,86 +109,53 @@ export function getPreviousSetValue(
   };
 }
 
-/**
- * Returns a Set of exerciseIds whose maximum weight in `current` exceeds
- * the all-time maximum weight for that exercise across all prior history
- * entries (excluding `current` itself).
- */
-export function detectPRs(history: Workout[], current: Workout): Set<string> {
-  const prs = new Set<string>();
-
-  for (const ex of current.exercises) {
-    const curTop = exerciseTopWeight(ex);
-    if (curTop <= 0) continue;
-
-    const historicMax = historicTopWeight(history, current.id, ex.exerciseId) ?? 0;
-
-    if (curTop > historicMax) {
-      prs.add(ex.exerciseId);
-    }
-  }
-
-  return prs;
+export interface SetRecord {
+  /** Más peso que nunca, o más repeticiones que nunca con ese mismo peso. */
+  kind: 'weight' | 'reps';
+  /** Cuánto mejora la marca anterior: kg o repeticiones. */
+  gain: number;
 }
 
+/** Los pesos en libras pierden decimales al guardarse en kg. */
+const SAME_WEIGHT_KG = 0.05;
+
 /**
- * Detects whether one just-saved set establishes a new weight PR.
- * Requires at least one prior positive-weight record, so partial/empty history
- * never produces a live PR banner. Historical qualification stays delegated
- * to detectPRs.
+ * Récord que marca la serie recién guardada, comparada con todo el historial y con las
+ * series anteriores de hoy. Sin historial de ese ejercicio no hay marca que superar.
+ * El peso manda: si sube, no se cuentan además las repeticiones.
  */
-export function detectSetPR(
+export function detectSetRecord(
   history: Workout[],
   current: Workout,
   exerciseIndex: number,
   setIndex: number,
-): boolean {
+): SetRecord | null {
   const exercise = current.exercises[exerciseIndex];
   const set = exercise?.sets[setIndex];
-  if (!exercise || !set || set.isWarmup || set.weightKg <= 0) return false;
+  if (!exercise || !set || set.isWarmup || set.reps <= 0) return null;
 
-  const historicMax = historicTopWeight(history, current.id, exercise.exerciseId);
-  if (historicMax === null || historicMax <= 0) return false;
+  const isValid = (entry: SetEntry) => entry.isCompleted && !entry.isWarmup && entry.reps > 0;
+  const past = history
+    .filter((workout) => workout.id !== current.id)
+    .flatMap((workout) => workout.exercises)
+    .filter((entry) => entry.exerciseId === exercise.exerciseId)
+    .flatMap((entry) => entry.sets.filter(isValid));
+  if (!past.length) return null;
 
-  const exerciseBeforeSave: WorkoutExercise = {
-    ...exercise,
-    sets: exercise.sets.map((entry, index) =>
-      index === setIndex ? { ...entry, isCompleted: false } : entry,
-    ),
-  };
-  if (set.weightKg <= exerciseTopWeight(exerciseBeforeSave)) return false;
+  const marks = [...past, ...exercise.sets.filter((entry) => entry.id !== set.id && isValid(entry))];
+  const topWeight = Math.max(...marks.map((mark) => mark.weightKg));
+  // Pasar de peso corporal a lastre no es comparable: necesita una marca con carga.
+  if (topWeight > 0 && set.weightKg > topWeight + SAME_WEIGHT_KG) {
+    return { kind: 'weight', gain: set.weightKg - topWeight };
+  }
 
-  const projected: Workout = {
-    ...current,
-    exercises: current.exercises.map((entry, index) =>
-      index === exerciseIndex
-        ? {
-            ...entry,
-            sets: entry.sets.map((candidate, candidateIndex) =>
-              candidateIndex === setIndex
-                ? { ...candidate, isCompleted: true }
-                : candidate,
-            ),
-          }
-        : entry,
-    ),
-  };
-
-  return detectPRs(history, projected).has(exercise.exerciseId);
-}
-
-function historicTopWeight(
-  history: Workout[],
-  currentWorkoutId: string,
-  exerciseId: string,
-): number | null {
-  const weights = history
-    .filter((workout) => workout.id !== currentWorkoutId)
-    .flatMap((workout) =>
-      workout.exercises.filter((exercise) => exercise.exerciseId === exerciseId),
-    )
-    .map(exerciseTopWeight)
-    .filter((weight) => weight > 0);
-
-  return weights.length ? Math.max(...weights) : null;
+  const sameWeight = past.some((mark) => Math.abs(mark.weightKg - set.weightKg) <= SAME_WEIGHT_KG);
+  if (!sameWeight) return null;
+  // Lo hecho con más peso también cuenta: 8 con 80 kg ya supera a 8 con 75.
+  const bestReps = Math.max(
+    ...marks
+      .filter((mark) => mark.weightKg >= set.weightKg - SAME_WEIGHT_KG)
+      .map((mark) => mark.reps),
+  );
+  return set.reps > bestReps ? { kind: 'reps', gain: set.reps - bestReps } : null;
 }

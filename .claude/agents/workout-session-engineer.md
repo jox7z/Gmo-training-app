@@ -27,6 +27,7 @@ Read completely before acting:
 - `src/components/workout/BigStepperInput.tsx`
 - `src/components/workout/ExerciseHero.tsx`
 - `src/components/workout/LivePrBanner.tsx`
+- `src/components/workout/PrCelebration.tsx`
 - `src/components/workout/PlateCalculatorModal.tsx`
 - `src/components/workout/SetProgressPills.tsx`
 - `src/components/workout/WorkoutHeader.tsx`
