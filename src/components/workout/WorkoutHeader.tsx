@@ -3,6 +3,7 @@ import { colors, radius, spacing } from '@/theme/tokens';
 import { Text } from '@/components/ui/Text';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
+import type { WorkoutViewMode } from '@/store/workoutView';
 
 interface Props {
   context: string;
@@ -12,6 +13,8 @@ interface Props {
   segments: { done: number; total: number }[];
   /** Abre la lista de ejercicios desde el texto central; null lo deja como texto. */
   onOpenList: (() => void) | null;
+  /** Modo de vista actual y cómo cambiarlo; null antes de empezar. */
+  view: { mode: WorkoutViewMode; onToggle: () => void } | null;
   onClose: () => void;
   /** Termina y guarda la sesión en cualquier momento; null oculta la acción. */
   onFinish: (() => void) | null;
@@ -22,7 +25,7 @@ interface Props {
  * debajo una barra de progreso global segmentada (un segmento por ejercicio).
  * El accent sweep animado vive en la pantalla (depende de un Animated.Value local).
  */
-export function WorkoutHeader({ context, elapsedLabel, segments, onOpenList, onClose, onFinish }: Props) {
+export function WorkoutHeader({ context, elapsedLabel, segments, onOpenList, view, onClose, onFinish }: Props) {
   return (
     <View style={{ paddingHorizontal: spacing.lg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -88,6 +91,26 @@ export function WorkoutHeader({ context, elapsedLabel, segments, onOpenList, onC
         ) : (
           <View style={{ width: 36 }} />
         )}
+        {view ? (
+          <PressableScale
+            onPress={view.onToggle}
+            haptic={false}
+            pressScale={0.92}
+            accessibilityRole="button"
+            accessibilityLabel={view.mode === 'list' ? 'Ver una serie a la vez' : 'Ver todos los ejercicios en lista'}
+            accessibilityHint="No pierdes nada de lo anotado"
+            style={{
+              width: 44,
+              height: 44,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: radius.sm,
+              backgroundColor: colors.bg.elevated,
+            }}
+          >
+            <Icon name={view.mode === 'list' ? 'card' : 'list'} size={20} color={colors.text.primary} />
+          </PressableScale>
+        ) : null}
         {onFinish ? (
           <PressableScale
             onPress={onFinish}

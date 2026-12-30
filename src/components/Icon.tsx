@@ -45,6 +45,9 @@ export type IconName =
   | 'search'
   | 'scale'
   | 'swap'
+  | 'skip'
+  | 'list'
+  | 'card'
   | 'instagram'
   | 'alert'
   | 'info'
@@ -626,6 +629,36 @@ function renderIcon(name: IconName, c: string, filled = false) {
         </>
       );
 
+    case 'skip':
+      return (
+        <Path
+          d="M6 5l9 7-9 7zM19 5v14"
+          stroke={c}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      );
+    case 'list':
+      return (
+        <Path
+          d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"
+          stroke={c}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      );
+    case 'card':
+      return (
+        <Path
+          d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 9h6M9 14h6"
+          stroke={c}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      );
     case 'swap':
       // Lucide arrow-left-right — dos flechas opuestas.
       return (

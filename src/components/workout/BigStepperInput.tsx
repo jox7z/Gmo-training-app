@@ -109,7 +109,7 @@ export const BigStepperInput = forwardRef<BigStepperInputHandle, Props>(
     },
     ref,
   ) {
-    const { width, fontScale } = useWindowDimensions();
+    const { width, height, fontScale } = useWindowDimensions();
     const compact = width <= 390 || fontScale > 1.2;
     const buttonSize = compact ? 52 : 60;
     const inputFontSize = compact ? 52 : 60;
@@ -197,7 +197,8 @@ export const BigStepperInput = forwardRef<BigStepperInputHandle, Props>(
           justifyContent: 'center',
           backgroundColor: FIELD[tone],
           paddingHorizontal: spacing.lg,
-          paddingVertical: spacing.lg,
+          // En pantallas bajas caben los dos campos sin deslizar.
+          paddingVertical: height < 640 ? spacing.xs : spacing.lg,
         }}
       >
         <Text

@@ -54,6 +54,12 @@ describe('pathPuzzle', () => {
     }
   });
 
+  it('completa con todo lleno y los números en orden, aunque no acabe en el último', () => {
+    const puzzle = { size: 2, solution: [0, 2, 3, 1], checkpoints: [{ cell: 0, order: 1 }, { cell: 1, order: 2 }] };
+    expect(isComplete(puzzle, [0, 1, 3, 2])).toBe(true);
+    expect(isComplete(puzzle, [0, 1, 3])).toBe(false);
+  });
+
   it('solo se empieza en el 1', () => {
     const puzzle = generatePuzzle({ size: 5, seed: 11 });
     expect(stepPath(puzzle, [], puzzle.solution[3])).toEqual([]);

@@ -138,13 +138,9 @@ export function stepPath(puzzle: PathPuzzle, path: readonly number[], cell: numb
   return [...path, cell];
 }
 
-/** Todas las casillas, en orden, terminando en el último número. */
+/** Todas las casillas y los números en orden. No hace falta acabar en el último número. */
 export function isComplete(puzzle: PathPuzzle, path: readonly number[]): boolean {
   const total = puzzle.size * puzzle.size;
   if (path.length !== total || new Set(path).size !== total) return false;
-  const finalCheckpoint = puzzle.checkpoints[puzzle.checkpoints.length - 1];
-  return (
-    path[path.length - 1] === finalCheckpoint.cell &&
-    lastOrderReached(puzzle, path) === finalCheckpoint.order
-  );
+  return lastOrderReached(puzzle, path) === puzzle.checkpoints.length;
 }

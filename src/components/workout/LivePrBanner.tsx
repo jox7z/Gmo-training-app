@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Animated from 'react-native-reanimated';
@@ -44,10 +43,6 @@ export function LivePrBanner({
   unit,
   onDismiss,
 }: Props) {
-  useEffect(() => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-  }, []);
-
   return (
     <Animated.View
       entering={enter()}

@@ -29,6 +29,7 @@ Published skills complete the GMO rules; when they disagree, the GMO rules win.
 - `src/components/workout/RestMascotCoach.tsx`
 - `src/components/workout/RestPuzzle.tsx`
 - `src/components/workout/RestRing.tsx`
+- `src/components/workout/WorkoutRestBar.tsx`
 - `src/lib/pathPuzzle.ts`
 - `src/lib/pathPuzzleStats.ts`
 - `src/components/workout/RestTimerPicker.tsx`

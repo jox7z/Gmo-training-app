@@ -24,10 +24,14 @@ Read this before changing active workout, numeric set editor, progress screens, 
   time unless a rest applies to that exercise (below); it never claims recovery or recommends minutes. Do not restore
   rotating phrases, pulsing progress, set-start splash, ordinary glow or
   decorative gradients; `ExerciseHero` keeps the name below the drawing, without scrim.
-- **Exercise always visible:** the set phase is a poster with the exercise drawing as its main image
-  (`ExerciseDemo` in its own cream; muscle map when there is no drawing), and the log phase
-  keeps the moving drawing beside the name above the weight and reps fields. The user asked for it: never
-  reduce either phase to name and numbers.
+- **Two views of one session (user request 2026-12-30):** `useWorkoutView` (per phone, `gmo:workout-view:v1`) picks
+  `guided` (`SetEditor`: straight to weight and reps, no separate drawing screen) or `list` (`WorkoutListView`: every
+  exercise with previous mark, kg, reps and ✓; rest in `WorkoutRestBar`; the rest in `ExerciseMenuSheet`). Both use the same
+  `completeSet`, records and rest, so switching never loses anything. Never fork that logic per view. `WorkoutListView` is
+  `memo` with stable `listActions`: the screen repaints every second. An empty cell is flagged, never saved as the old value.
+- **Exercise always visible:** the drawing stays beside the name in both views and opens the exercise information.
+- **Previous marks:** `handleWarmupDone` fills every set from the last session; a swapped exercise does the same.
+- **Active time** is measured only in `guided` (hidden, from opening the set to "Serie hecha"); in `list` it is not recorded.
 - **Ruta (rest puzzle):** original GMO path puzzle (own name, art and generated
   boards; never copy another product's). Only the rest phase offers it, through a
   subtle 44-point button that does not move the clock or the phase CTA. Rules and

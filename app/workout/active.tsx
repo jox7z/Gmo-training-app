@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AccessibilityInfo, Animated, View, Pressable, Alert, Dimensions, ScrollView, type ScrollViewInstance, Keyboard, KeyboardAvoidingView, Platform, InputAccessoryView, Modal, FlatList, type HostInstance } from 'react-native';
+  AccessibilityInfo, Animated, View, Pressable, Alert, Dimensions, ScrollView, type ScrollViewInstance, Modal, FlatList, type HostInstance } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -13,13 +13,14 @@ import { PosterButton } from '@/components/ui/PosterButton';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { colors, spacing, radius } from '@/theme/tokens';
 import { useRoutinesStore, RoutineDay } from '@/store/routines';
-import { useWorkoutsStore, Workout, WorkoutExercise } from '@/store/workouts';
+import { useWorkoutsStore, type SetPatch, Workout, WorkoutExercise } from '@/store/workouts';
+import { useWorkoutView } from '@/store/workoutView';
 import { useAppStore, LOCAL_USER_ID } from '@/store/app';
 import { useAchievementsStore, type UnlockedAchievement } from '@/store/achievements';
 import { AchievementUnlockModal } from '@/components/achievements/AchievementUnlockModal';
 import { exerciseById, EXERCISES, MUSCLE_FILTER_GROUPS, MUSCLE_GROUP_LABELS, EQUIPMENT_LABELS } from '@/data/exercises';
-import { ExerciseMuscleFigure, ExerciseThumb } from '@/components/ExerciseThumb';
-import { formatDuration, toDisplay, fromDisplay, formatWeight } from '@/lib/units';
+import { ExerciseThumb } from '@/components/ExerciseThumb';
+import { formatDuration, fromDisplay, formatWeight } from '@/lib/units';
 import { Icon } from '@/components/Icon';
 import { useQueryClient } from '@tanstack/react-query';
 import { workoutHistoryKeys } from '@/lib/queries/workouts';
@@ -29,14 +30,10 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import {
   detectSetRecord,
   type SetRecord,
-  getCarriedWeightForSet,
   getPreviousSetValue,
-  type PreviousSetValue,
 } from '@/lib/workoutCompare';
 import { WorkoutHeader } from '@/components/workout/WorkoutHeader';
 import { SetProgressPills } from '@/components/workout/SetProgressPills';
-import { ExerciseDemo } from '@/components/workout/ExerciseDemo';
-import { exerciseFrames } from '@/data/exerciseImages';
 import { RestRing } from '@/components/workout/RestRing';
 import { RestTimerPicker } from '@/components/workout/RestTimerPicker';
 import { Chip } from '@/components/ui/Chip';
@@ -44,28 +41,28 @@ import { cancelRestEnd, scheduleRestEnd } from '@/lib/restNotification';
 import { adjustRest, formatRest, resolveRest, REST_STEP, spokenRest } from '@/lib/restTimer';
 import { useRestPreference } from '@/store/restPreference';
 import { RestPuzzle } from '@/components/workout/RestPuzzle';
-import {
-  BigStepperInput,
-  type BigStepperInputHandle,
-} from '@/components/workout/BigStepperInput';
 import { PrCelebration } from '@/components/workout/PrCelebration';
 import { LivePrBanner } from '@/components/workout/LivePrBanner';
 import {
   validateSetForCompletion,
   validateWorkoutForFinish,
 } from '@/lib/workoutValidation';
-import { PlateCalculatorModal } from '@/components/workout/PlateCalculatorModal';
 import { GmoCharacter } from '@/components/GmoCharacter';
 import { useGmoAccessories } from '@/components/useGmoAccessories';
 import { gmoGainsForStreak, gmoLine, summaryHero } from '@/lib/gmoScenes';
 import { rankChange } from '@/lib/rankProgress';
 import { weeklyTrainingProgress, type WeeklyTrainingProgress } from '@/lib/weeklyStreak';
 import { sessionName } from '@/lib/weeklyPlan';
+import { uuidv4 } from '@/lib/ids';
 import { runHapticSafely } from '@/lib/haptics';
 import { useReduceMotion } from '@/components/ui/useReduceMotion';
 import { RestMascotCoach } from '@/components/workout/RestMascotCoach';
 import { SaveWorkoutForm } from '@/components/workout/SaveWorkoutForm';
 import { WorkoutExerciseList } from '@/components/workout/WorkoutExerciseList';
+import { ExerciseMenuSheet } from '@/components/workout/ExerciseMenuSheet';
+import { SetEditor } from '@/components/workout/SetEditor';
+import { WorkoutListView, type WorkoutListActions } from '@/components/workout/WorkoutListView';
+import { WorkoutRestBar } from '@/components/workout/WorkoutRestBar';
 import {
   exerciseStatus,
   firstPending,
@@ -85,7 +82,7 @@ const POINTS_CONFIRM_TIMEOUT_MS = 15_000;
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 
 /** `save`: la sesión ya está guardada y falta decidir nombre, foto y quién la ve. */
-type Phase = 'warmup' | 'set' | 'log' | 'rest' | 'save' | 'summary';
+type Phase = 'warmup' | 'set' | 'rest' | 'save' | 'summary';
 
 interface LivePrState {
   setId: string;
@@ -109,7 +106,9 @@ function muscleLabel(muscleGroup: string): string | undefined {
 function getResumePosition(active: Workout): {
   exIdx: number;
   setIdx: number;
-  phase: Extract<Phase, 'set' | 'log' | 'rest'>;
+  phase: Extract<Phase, 'set' | 'rest'>;
+  /** La posición es de una serie hecha con datos imposibles, que hay que corregir. */
+  repair?: boolean;
 } {
   // Snapshots creados antes de la validación inmediata pueden contener una
   // serie marcada completa con datos inválidos. Se abre el editor primero para
@@ -119,7 +118,7 @@ function getResumePosition(active: Workout): {
       (set) => set.isCompleted && validateSetForCompletion(set).length > 0,
     );
     if (invalidCompletedSetIndex >= 0) {
-      return { exIdx: exerciseIndex, setIdx: invalidCompletedSetIndex, phase: 'log' };
+      return { exIdx: exerciseIndex, setIdx: invalidCompletedSetIndex, phase: 'set', repair: true };
     }
   }
 
@@ -175,10 +174,16 @@ export default function ActiveWorkout() {
   const swapExercise = useWorkoutsStore((s) => s.swapExercise);
   const setRestTimer = useWorkoutsStore((s) => s.setRestTimer);
   const setSkipped = useWorkoutsStore((s) => s.setSkipped);
+  const addSet = useWorkoutsStore((s) => s.addSet);
+  const removeSet = useWorkoutsStore((s) => s.removeSet);
 
   const initialResumePosition = active ? getResumePosition(active) : null;
   const [phase, setPhase] = useState<Phase>(initialResumePosition?.phase ?? 'warmup');
-  const [swapOpen, setSwapOpen] = useState(false);
+  const viewMode = useWorkoutView((s) => s.mode);
+  const setViewMode = useWorkoutView((s) => s.setMode);
+  /** Ejercicio que se está cambiando, y el que tiene abierto su menú en la lista. */
+  const [swapIdx, setSwapIdx] = useState<number | null>(null);
+  const [menuIdx, setMenuIdx] = useState<number | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const [summaryWorkout, setSummaryWorkout] = useState<Workout | null>(null);
   const [unlockQueue, setUnlockQueue] = useState<UnlockedAchievement[]>([]);
@@ -191,8 +196,8 @@ export default function ActiveWorkout() {
   const [restElapsed, setRestElapsed] = useState(0);
   // ±15 s: solo cambia el descanso en marcha, identificado por su inicio.
   const [adjusted, setAdjusted] = useState<{ startedAt: number; seconds: number } | null>(null);
-  const [setStartedAt, setSetStartedAt] = useState<number | null>(null);
-  const [setTimerElapsed, setSetTimerElapsed] = useState(0);
+  /** Cuándo se abrió la serie en curso. No se ve: solo mide el tiempo activo. */
+  const setStartedAt = useRef<number | null>(null);
   const [warmupStartedAt, setWarmupStartedAt] = useState<number | null>(null);
   const [warmupElapsed, setWarmupElapsed] = useState(0);
   const [elapsed, setElapsed] = useState(0);
@@ -203,9 +208,24 @@ export default function ActiveWorkout() {
   const livePrSetId = livePr?.setId ?? null;
   const endCelebration = useCallback(() => setCelebratedSetId(livePrSetId), [livePrSetId]);
   const restoredWorkoutId = useRef<string | null>(null);
-  const autofillWorkoutId = useRef<string | null>(null);
-  const enteredSetIds = useRef(new Set<string>());
   const editedSetIds = useRef(new Set<string>());
+  const latestActions = useRef<
+    | (WorkoutListActions &
+        Record<'details' | 'swap' | 'removeLastSet', (exIdx: number) => void>)
+    | null
+  >(null);
+  const listActions = useMemo<WorkoutListActions>(
+    () => ({
+      complete: (exercise, set) => latestActions.current?.complete(exercise, set),
+      reopen: (exercise, set) => latestActions.current?.reopen(exercise, set),
+      edit: (exerciseId, setId, patch) => latestActions.current?.edit(exerciseId, setId, patch),
+      addSet: (exercise) => latestActions.current?.addSet(exercise),
+      openDetails: (exerciseId) => latestActions.current?.openDetails(exerciseId),
+      openMenu: (exercise) => latestActions.current?.openMenu(exercise),
+      recover: (exercise) => latestActions.current?.recover(exercise),
+    }),
+    [],
+  );
   const reduceMotion = useReduceMotion();
 
   // Transición breve de fase. Sin sweep, halo ni splash.
@@ -279,52 +299,6 @@ export default function ActiveWorkout() {
     }
   }, [active]);
 
-  // Autofill solo en la primera entrada a una serie creada en esta pantalla.
-  // Un workout ya persistido nunca es elegible: no existe metadata suficiente
-  // para distinguir defaults de valores editados antes de cerrar la app.
-  useEffect(() => {
-    if (phase !== 'set' || !active || active.id !== autofillWorkoutId.current) return;
-
-    const exercise = active.exercises[exIdx];
-    const set = exercise?.sets[setIdx];
-    if (!exercise || !set) return;
-
-    const entryId = `${active.id}:${set.id}`;
-    if (enteredSetIds.current.has(entryId)) return;
-    enteredSetIds.current.add(entryId);
-
-    if (set.isCompleted || set.isWarmup || editedSetIds.current.has(entryId)) return;
-
-    const workingSetIndex = exercise.sets
-      .slice(0, setIdx)
-      .filter((candidate) => !candidate.isWarmup).length;
-    const previous = getPreviousSetValue(
-      history,
-      active,
-      exercise.exerciseId,
-      workingSetIndex,
-    );
-    const carriedWeightKg = getCarriedWeightForSet(
-      exercise,
-      set.id,
-      new Set(
-        [...editedSetIds.current]
-          .filter((id) => id.startsWith(`${active.id}:`))
-          .map((id) => id.slice(active.id.length + 1)),
-      ),
-    );
-    if (!previous && carriedWeightKg === null) return;
-
-    const nextReps = previous?.reps ?? set.reps;
-    const nextWeightKg = carriedWeightKg ?? previous?.weightKg ?? set.weightKg;
-    if (set.reps !== nextReps || set.weightKg !== nextWeightKg) {
-      updateSetById(exercise.id, set.id, {
-        reps: nextReps,
-        weightKg: nextWeightKg,
-      });
-    }
-  }, [active, exIdx, history, phase, setIdx, updateSetById]);
-
   // Warmup ticker
   useEffect(() => {
     if (phase !== 'warmup' || !warmupStartedAt) return;
@@ -380,24 +354,14 @@ export default function ActiveWorkout() {
     AccessibilityInfo.announceForAccessibility('Descanso listo');
   }, [restOver]);
 
-  // Per-set duration ticker. Depende de la serie, no del entreno entero: saltar o
-  // recuperar otro ejercicio no debe reiniciar el reloj.
-  const openSet = phase === 'set' ? active?.exercises[exIdx]?.sets[setIdx] : undefined;
+  // Depende de la serie, no del entreno entero: saltar o recuperar otro ejercicio no
+  // reinicia el tiempo. En la lista no se sabe qué serie se está haciendo: no se mide.
+  const openSet =
+    phase === 'set' && viewMode === 'guided' ? active?.exercises[exIdx]?.sets[setIdx] : undefined;
   const timedSetId = openSet && !openSet.isCompleted ? openSet.id : null;
   useEffect(() => {
-    if (phase !== 'set') return;
-    if (timedSetId === null) {
-      setSetStartedAt(null);
-      return;
-    }
-    const now = Date.now();
-    setSetStartedAt(now);
-    setSetTimerElapsed(0);
-    const t = setInterval(() => {
-      setSetTimerElapsed(Math.floor((Date.now() - now) / 1000));
-    }, 1000);
-    return () => clearInterval(t);
-  }, [phase, timedSetId]);
+    setStartedAt.current = timedSetId === null ? null : Date.now();
+  }, [timedSetId]);
 
   // Total workout timer
   useEffect(() => {
@@ -458,7 +422,7 @@ export default function ActiveWorkout() {
     );
   }
 
-  if ((phase === 'set' || phase === 'rest' || phase === 'log') && !active) {
+  if ((phase === 'set' || phase === 'rest') && !active) {
     return (
       <Screen>
         <Text>Cargando workout...</Text>
@@ -468,24 +432,36 @@ export default function ActiveWorkout() {
 
   // ---- handlers ----
 
+  /** Coloca la pantalla donde toca seguir según lo guardado. */
+  const resumeAt = (workout: Workout) => {
+    const position = getResumePosition(workout);
+    const startedAt =
+      position.phase === 'rest'
+        ? parseRestStartedAt(
+            workout.exercises[position.exIdx]?.sets[position.setIdx]?.restStartedAt,
+          )
+        : null;
+    setExIdx(position.exIdx);
+    setSetIdx(position.setIdx);
+    setPhase(position.phase);
+    setRestStartedAt(startedAt);
+    setRestElapsed(
+      startedAt !== null ? Math.max(0, Math.floor((Date.now() - startedAt) / 1000)) : 0,
+    );
+  };
+
+  /** Lo que se hizo la última vez en cada serie, para empezar desde ahí. */
+  const previousFor = (exerciseId: string, position: number) =>
+    getPreviousSetValue(
+      history,
+      { id: active?.id ?? '', startedAt: new Date().toISOString() },
+      exerciseId,
+      position,
+    );
+
   const handleWarmupDone = () => {
     if (active) {
-      const position = getResumePosition(active);
-      setExIdx(position.exIdx);
-      setSetIdx(position.setIdx);
-      setPhase(position.phase);
-      const storedStartedAt =
-        position.phase === 'rest'
-          ? parseRestStartedAt(
-              active.exercises[position.exIdx]?.sets[position.setIdx]?.restStartedAt,
-            )
-          : null;
-      setRestStartedAt(storedStartedAt);
-      setRestElapsed(
-        storedStartedAt !== null
-          ? Math.max(0, Math.floor((Date.now() - storedStartedAt) / 1000))
-          : 0,
-      );
+      resumeAt(active);
       return;
     }
     if (!routine || !day?.exercises.length) return;
@@ -501,36 +477,28 @@ export default function ActiveWorkout() {
           exerciseName: ex?.name ?? e.exerciseId,
           muscleGroup: ex?.muscle ?? 'core',
           restTimerSeconds: e.restTimerSeconds,
-          sets: Array.from({ length: e.targetSets }, () => ({
-            id: Math.random().toString(36).slice(2),
-            reps: e.targetRepsMin,
-            weightKg: isBodyweight ? 0 : 20,
-            isCompleted: false,
-          })),
+          sets: Array.from({ length: e.targetSets }, (_, position) => {
+            const previous = previousFor(e.exerciseId, position);
+            return {
+              id: uuidv4(),
+              reps: previous?.reps ?? e.targetRepsMin,
+              weightKg: previous?.weightKg ?? (isBodyweight ? 0 : 20),
+              isCompleted: false,
+            };
+          }),
         };
       }),
     });
-    const started = useWorkoutsStore.getState().active;
-    if (started) {
-      autofillWorkoutId.current = started.id;
-      enteredSetIds.current.clear();
-      editedSetIds.current.clear();
-    }
+    editedSetIds.current.clear();
+    setExIdx(0);
+    setSetIdx(0);
     setPhase('set');
   };
 
-  const handleSetDone = () => {
-    // Capture duration; transition to log to review reps+weight
-    if (setStartedAt && currentEx && currentSet) {
-      const secs = Math.max(0, Math.round((Date.now() - setStartedAt) / 1000));
-      updateSetById(currentEx.id, currentSet.id, { durationSeconds: secs });
-    }
-    setPhase('log');
-  };
-
-  const handleLogSave = () => {
-    const latestExercise = useWorkoutsStore.getState().active?.exercises[exIdx];
-    const latestSet = latestExercise?.sets[setIdx];
+  /** Guarda una serie y empieza su descanso. En la lista puede ser cualquiera. */
+  const completeSet = (exerciseIndex: number, setIndex: number) => {
+    const latestExercise = useWorkoutsStore.getState().active?.exercises[exerciseIndex];
+    const latestSet = latestExercise?.sets[setIndex];
     if (!latestExercise || !latestSet) return;
     const wasCompleted = latestSet.isCompleted;
     const hasInvalidDuration =
@@ -540,7 +508,7 @@ export default function ActiveWorkout() {
       ? { ...latestSet, durationSeconds: undefined }
       : latestSet;
     if (hasInvalidDuration) {
-      // `durationSeconds` no es editable en Log. Los snapshots antiguos que
+      // `durationSeconds` no es editable. Los snapshots antiguos que
       // contengan un valor imposible se sanea a "sin dato" para no bloquear.
       updateSetById(latestExercise.id, latestSet.id, {
         durationSeconds: undefined,
@@ -555,28 +523,20 @@ export default function ActiveWorkout() {
     if (wasCompleted) {
       const repairedWorkout = useWorkoutsStore.getState().active;
       if (!repairedWorkout) return;
-      const position = getResumePosition(repairedWorkout);
-      setExIdx(position.exIdx);
-      setSetIdx(position.setIdx);
-      setPhase(position.phase);
-      const storedStartedAt =
-        position.phase === 'rest'
-          ? parseRestStartedAt(
-              repairedWorkout.exercises[position.exIdx]?.sets[position.setIdx]?.restStartedAt,
-            )
-          : null;
-      setRestStartedAt(storedStartedAt);
-      setRestElapsed(
-        storedStartedAt !== null
-          ? Math.max(0, Math.floor((Date.now() - storedStartedAt) / 1000))
-          : 0,
-      );
+      resumeAt(repairedWorkout);
       return;
     }
 
+    if (setStartedAt.current !== null) {
+      updateSetById(latestExercise.id, latestSet.id, {
+        durationSeconds: Math.max(0, Math.round((Date.now() - setStartedAt.current) / 1000)),
+      });
+    }
+    // En la lista se puede marcar otra serie sin haber cerrado el descanso anterior.
+    if (phase === 'rest') captureRest();
     const latestWorkout = useWorkoutsStore.getState().active;
     if (!latestWorkout) return;
-    const record = detectSetRecord(history, latestWorkout, exIdx, setIdx);
+    const record = detectSetRecord(history, latestWorkout, exerciseIndex, setIndex);
     if (record) {
       setLivePr({
         setId: latestSet.id,
@@ -587,10 +547,10 @@ export default function ActiveWorkout() {
       });
     } else {
       setLivePr(null);
-      void runHapticSafely(() =>
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
-      );
     }
+    void runHapticSafely(() =>
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
+    );
     const startedAt = Date.now();
     const protectedSetIds = [...editedSetIds.current]
       .filter((id) => id.startsWith(`${latestWorkout.id}:`))
@@ -602,6 +562,8 @@ export default function ActiveWorkout() {
       protectedSetIds,
     );
     if (!didComplete) return;
+    setExIdx(exerciseIndex);
+    setSetIdx(setIndex);
     setRestStartedAt(startedAt);
     setRestElapsed(0);
     setPhase('rest');
@@ -610,11 +572,70 @@ export default function ActiveWorkout() {
   // Cambia el ejercicio actual SOLO para esta sesión (máquina ocupada, etc.).
   // La rutina guardada no se modifica.
   const handleSwapSelect = (newExerciseId: string) => {
-    setSwapOpen(false);
+    if (swapIdx === null) return;
+    setSwapIdx(null);
+    const newIdx = swapExercise(swapIdx, newExerciseId);
+    const swapped = useWorkoutsStore.getState().active?.exercises[newIdx];
+    swapped?.sets.forEach((set, position) => {
+      const previous = previousFor(newExerciseId, position);
+      if (previous) {
+        updateSetById(swapped.id, set.id, { reps: previous.reps, weightKg: previous.weightKg });
+      }
+    });
+    if (phase === 'rest') {
+      // El descanso sigue en su serie, aunque el ejercicio nuevo la haya desplazado.
+      if (newIdx > swapIdx && exIdx > swapIdx) setExIdx(exIdx + 1);
+      return;
+    }
     setLivePr(null);
-    const newIdx = swapExercise(exIdx, newExerciseId);
     setExIdx(newIdx);
     setSetIdx(0);
+  };
+
+  /** Edición de una serie abierta. Lo escrito a mano no se pisa al arrastrar el peso. */
+  const editSet = (exerciseEntryId: string, setId: string, patch: SetPatch) => {
+    if (active) editedSetIds.current.add(`${active.id}:${setId}`);
+    updateSetById(exerciseEntryId, setId, patch);
+  };
+
+  /** Quita el ✓ de una serie; si era la que descansaba, el descanso termina. */
+  const reopenSet = (exerciseIndex: number, setIndex: number) => {
+    const exercise = active?.exercises[exerciseIndex];
+    const set = exercise?.sets[setIndex];
+    if (!exercise || !set) return;
+    updateSetById(exercise.id, set.id, {
+      isCompleted: false,
+      restStartedAt: undefined,
+      restAfterSeconds: undefined,
+      durationSeconds: undefined,
+    });
+    if (phase === 'rest' && exerciseIndex === exIdx && setIndex === setIdx) {
+      goTo({ exIdx: exerciseIndex, setIdx: setIndex });
+    }
+  };
+
+  const removeLastSet = (exerciseIndex: number) => {
+    const sets = active?.exercises[exerciseIndex]?.sets;
+    if (!sets || sets.length < 2 || sets[sets.length - 1].isCompleted) return;
+    removeSet(exerciseIndex, sets.length - 1);
+    // Era la serie que tocaba: se busca la siguiente.
+    if (phase === 'set' && exerciseIndex === exIdx && setIdx === sets.length - 1) {
+      const latest = useWorkoutsStore.getState().active;
+      if (latest) resumeAt(latest);
+    }
+  };
+
+  const changeRest = (exercise: WorkoutExercise, seconds: number | undefined) => {
+    if (exercise === currentEx) setAdjusted(null);
+    setRestTimer(exercise.id, seconds);
+  };
+
+  const adjustCurrentRest = (delta: number) => {
+    if (countdown === undefined || restStartedAt === null) return;
+    setAdjusted({
+      startedAt: restStartedAt,
+      seconds: adjustRest(countdown, delta, restElapsed),
+    });
   };
 
   const captureRest = () => {
@@ -704,10 +725,10 @@ export default function ActiveWorkout() {
     const validation = validateWorkoutForFinish(current);
     if (!validation.canFinish) {
       const repairPosition = getResumePosition(current);
-      if (repairPosition.phase === 'log') {
+      if (repairPosition.repair) {
         setExIdx(repairPosition.exIdx);
         setSetIdx(repairPosition.setIdx);
-        setPhase('log');
+        setPhase('set');
       }
       Alert.alert('Revisa el entrenamiento', validation.errors.slice(0, 3).join('\n'));
       return;
@@ -785,10 +806,10 @@ export default function ActiveWorkout() {
     const validation = validateWorkoutForFinish(current);
     if (!validation.canFinish) {
       const repairPosition = getResumePosition(current);
-      if (repairPosition.phase === 'log') {
+      if (repairPosition.repair) {
         setExIdx(repairPosition.exIdx);
         setSetIdx(repairPosition.setIdx);
-        setPhase('log');
+        setPhase('set');
       }
       Alert.alert('Revisa el entrenamiento', validation.errors.slice(0, 3).join('\n'));
       return;
@@ -835,6 +856,33 @@ export default function ActiveWorkout() {
     );
   };
 
+  const openDetails = (exerciseId: string) => router.push(`/exercise/${exerciseId}` as Href);
+
+  /** Cierra el menú y actúa después: iOS no abre otra hoja ni alerta mientras una baja. */
+  const fromMenu = (action: 'details' | 'swap' | 'removeLastSet' | 'recover') => {
+    if (menuIdx === null) return;
+    const index = menuIdx;
+    setMenuIdx(null);
+    setTimeout(() => latestActions.current?.[action](index), 400);
+  };
+
+  // La lista recibe siempre las mismas funciones y estas leen lo último de cada render.
+  latestActions.current = {
+    complete: completeSet,
+    reopen: reopenSet,
+    edit: editSet,
+    addSet,
+    openDetails,
+    openMenu: setMenuIdx,
+    recover: toggleSkip,
+    details: (index) => {
+      const exercise = active?.exercises[index];
+      if (exercise) openDetails(exercise.exerciseId);
+    },
+    swap: setSwapIdx,
+    removeLastSet,
+  };
+
   // Next button label for rest screen
   const nextLabel = !next
     ? 'Finalizar'
@@ -844,9 +892,12 @@ export default function ActiveWorkout() {
 
   // ---- header context text ----
   let headerContext = routine?.name ?? active?.routineName ?? 'Entrenamiento';
-  if (phase === 'set' || phase === 'log') {
-    // El nombre ya va en grande en el cartel.
-    headerContext = `Ejercicio ${exerciseNumber} de ${totalEx}`;
+  const listView = viewMode === 'list' && (phase === 'set' || phase === 'rest') && active !== null;
+  if (listView) {
+    headerContext = day?.name ?? headerContext;
+  } else if (phase === 'set') {
+    // El nombre ya va al lado del dibujo.
+    headerContext = `${SCREEN_WIDTH < 360 ? '' : 'Ejercicio '}${exerciseNumber} de ${totalEx}`;
   } else if (phase === 'rest') {
     // El número va primero: es lo que se pierde si el nombre no cabe.
     headerContext = `${exerciseNumber}/${totalEx} · ${currentEx?.exerciseName ?? ''}`;
@@ -906,7 +957,12 @@ export default function ActiveWorkout() {
           context={headerContext}
           elapsedLabel={active && phase !== 'summary' ? formatDuration(elapsed) : null}
           segments={segments}
-          onOpenList={active && (phase === 'set' || phase === 'rest') ? () => setListOpen(true) : null}
+          onOpenList={active && !listView && (phase === 'set' || phase === 'rest') ? () => setListOpen(true) : null}
+          view={
+            active && (phase === 'set' || phase === 'rest')
+              ? { mode: viewMode, onToggle: () => setViewMode(listView ? 'guided' : 'list') }
+              : null
+          }
           onClose={handleCancel}
           onFinish={active && phase !== 'warmup' ? requestFinish : null}
         />
@@ -914,7 +970,28 @@ export default function ActiveWorkout() {
 
       <View style={{ height: 1, backgroundColor: colors.border }} />
 
-      {/* Phase content — centred, fills remaining space */}
+      {listView && active ? (
+        <View style={{ flex: 1, width: '100%', maxWidth: 600, alignSelf: 'center' }}>
+          <WorkoutListView
+            workout={active}
+            history={history}
+            unit={profile.unit}
+            currentIndex={exIdx}
+            bottomInset={phase === 'rest' ? 0 : insets.bottom}
+            actions={listActions}
+          />
+          {phase === 'rest' ? (
+            <WorkoutRestBar
+              elapsed={restElapsed}
+              countdown={countdown}
+              hasNext={hasNext}
+              bottomInset={insets.bottom}
+              onAdjust={adjustCurrentRest}
+              onConfirm={handleRestConfirm}
+            />
+          ) : null}
+        </View>
+      ) : (
       <Animated.View
         style={{
           flex: 1,
@@ -940,49 +1017,22 @@ export default function ActiveWorkout() {
         )}
 
         {phase === 'set' && currentEx && currentSet && (
-          <SetPhase
-            exerciseId={currentEx.exerciseId}
-            exerciseName={currentEx.exerciseName}
-            subtitle={muscleLabel(currentEx.muscleGroup)}
-            setNumber={setIdx + 1}
-            totalSets={currentEx.sets.length}
-            completedCount={currentEx.sets.filter((s) => s.isCompleted).length}
-            elapsed={setTimerElapsed}
-            previousSet={previousSet}
-            unit={profile.unit}
-            onDone={handleSetDone}
-            onSwap={() => setSwapOpen(true)}
-            onSkip={() => toggleSkip(exIdx)}
-            onOpenDetails={() =>
-              router.push(`/exercise/${currentEx.exerciseId}` as Href)
-            }
-          />
-        )}
-
-        {phase === 'log' && currentEx && currentSet && (
-          <LogPhase
+          <SetEditor
+            exercise={currentEx}
             set={currentSet}
-            unit={profile.unit}
-            exerciseId={currentEx.exerciseId}
-            exerciseName={currentEx.exerciseName}
-            setNumber={setIdx + 1}
-            totalSets={currentEx.sets.length}
+            setIndex={setIdx}
+            muscle={muscleLabel(currentEx.muscleGroup)}
             previousSet={previousSet}
-            onWeightChange={(v) => {
-              editedSetIds.current.add(`${active.id}:${currentSet.id}`);
-              updateSetById(currentEx.id, currentSet.id, {
-                weightKg: fromDisplay(v, profile.unit),
-              });
-            }}
-            onPlateWeightApply={(weightKg) => {
-              editedSetIds.current.add(`${active.id}:${currentSet.id}`);
-              updateSetById(currentEx.id, currentSet.id, { weightKg });
-            }}
-            onRepsChange={(v) => {
-              editedSetIds.current.add(`${active.id}:${currentSet.id}`);
-              updateSetById(currentEx.id, currentSet.id, { reps: v });
-            }}
-            onSave={handleLogSave}
+            unit={profile.unit}
+            onWeightChange={(value) =>
+              editSet(currentEx.id, currentSet.id, { weightKg: fromDisplay(value, profile.unit) })
+            }
+            onPlateWeightApply={(weightKg) => editSet(currentEx.id, currentSet.id, { weightKg })}
+            onRepsChange={(reps) => editSet(currentEx.id, currentSet.id, { reps })}
+            onSwap={() => setSwapIdx(exIdx)}
+            onSkip={() => toggleSkip(exIdx)}
+            onOpenDetails={() => openDetails(currentEx.exerciseId)}
+            onSave={() => completeSet(exIdx, setIdx)}
           />
         )}
 
@@ -992,18 +1042,8 @@ export default function ActiveWorkout() {
             countdown={countdown}
             restTimer={restTimer}
             ownRest={ownRest}
-            onChangeTimer={(seconds) => {
-              if (!currentEx) return;
-              setAdjusted(null);
-              setRestTimer(currentEx.id, seconds);
-            }}
-            onAdjust={(delta) => {
-              if (countdown === undefined || restStartedAt === null) return;
-              setAdjusted({
-                startedAt: restStartedAt,
-                seconds: adjustRest(countdown, delta, restElapsed),
-              });
-            }}
+            onChangeTimer={(seconds) => changeRest(currentEx, seconds)}
+            onAdjust={adjustCurrentRest}
             nextLabel={nextLabel}
             next={
               next
@@ -1027,6 +1067,7 @@ export default function ActiveWorkout() {
           />
         )}
       </Animated.View>
+      )}
 
       <WorkoutExerciseList
         visible={listOpen}
@@ -1037,12 +1078,25 @@ export default function ActiveWorkout() {
         onToggleSkip={toggleSkip}
       />
 
+      <ExerciseMenuSheet
+        exercise={(menuIdx === null ? undefined : active?.exercises[menuIdx]) ?? null}
+        onClose={() => setMenuIdx(null)}
+        onOpenDetails={() => fromMenu('details')}
+        onChangeRest={(seconds) => {
+          const exercise = menuIdx === null ? undefined : active?.exercises[menuIdx];
+          if (exercise) changeRest(exercise, seconds);
+        }}
+        onSwap={() => fromMenu('swap')}
+        onRemoveLastSet={() => fromMenu('removeLastSet')}
+        onSkip={() => fromMenu('recover')}
+      />
+
       {/* Cambio de ejercicio solo para esta sesión */}
       <SwapExerciseModal
-        visible={swapOpen}
-        currentExerciseId={currentEx?.exerciseId ?? ''}
+        visible={swapIdx !== null}
+        currentExerciseId={(swapIdx === null ? undefined : active?.exercises[swapIdx])?.exerciseId ?? ''}
         usedExerciseIds={usedExerciseIds}
-        onClose={() => setSwapOpen(false)}
+        onClose={() => setSwapIdx(null)}
         onSelect={handleSwapSelect}
       />
 
@@ -1150,164 +1204,6 @@ function WarmupPhase({
       ) : null}
       <PosterButton title="Empezar" disabled={isEmptyDay} onPress={onDone} />
     </>
-  );
-}
-
-function SetPhase({
-  exerciseId,
-  exerciseName,
-  subtitle,
-  setNumber,
-  totalSets,
-  completedCount,
-  elapsed,
-  previousSet,
-  unit,
-  onDone,
-  onSwap,
-  onSkip,
-  onOpenDetails,
-}: {
-  exerciseId: string;
-  exerciseName: string;
-  subtitle?: string;
-  setNumber: number;
-  totalSets: number;
-  completedCount: number;
-  elapsed: number;
-  previousSet: PreviousSetValue | null;
-  unit: 'kg' | 'lb';
-  onDone: () => void;
-  onSwap: () => void;
-  onSkip: () => void;
-  onOpenDetails: () => void;
-}) {
-  const frames = exerciseFrames(exerciseId);
-
-  return (
-    <>
-      {/* Cartel: el ejercicio que toca, a sangre y con el dibujo en grande. */}
-      <PressableScale
-        onPress={onOpenDetails}
-        accessibilityRole="button"
-        accessibilityLabel={`${exerciseName}. Serie ${setNumber} de ${totalSets}. Abrir información e historial`}
-        accessibilityHint="Muestra instrucciones, sesiones y récords del ejercicio"
-        haptic={false}
-        pressScale={0.99}
-        style={{
-          flex: 1,
-          minHeight: 0,
-          marginHorizontal: -spacing.lg,
-          marginTop: -spacing.xl,
-          padding: spacing.lg,
-          backgroundColor: colors.bg.card,
-        }}
-      >
-        <Text weight="bold" tone="secondary">
-          Serie {setNumber} de {totalSets}
-          {subtitle ? ` · ${subtitle}` : ''}
-        </Text>
-        <Text
-          variant="title"
-          weight="black"
-          numberOfLines={3}
-          maxFontSizeMultiplier={1.2}
-          style={{
-            marginTop: spacing.xs,
-            fontSize: exerciseName.length > 22 ? 22 : 28,
-            lineHeight: exerciseName.length > 22 ? 28 : 34,
-          }}
-        >
-          {exerciseName}
-        </Text>
-        <View style={{ flex: 1, minHeight: 0, marginVertical: spacing.md }}>
-          {frames ? (
-            <ExerciseDemo key={exerciseId} frames={frames} name={exerciseName} />
-          ) : (
-            <ExerciseMuscleFigure key={exerciseId} exerciseId={exerciseId} />
-          )}
-        </View>
-        <LastTime value={previousSet} unit={unit} />
-      </PressableScale>
-
-      <View style={{ gap: spacing.md, paddingTop: spacing.lg }}>
-        <SetProgressPills total={totalSets} current={setNumber - 1} completedCount={completedCount} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View accessible accessibilityLabel={`Tiempo de la serie: ${formatRest(elapsed)}`}>
-            <Text variant="metric" numeric maxFontSizeMultiplier={1.3}>
-              {formatRest(elapsed)}
-            </Text>
-          </View>
-          {/* Solo por hoy: cambiarlo por otro o saltarlo. */}
-          <View
-            style={{
-              flex: 1,
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              justifyContent: 'flex-end',
-              columnGap: spacing.lg,
-              marginLeft: spacing.md,
-            }}
-          >
-          <PressableScale
-            onPress={onSwap}
-            accessibilityRole="button"
-            accessibilityLabel="Cambiar ejercicio"
-            accessibilityHint="Elige otro ejercicio solo para esta sesión"
-            hitSlop={8}
-            haptic={false}
-            pressScale={0.97}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44 }}
-          >
-            <Icon name="swap" size={16} color={colors.text.secondary} />
-            <Text weight="semibold" tone="secondary">
-              Cambiar
-            </Text>
-          </PressableScale>
-          <PressableScale
-            onPress={onSkip}
-            accessibilityRole="button"
-            accessibilityLabel={`Saltar ${exerciseName}`}
-            accessibilityHint="Lo deja fuera solo hoy; tu rutina no cambia"
-            hitSlop={8}
-            haptic={false}
-            pressScale={0.97}
-            style={{ minHeight: 44, justifyContent: 'center' }}
-          >
-            <Text weight="semibold" tone="secondary">
-              {SCREEN_WIDTH >= 360 ? 'Saltar ejercicio' : 'Saltar'}
-            </Text>
-          </PressableScale>
-          </View>
-        </View>
-        <PosterButton
-          title="Serie hecha"
-          accessibilityHint="Pasa a anotar el peso y las repeticiones"
-          onPress={onDone}
-        />
-      </View>
-    </>
-  );
-}
-
-/** Lo que hiciste la última vez en esta misma serie, en una sola línea. */
-function LastTime({
-  value,
-  unit,
-}: {
-  value: PreviousSetValue | null;
-  unit: 'kg' | 'lb';
-}) {
-  return (
-    <Text
-      weight="semibold"
-      tone="secondary"
-      numeric
-    >
-      {value
-        ? `${value.usedFallback ? 'Tu última serie' : 'La última vez'}: ${formatWeight(value.weightKg, unit)} × ${value.reps}`
-        : 'Primera vez con esta serie'}
-    </Text>
   );
 }
 
@@ -1456,199 +1352,6 @@ function SwapExerciseModal({
         </View>
       </View>
     </Modal>
-  );
-}
-
-const LOG_ACCESSORY_ID = 'log-keyboard-accessory';
-const LOG_ART_SIZE = Math.round(Math.max(88, Math.min(128, SCREEN_HEIGHT * 0.15)));
-
-function LogPhase({
-  set,
-  unit,
-  exerciseId,
-  exerciseName,
-  setNumber,
-  totalSets,
-  previousSet,
-  onWeightChange,
-  onPlateWeightApply,
-  onRepsChange,
-  onSave,
-}: {
-  set: { reps: number; weightKg: number };
-  unit: 'kg' | 'lb';
-  exerciseId: string;
-  exerciseName: string;
-  setNumber: number;
-  totalSets: number;
-  previousSet: PreviousSetValue | null;
-  onWeightChange: (v: number) => void;
-  onPlateWeightApply: (weightKg: number) => void;
-  onRepsChange: (v: number) => void;
-  onSave: () => void;
-}) {
-  const displayWeight = toDisplay(set.weightKg, unit);
-  const [plateCalculatorOpen, setPlateCalculatorOpen] = useState(false);
-  const weightInputRef = useRef<BigStepperInputHandle>(null);
-  const repsInputRef = useRef<BigStepperInputHandle>(null);
-  const frames = exerciseFrames(exerciseId);
-  const supportsPlateCalculator =
-    exerciseById(exerciseId)?.equipment === 'barbell';
-  const saveLatestDrafts = () => {
-    const weightValid = weightInputRef.current?.commit() ?? false;
-    const repsValid = repsInputRef.current?.commit() ?? false;
-    if (!weightValid || !repsValid) return;
-    Keyboard.dismiss();
-    onSave();
-  };
-
-  return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={0}
-    >
-      {/* iOS: toolbar with "Listo" above decimal-pad */}
-      {Platform.OS === 'ios' && (
-        <InputAccessoryView nativeID={LOG_ACCESSORY_ID}>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
-              backgroundColor: colors.bg.elevated,
-              borderTopWidth: 1,
-              borderTopColor: colors.border,
-              paddingHorizontal: spacing.lg,
-              paddingVertical: spacing.sm,
-            }}
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Cerrar teclado"
-              onPress={Keyboard.dismiss}
-              hitSlop={8}
-            >
-              <Text variant="subheading" tone="brand">
-                Listo
-              </Text>
-            </Pressable>
-          </View>
-        </InputAccessoryView>
-      )}
-
-      {/* El ejercicio sigue a la vista mientras se anota la serie. */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: -spacing.sm }}>
-        <View style={{ width: LOG_ART_SIZE, height: LOG_ART_SIZE }}>
-          {frames ? (
-            <ExerciseDemo key={exerciseId} frames={frames} name={exerciseName} />
-          ) : (
-            <ExerciseThumb exerciseId={exerciseId} size={LOG_ART_SIZE} />
-          )}
-        </View>
-        <View style={{ flex: 1, gap: spacing.xs, minWidth: 0 }}>
-          <Text variant="caption" weight="bold" tone="secondary" maxFontSizeMultiplier={1.4} numeric>
-            Serie {setNumber} de {totalSets}
-          </Text>
-          <Text
-            variant="headline"
-            weight="black"
-            numberOfLines={3}
-            maxFontSizeMultiplier={1.2}
-            style={{ fontSize: 17, lineHeight: 22 }}
-          >
-            {exerciseName}
-          </Text>
-          <LastTime value={previousSet} unit={unit} />
-        </View>
-      </View>
-
-      {/* Steppers gigantes de peso y reps */}
-      <ScrollView
-        style={{ flex: 1, marginHorizontal: -spacing.lg, marginTop: spacing.md }}
-        contentContainerStyle={{ flexGrow: 1 }}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-        showsVerticalScrollIndicator={false}
-      >
-        <BigStepperInput
-          ref={weightInputRef}
-          label={unit === 'kg' ? 'Kilos' : 'Libras'}
-          value={displayWeight}
-          step={unit === 'kg' ? 2.5 : 5}
-          decimals={unit === 'kg' ? 1 : 0}
-          min={0}
-          max={toDisplay(1000, unit)}
-          onChange={onWeightChange}
-          accessoryId={LOG_ACCESSORY_ID}
-        />
-        <BigStepperInput
-          ref={repsInputRef}
-          label="Repeticiones"
-          tone="cream"
-          value={set.reps}
-          step={1}
-          decimals={0}
-          min={1}
-          max={999}
-          onChange={onRepsChange}
-          accessoryId={LOG_ACCESSORY_ID}
-        />
-        {supportsPlateCalculator ? (
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel="Abrir calculadora de discos"
-            accessibilityHint="Calcula los discos necesarios por cada lado de la barra"
-            onPress={() => {
-              Keyboard.dismiss();
-              setPlateCalculatorOpen(true);
-            }}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: spacing.md,
-              minHeight: 44,
-              paddingHorizontal: spacing.lg,
-              paddingVertical: spacing.md,
-            }}
-          >
-            <View
-              style={{
-                width: spacing['3xl'],
-                height: spacing['3xl'],
-                borderRadius: radius.sm,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: colors.bg.elevated,
-              }}
-            >
-              <Icon name="barbell" size={spacing.xl} color={colors.text.secondary} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text variant="subheading" weight="bold">
-                Discos
-              </Text>
-              <Text variant="caption" tone="secondary">
-                Mira qué cargar por cada lado
-              </Text>
-            </View>
-            <Icon
-              name="chevron-right"
-              size={spacing.lg}
-              color={colors.text.secondary}
-            />
-          </PressableScale>
-        ) : null}
-      </ScrollView>
-
-      <PosterButton title="Guardar" onPress={saveLatestDrafts} style={{ marginTop: spacing.md }} />
-      <PlateCalculatorModal
-        visible={plateCalculatorOpen}
-        unit={unit}
-        currentWeightKg={set.weightKg}
-        onClose={() => setPlateCalculatorOpen(false)}
-        onApplyWeightKg={onPlateWeightApply}
-      />
-    </KeyboardAvoidingView>
   );
 }
 

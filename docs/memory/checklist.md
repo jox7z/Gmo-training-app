@@ -29,7 +29,8 @@
 
 - [x] Parte 1: sin elegir otra vez el día al calentar; Ruta se cierra al acabar el descanso y pasa de nivel sola; récord de peso o de repeticiones a pantalla completa. 430 pruebas, typecheck, lint 0 errores y recorrido en Chrome a 390 y 320
 - [ ] Parte 1: probar en iPhone; consejo de entreno pendiente
-- [ ] Parte 2: quitar la pantalla del dibujo (kilos y repeticiones directo, el dibujo abre la información; mover "Cambiar" y "Saltar") y modo lista con todos los ejercicios. Boceto antes
+- [x] Parte 2 (boceto aprobado por el usuario): directo a kilos y repeticiones, y modo lista con todos los ejercicios. 429 pruebas, typecheck, lint 0 errores y recorrido en Chrome a 390 y 320
+- [ ] Parte 2: probar en iPhone (teclado en la lista, "Listo", menú de tres puntos); consejo de entreno y diseño con la parte 1
 - [ ] Parte 3: la ✕ minimiza el entreno en una barra; el descanso sigue corriendo
 - [ ] Parte 4: mapa muscular con colores distintos por cantidad y GMO con camisa de tirantes larguísima. Boceto antes
 
