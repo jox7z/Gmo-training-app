@@ -29,7 +29,8 @@ Read completely before acting:
 - `src/components/workout/LivePrBanner.tsx`
 - `src/components/workout/PrCelebration.tsx`
 - `src/components/workout/{SetEditor,SetCell,KeyboardDone,WorkoutListView,ExerciseMenuSheet}.tsx`
-- `src/store/workoutView.ts`
+- `src/store/workoutView.ts`, `src/store/workoutScreen.ts`
+- `src/components/workout/{MinimizedWorkoutBar.tsx,useWorkoutBarSpace.ts}`
 - `src/components/workout/PlateCalculatorModal.tsx`
 - `src/components/workout/SetProgressPills.tsx`
 - `src/components/workout/WorkoutHeader.tsx`

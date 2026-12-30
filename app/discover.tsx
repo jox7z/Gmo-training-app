@@ -13,6 +13,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { FollowButton } from '@/components/FollowButton';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
+import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
 import { colors, fontSize, radius, spacing, RANKS } from '@/theme/tokens';
 import { useSearchUsers, type SearchUserResult } from '@/lib/queries/search';
 import { SocialErrorState } from '@/components/social/SocialErrorState';
@@ -49,6 +50,7 @@ type SearchListItem =
 function SearchTab() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const workoutBar = useWorkoutBarSpace();
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
   const inputRef = useRef<TextInputInstance | null>(null);
@@ -159,7 +161,7 @@ function SearchTab() {
         }
         contentContainerStyle={{
           padding: spacing.lg,
-          paddingBottom: insets.bottom + spacing.lg,
+          paddingBottom: workoutBar + insets.bottom + spacing.lg,
           gap: spacing.sm,
           flexGrow: 1,
         }}

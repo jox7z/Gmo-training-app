@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
 import { colors, radius, shadow, spacing } from '@/theme/tokens';
 import { Text } from './Text';
 import { Icon, IconName } from '@/components/Icon';
@@ -34,6 +35,7 @@ const COLOR_BY_TONE: Record<ToastTone, { border: string; icon: string }> = {
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
+  const workoutBar = useWorkoutBarSpace();
   const [visible, setVisible] = useState(false);
   const [cfg, setCfg] = useState<ToastConfig>({ message: '', tone: 'info' });
   const opacity = useRef(new Animated.Value(0)).current;
@@ -86,7 +88,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             position: 'absolute',
             left: spacing.lg,
             right: spacing.lg,
-            bottom: insets.bottom + 90,
+            bottom: insets.bottom + 90 + workoutBar,
             opacity,
             transform: [{ translateY: translate }],
           }}

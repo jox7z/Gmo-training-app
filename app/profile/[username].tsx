@@ -15,6 +15,7 @@ import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { RankEmblem } from '@/components/RankEmblem';
 import { Loader } from '@/components/ui/Loader';
+import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
 import { colors, radius, spacing, RANKS, RankId } from '@/theme/tokens';
 import { resolveRankMilestone } from '@/lib/rankMilestone';
 import {
@@ -38,6 +39,7 @@ function rankInfo(id: RankId) {
 export default function PublicProfile() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const workoutBar = useWorkoutBarSpace();
   const { width: viewportWidth } = useWindowDimensions();
   const params = useLocalSearchParams<{ username: string }>();
   const username = (params.username ?? '').toLowerCase();
@@ -183,7 +185,7 @@ export default function PublicProfile() {
         columnWrapperStyle={{ gap: 1 }}
         contentContainerStyle={{
           paddingTop: spacing.lg,
-          paddingBottom: insets.bottom + spacing.lg,
+          paddingBottom: workoutBar + insets.bottom + spacing.lg,
           gap: 1,
         }}
         ListHeaderComponent={

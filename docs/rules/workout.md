@@ -52,7 +52,7 @@ Read this before changing active workout, numeric set editor, progress screens, 
   phone (`src/store/restPreference.ts`), not in the account. `restSeconds` is an old internal default nobody
   chose: never show it or count down from it. During the rest, `RestRing` counts down, then says "Descanso listo" and keeps
   counting up; ±15 s changes only that rest and the chip only that session. `src/lib/restNotification.ts` schedules one local
-  notification for the end and removes it when the next set starts, the time changes or the screen closes. Permission is
+  notification for the end and removes it when the next set starts, the time changes or the workout ends. Permission is
   asked at the first timed rest; without it the clock still works.
   After zero, +15 s adds from now and −15 s does nothing. No alert after the last set. Android needs exact alarms
   (`SCHEDULE_EXACT_ALARM`, denied by default from Android 14): otherwise the alert may be a little late. A live countdown on the lock screen needs `expo-widgets`,
@@ -62,8 +62,11 @@ Read this before changing active workout, numeric set editor, progress screens, 
   `src/lib/workoutPosition.ts` owns what comes next: same exercise, later ones, then those left behind, never skipped ones.
   `skipped` lives only in the open session: `finishWorkout` removes unfinished skipped exercises (`withoutSkipped`), keeps
   their completed sets, and never touches the routine. Never fill in made-up sets to move on.
-- **Leaving a workout:** `Terminar` is always available and saves completed sets;
-  closing offers resume later or discard. Never make discard the only exit.
+- **Leaving a workout (user request 2026-12-30):** the header arrow minimizes without asking. `MinimizedWorkoutBar`
+  (root layout) shows the exercise and the rest or total time in tabs and browsing screens, never over screens with
+  their own bottom button; a tap returns to the same exercise (`useWorkoutScreen`). `useWorkoutBarSpace` reserves its height.
+  `RestWatcher` (root) is the only owner of the end-of-rest notification and haptic, so minimizing never stops them.
+  `Terminar` is always available and saves completed sets; discarding is only there and asks twice.
 - **Progress metrics:** use only completed, non-warmup sets. Exercise trends expose
   only top load, total reps or recorded active time; body weight stays separate.
   Work (`weightKg * reps`) is not a selectable progress metric or comparative

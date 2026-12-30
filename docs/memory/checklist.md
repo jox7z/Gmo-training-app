@@ -31,7 +31,8 @@
 - [ ] Parte 1: probar en iPhone; consejo de entreno pendiente
 - [x] Parte 2 (boceto aprobado por el usuario): directo a kilos y repeticiones, y modo lista con todos los ejercicios. 429 pruebas, typecheck, lint 0 errores y recorrido en Chrome a 390 y 320
 - [ ] Parte 2: probar en iPhone (teclado en la lista, "Listo", menú de tres puntos); consejo de entreno y diseño con la parte 1
-- [ ] Parte 3: la ✕ minimiza el entreno en una barra; el descanso sigue corriendo
+- [x] Parte 3: minimizar el entreno en una barra; el descanso, sus ±15 s y el aviso siguen. Descartar solo desde Terminar, con dos preguntas. 431 pruebas, typecheck, lint 0 errores y recorrido en Chrome a 390 y 320
+- [ ] Parte 3: probar en iPhone (barra sobre las pestañas nativas, aviso con la app minimizada, alertas); consejo con las partes 1 y 2
 - [ ] Parte 4: mapa muscular con colores distintos por cantidad y GMO con camisa de tirantes larguísima. Boceto antes
 
 ## Consejo de las cuatro novedades — 2026-12-29

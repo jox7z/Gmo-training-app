@@ -22,6 +22,8 @@ import { useWorkoutsStore } from '@/store/workouts';
 import { useAchievementsStore } from '@/store/achievements';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { getProfile, syncProfileTimeZone } from '@/lib/repos/profile';
+import { MinimizedWorkoutBar } from '@/components/workout/MinimizedWorkoutBar';
+import { RestWatcher } from '@/components/workout/RestWatcher';
 import { cancelRestEnd } from '@/lib/restNotification';
 import { workoutHistoryKeys } from '@/lib/queries/workouts';
 import { getWorkouts } from '@/lib/repos/workouts';
@@ -637,6 +639,8 @@ export default function RootLayout() {
               options={{ animation: 'slide_from_right' }}
             />
           </Stack>
+          <RestWatcher />
+          <MinimizedWorkoutBar />
           </ConfirmProvider>
           </ToastProvider>
         </QueryClientProvider>

@@ -49,8 +49,14 @@ export function nextExercise(workout: Workout, exIdx: number): WorkoutPosition |
   return null;
 }
 
-/** Al reabrir: primero el ejercicio que quedó a medias y, si no, el primero pendiente. */
-export function resumePending(workout: Workout): WorkoutPosition | null {
+/**
+ * Al reabrir: el ejercicio en el que se estaba, si se sabe y le falta algo; luego el que quedó
+ * a medias y, si no, el primero pendiente.
+ */
+export function resumePending(workout: Workout, lastEntryId?: string | null): WorkoutPosition | null {
+  const last = workout.exercises.findIndex((exercise) => exercise.id === lastEntryId);
+  const there = last >= 0 ? firstPending(workout, last) : null;
+  if (there) return there;
   const started = workout.exercises.findIndex(
     (exercise) =>
       exerciseStatus(exercise) === 'pending' && exercise.sets.some((set) => set.isCompleted),
@@ -69,4 +75,16 @@ export function withoutSkipped(workout: Workout): Workout {
       return sets.length > 0 ? [{ ...exercise, sets }] : [];
     }),
   };
+}
+
+/** El descanso sin cerrar, si lo hay, con su inicio en milisegundos. */
+export function openRest(workout: Workout): (WorkoutPosition & { startedAt: number }) | null {
+  for (let exIdx = 0; exIdx < workout.exercises.length; exIdx += 1) {
+    const sets = workout.exercises[exIdx].sets;
+    for (let setIdx = 0; setIdx < sets.length; setIdx += 1) {
+      const startedAt = Date.parse(sets[setIdx].restStartedAt ?? '');
+      if (sets[setIdx].isCompleted && Number.isFinite(startedAt)) return { exIdx, setIdx, startedAt };
+    }
+  }
+  return null;
 }

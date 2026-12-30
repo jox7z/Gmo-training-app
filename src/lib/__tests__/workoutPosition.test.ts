@@ -1,6 +1,7 @@
 import {
   exerciseStatus,
   nextPosition,
+  openRest,
   resumePending,
   withoutSkipped,
 } from '@/lib/workoutPosition';
@@ -32,6 +33,20 @@ describe('recorrido del entreno', () => {
     expect(nextPosition(build('x.', '..'), 0, 0)).toEqual({ exIdx: 0, setIdx: 1 });
     expect(nextPosition(build('xx', '..'), 0, 1)).toEqual({ exIdx: 1, setIdx: 0 });
     expect(nextPosition(build('xx', 'xx'), 1, 1)).toBeNull();
+  });
+
+  it('al volver de minimizar sigue el ejercicio en el que se estaba', () => {
+    expect(resumePending(build('x.', '..', '..'), 'e2')).toEqual({ exIdx: 2, setIdx: 0 });
+    // Si ya se acabó o se saltó, manda lo de siempre.
+    expect(resumePending(build('x.', 'xx', '..'), 'e1')).toEqual({ exIdx: 0, setIdx: 1 });
+    expect(resumePending(build('x.', '..-'), 'e1')).toEqual({ exIdx: 0, setIdx: 1 });
+  });
+
+  it('encuentra el descanso sin cerrar', () => {
+    const workout = build('xx', 'x.');
+    expect(openRest(workout)).toBeNull();
+    workout.exercises[1].sets[0].restStartedAt = '2026-07-19T12:00:00.000Z';
+    expect(openRest(workout)).toEqual({ exIdx: 1, setIdx: 0, startedAt: Date.parse('2026-07-19T12:00:00.000Z') });
   });
 
   it('lo que se dejó para después vuelve al final', () => {

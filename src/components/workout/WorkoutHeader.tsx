@@ -15,7 +15,9 @@ interface Props {
   onOpenList: (() => void) | null;
   /** Modo de vista actual y cómo cambiarlo; null antes de empezar. */
   view: { mode: WorkoutViewMode; onToggle: () => void } | null;
+  /** Antes de empezar cierra; con el entreno en marcha lo minimiza. */
   onClose: () => void;
+  canMinimize: boolean;
   /** Termina y guarda la sesión en cualquier momento; null oculta la acción. */
   onFinish: (() => void) | null;
 }
@@ -25,7 +27,7 @@ interface Props {
  * debajo una barra de progreso global segmentada (un segmento por ejercicio).
  * El accent sweep animado vive en la pantalla (depende de un Animated.Value local).
  */
-export function WorkoutHeader({ context, elapsedLabel, segments, onOpenList, view, onClose, onFinish }: Props) {
+export function WorkoutHeader({ context, elapsedLabel, segments, onOpenList, view, onClose, canMinimize, onFinish }: Props) {
   return (
     <View style={{ paddingHorizontal: spacing.lg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -35,10 +37,17 @@ export function WorkoutHeader({ context, elapsedLabel, segments, onOpenList, vie
           hitSlop={8}
           pressScale={0.88}
           accessibilityRole="button"
-          accessibilityLabel="Cerrar entrenamiento"
+          accessibilityLabel={canMinimize ? 'Minimizar entrenamiento' : 'Cerrar entrenamiento'}
+          accessibilityHint={canMinimize ? 'Sigue corriendo mientras usas la app' : undefined}
           style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Icon name="close" size={18} color={colors.text.muted} />
+          {canMinimize ? (
+            <View style={{ transform: [{ rotate: '90deg' }] }}>
+              <Icon name="chevron-right" size={22} color={colors.text.secondary} />
+            </View>
+          ) : (
+            <Icon name="close" size={18} color={colors.text.muted} />
+          )}
         </PressableScale>
         {onOpenList ? (
           <PressableScale

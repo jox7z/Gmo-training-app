@@ -14,6 +14,7 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { colors, spacing, radius } from '@/theme/tokens';
 import { useRoutinesStore, RoutineDay } from '@/store/routines';
 import { useWorkoutsStore, type SetPatch, Workout, WorkoutExercise } from '@/store/workouts';
+import { useWorkoutScreen } from '@/store/workoutScreen';
 import { useWorkoutView } from '@/store/workoutView';
 import { useAppStore, LOCAL_USER_ID } from '@/store/app';
 import { useAchievementsStore, type UnlockedAchievement } from '@/store/achievements';
@@ -37,7 +38,6 @@ import { SetProgressPills } from '@/components/workout/SetProgressPills';
 import { RestRing } from '@/components/workout/RestRing';
 import { RestTimerPicker } from '@/components/workout/RestTimerPicker';
 import { Chip } from '@/components/ui/Chip';
-import { cancelRestEnd, scheduleRestEnd } from '@/lib/restNotification';
 import { adjustRest, formatRest, resolveRest, REST_STEP, spokenRest } from '@/lib/restTimer';
 import { useRestPreference } from '@/store/restPreference';
 import { RestPuzzle } from '@/components/workout/RestPuzzle';
@@ -131,7 +131,7 @@ function getResumePosition(active: Workout): {
     }
   }
 
-  const pending = resumePending(active);
+  const pending = resumePending(active, useWorkoutScreen.getState().lastExerciseEntryId);
   if (pending) return { ...pending, phase: 'set' };
 
   const lastExerciseIndex = Math.max(0, active.exercises.length - 1);
@@ -195,7 +195,9 @@ export default function ActiveWorkout() {
   const [restStartedAt, setRestStartedAt] = useState<number | null>(null);
   const [restElapsed, setRestElapsed] = useState(0);
   // ±15 s: solo cambia el descanso en marcha, identificado por su inicio.
-  const [adjusted, setAdjusted] = useState<{ startedAt: number; seconds: number } | null>(null);
+  const adjusted = useWorkoutScreen((s) => s.adjusted);
+  const setAdjusted = useWorkoutScreen((s) => s.setAdjusted);
+  const setScreenOpen = useWorkoutScreen((s) => s.setOpen);
   /** Cuándo se abrió la serie en curso. No se ve: solo mide el tiempo activo. */
   const setStartedAt = useRef<number | null>(null);
   const [warmupStartedAt, setWarmupStartedAt] = useState<number | null>(null);
@@ -267,6 +269,16 @@ export default function ActiveWorkout() {
     reduceMotion,
   ]);
 
+  // Mientras esta pantalla exista no hace falta la barra del entreno minimizado.
+  useEffect(() => {
+    setScreenOpen(true);
+    return () => setScreenOpen(false);
+  }, [setScreenOpen]);
+  const currentEntryId = active?.exercises[exIdx]?.id;
+  useEffect(() => {
+    if (currentEntryId) useWorkoutScreen.getState().setLastExercise(currentEntryId);
+  }, [currentEntryId]);
+
   // Start warmup timer on mount
   useEffect(() => {
     const now = Date.now();
@@ -327,32 +339,11 @@ export default function ActiveWorkout() {
       : adjusted && adjusted.startedAt === restStartedAt
         ? adjusted.seconds
         : restTimer;
-  const restingName = active?.exercises[exIdx]?.exerciseName;
 
   const next = active ? nextPosition(active, exIdx, setIdx) : null;
   const hasNext = next !== null;
 
-  // Aviso con el teléfono bloqueado; se retira al seguir, al salir o al cambiar el tiempo.
-  // Tras la última serie no hay nada a lo que volver.
-  useEffect(() => {
-    if (phase !== 'rest' || restStartedAt === null || countdown === undefined || !hasNext) return;
-    void scheduleRestEnd(restStartedAt + countdown * 1000, `Acabó tu descanso de ${restingName}.`);
-    return () => void cancelRestEnd();
-  }, [countdown, hasNext, phase, restStartedAt, restingName]);
-
-  // Al cruzar el cero con la app abierta, aunque el reloj se salte ese segundo. Si se
-  // vuelve mucho después, no se celebra tarde.
-  const restOver = phase === 'rest' && countdown !== undefined ? restElapsed - countdown : null;
-  const previousOver = useRef<number | null>(null);
-  useEffect(() => {
-    const before = previousOver.current;
-    previousOver.current = restOver;
-    if (before === null || restOver === null || before >= 0 || restOver < 0 || restOver > 3) return;
-    void runHapticSafely(() =>
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
-    );
-    AccessibilityInfo.announceForAccessibility('Descanso listo');
-  }, [restOver]);
+  // El aviso y la vibración del final los lleva `RestWatcher`, que sigue vivo al minimizar.
 
   // Depende de la serie, no del entreno entero: saltar o recuperar otro ejercicio no
   // reinicia el tiempo. En la lista no se sabe qué serie se está haciendo: no se mide.
@@ -710,7 +701,7 @@ export default function ActiveWorkout() {
           ])
         : Alert.alert(
             'Aún no hiciste ninguna serie',
-            'Es el único ejercicio que queda. Recupera otro en la lista o sal con la ✕.',
+            'Es el único ejercicio que queda. Recupera otro en la lista, o descarta el entreno con Terminar.',
           );
     // iOS no muestra una alerta mientras la lista se está cerrando.
     if (listOpen) {
@@ -804,6 +795,13 @@ export default function ActiveWorkout() {
     const current = useWorkoutsStore.getState().active;
     if (!current) return;
     const validation = validateWorkoutForFinish(current);
+    if (validation.completedWorkingSets === 0) {
+      Alert.alert('Aún no hiciste ninguna serie', 'Guarda al menos una para terminar.', [
+        { text: 'Descartar entreno', style: 'destructive', onPress: confirmDiscard },
+        { text: 'Seguir', style: 'cancel' },
+      ]);
+      return;
+    }
     if (!validation.canFinish) {
       const repairPosition = getResumePosition(current);
       if (repairPosition.repair) {
@@ -821,6 +819,7 @@ export default function ActiveWorkout() {
       'Terminar entrenamiento',
       `¿Confirmas que terminaste?${pendingMessage}`,
       [
+        { text: 'Descartar', style: 'destructive', onPress: confirmDiscard },
         { text: 'Cancelar', style: 'cancel' },
         { text: 'Sí, terminar', onPress: finalize },
       ],
@@ -832,29 +831,24 @@ export default function ActiveWorkout() {
     else requestFinish();
   };
 
-  const handleCancel = () => {
-    if (phase === 'warmup') {
-      router.back();
-      return;
-    }
-    // Tres acciones como máximo: es el límite de Alert en Android.
-    Alert.alert(
-      'Salir del entrenamiento',
-      'Puedes salir y continuar luego: tus series quedan guardadas. Descartar borra toda la sesión.',
-      [
-        {
-          text: 'Descartar',
-          style: 'destructive',
-          onPress: () => {
-            cancelWorkout();
-            router.back();
-          },
-        },
-        { text: 'Seguir aquí', style: 'cancel' },
-        { text: 'Continuar luego', onPress: () => router.back() },
-      ],
-    );
+  /** Sale sin terminar: antes de empezar cierra; después queda minimizado en la barra. */
+  const leave = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)');
   };
+
+  const confirmDiscard = () =>
+    Alert.alert('¿Descartar el entreno?', 'Se borra todo lo que anotaste hoy.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Descartar',
+        style: 'destructive',
+        onPress: () => {
+          cancelWorkout();
+          leave();
+        },
+      },
+    ]);
 
   const openDetails = (exerciseId: string) => router.push(`/exercise/${exerciseId}` as Href);
 
@@ -963,7 +957,8 @@ export default function ActiveWorkout() {
               ? { mode: viewMode, onToggle: () => setViewMode(listView ? 'guided' : 'list') }
               : null
           }
-          onClose={handleCancel}
+          onClose={leave}
+          canMinimize={active !== null && phase !== 'warmup'}
           onFinish={active && phase !== 'warmup' ? requestFinish : null}
         />
       </View>

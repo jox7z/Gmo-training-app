@@ -34,6 +34,7 @@ import { formatWeight, toDisplay } from '@/lib/units';
 import { useAppStore, type Unit } from '@/store/app';
 import { useWorkoutsStore } from '@/store/workouts';
 import { useMainTabsStore } from '@/store/mainTabs';
+import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 type ExerciseTab = 'info' | 'history' | 'records';
@@ -51,6 +52,7 @@ const TABS = [
 export default function ExerciseDetailScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const workoutBar = useWorkoutBarSpace();
   const params = useLocalSearchParams<{ id?: string | string[]; from?: string }>();
   const exerciseId = Array.isArray(params.id) ? params.id[0] : params.id;
   const exercise = exerciseId ? exerciseById(exerciseId) : undefined;
@@ -135,7 +137,7 @@ export default function ExerciseDetailScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingBottom: insets.bottom + spacing['2xl'] },
+          { paddingBottom: workoutBar + insets.bottom + spacing['2xl'] },
         ]}
       >
         <ExerciseHero
