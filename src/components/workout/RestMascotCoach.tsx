@@ -9,8 +9,8 @@ import { spacing } from '@/theme/tokens';
 
 interface RestMascotCoachProps {
   phrase: string;
-  /** `record` cuando la serie recién guardada es un récord. */
-  scene?: 'rest' | 'record';
+  /** `record` cuando la serie recién guardada es un récord; `tank`, con la camisa enorme. */
+  scene?: 'rest' | 'record' | 'tank';
   gains?: GmoGains;
   mascotSize?: number;
   style?: StyleProp<ViewStyle>;

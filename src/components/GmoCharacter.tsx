@@ -14,10 +14,12 @@ import Animated, {
   interpolate,
   useAnimatedReaction,
   useAnimatedStyle,
+  useDerivedValue,
   useReducedMotion,
   useSharedValue,
   withRepeat,
   withSequence,
+  withSpring,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -41,6 +43,7 @@ import {
   SPARKS_MS,
   SPARKS_START_MS,
   finalPose,
+  isTankScene,
   loopStart,
   sceneDuration,
   trackFor,
@@ -71,6 +74,9 @@ const EASE = {
   drop: Easing.bezierFn(0.5, 0, 0.9, 0.5),
   launch: Easing.bezierFn(0.1, 0.8, 0.3, 1),
 };
+
+/** Muelle blando: la camisa pesa y tarda en asentarse. */
+const CLOTH = { damping: 7, stiffness: 70, mass: 1 };
 
 const NO_ACCESSORIES: readonly AccessoryId[] = [];
 
@@ -519,6 +525,104 @@ function BodyGear({ accessories, k }: { accessories: readonly AccessoryId[]; k: 
   );
 }
 
+const TANK = {
+  cloth: '#23252D',
+  fold: '#4A5064',
+  shade: '#0C0D11',
+  print: colors.metal.gold.DEFAULT,
+} as const;
+/** Lo que quedaría debajo de la camisa o peleando con ella. */
+const UNDER_TANK: readonly AccessoryId[] = ['chain', 'belt', 'cape'];
+/** "GMO GYM" en arco, ya convertido en trazos: SVG no carga bien fuentes propias en el móvil. */
+const TANK_TITLE =
+  'M148.5 283.7Q148.9 284.9 148.9 286.2Q148.9 287.4 148.5 288.6Q148 289.8 147 290.8Q145.9 291.7 144.2 292.4Q142.7 293 141.2 293.1Q139.6 293.2 138.2 292.8Q136.8 292.3 135.7 291.3Q134.6 290.2 133.9 288.5Q133.2 286.8 133.3 285.3Q133.4 283.7 134.1 282.4Q134.8 281.1 136.1 280.1Q137.3 279.1 138.9 278.5Q141.2 277.5 143.1 277.6Q145 277.6 146.5 278.4Q148 279.2 148.9 280.6L144.4 282.4Q144 282 143.4 281.8Q142.8 281.7 142 281.7Q141.3 281.8 140.5 282.2Q139.4 282.6 138.8 283.2Q138.2 283.8 138.1 284.7Q138 285.6 138.5 286.7Q138.9 287.8 139.7 288.4Q140.4 288.9 141.4 289Q142.4 289 143.5 288.5Q144.6 288.1 145.4 287.5Q146.1 286.9 146.5 286.1Q146.8 285.4 146.6 284.5ZM143.5 287.8 142.3 284.6 149.5 281.7 152.3 288.8 149.2 290.1 146.5 285.3 147.7 286.1ZM172.7 268.7 176.1 282.5 171.6 283.6 168.6 271.6 169.5 271.5 167.8 284.6 163.1 285.7 155.5 275 156.3 274.7 159.3 286.7 154.8 287.8 151.4 273.9 158.7 272.1 165.6 282.4 164 282.8 165.3 270.5ZM187 281.9Q184.4 282.1 182.4 281.3Q180.4 280.6 179.2 279Q177.9 277.4 177.7 275.2Q177.5 272.9 178.5 271.2Q179.4 269.4 181.3 268.3Q183.1 267.2 185.7 267Q188.3 266.8 190.3 267.5Q192.4 268.3 193.6 269.9Q194.8 271.5 195 273.7Q195.2 275.9 194.3 277.7Q193.3 279.5 191.5 280.6Q189.6 281.6 187 281.9ZM186.6 277.5Q187.8 277.4 188.6 277Q189.4 276.5 189.8 275.8Q190.2 275.1 190.1 274.1Q190 273.1 189.5 272.5Q189 271.8 188.1 271.5Q187.3 271.2 186.1 271.3Q184.9 271.4 184.1 271.9Q183.3 272.3 183 273.1Q182.6 273.8 182.7 274.8Q182.7 275.7 183.2 276.4Q183.7 277 184.6 277.3Q185.5 277.6 186.6 277.5ZM218.2 276Q218 277.2 217.5 278.4Q216.9 279.5 216 280.3Q215 281.2 213.7 281.6Q212.3 282 210.5 281.8Q208.8 281.7 207.4 281.1Q206 280.5 204.9 279.4Q203.9 278.4 203.4 276.9Q202.9 275.5 203 273.7Q203.2 271.8 204 270.5Q204.7 269.2 206 268.3Q207.2 267.5 208.8 267.2Q210.3 266.8 212.1 267Q214.5 267.2 216.2 268.1Q217.9 269 218.9 270.3Q219.8 271.7 220 273.4L215.1 273Q215 272.4 214.5 272Q214 271.6 213.3 271.3Q212.6 271.1 211.8 271Q210.7 270.9 209.8 271.2Q209 271.5 208.5 272.2Q208 272.9 207.9 274.1Q207.8 275.3 208.2 276.1Q208.6 277 209.5 277.4Q210.4 277.9 211.6 278Q212.8 278.1 213.7 277.9Q214.7 277.7 215.3 277.2Q215.9 276.7 216.1 275.8ZM211.9 277.3 212.2 274 220 274.7 219.3 282.3 215.9 282 215.7 276.5 216.4 277.7ZM227.2 283.9 228.7 277 233.5 278.1 232 285ZM223.9 268.5 229.1 269.7 232.4 276.7 230.4 276.3 236.3 271.4 241.6 272.6 232.1 280.3 229 279.6ZM265.7 281.3 260.6 294.6 256.3 293 260.7 281.4 261.5 281.8 252.6 291.6 248.1 289.9 248 276.7 248.8 276.9 244.4 288.5 240.1 286.8 245.2 273.5 252.2 276.2 252.1 288.6 250.5 288 258.6 278.6Z';
+
+/**
+ * Camisa de tirantes tres tallas grande. La falda cuelga y llega tarde (`style`); el pecho
+ * va fijo al cuerpo y tapa la unión.
+ */
+function Tank({ k, style }: { k: number; style: ComponentProps<typeof Animated.View>['style'] }) {
+  return (
+    <>
+      <Joint pivot={[199, 262]} k={k} style={style}>
+        <Art box={[70, 258, 258, 98]} k={k}>
+          <Path
+            d="M96 262C95 300 90 322 84 350L314 350C308 322 303 300 302 262Z"
+            fill={TANK.cloth}
+          />
+          <Path
+            d="M106 286c1 16-2 30-4 46M292 286c-1 16 2 30 4 46M122 304q6 14 1 28M276 304q-6 14-1 28"
+            stroke={TANK.fold}
+            strokeWidth={4}
+            strokeLinecap="round"
+            fill="none"
+          />
+        </Art>
+      </Joint>
+      <Art box={[90, 168, 218, 164]} k={k}>
+        <Path
+          d="M94 196C92 178 104 170 114 174C122 178 125 190 126 206C128 238 146 262 199 262C252 262 270 238 272 206C273 190 276 178 284 174C294 170 306 178 304 196C300 206 292 222 291 240C290 256 297 268 303 276C290 292 108 292 95 276C101 268 108 256 107 240C106 222 98 206 94 196Z"
+          fill={TANK.cloth}
+        />
+        <Path
+          d="M114 174C122 178 125 190 126 206C128 238 146 262 199 262C252 262 270 238 272 206C273 190 276 178 284 174M94 196C98 206 106 222 107 240C108 256 101 268 95 276M304 196C300 206 292 222 291 240C290 256 297 268 303 276"
+          stroke={TANK.print}
+          strokeWidth={4}
+          strokeLinecap="round"
+          fill="none"
+        />
+        <Path d={TANK_TITLE} fill={TANK.print} />
+        {/* GMO levantando una barra: dibujo propio. */}
+        <Path
+          d="M160 299h78v3.5h-78zM165 291h6v19h-6zM173 294h5v13h-5zM227 291h6v19h-6zM220 294h5v13h-5zM184 301h5l2 11h-5zM214 301h-5l-2 11h5zM197.6 294h2.8v13h-2.8z"
+          fill={TANK.print}
+        />
+        <Circle cx={199} cy={293} r={3.6} fill={TANK.print} />
+        <Rect x={188} y={307} width={22} height={17} rx={5.5} fill={TANK.print} />
+        <Path
+          d="M194.5 312v6M203.5 312v6"
+          stroke={TANK.cloth}
+          strokeWidth={3}
+          strokeLinecap="round"
+        />
+      </Art>
+    </>
+  );
+}
+
+/** La tela que sobra, arrugada en el piso. */
+function TankPile({ k }: { k: number }) {
+  return (
+    <Art box={[50, 312, 300, 54]} k={k}>
+      <Path
+        d="M66 354C52 346 64 332 86 334C94 319 124 319 136 329C152 317 178 321 190 331C206 318 236 318 248 330C262 318 296 320 304 334C330 332 346 346 332 354C290 363 110 363 66 354Z"
+        fill={TANK.cloth}
+      />
+      <Path
+        d="M92 341C104 330 122 331 134 341M142 340C156 329 176 331 188 342M200 341C214 330 234 330 246 341M256 340C268 330 288 331 300 341"
+        stroke={TANK.fold}
+        strokeWidth={4}
+        strokeLinecap="round"
+        fill="none"
+      />
+      <Path
+        d="M110 350q14-8 30 0M172 351q16-8 34 0M236 350q14-8 30 0"
+        stroke={TANK.shade}
+        strokeWidth={4}
+        strokeLinecap="round"
+        fill="none"
+      />
+      <Path
+        d="M66 350C84 344 98 358 124 355S166 360 198 357S246 360 276 355S316 345 333 350"
+        stroke={TANK.print}
+        strokeWidth={3.5}
+        strokeLinecap="round"
+        fill="none"
+      />
+    </Art>
+  );
+}
+
 const SPARK_COUNT = 14;
 
 function Spark({ index, clock, k }: { index: number; clock: SharedValue<number>; k: number }) {
@@ -604,7 +708,7 @@ export const GmoCharacter = memo(function GmoCharacter({
   gains = 1,
   size = 152,
   play = true,
-  accessories = NO_ACCESSORIES,
+  accessories: earned = NO_ACCESSORIES,
   accessibilityLabel,
   style,
 }: GmoCharacterProps) {
@@ -618,6 +722,11 @@ export const GmoCharacter = memo(function GmoCharacter({
   // Al asomarse, el borde de la pantalla le tapa medio cuerpo: no hay suelo.
   const hasLegs = scene !== 'peek';
   const isRecord = scene === 'record' || scene === 'recordLoop';
+  const wearsTank = isTankScene(scene);
+  const accessories = useMemo(
+    () => (wearsTank ? earned.filter((id) => !UNDER_TANK.includes(id)) : earned),
+    [earned, wearsTank],
+  );
   const eats = isRecord || scene === 'homeLoop' || scene === 'tapScoop';
 
   const tracks = useMemo(
@@ -673,6 +782,17 @@ export const GmoCharacter = memo(function GmoCharacter({
       { rotate: `${tilt.value}deg` },
       { scaleX: scaleX.value },
       { scaleY: scaleY.value },
+    ],
+  }));
+  // La tela sigue al cuerpo con retraso: lo que cuelga se queda atrás y rebota.
+  const cloth = useDerivedValue(() => withSpring(tilt.value, CLOTH));
+  const skirtStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${(cloth.value - tilt.value) * 1.4}deg` }],
+  }));
+  const pileStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: -cloth.value * 1.1 * k },
+      { scaleX: 1 + Math.abs(cloth.value - tilt.value) * 0.008 },
     ],
   }));
   const antennaStyle = useAnimatedStyle(() => ({
@@ -770,6 +890,7 @@ export const GmoCharacter = memo(function GmoCharacter({
               fill="none"
             />
           </Art>
+          {wearsTank && <Tank k={k} style={skirtStyle} />}
           <BodyGear accessories={accessories} k={k} />
           {/* Al girar, la antena pasa por delante de la frente. */}
           {scene === 'tapSpin' && antennaPiece}
@@ -852,6 +973,11 @@ export const GmoCharacter = memo(function GmoCharacter({
           </Joint>
           {eats && <FrontForearm pose={pose} accessories={accessories} k={k} />}
         </Joint>
+        {wearsTank && (
+          <Joint pivot={[199, 354]} k={k} style={pileStyle}>
+            <TankPile k={k} />
+          </Joint>
+        )}
       </Joint>
     </View>
   );

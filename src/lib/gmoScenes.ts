@@ -11,6 +11,8 @@ export type GmoScene =
   | 'idle'
   | 'rest'
   | 'restLoop'
+  | 'tank'
+  | 'tankLoop'
   | 'record'
   | 'recordLoop'
   | 'homeLoop'
@@ -24,7 +26,7 @@ export type GmoScene =
   | TapReaction
   | typeof TAP_SECRET;
 /** Reacciones a un toque del usuario. Nunca se lanzan solas. */
-export const TAP_REACTIONS = ['tapWave', 'tapFlex', 'tapSpin', 'tapSleep', 'tapScoop'] as const;
+export const TAP_REACTIONS = ['tapWave', 'tapFlex', 'tapSpin', 'tapSleep', 'tapScoop', 'tapTank'] as const;
 export type TapReaction = (typeof TAP_REACTIONS)[number];
 /** Escondida: para 5 toques rápidos seguidos. No entra en el sorteo. */
 export const TAP_SECRET = 'tapSecret';
@@ -116,6 +118,21 @@ const REST: readonly GmoStep[] = [
   { ms: 300, pose: { rFlex: 1.15, rElbow: -102, scaleY: 1.015 } },
   { ms: 260, pose: { rFlex: 0.65, rElbow: -84, scaleY: 1 }, move: 220, ease: 'soft' },
   { ms: 500, pose: { ...FLEX, rFlex: 1.1, antenna: 0 } },
+];
+
+// Camisa de tirantes que le llega al piso: se la mira, posa igual, se la pisa y disimula.
+const TANK: readonly GmoStep[] = [
+  { ms: 500, pose: {} },
+  { ms: 520, pose: { lookY: 9, mouth: MOUTH.open, antenna: 12 }, move: 320, ease: 'soft' },
+  { ms: 420, pose: { lookX: 9, tilt: 3 }, move: 300, ease: 'soft' },
+  { ms: 420, pose: { lookX: -9, tilt: -3 }, move: 300, ease: 'soft' },
+  { ms: 480, pose: { ...FLEX, ...HAND_ON_HIP, rFlex: 1, eyes: EYES.smug, mouth: MOUTH.smirk, lookX: 13, lookY: -2, tilt: 4, antenna: -8 } },
+  { ms: 260, pose: { rFlex: 0.65, rElbow: -84 }, move: 220, ease: 'soft' },
+  { ms: 800, pose: { rFlex: 1.15, rElbow: -102 }, move: 300 },
+  { ms: 240, pose: { tilt: 11, rShoulder: -80, rElbow: -20, lShoulder: -70, lElbow: -20, rFlex: 0, eyes: EYES.normal, mouth: MOUTH.wide, lookX: 0, lookY: 4 }, ease: 'drop' },
+  { ms: 260, pose: { tilt: -8, antenna: 14 }, ease: 'soft' },
+  { ms: 260, pose: { tilt: 5, antenna: -8 }, ease: 'soft' },
+  { ms: 900, pose: { ...HAND_ON_HIP, ...REST_R, tilt: 0, lookY: 0, antenna: 0, eyes: EYES.wink, mouth: MOUTH.grin }, move: 420, ease: 'soft' },
 ];
 
 // Se sirve un scoop, se lo come y revienta las bandas. Se queda con polvo en la cara.
@@ -240,6 +257,8 @@ export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
   idle: [],
   rest: REST,
   restLoop: [...REST, SETTLE, ...REST_ROUTINE],
+  tank: TANK,
+  tankLoop: [...TANK, SETTLE, ...REST_ROUTINE],
   record: RECORD,
   recordLoop: [...RECORD, { ms: 1400, pose: {} }, SETTLE, ...REST_ROUTINE],
   // Se pone en jarra y mira a un lado, creído.
@@ -356,6 +375,15 @@ export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
     // El scoop ya no se ve: se rellena para la próxima vez.
     { ms: 40, pose: { powder: 1 }, move: 0 },
   ],
+  // Aparece con la camisa enorme, se la mira y casi se cae.
+  tapTank: [
+    { ms: 60, pose: {} },
+    { ms: 340, pose: { lookY: 9, mouth: MOUTH.open, antenna: 10 }, move: 240, ease: 'soft' },
+    { ms: 220, pose: { tilt: 10, lookY: 3, rShoulder: -80, rElbow: -20, lShoulder: -70, lElbow: -20, mouth: MOUTH.wide }, ease: 'drop' },
+    { ms: 240, pose: { tilt: -7, antenna: -10 }, ease: 'soft' },
+    { ms: 340, pose: { ...REST_R, ...REST_L, tilt: 0, lookY: 0, antenna: 0, eyes: EYES.wink, mouth: MOUTH.grin }, move: 300, ease: 'soft' },
+    { ms: 300, pose: NEUTRAL_FACE },
+  ],
   // Secreto: bailecito de lado a lado.
   tapSecret: [
     { ms: 150, pose: { scaleY: 0.92, scaleX: 1.05 }, ease: 'soft' },
@@ -367,6 +395,16 @@ export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
     { ms: 400, pose: { ...REST_R, ...REST_L, ...NEUTRAL_FACE, antenna: 0 }, move: 340, ease: 'soft' },
   ],
 };
+
+/** Escenas en las que lleva la camisa de tirantes. */
+export function isTankScene(scene: GmoScene): boolean {
+  return scene === 'tank' || scene === 'tankLoop' || scene === 'tapTank';
+}
+
+/** En el descanso sale una de cada cinco series: más veces dejaría de hacer gracia. */
+export function wearsTankAt(completedSets: number): boolean {
+  return completedSets % 5 === 3;
+}
 
 export function finalPose(scene: GmoScene): GmoPose {
   return GMO_SCENES[scene].reduce<GmoPose>(
@@ -453,7 +491,7 @@ export function loopStart(scene: GmoScene): number | null {
       ? HOME_ROUTINE
       : scene === 'egoLoop'
       ? EGO_ROUTINE
-      : scene === 'restLoop' || scene === 'recordLoop'
+      : scene === 'restLoop' || scene === 'recordLoop' || scene === 'tankLoop'
         ? REST_ROUTINE
         : null;
   if (!routine) return null;
@@ -503,6 +541,12 @@ export const GMO_LINES = {
     'Con calma, yo vigilo las pesas.',
     '¿Te ayudo? No. Pero qué brazos, ¿eh?',
     'Toma agua. Yo tomo aceite.',
+  ],
+  tank: [
+    'Talla única. La mía no.',
+    'No es larga. Es elegante.',
+    'Me dijeron que encogía al lavarla.',
+    'Para la próxima, una menos larga.',
   ],
   record: [
     '¿Viste eso? Te lo enseñé yo.',

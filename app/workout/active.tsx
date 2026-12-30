@@ -49,7 +49,7 @@ import {
 } from '@/lib/workoutValidation';
 import { GmoCharacter } from '@/components/GmoCharacter';
 import { useGmoAccessories } from '@/components/useGmoAccessories';
-import { gmoGainsForStreak, gmoLine, summaryHero } from '@/lib/gmoScenes';
+import { gmoGainsForStreak, gmoLine, summaryHero, wearsTankAt } from '@/lib/gmoScenes';
 import { rankChange } from '@/lib/rankProgress';
 import { weeklyTrainingProgress, type WeeklyTrainingProgress } from '@/lib/weeklyStreak';
 import { sessionName } from '@/lib/weeklyPlan';
@@ -1394,7 +1394,11 @@ function RestPhase({
   const pillsCompleted = pillsEx.sets.filter((s) => s.isCompleted).length;
   // Se fija al entrar: cerrar el aviso de récord no debe reiniciar a GMO.
   const [gmo] = useState(() => {
-    const scene = livePr ? ('record' as const) : ('rest' as const);
+    const scene = livePr
+      ? ('record' as const)
+      : wearsTankAt(completedSets)
+        ? ('tank' as const)
+        : ('rest' as const);
     return { scene, phrase: gmoLine(scene, completedSets) };
   });
   const gains = gmoGainsForStreak(useAppStore((s) => s.streakWeeks));

@@ -71,6 +71,10 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   `gmoScenes.ts`, each ≤1.6 s and ending in the neutral pose. They play only on a user tap, never
   automatically; pick with `pickTapReaction` (never repeats the previous one). Still one GMO per
   screen. Under Reduce Motion GMO shows the final (neutral) pose.
+- **GMO's tank top (user request 2026-12-30):** black and gold, straps from his shoulders, "GMO GYM" with our own drawing
+  (never Gold's Gym's logo or name), too long and crumpled on the floor. Scenes `tank`/`tankLoop` (rest phase, one of every five
+  sets via `wearsTankAt`, never over a record) and the tap reaction `tapTank`. The cloth lags behind his tilt with a spring; it
+  hides chain, belt and cape. The lettering is outlined: do not load a font inside the SVG.
 - **GMO wiring (#53):** the current user's GMO wears them everywhere it is wired through
   `useGmoAccessories` (`src/components/useGmoAccessories.ts`): rest coach, summary hero, empty
   states and idle peek; Logros passes `rank` as a prop. Onboarding (rookie) and other people never

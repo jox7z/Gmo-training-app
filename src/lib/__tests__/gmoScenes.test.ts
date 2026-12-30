@@ -8,6 +8,8 @@ import {
   TAP_REACTIONS,
   TAP_SECRET,
   finalPose,
+  isTankScene,
+  wearsTankAt,
   gmoGainsForStreak,
   gmoLine,
   loopStart,
@@ -70,7 +72,7 @@ describe('escenas de GMO', () => {
 });
 
 describe('GMO en bucle (descanso e inicio)', () => {
-  it.each(['restLoop', 'recordLoop', 'homeLoop', 'egoLoop'] as const)('%s se repite sin saltos', (scene) => {
+  it.each(['restLoop', 'tankLoop', 'recordLoop', 'homeLoop', 'egoLoop'] as const)('%s se repite sin saltos', (scene) => {
     const from = loopStart(scene)!;
     const total = sceneDuration(scene);
     expect(from).toBeGreaterThan(0);
@@ -82,7 +84,7 @@ describe('GMO en bucle (descanso e inicio)', () => {
     }
   });
 
-  it.each(['restLoop', 'recordLoop', 'homeLoop', 'egoLoop'] as const)('%s nunca se queda congelado', (scene) => {
+  it.each(['restLoop', 'tankLoop', 'recordLoop', 'homeLoop', 'egoLoop'] as const)('%s nunca se queda congelado', (scene) => {
     const total = sceneDuration(scene);
     const pose = (time: number) =>
       keys.map((key) => valueAt(trackFor(scene, key), BASE_POSE[key], time, linear)).join();
@@ -97,6 +99,16 @@ describe('GMO en bucle (descanso e inicio)', () => {
     for (const scene of scenes) {
       if (!scene.endsWith('Loop')) expect(loopStart(scene)).toBeNull();
     }
+  });
+});
+
+describe('camisa de tirantes', () => {
+  it('sale una de cada cinco series y nunca en la primera', () => {
+    expect(Array.from({ length: 15 }, (_, i) => i + 1).filter(wearsTankAt)).toEqual([3, 8, 13]);
+  });
+
+  it('solo la llevan sus escenas', () => {
+    expect(scenes.filter(isTankScene)).toEqual(['tank', 'tankLoop', 'tapTank']);
   });
 });
 
