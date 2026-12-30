@@ -479,7 +479,7 @@ export default function ActiveWorkout() {
         };
       }),
     });
-    workoutSession.clear();
+    workoutSession.openSet = null;
     setLivePr(null);
     setExIdx(0);
     setSetIdx(0);
@@ -545,12 +545,12 @@ export default function ActiveWorkout() {
     );
     const startedAt = Date.now();
     // El peso pasa a la serie siguiente solo si no es el de la última vez: 60, 70 y 80 no
-    // se vuelven 60, 60 y 60. Se compara, no se recuerda: vale aunque iOS cierre la app.
+    // se vuelven 60, 60 y 60. Las escritas a mano van marcadas en el entreno (`edited`).
     const previous = previousFor(latestExercise.exerciseId, setIndex);
     const protectedSetIds =
       previous?.weightKg === latestSet.weightKg
         ? latestExercise.sets.map(({ id }) => id)
-        : [...workoutSession.editedSets];
+        : undefined;
     const didComplete = completeSetAndCarryWeightById(
       latestExercise.id,
       latestSet.id,
@@ -596,8 +596,7 @@ export default function ActiveWorkout() {
 
   /** Edición de una serie abierta. Lo escrito a mano no se pisa al arrastrar el peso. */
   const editSet = (exerciseEntryId: string, setId: string, patch: SetPatch) => {
-    workoutSession.editedSets.add(setId);
-    updateSetById(exerciseEntryId, setId, patch);
+    updateSetById(exerciseEntryId, setId, { ...patch, edited: true });
   };
 
   /** Quita el ✓ de una serie; si era la que descansaba, el descanso termina. */

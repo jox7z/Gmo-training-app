@@ -15,14 +15,8 @@ export interface LivePr {
  * a React. Los ids de serie son únicos, así que no se mezclan entre entrenos.
  */
 export const workoutSession = {
-  /** Series tocadas a mano: arrastrar el peso no las pisa. */
-  editedSets: new Set<string>(),
   /** Serie en curso. Sin hora de inicio no se mide: se dejó a medias o se pasó a la lista. */
   openSet: null as { id: string; startedAt: number | null } | null,
-  clear() {
-    this.editedSets.clear();
-    this.openSet = null;
-  },
 };
 
 interface WorkoutScreenState {

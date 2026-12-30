@@ -17,6 +17,8 @@ export interface SetEntry {
   /** Timestamp ISO local mientras el descanso posterior sigue abierto. */
   restStartedAt?: string;
   restAfterSeconds?: number;
+  /** Escrita a mano hoy: el peso de la serie anterior no la pisa. Solo en el teléfono. */
+  edited?: boolean;
 }
 
 export interface SetPatch {
@@ -28,6 +30,7 @@ export interface SetPatch {
   durationSeconds?: number;
   restStartedAt?: string;
   restAfterSeconds?: number;
+  edited?: boolean;
 }
 
 export interface WorkoutExercise {
@@ -173,6 +176,7 @@ const SET_PATCH_KEYS = new Set<keyof SetPatch>([
   'durationSeconds',
   'restStartedAt',
   'restAfterSeconds',
+  'edited',
 ]);
 
 function isValidSetPatch(patch: SetPatch): boolean {
@@ -203,6 +207,7 @@ function isValidSetPatch(patch: SetPatch): boolean {
   ) {
     return false;
   }
+  if (patch.edited !== undefined && typeof patch.edited !== 'boolean') return false;
   if (
     patch.rpe !== undefined &&
     (!Number.isFinite(patch.rpe) || patch.rpe < 0 || patch.rpe > 10)
@@ -455,7 +460,7 @@ export const useWorkoutsStore = create<State>((set, get) => ({
       : nextExercise.sets
           .slice(setIndex + 1)
           .find((entry) => !entry.isWarmup && !entry.isCompleted);
-    if (nextWorkingSet && !protectedSetIds.includes(nextWorkingSet.id)) {
+    if (nextWorkingSet && !nextWorkingSet.edited && !protectedSetIds.includes(nextWorkingSet.id)) {
       const carriedWeightKg = sourceSet.weightKg;
       if (
         Number.isFinite(carriedWeightKg) &&

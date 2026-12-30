@@ -75,7 +75,11 @@ export const WorkoutListView = memo(function WorkoutListView({
   const latestReveal = useRef(reveal);
   latestReveal.current = reveal;
   // Solo al cambiar la serie: escribir o desplazarse a mano no mueve la lista.
-  useEffect(() => latestReveal.current(), [nextSetId]);
+  // Espera a que se midan el bloque plegado o cambiado y la barra de descanso.
+  useEffect(() => {
+    const timer = setTimeout(() => latestReveal.current(), 150);
+    return () => clearTimeout(timer);
+  }, [nextSetId]);
 
   return (
     <View style={{ flex: 1 }}>
@@ -90,11 +94,7 @@ export const WorkoutListView = memo(function WorkoutListView({
           viewport.current.top = nativeEvent.contentOffset.y;
         }}
         onLayout={({ nativeEvent }) => {
-          const { height } = nativeEvent.layout;
-          // Se encoge al salir la barra de descanso (el teclado de Android también encoge).
-          const restBarIn = placed.current && height < viewport.current.height && !Keyboard.isVisible();
-          viewport.current.height = height;
-          if (restBarIn) latestReveal.current();
+          viewport.current.height = nativeEvent.layout.height;
         }}
         contentContainerStyle={{ paddingBottom: bottomInset + spacing.xl }}
       >
@@ -332,7 +332,10 @@ function SetRow({
     // Un campo vacío no se guarda con el valor anterior sin que se note.
     const weightValid = weight.current?.commit() ?? true;
     const repsValid = reps.current?.commit() ?? true;
-    if (done || (weightValid && repsValid)) onToggle();
+    if (!done && !(weightValid && repsValid)) return;
+    // El teclado taparía el descanso.
+    Keyboard.dismiss();
+    onToggle();
   };
 
   return (

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { makeWorkout } from '@/lib/__tests__/helpers/fixtures';
+import { parseWorkoutSnapshot } from '@/lib/workoutPersistence';
 import { useWorkoutsStore } from '@/store/workouts';
 
 jest.mock(
@@ -237,6 +238,38 @@ describe('workouts store set updates', () => {
     expect(
       useWorkoutsStore.getState().active?.exercises[0].sets[2],
     ).toMatchObject({ reps: 4, weightKg: 80, isCompleted: false });
+  });
+
+  it('una serie escrita a mano no se pisa, tampoco tras cerrarse la app', () => {
+    const workout = makeWorkout({
+      exercises: [
+        {
+          id: 'press-entry',
+          exerciseId: 'bench-press',
+          exerciseName: 'Press de banca',
+          muscleGroup: 'chest',
+          sets: [60, 70, 80].map((weightKg, i) => ({
+            id: `press-${i + 1}`,
+            reps: 8,
+            weightKg,
+            isCompleted: false,
+          })),
+        },
+      ],
+    });
+    useWorkoutsStore.setState({ active: workout, history: [] });
+    const { updateSetById } = useWorkoutsStore.getState();
+    updateSetById('press-entry', 'press-1', { weightKg: 65, edited: true });
+    updateSetById('press-entry', 'press-2', { weightKg: 72.5, edited: true });
+    const saved = JSON.stringify({ history: [], active: useWorkoutsStore.getState().active });
+    useWorkoutsStore.setState(parseWorkoutSnapshot(saved));
+
+    useWorkoutsStore
+      .getState()
+      .completeSetAndCarryWeightById('press-entry', 'press-1', '2026-07-29T12:00:00.000Z');
+    expect(
+      useWorkoutsStore.getState().active?.exercises[0].sets.map((set) => set.weightKg),
+    ).toEqual([65, 72.5, 80]);
   });
 
   it('completa un calentamiento sin arrastrar su peso', () => {

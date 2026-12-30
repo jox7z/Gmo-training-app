@@ -57,6 +57,7 @@ function normalizeSet(value: unknown): SetEntry | null {
     ...(optionalNonNegative(value.restAfterSeconds) !== undefined
       ? { restAfterSeconds: value.restAfterSeconds as number }
       : {}),
+    ...(value.edited === true ? { edited: true } : {}),
   };
 }
 

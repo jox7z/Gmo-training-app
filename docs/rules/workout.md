@@ -13,7 +13,8 @@ Read this before changing active workout, numeric set editor, progress screens, 
   queue, and never let haptic failure reject the mutation. Keep decimal
   `TextInput.accessibilityValue` text-only; Fabric can crash while coercing
   `now/min/max` values such as `22.5` into native integers. A set passes
-  its weight to the next unedited one through `completeSetAndCarryWeightById` only when that weight differs from last session's: last session's 60/70/80 must stay 60/70/80; completion and carry persist in
+  its weight to the next unedited one through `completeSetAndCarryWeightById` only when that weight differs from last session's: last session's 60/70/80 must stay 60/70/80 (hand-typed sets carry
+  `edited` in the local session, so they survive the app being killed); completion and carry persist in
   one snapshot. Warmups, other exercises and edited/completed targets never do.
 - **Active workout visual rhythm:** render weight, reps, elapsed rest and progress
   facts through the open `WorkoutMetric` hierarchy. Normal progress stays
@@ -43,7 +44,7 @@ Read this before changing active workout, numeric set editor, progress screens, 
   achievements or server writes; only best time per board size is kept on the
   device (`gmo:ruta:v1`, `src/lib/pathPuzzleStats.ts`). No path or win animation.
 - **Live record (user request 2026-12-30):** `detectSetRecord` compares the saved set with all history and today's earlier
-  sets: more weight than ever, or more reps than ever at that same weight. The celebration compares with everything done
+  sets, plus later ones that beat it, so the trophy stays on the best: more weight than ever, or more reps than ever at that same weight. The celebration compares with everything done
   today (`againstAllToday`), so checking sets out of order never celebrates less than today's best. No history, no record. `PrCelebration` covers
   the screen for 4 s (tap closes it), the rest keeps running, and `LivePrBanner` stays in the rest phase.
 - **Warm-up:** shows the session chosen in Inicio or Ejercicio; never ask again for the day there.
