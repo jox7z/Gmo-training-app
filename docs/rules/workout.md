@@ -78,10 +78,13 @@ Read this before changing active workout, numeric set editor, progress screens, 
   muscle-volume calculations. It exposes estimated equivalent sets: primary 1,
   secondary 0.5, with optional per-exercise overrides. Reference zones are
   0 none, <5 minimal, 5–9.5 effective, 10–20 productive and >20 very high.
-  `MuscleVolumeMap` is the shared interactive view in routine editor and active
-  routine, not Progress. Keep its estimation disclaimer and factual
+  `MuscleVolumeMap` is the shared view in routine editor and active routine, not Progress: body plus one bar per muscle,
+  lit from 10 sets (`WELL_TRAINED_SETS`), dim below, outline when untrained; tapping shows the exercises. The user rejected
+  multicolor, traffic-light and neon palettes (2026-12-30) and chose the line figure. Keep the reference disclaimer and factual
   exercise/frequency breakdown. The separate transparent routine score may consume
   these bands; never infer recovery, diagnosis or automatic advice from them.
+- **Muscle figure (user choice 2026-12-30):** `MuscleMap` draws the body in cream line like the exercise art; only muscles
+  with a color are filled. Leave untrained muscles out of `colors`. Under 72 px it stays solid: lines would clog.
 - **Progress tab layout (chosen by the user 2026-12-23):** flat, no cards: `PosterTitle`, GitHub-style
   `TrainingHeatmap`, Músculos, Fuerza, Peso corporal. `trainingHeatmap.ts` owns 17 local Monday-first weeks; the
   tone is the day's completed non-warmup sets (fixed cuts 8/14/20) and a trained day is never empty. The whole

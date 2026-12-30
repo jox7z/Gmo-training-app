@@ -1,596 +1,281 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
-  ScrollView,
   StyleSheet,
   View,
+  useWindowDimensions,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
 
+import { MuscleMap, type MuscleKey, type MuscleMapPressEvent } from '@/components/MuscleMap';
+import { Card } from '@/components/ui/Card';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { Text } from '@/components/ui/Text';
 import { MUSCLE_GROUP_LABELS } from '@/data/exercises';
 import {
   MUSCLE_VOLUME_GROUPS,
-  MUSCLE_VOLUME_ZONE_LABELS,
+  WELL_TRAINED_SETS,
   type MuscleVolumeResult,
-  type MuscleVolumeZone,
   type VolumeMuscleGroup,
 } from '@/lib/muscleVolume';
 import { colors, radius, spacing } from '@/theme/tokens';
-import {
-  MuscleMap,
-  type MuscleKey,
-  type MuscleMapPressEvent,
-} from '@/components/MuscleMap';
-import { Card } from '@/components/ui/Card';
-import { Icon } from '@/components/Icon';
-import { PressableScale } from '@/components/ui/PressableScale';
-import { Text } from '@/components/ui/Text';
 
-const ZONE_COLORS: Readonly<Record<MuscleVolumeZone, string>> = {
-  none: colors.borderStrong,
-  minimal: colors.heat[1],
-  effective: colors.heat[3],
-  productive: colors.heat[5],
-  very_high: colors.heat[6],
-};
+/** Encendido desde 10 series; con menos, apagado; sin ninguna, el músculo queda en línea. */
+const LIT = colors.primary.DEFAULT;
+const DIM = colors.heat[1];
+/** Series que llenan la barra entera. */
+const BAR_MAX = 24;
+const MAX_MAP_WIDTH = 172;
 
-const ZONE_PRIORITY: Readonly<Record<MuscleVolumeZone, number>> = {
-  none: 0,
-  minimal: 1,
-  effective: 2,
-  productive: 3,
-  very_high: 4,
-};
+const muscleColor = (totalSets: number) => (totalSets >= WELL_TRAINED_SETS ? LIT : DIM);
 
-export interface MuscleVolumeMapProps {
+interface Props {
   results: readonly MuscleVolumeResult[];
-  title?: string;
-  subtitle?: string;
   gender?: 'male' | 'female';
-  mapSize?: number;
-  selectorLayout?: 'rail' | 'grid';
-  /** Unidad factual de frecuencia: "días", "sesiones", etc. */
+  /** Unidad de la frecuencia: "días/semana", "sesiones"… */
   frequencyUnit?: string;
   style?: StyleProp<ViewStyle>;
-  testID?: string;
 }
 
-export function MuscleVolumeMap({
-  results,
-  title = 'Volumen por grupo muscular',
-  subtitle = 'Toca una zona para ver su desglose.',
-  gender = 'male',
-  mapSize = 132,
-  selectorLayout = 'rail',
-  frequencyUnit = 'veces',
-  style,
-  testID,
-}: MuscleVolumeMapProps) {
-  const [selectedMuscles, setSelectedMuscles] = useState<
-    readonly VolumeMuscleGroup[]
-  >([]);
+/** Qué músculos trabaja la rutina y cuánto. El color y la barra dicen lo mismo que el número. */
+export function MuscleVolumeMap({ results, gender = 'male', frequencyUnit = 'veces', style }: Props) {
+  const { width } = useWindowDimensions();
+  const [chosen, setChosen] = useState<readonly VolumeMuscleGroup[]>([]);
+  const mapWidth = Math.min(MAX_MAP_WIDTH, (width - spacing.lg * 2 - spacing.sm) / 2);
 
-  const resultByMuscle = useMemo(
-    () => new Map(results.map((result) => [result.muscle, result] as const)),
-    [results],
+  const { sorted, fills, priorities } = useMemo(() => {
+    const trained = results.filter((result) => result.totalSets > 0);
+    return {
+      sorted: [...results].sort((a, b) => b.totalSets - a.totalSets),
+      fills: Object.fromEntries(
+        trained.map((result) => [result.muscle, muscleColor(result.totalSets)]),
+      ) as Partial<Record<MuscleKey, string>>,
+      priorities: Object.fromEntries(
+        trained.map((result) => [result.muscle, result.totalSets]),
+      ) as Partial<Record<MuscleKey, number>>,
+    };
+  }, [results]);
+
+  // Al editar la rutina, un músculo elegido puede quedarse sin series.
+  const selected = sorted.filter(
+    (result) => result.totalSets > 0 && chosen.includes(result.muscle),
   );
-  const availableResults = useMemo(
-    () => results.filter((result) => result.totalSets > 0),
-    [results],
-  );
+  const selectedMuscles = selected.map((result) => result.muscle);
+  const isEmpty = sorted.every((result) => result.totalSets === 0);
 
-  useEffect(() => {
-    setSelectedMuscles((current) => {
-      const next = current.filter(
-        (muscle) => (resultByMuscle.get(muscle)?.totalSets ?? 0) > 0,
-      );
-      return next.length === current.length ? current : next;
-    });
-  }, [resultByMuscle]);
-
-  const mapColors = useMemo(
-    () =>
-      Object.fromEntries(
-        MUSCLE_VOLUME_GROUPS.map((muscle) => [
-          muscle,
-          ZONE_COLORS[resultByMuscle.get(muscle)?.zone ?? 'none'],
-        ]),
-      ) as Record<MuscleKey, string>,
-    [resultByMuscle],
-  );
-
-  const mapPriorities = useMemo(
-    () =>
-      Object.fromEntries(
-        MUSCLE_VOLUME_GROUPS.map((muscle) => [
-          muscle,
-          ZONE_PRIORITY[resultByMuscle.get(muscle)?.zone ?? 'none'],
-        ]),
-      ) as Record<MuscleKey, number>,
-    [resultByMuscle],
-  );
-
-  const selectedResults = selectedMuscles
-    .map((muscle) => resultByMuscle.get(muscle))
-    .filter(
-      (result): result is MuscleVolumeResult =>
-        result !== undefined && result.totalSets > 0,
+  const selectFromMap = ({ muscles }: MuscleMapPressEvent) =>
+    setChosen(
+      muscles.filter((muscle): muscle is VolumeMuscleGroup => MUSCLE_VOLUME_GROUPS.includes(muscle)),
     );
-  const hasSelectedVolume = selectedResults.length > 0;
-
-  const handlePress = ({ muscles }: MuscleMapPressEvent) => {
-    const mappedMuscles = muscles.filter(
-      (muscle): muscle is VolumeMuscleGroup =>
-        MUSCLE_VOLUME_GROUPS.includes(muscle),
-    );
-    const hasVolume = mappedMuscles.some(
-      (muscle) => (resultByMuscle.get(muscle)?.totalSets ?? 0) > 0,
-    );
-    setSelectedMuscles(hasVolume ? mappedMuscles : []);
-  };
 
   return (
-    <Card
-      variant="section"
-      padding="lg"
-      style={style}
-      testID={testID}
-      accessibilityLabel={title}
-    >
-      <View style={styles.heading}>
-        <Text variant="heading" weight="bold">
-          {title}
+    <Card variant="section" padding="lg" style={style}>
+      <Text variant="headline" accessibilityRole="header">
+        Lo que trabaja{' '}
+        <Text variant="headline" tone="brand">
+          tu rutina
         </Text>
-        <Text variant="caption" tone="secondary">
-          {subtitle}
-        </Text>
-      </View>
-
-      <View style={styles.maps}>
-        <BodyView
-          label="Frente"
-          view="front"
-          colors={mapColors}
-          priorities={mapPriorities}
-          selectedMuscles={selectedMuscles}
-          gender={gender}
-          size={mapSize}
-          onPress={handlePress}
-        />
-        <BodyView
-          label="Espalda"
-          view="back"
-          colors={mapColors}
-          priorities={mapPriorities}
-          selectedMuscles={selectedMuscles}
-          gender={gender}
-          size={mapSize}
-          onPress={handlePress}
-        />
-      </View>
-
-      <View style={styles.legend} accessibilityLabel="Leyenda de volumen">
-        {(
-          Object.keys(ZONE_COLORS) as MuscleVolumeZone[]
-        ).map((zone) => (
-          <View key={zone} style={styles.legendItem}>
-            <View
-              style={[styles.legendSwatch, { backgroundColor: ZONE_COLORS[zone] }]}
-            />
-            <Text variant="caption" tone="secondary" style={styles.legendText}>
-              {MUSCLE_VOLUME_ZONE_LABELS[zone]}
-            </Text>
-          </View>
-        ))}
-      </View>
-      <Text variant="caption" tone="muted" style={styles.disclaimer}>
-        Rangos de series equivalentes. Una principal cuenta 1 y una secundaria 0.5.
+      </Text>
+      <Text variant="caption" tone="secondary" style={{ marginTop: spacing.xs }}>
+        Series por semana. Encendido: {WELL_TRAINED_SETS} o más.
       </Text>
 
-      {availableResults.length > 0 ? (
-        <View style={styles.explore}>
-          <Text variant="label" tone="muted">
-            EXPLORAR MÚSCULOS
-          </Text>
-          {selectorLayout === 'rail' ? (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.exploreContent}
-            >
-              {availableResults.map((result) => (
-                <MuscleSelector
-                  key={result.muscle}
-                  result={result}
-                  selected={selectedMuscles.includes(result.muscle)}
-                  layout="rail"
-                  onPress={() => setSelectedMuscles([result.muscle])}
-                />
-              ))}
-            </ScrollView>
-          ) : (
-            <View style={styles.exploreGrid}>
-              {availableResults.map((result) => (
-                <MuscleSelector
-                  key={result.muscle}
-                  result={result}
-                  selected={selectedMuscles.includes(result.muscle)}
-                  layout="grid"
-                  onPress={() => setSelectedMuscles([result.muscle])}
-                />
-              ))}
-            </View>
-          )}
-        </View>
-      ) : (
-        <View style={styles.emptyState}>
-          <Text weight="semibold">Sin volumen todavía</Text>
-          <Text variant="caption" tone="muted" style={styles.emptyCopy}>
-            Agrega series a una rutina o completa un entrenamiento para activar
-            músculos y ver su desglose.
-          </Text>
-        </View>
-      )}
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        aria-hidden
+        style={styles.maps}
+      >
+        {(['front', 'back'] as const).map((view) => (
+          <MuscleMap
+            key={view}
+            view={view}
+            colors={fills}
+            colorPriority={priorities}
+            selectedMuscles={selectedMuscles}
+            gender={gender}
+            size={mapWidth}
+            onBodyPartPress={selectFromMap}
+          />
+        ))}
+      </View>
 
-      {hasSelectedVolume ? (
-        <View
-          style={styles.detailPanel}
-          accessibilityLiveRegion="polite"
-          accessibilityLabel="Detalle del grupo muscular"
-        >
-          {selectedResults.map((result, index) => (
-            <MuscleDetail
+      {isEmpty ? (
+        <Text variant="caption" tone="secondary" style={styles.empty}>
+          Agrega ejercicios y series, y aquí se encienden los músculos que trabajan.
+        </Text>
+      ) : (
+        <View style={styles.bars}>
+          {sorted.map((result) => (
+            <MuscleBar
               key={result.muscle}
               result={result}
-              frequencyUnit={frequencyUnit}
-              showDivider={index > 0}
+              selected={selectedMuscles.includes(result.muscle)}
+              fullWidth={width < 360}
+              onPress={() =>
+                setChosen(selectedMuscles.includes(result.muscle) ? [] : [result.muscle])
+              }
             />
           ))}
         </View>
+      )}
+
+      {selected.length > 0 ? (
+        <View accessibilityLiveRegion="polite" style={styles.detail}>
+          {selected.map((result) => (
+            <MuscleDetail key={result.muscle} result={result} frequencyUnit={frequencyUnit} />
+          ))}
+        </View>
       ) : null}
+
+      <Text variant="caption" tone="muted" style={{ marginTop: spacing.lg }}>
+        El músculo principal de un ejercicio cuenta 1 serie; los que ayudan, media. {WELL_TRAINED_SETS}{' '}
+        es una referencia general, no una meta tuya.
+      </Text>
     </Card>
   );
 }
 
-interface MuscleSelectorProps {
-  result: MuscleVolumeResult;
-  selected: boolean;
-  layout: 'rail' | 'grid';
-  onPress: () => void;
-}
-
-function MuscleSelector({
+function MuscleBar({
   result,
   selected,
-  layout,
+  fullWidth,
   onPress,
-}: MuscleSelectorProps) {
+}: {
+  result: MuscleVolumeResult;
+  selected: boolean;
+  fullWidth: boolean;
+  onPress: () => void;
+}) {
+  const { totalSets } = result;
+  const label = MUSCLE_GROUP_LABELS[result.muscle];
+  const trained = totalSets > 0;
+
   return (
     <PressableScale
-      accessibilityRole="button"
-      accessibilityLabel={`${MUSCLE_GROUP_LABELS[result.muscle]}, ${formatEquivalentSets(result.totalSets)} series equivalentes`}
-      accessibilityHint="Muestra los ejercicios que contribuyen"
-      accessibilityState={{ selected }}
       onPress={onPress}
-      pressScale={0.96}
+      disabled={!trained}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}, ${trained ? `${formatSets(totalSets)} series por semana` : 'sin series'}`}
+      accessibilityHint={trained ? 'Muestra los ejercicios que lo trabajan' : undefined}
+      accessibilityState={{ selected, disabled: !trained }}
       haptic={false}
-      style={[
-        styles.muscleButton,
-        layout === 'grid' && styles.muscleButtonGrid,
-        selected && {
-          borderColor: ZONE_COLORS[result.zone],
-          backgroundColor: colors.bg.elevated,
-        },
-      ]}
+      pressScale={0.97}
+      style={[styles.bar, { width: fullWidth ? '100%' : '46.5%' }]}
     >
-      <View
-        style={[
-          styles.zoneDot,
-          { backgroundColor: ZONE_COLORS[result.zone] },
-        ]}
-      />
-      <View style={styles.muscleButtonCopy}>
-        <Text variant="caption" weight="semibold" numberOfLines={2}>
-          {MUSCLE_GROUP_LABELS[result.muscle]}
+      <View style={styles.barHeading}>
+        <Text
+          variant="caption"
+          weight={selected ? 'bold' : 'semibold'}
+          tone={trained ? 'primary' : 'muted'}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={{ flex: 1 }}
+        >
+          {label}
         </Text>
-        {layout === 'grid' ? (
-          <Text variant="caption" tone="secondary" numeric>
-            {formatEquivalentSets(result.totalSets)} series
-          </Text>
-        ) : null}
+        <Text weight="bold" numeric tone={trained ? 'primary' : 'muted'}>
+          {formatSets(totalSets)}
+        </Text>
       </View>
-      {selected ? (
-        <Icon name="check" size={spacing.lg} color={colors.primary.DEFAULT} />
-      ) : null}
+      <View style={[styles.track, selected && { borderColor: colors.text.primary }]}>
+        <View
+          style={{
+            width: `${Math.min(1, totalSets / BAR_MAX) * 100}%`,
+            height: '100%',
+            borderRadius: radius.sm,
+            backgroundColor: muscleColor(totalSets),
+          }}
+        />
+        <View style={styles.mark} />
+      </View>
     </PressableScale>
   );
-}
-
-interface BodyViewProps {
-  label: string;
-  view: 'front' | 'back';
-  colors: Record<MuscleKey, string>;
-  priorities: Record<MuscleKey, number>;
-  selectedMuscles: readonly VolumeMuscleGroup[];
-  gender: 'male' | 'female';
-  size: number;
-  onPress: (event: MuscleMapPressEvent) => void;
-}
-
-function BodyView({
-  label,
-  view,
-  colors: muscleColors,
-  priorities,
-  selectedMuscles,
-  gender,
-  size,
-  onPress,
-}: BodyViewProps) {
-  return (
-    <View style={styles.bodyColumn}>
-      <Text variant="label" tone="muted" style={styles.bodyLabel}>
-        {label}
-      </Text>
-      <View
-        style={styles.bodyTouchArea}
-        accessible={false}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        aria-hidden
-      >
-        <MuscleMap
-          view={view}
-          colors={muscleColors}
-          colorPriority={priorities}
-          selectedMuscles={selectedMuscles}
-          gender={gender}
-          size={size}
-          onBodyPartPress={onPress}
-        />
-      </View>
-    </View>
-  );
-}
-
-interface MuscleDetailProps {
-  result: MuscleVolumeResult;
-  frequencyUnit: string;
-  showDivider: boolean;
 }
 
 function MuscleDetail({
   result,
   frequencyUnit,
-  showDivider,
-}: MuscleDetailProps) {
+}: {
+  result: MuscleVolumeResult;
+  frequencyUnit: string;
+}) {
   return (
-    <View style={[styles.muscleDetail, showDivider && styles.detailDivider]}>
-      <View style={styles.detailHeader}>
-        <Text variant="subheading" weight="bold" style={styles.detailName}>
-          {MUSCLE_GROUP_LABELS[result.muscle]}
+    <View style={{ gap: spacing.sm }}>
+      <Text weight="bold">
+        {MUSCLE_GROUP_LABELS[result.muscle]}{' '}
+        <Text variant="caption" tone="secondary" numeric>
+          {result.frequency.toLocaleString('es-ES')} {frequencyUnit}
         </Text>
-        <View
-          style={[
-            styles.zoneBadge,
-            { borderColor: ZONE_COLORS[result.zone] },
-          ]}
-        >
-          <View
-            style={[
-              styles.zoneDot,
-              { backgroundColor: ZONE_COLORS[result.zone] },
-            ]}
-          />
-          <Text variant="caption" weight="semibold">
-            {MUSCLE_VOLUME_ZONE_LABELS[result.zone]}
+      </Text>
+      {result.exercises.map((exercise) => (
+        <View key={exercise.exerciseId} style={styles.exerciseRow}>
+          <Text variant="caption" style={{ flex: 1 }}>
+            {exercise.exerciseName}
+          </Text>
+          <Text variant="caption" tone="secondary" numeric>
+            {formatSets(exercise.equivalentSets)} series
           </Text>
         </View>
-      </View>
-
-      <View style={styles.metrics}>
-        <View style={styles.metric}>
-          <Text variant="heading" weight="bold" numeric>
-            {formatEquivalentSets(result.totalSets)}
-          </Text>
-          <Text variant="caption" tone="secondary">
-            series equivalentes
-          </Text>
-        </View>
-        <View style={styles.metric}>
-          <Text variant="heading" weight="bold" numeric>
-            {result.frequency.toLocaleString('es-ES')}
-          </Text>
-          <Text variant="caption" tone="secondary">
-            {frequencyUnit}
-          </Text>
-        </View>
-      </View>
-
-      {result.totalSets > 0 && result.exercises.length > 0 ? (
-        <View style={styles.exercises}>
-          <Text variant="label" tone="muted">
-            Ejercicios que contribuyen
-          </Text>
-          {result.exercises.map((exercise) => (
-            <View key={exercise.exerciseId} style={styles.exerciseRow}>
-              <Text variant="caption" style={styles.exerciseName}>
-                {exercise.exerciseName}
-              </Text>
-              <Text variant="caption" tone="secondary" numeric>
-                {formatEquivalentSets(exercise.equivalentSets)} series ·{' '}
-                {exercise.frequency.toLocaleString('es-ES')}×
-              </Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
+      ))}
     </View>
   );
 }
 
-function formatEquivalentSets(value: number): string {
-  return Number.isInteger(value) ? String(value) : value.toFixed(1);
-}
+const formatSets = (value: number) => value.toLocaleString('es-ES', { maximumFractionDigits: 1 });
 
 const styles = StyleSheet.create({
-  heading: {
-    gap: spacing.xs,
-    marginBottom: spacing.lg,
-  },
   maps: {
-    alignItems: 'flex-start',
     flexDirection: 'row',
     justifyContent: 'space-evenly',
-    gap: spacing.sm,
+    marginVertical: spacing.lg,
   },
-  bodyColumn: {
-    alignItems: 'center',
-    flex: 1,
-    minWidth: 0,
-  },
-  bodyLabel: {
-    marginBottom: spacing.sm,
+  empty: {
     textAlign: 'center',
   },
-  bodyTouchArea: {
-    alignItems: 'center',
-    minHeight: 44,
-    minWidth: 44,
-  },
-  legend: {
-    borderTopColor: colors.border,
-    borderTopWidth: StyleSheet.hairlineWidth,
+  bars: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: spacing.xs,
+    paddingTop: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  bar: {
+    minHeight: 48,
+    justifyContent: 'center',
     gap: spacing.sm,
-    marginTop: spacing.lg,
-    paddingTop: spacing.md,
   },
-  legendItem: {
-    alignItems: 'center',
+  barHeading: {
     flexDirection: 'row',
-    gap: spacing.xs,
-    minHeight: 24,
+    alignItems: 'center',
+    gap: spacing.sm,
   },
-  legendSwatch: {
+  track: {
+    height: 10,
     borderRadius: radius.sm,
-    height: 12,
-    width: 12,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    backgroundColor: colors.bg.track,
   },
-  legendText: {
-    fontSize: 12,
+  mark: {
+    position: 'absolute',
+    left: `${(WELL_TRAINED_SETS / BAR_MAX) * 100}%`,
+    top: -4,
+    width: 2,
+    height: 16,
+    backgroundColor: colors.text.muted,
   },
-  disclaimer: {
-    marginTop: spacing.sm,
-  },
-  explore: {
-    gap: spacing.sm,
-    marginTop: spacing.lg,
-  },
-  exploreContent: {
-    gap: spacing.sm,
-  },
-  exploreGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  emptyState: {
-    alignItems: 'center',
-    borderTopColor: colors.border,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    gap: spacing.xs,
+  detail: {
+    gap: spacing.lg,
     marginTop: spacing.lg,
     paddingTop: spacing.lg,
-  },
-  emptyCopy: {
-    maxWidth: 280,
-    textAlign: 'center',
-  },
-  muscleButton: {
-    alignItems: 'center',
-    backgroundColor: colors.bg.card,
-    borderColor: colors.border,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: spacing.xs,
-    minHeight: 44,
-    paddingHorizontal: spacing.md,
-  },
-  muscleButtonGrid: {
-    flexBasis: '47%',
-    justifyContent: 'flex-start',
-    minWidth: 0,
-    paddingVertical: spacing.sm,
-  },
-  muscleButtonCopy: {
-    flex: 1,
-    gap: spacing.xs,
-    minWidth: 0,
-  },
-  detailPanel: {
-    backgroundColor: colors.bg.elevated,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    marginTop: spacing.lg,
-    paddingHorizontal: spacing.lg,
-  },
-  muscleDetail: {
-    paddingVertical: spacing.lg,
-  },
-  detailDivider: {
+    borderTopWidth: 1,
     borderTopColor: colors.border,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  detailHeader: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.sm,
-    justifyContent: 'space-between',
-  },
-  detailName: {
-    flex: 1,
-  },
-  zoneBadge: {
-    alignItems: 'center',
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: spacing.xs,
-    minHeight: 32,
-    paddingHorizontal: spacing.sm,
-  },
-  zoneDot: {
-    borderRadius: radius.full,
-    height: 8,
-    width: 8,
-  },
-  metrics: {
-    flexDirection: 'row',
-    gap: spacing.xl,
-    marginTop: spacing.md,
-  },
-  metric: {
-    flex: 1,
-  },
-  exercises: {
-    borderTopColor: colors.border,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    gap: spacing.sm,
-    marginTop: spacing.md,
-    paddingTop: spacing.md,
   },
   exerciseRow: {
-    alignItems: 'center',
     flexDirection: 'row',
     gap: spacing.md,
-    justifyContent: 'space-between',
-    minHeight: 44,
-  },
-  exerciseName: {
-    flex: 1,
   },
 });

@@ -420,8 +420,6 @@ export default function RoutineEditor() {
         />
         <MuscleVolumeMap
           results={plannedVolume}
-          title="Mapa de tu rutina"
-          subtitle="Se actualiza mientras agregas ejercicios y series."
           frequencyUnit="días/semana"
           gender={profile?.sex ?? 'male'}
           style={{ marginTop: spacing.lg }}

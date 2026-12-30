@@ -4,6 +4,8 @@ import Body, {
   type Slug,
 } from 'react-native-body-highlighter';
 
+import { colors as tokens } from '@/theme/tokens';
+
 export type MuscleKey =
   | 'chest'
   | 'back'
@@ -55,8 +57,29 @@ export const MUSCLE_SLUGS: Readonly<Record<MuscleKey, readonly Slug[]>> = {
   core: ['abs', 'obliques'],
 };
 
+/** Partes sin músculo propio en la app: siempre en contorno. */
+const PLAIN_SLUGS: readonly Slug[] = [
+  'head',
+  'hair',
+  'neck',
+  'forearm',
+  'hands',
+  'adductors',
+  'knees',
+  'tibialis',
+  'ankles',
+  'feet',
+];
+const ALL_SLUGS: readonly Slug[] = [...Object.values(MUSCLE_SLUGS).flat(), ...PLAIN_SLUGS];
+
 const MUSCLE_ORDER = Object.keys(MUSCLE_SLUGS) as MuscleKey[];
-const DEFAULT_FILL = 'rgba(255,255,255,0.07)';
+/** Ancho del lienzo de la librería: pasa grosores en px a unidades del dibujo. */
+const CANVAS_WIDTH = 724;
+/** Por debajo de este ancho las líneas se empastan: silueta rellena, sin trazo. */
+const LINE_MIN_SIZE = 72;
+const SOLID_FILL = 'rgba(255,255,255,0.07)';
+/** Casi transparente y no `none`: así el interior sigue recibiendo toques. */
+const LINE_FILL = 'rgba(0,0,0,0.01)';
 
 const MUSCLES_BY_SLUG = MUSCLE_ORDER.reduce(
   (result, muscle) => {
@@ -68,6 +91,10 @@ const MUSCLES_BY_SLUG = MUSCLE_ORDER.reduce(
   {} as Partial<Record<Slug, MuscleKey[]>>,
 );
 
+/**
+ * Muñeco a línea crema, como los dibujos de los ejercicios: lo que tiene color va relleno
+ * y lo demás queda en contorno. Un músculo sin color en `colors` no se rellena.
+ */
 export function MuscleMap({
   view,
   colors,
@@ -77,6 +104,8 @@ export function MuscleMap({
   selectedMuscles = [],
   onBodyPartPress,
 }: Props) {
+  const lined = size >= LINE_MIN_SIZE;
+  const px = CANVAS_WIDTH / size;
   const data = useMemo(() => {
     const candidatesBySlug = new Map<
       Slug,
@@ -99,7 +128,7 @@ export function MuscleMap({
       }
     });
 
-    return Array.from(candidatesBySlug.entries()).map(([slug, candidates]) => {
+    const filled = Array.from(candidatesBySlug.entries()).map(([slug, candidates]) => {
       const selected = [...candidates].sort(
         (a, b) => b.priority - a.priority || b.order - a.order,
       )[0];
@@ -110,12 +139,26 @@ export function MuscleMap({
       return {
         slug,
         color: selected.color,
-        styles: isSelected
-          ? { fill: selected.color, stroke: '#FFFFFF', strokeWidth: 1.5 }
-          : undefined,
+        // El relleno separa bien los músculos: solo el elegido lleva borde.
+        styles: {
+          fill: selected.color,
+          stroke: isSelected ? tokens.text.primary : 'none',
+          strokeWidth: isSelected ? 2.5 * px : 0,
+        },
       } satisfies ExtendedBodyPart;
     });
-  }, [colorPriority, colors, selectedMuscles]);
+    if (!lined) return filled;
+
+    // La librería trae un gris propio en cada parte: hay que darle estilo a todas.
+    const outline = { fill: LINE_FILL, stroke: tokens.text.primary, strokeWidth: 1.2 * px };
+    return [
+      ...ALL_SLUGS.filter((slug) => !candidatesBySlug.has(slug)).map((slug) => ({
+        slug,
+        styles: outline,
+      })),
+      ...filled,
+    ];
+  }, [colorPriority, colors, lined, px, selectedMuscles]);
 
   const handleBodyPartPress = onBodyPartPress
     ? (part: ExtendedBodyPart, side?: 'left' | 'right') => {
@@ -132,7 +175,7 @@ export function MuscleMap({
       side={view}
       gender={gender}
       scale={size / 200}
-      defaultFill={DEFAULT_FILL}
+      defaultFill={SOLID_FILL}
       border="none"
       onBodyPartPress={handleBodyPartPress}
     />

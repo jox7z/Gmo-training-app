@@ -251,8 +251,6 @@ export default function Routines() {
           {open === 'muscles' ? (
             <MuscleVolumeMap
               results={plannedVolume}
-              title="Volumen semanal de la rutina"
-              subtitle="Estimación por series principales y secundarias. Toca un músculo."
               frequencyUnit="días/semana"
               gender={profile?.sex ?? 'male'}
               style={DETAIL}

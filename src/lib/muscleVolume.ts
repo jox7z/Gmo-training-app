@@ -17,13 +17,8 @@ export type MuscleVolumeZone =
   | 'productive'
   | 'very_high';
 
-export const MUSCLE_VOLUME_ZONE_LABELS: Record<MuscleVolumeZone, string> = {
-  none: '0 series',
-  minimal: '0.5–4.5',
-  effective: '5–9.5',
-  productive: '10–20',
-  very_high: 'Más de 20',
-};
+/** Desde aquí un músculo se muestra encendido. Referencia general, no una meta personal. */
+export const WELL_TRAINED_SETS = 10;
 
 export const MUSCLE_VOLUME_GROUPS: readonly VolumeMuscleGroup[] = [
   'chest',

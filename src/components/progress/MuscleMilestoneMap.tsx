@@ -80,11 +80,11 @@ export function MuscleMilestoneMap({
   const mapColors = useMemo(
     () =>
       Object.fromEntries(
-        summary.muscles.map((result) => [
-          result.muscle,
-          LEVEL_COLORS[result.level],
-        ]),
-      ) as Record<MuscleKey, string>,
+        // Sin registro queda en contorno, sin relleno.
+        summary.muscles
+          .filter((result) => result.level > 0)
+          .map((result) => [result.muscle, LEVEL_COLORS[result.level]]),
+      ) as Partial<Record<MuscleKey, string>>,
     [summary.muscles],
   );
   const mapPriorities = useMemo(
@@ -233,7 +233,7 @@ function BodyView({
   label: string;
   view: 'front' | 'back';
   size: number;
-  colors: Record<MuscleKey, string>;
+  colors: Partial<Record<MuscleKey, string>>;
   priorities: Record<MuscleKey, number>;
   selectedMuscle: MilestoneMuscle | null;
   gender: 'male' | 'female';

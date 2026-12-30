@@ -34,8 +34,8 @@
 - [x] Parte 3: minimizar el entreno en una barra; el descanso, sus ±15 s y el aviso siguen. Descartar solo desde Terminar, con dos preguntas. 431 pruebas, typecheck, lint 0 errores y recorrido en Chrome a 390 y 320
 - [ ] Parte 3: probar en iPhone (barra sobre las pestañas nativas, aviso con la app minimizada, alertas); consejo con las partes 1 y 2
 - [x] Parte 4, camisa de tirantes de GMO (negra y dorada, elegida por el usuario): una de cada cinco series en el descanso y al tocarlo en Logros. 436 pruebas, typecheck, lint 0 errores y visto en Chrome a 390, 320 y con Reducir movimiento
-- [ ] Parte 4: mapa muscular. El usuario rechazó varias paletas; propuesto el muñeco a línea crema con un solo naranja. Sin aplicar
-- [ ] Parte 4: ver la camisa en iPhone; consejo con las partes 1 a 3
+- [x] Parte 4, mapa muscular: muñeco a línea crema elegido por el usuario, con una barra por músculo en la rutina; el mismo muñeco en Progreso y en la ficha del ejercicio. 436 pruebas, typecheck, lint 0 errores y visto en Chrome a 390 y 320, hombre y mujer
+- [ ] Parte 4: ver la camisa y el mapa en iPhone; consejo con las partes 1 a 3
 
 ## Consejo de las cuatro novedades — 2026-12-29
 
