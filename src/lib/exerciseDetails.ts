@@ -80,7 +80,7 @@ export function buildExerciseDetails(
     let sessionBestWeightReps = 0;
     let sessionBestSetReps = 0;
     let sessionActiveSeconds = 0;
-    let hasDuration = false;
+    let timedSets = 0;
 
     for (const set of sets) {
       const record = {
@@ -125,7 +125,7 @@ export function buildExerciseDetails(
         set.durationSeconds >= 0
       ) {
         sessionActiveSeconds += set.durationSeconds;
-        hasDuration = true;
+        timedSets += 1;
       }
     }
 
@@ -138,7 +138,7 @@ export function buildExerciseDetails(
       bestWeightKg: sessionBestWeightKg,
       bestWeightReps: sessionBestWeightReps,
       bestSetReps: sessionBestSetReps,
-      activeSeconds: hasDuration ? sessionActiveSeconds : null,
+      activeSeconds: timedSets > 0 && timedSets === sets.length ? sessionActiveSeconds : null,
     });
   }
 

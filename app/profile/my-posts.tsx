@@ -22,6 +22,8 @@ import {
 } from '@/lib/queries/feed';
 import { useUserPosts } from '@/lib/queries/social';
 import { useAppStore } from '@/store/app';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
 import { colors, spacing } from '@/theme/tokens';
 
 /**
@@ -29,6 +31,7 @@ import { colors, spacing } from '@/theme/tokens';
  * usuario no lo admiten, así que nunca choca con `/profile/[username]`.
  */
 export default function MyPostsScreen() {
+  const bottomSpace = useSafeAreaInsets().bottom + useWorkoutBarSpace();
   const router = useRouter();
   const toast = useToast();
   const profile = useAppStore((state) => state.profile);
@@ -154,7 +157,7 @@ export default function MyPostsScreen() {
             </View>
           ) : null
         }
-        contentContainerStyle={{ paddingBottom: spacing['3xl'] }}
+        contentContainerStyle={{ paddingBottom: bottomSpace + spacing['3xl'] }}
         refreshControl={
           <RefreshControl
             refreshing={userPostsQuery.isRefetching && !userPostsQuery.isFetchingNextPage}

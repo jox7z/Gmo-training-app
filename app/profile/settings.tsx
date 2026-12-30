@@ -83,10 +83,14 @@ export default function SettingsScreen() {
   };
 
   const handleSignOut = async () => {
+    // El entreno en curso solo vive en el teléfono hasta que se termina.
+    const openWorkout = useWorkoutsStore.getState().active !== null;
     const ok = await confirm({
-      title: 'Cerrar sesión',
-      message: '¿Seguro que quieres salir? Tus datos quedan guardados en la nube.',
-      confirmLabel: 'Cerrar sesión',
+      title: openWorkout ? 'Tienes un entreno sin terminar' : 'Cerrar sesión',
+      message: openWorkout
+        ? 'Si cierras sesión se borran las series que hiciste hoy. Termínalo antes para guardarlas.'
+        : '¿Seguro que quieres salir? Tus datos quedan guardados en la nube.',
+      confirmLabel: openWorkout ? 'Salir y borrarlo' : 'Cerrar sesión',
       destructive: true,
     });
     if (!ok) return;

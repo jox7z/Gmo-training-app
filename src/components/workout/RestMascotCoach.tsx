@@ -13,6 +13,7 @@ interface RestMascotCoachProps {
   scene?: 'rest' | 'record' | 'tank';
   gains?: GmoGains;
   mascotSize?: number;
+  play?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -26,6 +27,7 @@ export function RestMascotCoach({
   scene = 'rest',
   gains,
   mascotSize = 120,
+  play = true,
   style,
 }: RestMascotCoachProps) {
   const accessories = useGmoAccessories();
@@ -42,6 +44,7 @@ export function RestMascotCoach({
         scene={still ? scene : `${scene}Loop`}
         gains={gains}
         size={mascotSize}
+        play={play}
         accessories={accessories}
       />
       <Text

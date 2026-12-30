@@ -1,5 +1,5 @@
 import { memo, useMemo, useRef, useState } from 'react';
-import { ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { ScrollView, View, type HostInstance, type ScrollViewInstance } from 'react-native';
 
 import { ExerciseThumb } from '@/components/ExerciseThumb';
 import { Icon } from '@/components/Icon';
@@ -23,7 +23,7 @@ export interface WorkoutListActions {
   edit: (exerciseEntryId: string, setId: string, patch: SetPatch) => void;
   addSet: (exIdx: number) => void;
   openDetails: (exerciseId: string) => void;
-  openMenu: (exIdx: number) => void;
+  openMenu: (exIdx: number, trigger: HostInstance | number) => void;
   recover: (exIdx: number) => void;
 }
 
@@ -33,6 +33,8 @@ interface Props {
   unit: Unit;
   /** Ejercicio que toca: la lista se abre a su altura. */
   currentIndex: number;
+  /** Serie que toca, para señalarla. */
+  nextSetId?: string;
   bottomInset: number;
   actions: WorkoutListActions;
 }
@@ -46,6 +48,7 @@ export const WorkoutListView = memo(function WorkoutListView({
   history,
   unit,
   currentIndex,
+  nextSetId,
   bottomInset,
   actions,
 }: Props) {
@@ -83,6 +86,8 @@ export const WorkoutListView = memo(function WorkoutListView({
               workoutId={workout.id}
               startedAt={workout.startedAt}
               unit={unit}
+              // Solo lo recibe su bloque: los demás no se repintan al avanzar.
+              nextSetId={exercise.sets.some((set) => set.id === nextSetId) ? nextSetId : undefined}
               actions={actions}
             />
           </View>
@@ -99,6 +104,7 @@ const ExerciseBlock = memo(function ExerciseBlock({
   workoutId,
   startedAt,
   unit,
+  nextSetId,
   actions,
 }: {
   exercise: WorkoutExercise;
@@ -107,6 +113,7 @@ const ExerciseBlock = memo(function ExerciseBlock({
   workoutId: string;
   startedAt: string;
   unit: Unit;
+  nextSetId?: string;
   actions: WorkoutListActions;
 }) {
   const { exerciseId, exerciseName, sets, skipped } = exercise;
@@ -171,7 +178,7 @@ const ExerciseBlock = memo(function ExerciseBlock({
           </PressableScale>
         ) : (
           <PressableScale
-            onPress={() => actions.openMenu(index)}
+            onPress={(event) => actions.openMenu(index, event.currentTarget)}
             accessibilityRole="button"
             accessibilityLabel={`Opciones de ${exerciseName}`}
             haptic={false}
@@ -204,6 +211,7 @@ const ExerciseBlock = memo(function ExerciseBlock({
               name={exerciseName}
               previous={previous[position]}
               isRecord={records[position]}
+              isNext={set.id === nextSetId && !set.isCompleted}
               unit={unit}
               onEdit={(patch) => actions.edit(exercise.id, set.id, patch)}
               onToggle={() =>
@@ -263,6 +271,7 @@ function SetRow({
   name,
   previous,
   isRecord,
+  isNext,
   unit,
   onEdit,
   onToggle,
@@ -272,6 +281,7 @@ function SetRow({
   name: string;
   previous: PreviousSetValue | null;
   isRecord: boolean;
+  isNext: boolean;
   unit: Unit;
   onEdit: (patch: SetPatch) => void;
   onToggle: () => void;
@@ -290,7 +300,12 @@ function SetRow({
 
   return (
     <View style={[ROW, { minHeight: 52, backgroundColor: done ? colors.bg.card : undefined }]}>
-      <Text weight="bold" numeric maxFontSizeMultiplier={1.2} style={{ width: 36, textAlign: 'center' }}>
+      <Text
+        weight="bold"
+        tone={isNext ? 'brand' : 'primary'}
+        numeric
+        maxFontSizeMultiplier={1.2}
+        style={{ width: 36, textAlign: 'center' }}>
         {number}
       </Text>
       <Text
@@ -330,17 +345,19 @@ function SetRow({
       <PressableScale
         onPress={toggle}
         accessibilityRole="checkbox"
-        accessibilityLabel={`${isRecord ? 'Récord. ' : ''}Serie ${number} de ${name} hecha`}
+        accessibilityLabel={`${isRecord ? 'Récord. ' : isNext ? 'Te toca. ' : ''}Serie ${number} de ${name} hecha`}
         accessibilityState={{ checked: done }}
         haptic={false}
         pressScale={0.9}
         hitSlop={4}
         style={{
           width: 44,
-          height: 40,
+          height: 44,
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: radius.sm,
+          borderWidth: 2,
+          borderColor: isNext ? colors.primary.DEFAULT : 'transparent',
           backgroundColor: isRecord
             ? colors.metal.gold.DEFAULT
             : done
@@ -361,5 +378,5 @@ function SetRow({
 /** "60 × 8", con la unidad en la columna de al lado; sin peso, "10 reps". */
 function previousLabel({ weightKg, reps }: PreviousSetValue, unit: Unit): string {
   if (weightKg <= 0) return `${reps} reps`;
-  return `${Number(toDisplay(weightKg, unit).toFixed(1))} × ${reps}`;
+  return `${Number(toDisplay(weightKg, unit).toFixed(unit === 'kg' ? 1 : 0))} × ${reps}`;
 }

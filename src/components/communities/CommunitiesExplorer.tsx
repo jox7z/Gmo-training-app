@@ -13,6 +13,7 @@ import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/Icon';
+import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { useCommunities } from '@/lib/queries/communities';
 import { CommunityCard } from './CommunityCard';
@@ -28,6 +29,7 @@ const FILTERS: { key: CommunityFilter; label: string }[] = [
 export function CommunitiesExplorer() {
   const router  = useRouter();
   const insets  = useSafeAreaInsets();
+  const workoutBar = useWorkoutBarSpace();
 
   const [filter,  setFilter]  = useState<CommunityFilter>('all');
   const [input,   setInput]   = useState('');
@@ -154,7 +156,7 @@ export function CommunitiesExplorer() {
         </View>
       }
       contentContainerStyle={{
-        paddingBottom: insets.bottom + spacing.lg,
+        paddingBottom: workoutBar + insets.bottom + spacing.lg,
         width: '100%',
         maxWidth: 600,
         alignSelf: 'center',

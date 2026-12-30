@@ -137,6 +137,27 @@ describe('workoutCompare', () => {
       expect(detectSetRecord(past([80, 8]), current, 0, 1)).toBeNull();
     });
 
+    test('en la lista no celebra menos de lo ya hecho hoy, aunque esté más abajo', () => {
+      const current = {
+        id: 'actual',
+        exercises: [
+          makeExercise({
+            sets: [
+              makeSet({ id: 'a0', weightKg: 82.5, reps: 8, isCompleted: false }),
+              makeSet({ id: 'a1', weightKg: 85, reps: 8 }),
+            ],
+          }),
+        ],
+      };
+      expect(detectSetRecord(past([80, 8]), current, 0, 0, true)).toBeNull();
+      expect(detectSetRecord(past([80, 8]), current, 0, 1, true)).toEqual({ kind: 'weight', gain: 5 });
+    });
+
+    test('cambiar de kg a lb no inventa un récord', () => {
+      // 62,5 kg se ve como 138 lb; al escribir 138 se guardan 62,596 kg.
+      expect(record(past([62.5, 8]), [62.596, 8])).toBeNull();
+    });
+
     test('no celebra sin una marca que comparar', () => {
       expect(record([], [80, 8])).toBeNull();
       expect(record(past([80, 8]), [60, 15])).toBeNull();

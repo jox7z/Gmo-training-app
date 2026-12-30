@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, { ReduceMotion, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -43,8 +43,19 @@ export function PrCelebration({ exerciseName, weightKg, reps, record, unit, gain
   }, [exerciseName, gain, mark, title]);
 
   useEffect(() => {
-    const timer = setTimeout(onDone, VISIBLE_MS);
-    return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let gone = false;
+    // Con lector de pantalla no se cierra sola: da tiempo a oírla entera.
+    // En web la consulta siempre responde que sí, haya o no lector.
+    (Platform.OS === 'web' ? Promise.resolve(false) : AccessibilityInfo.isScreenReaderEnabled())
+      .catch(() => false)
+      .then((reading) => {
+        if (!reading && !gone) timer = setTimeout(onDone, VISIBLE_MS);
+      });
+    return () => {
+      gone = true;
+      clearTimeout(timer);
+    };
   }, [onDone]);
 
   return (
@@ -69,7 +80,7 @@ export function PrCelebration({ exerciseName, weightKg, reps, record, unit, gain
           paddingBottom: insets.bottom + spacing.lg,
         }}
       >
-        <Text variant="title" weight="black" tone="ink" style={{ textAlign: 'center' }}>
+        <Text variant="title" weight="black" tone="ink" maxFontSizeMultiplier={1.2} style={{ textAlign: 'center' }}>
           {title}
         </Text>
         <GmoCharacter

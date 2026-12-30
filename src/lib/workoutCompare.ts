@@ -78,8 +78,8 @@ export interface SetRecord {
   gain: number;
 }
 
-/** Los pesos en libras pierden decimales al guardarse en kg. */
-const SAME_WEIGHT_KG = 0.05;
+/** Media libra: lo que puede mover el redondeo al cambiar de kg a lb. */
+const SAME_WEIGHT_KG = 0.25;
 
 /**
  * Récord que marca una serie, comparada con todo el historial y con las series de hoy que
@@ -91,6 +91,8 @@ export function detectSetRecord(
   current: Pick<Workout, 'id' | 'exercises'>,
   exerciseIndex: number,
   setIndex: number,
+  /** Al celebrar cuenta todo lo hecho hoy, también lo marcado antes más abajo en la lista. */
+  againstAllToday = false,
 ): SetRecord | null {
   const exercise = current.exercises[exerciseIndex];
   const set = exercise?.sets[setIndex];
@@ -104,7 +106,12 @@ export function detectSetRecord(
     .flatMap((entry) => entry.sets.filter(isValid));
   if (!past.length) return null;
 
-  const marks = [...past, ...exercise.sets.slice(0, setIndex).filter(isValid)];
+  const today = againstAllToday
+    ? current.exercises
+        .filter((entry) => entry.exerciseId === exercise.exerciseId)
+        .flatMap((entry) => entry.sets.filter((other) => other.id !== set.id && isValid(other)))
+    : exercise.sets.slice(0, setIndex).filter(isValid);
+  const marks = [...past, ...today];
   const topWeight = Math.max(...marks.map((mark) => mark.weightKg));
   // Pasar de peso corporal a lastre no es comparable: necesita una marca con carga.
   if (topWeight > 0 && set.weightKg > topWeight + SAME_WEIGHT_KG) {

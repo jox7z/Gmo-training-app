@@ -61,6 +61,8 @@ export const spring = {
   indicator: { damping: 22, stiffness: 260, mass: 0.9 },
   /** Rebote de celebración: rango/logro/PR. Equivale al friction 5 legacy. */
   celebrate: { damping: 9, stiffness: 140, mass: 1 },
+  /** Tela que cuelga: pesa y tarda en asentarse. */
+  cloth: { damping: 7, stiffness: 70, mass: 1 },
 } satisfies Record<string, WithSpringConfig>;
 
 export const timing = {

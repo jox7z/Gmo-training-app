@@ -14,7 +14,7 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { colors, spacing, radius } from '@/theme/tokens';
 import { useRoutinesStore, RoutineDay } from '@/store/routines';
 import { useWorkoutsStore, type SetPatch, Workout, WorkoutExercise } from '@/store/workouts';
-import { useWorkoutScreen } from '@/store/workoutScreen';
+import { useWorkoutScreen, workoutSession, type LivePr } from '@/store/workoutScreen';
 import { useWorkoutView } from '@/store/workoutView';
 import { useAppStore, LOCAL_USER_ID } from '@/store/app';
 import { useAchievementsStore, type UnlockedAchievement } from '@/store/achievements';
@@ -30,7 +30,6 @@ import { refreshRankPoints } from '@/lib/workoutSync';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import {
   detectSetRecord,
-  type SetRecord,
   getPreviousSetValue,
 } from '@/lib/workoutCompare';
 import { WorkoutHeader } from '@/components/workout/WorkoutHeader';
@@ -52,7 +51,7 @@ import { useGmoAccessories } from '@/components/useGmoAccessories';
 import { gmoGainsForStreak, gmoLine, summaryHero, wearsTankAt } from '@/lib/gmoScenes';
 import { rankChange } from '@/lib/rankProgress';
 import { weeklyTrainingProgress, type WeeklyTrainingProgress } from '@/lib/weeklyStreak';
-import { sessionName } from '@/lib/weeklyPlan';
+import { dayTitle } from '@/lib/homeToday';
 import { uuidv4 } from '@/lib/ids';
 import { runHapticSafely } from '@/lib/haptics';
 import { useReduceMotion } from '@/components/ui/useReduceMotion';
@@ -65,6 +64,7 @@ import { WorkoutListView, type WorkoutListActions } from '@/components/workout/W
 import { WorkoutRestBar } from '@/components/workout/WorkoutRestBar';
 import {
   exerciseStatus,
+  findSet,
   firstPending,
   nextExercise,
   nextPosition,
@@ -84,13 +84,8 @@ const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 /** `save`: la sesión ya está guardada y falta decidir nombre, foto y quién la ve. */
 type Phase = 'warmup' | 'set' | 'rest' | 'save' | 'summary';
 
-interface LivePrState {
-  setId: string;
-  exerciseName: string;
-  weightKg: number;
-  reps: number;
-  record: SetRecord;
-}
+/** "piernas" → "Piernas". */
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 function parseRestStartedAt(value: string | undefined): number | null {
   if (!value) return null;
@@ -162,7 +157,7 @@ export default function ActiveWorkout() {
     );
   // La sesión se elige antes de entrar (Inicio o Ejercicio); aquí no se vuelve a preguntar.
   const day =
-    routine?.days.find((d) => d.id === (dayId ?? active?.routineDayId)) ?? routine?.days[0];
+    routine?.days.find((d) => d.id === (active?.routineDayId ?? dayId)) ?? routine?.days[0];
 
   const startWorkout = useWorkoutsStore((s) => s.startWorkout);
   const updateSetById = useWorkoutsStore((s) => s.updateSetById);
@@ -184,6 +179,7 @@ export default function ActiveWorkout() {
   /** Ejercicio que se está cambiando, y el que tiene abierto su menú en la lista. */
   const [swapIdx, setSwapIdx] = useState<number | null>(null);
   const [menuIdx, setMenuIdx] = useState<number | null>(null);
+  const [menuTrigger, setMenuTrigger] = useState<HostInstance | number | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const [summaryWorkout, setSummaryWorkout] = useState<Workout | null>(null);
   const [unlockQueue, setUnlockQueue] = useState<UnlockedAchievement[]>([]);
@@ -195,22 +191,15 @@ export default function ActiveWorkout() {
   const [restStartedAt, setRestStartedAt] = useState<number | null>(null);
   const [restElapsed, setRestElapsed] = useState(0);
   // ±15 s: solo cambia el descanso en marcha, identificado por su inicio.
+  const { livePr, celebrated, setLivePr, endCelebration } = useWorkoutScreen();
   const adjusted = useWorkoutScreen((s) => s.adjusted);
   const setAdjusted = useWorkoutScreen((s) => s.setAdjusted);
   const setScreenOpen = useWorkoutScreen((s) => s.setOpen);
-  /** Cuándo se abrió la serie en curso. No se ve: solo mide el tiempo activo. */
-  const setStartedAt = useRef<number | null>(null);
   const [warmupStartedAt, setWarmupStartedAt] = useState<number | null>(null);
   const [warmupElapsed, setWarmupElapsed] = useState(0);
   const [elapsed, setElapsed] = useState(0);
-  const [livePr, setLivePr] = useState<LivePrState | null>(null);
-  // Id de la serie cuya celebración ya se vio; el aviso pequeño queda en el descanso.
-  const [celebratedSetId, setCelebratedSetId] = useState<string | null>(null);
   const gains = gmoGainsForStreak(useAppStore((s) => s.streakWeeks));
-  const livePrSetId = livePr?.setId ?? null;
-  const endCelebration = useCallback(() => setCelebratedSetId(livePrSetId), [livePrSetId]);
   const restoredWorkoutId = useRef<string | null>(null);
-  const editedSetIds = useRef(new Set<string>());
   const latestActions = useRef<
     | (WorkoutListActions &
         Record<'details' | 'swap' | 'removeLastSet', (exIdx: number) => void>)
@@ -223,7 +212,7 @@ export default function ActiveWorkout() {
       edit: (exerciseId, setId, patch) => latestActions.current?.edit(exerciseId, setId, patch),
       addSet: (exercise) => latestActions.current?.addSet(exercise),
       openDetails: (exerciseId) => latestActions.current?.openDetails(exerciseId),
-      openMenu: (exercise) => latestActions.current?.openMenu(exercise),
+      openMenu: (exercise, trigger) => latestActions.current?.openMenu(exercise, trigger),
       recover: (exercise) => latestActions.current?.recover(exercise),
     }),
     [],
@@ -345,14 +334,24 @@ export default function ActiveWorkout() {
 
   // El aviso y la vibración del final los lleva `RestWatcher`, que sigue vivo al minimizar.
 
-  // Depende de la serie, no del entreno entero: saltar o recuperar otro ejercicio no
-  // reinicia el tiempo. En la lista no se sabe qué serie se está haciendo: no se mide.
-  const openSet =
-    phase === 'set' && viewMode === 'guided' ? active?.exercises[exIdx]?.sets[setIdx] : undefined;
-  const timedSetId = openSet && !openSet.isCompleted ? openSet.id : null;
+  // Tiempo activo de la serie, medido por detrás. Solo vale si se hizo entera a la vista en
+  // "una a una": al minimizar o pasar por la lista queda sin medir, mejor que a medias.
+  const openSet = phase === 'set' ? active?.exercises[exIdx]?.sets[setIdx] : undefined;
+  const openSetId = openSet && !openSet.isCompleted ? openSet.id : null;
   useEffect(() => {
-    setStartedAt.current = timedSetId === null ? null : Date.now();
-  }, [timedSetId]);
+    const known = workoutSession.openSet;
+    if (openSetId === null) workoutSession.openSet = null;
+    else if (viewMode === 'list') workoutSession.openSet = { id: openSetId, startedAt: null };
+    else if (known?.id !== openSetId) {
+      workoutSession.openSet = { id: openSetId, startedAt: Date.now() };
+    }
+  }, [openSetId, viewMode]);
+  useEffect(
+    () => () => {
+      if (workoutSession.openSet) workoutSession.openSet.startedAt = null;
+    },
+    [],
+  );
 
   // Total workout timer
   useEffect(() => {
@@ -396,7 +395,7 @@ export default function ActiveWorkout() {
         .filter((candidate) => !candidate.isWarmup).length
     : -1;
   const previousSet =
-    active && currentEx && currentSet && !currentSet.isWarmup
+    viewMode === 'guided' && active && currentEx && currentSet && !currentSet.isWarmup
       ? getPreviousSetValue(
           history,
           active,
@@ -480,7 +479,8 @@ export default function ActiveWorkout() {
         };
       }),
     });
-    editedSetIds.current.clear();
+    workoutSession.clear();
+    setLivePr(null);
     setExIdx(0);
     setSetIdx(0);
     setPhase('set');
@@ -518,16 +518,17 @@ export default function ActiveWorkout() {
       return;
     }
 
-    if (setStartedAt.current !== null) {
+    const timed = workoutSession.openSet;
+    if (timed?.id === latestSet.id && timed.startedAt !== null) {
       updateSetById(latestExercise.id, latestSet.id, {
-        durationSeconds: Math.max(0, Math.round((Date.now() - setStartedAt.current) / 1000)),
+        durationSeconds: Math.max(0, Math.round((Date.now() - timed.startedAt) / 1000)),
       });
     }
     // En la lista se puede marcar otra serie sin haber cerrado el descanso anterior.
     if (phase === 'rest') captureRest();
     const latestWorkout = useWorkoutsStore.getState().active;
     if (!latestWorkout) return;
-    const record = detectSetRecord(history, latestWorkout, exerciseIndex, setIndex);
+    const record = detectSetRecord(history, latestWorkout, exerciseIndex, setIndex, true);
     if (record) {
       setLivePr({
         setId: latestSet.id,
@@ -543,9 +544,15 @@ export default function ActiveWorkout() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
     );
     const startedAt = Date.now();
-    const protectedSetIds = [...editedSetIds.current]
-      .filter((id) => id.startsWith(`${latestWorkout.id}:`))
-      .map((id) => id.slice(latestWorkout.id.length + 1));
+    // El peso pasa a la serie siguiente solo si hoy lo pusiste tú. Si es el de la última
+    // vez, cada serie conserva el suyo: 60, 70 y 80 no se vuelven 60, 60 y 60.
+    const { editedSets, carryingSets } = workoutSession;
+    const carries = carryingSets.has(latestSet.id);
+    const following = latestExercise.sets
+      .slice(setIndex + 1)
+      .find((entry) => !entry.isWarmup && !entry.isCompleted);
+    if (carries && following && !editedSets.has(following.id)) carryingSets.add(following.id);
+    const protectedSetIds = carries ? [...editedSets] : latestExercise.sets.map(({ id }) => id);
     const didComplete = completeSetAndCarryWeightById(
       latestExercise.id,
       latestSet.id,
@@ -565,8 +572,10 @@ export default function ActiveWorkout() {
   const handleSwapSelect = (newExerciseId: string) => {
     if (swapIdx === null) return;
     setSwapIdx(null);
+    const restingSetId = currentSet?.id;
     const newIdx = swapExercise(swapIdx, newExerciseId);
-    const swapped = useWorkoutsStore.getState().active?.exercises[newIdx];
+    const latest = useWorkoutsStore.getState().active;
+    const swapped = latest?.exercises[newIdx];
     swapped?.sets.forEach((set, position) => {
       const previous = previousFor(newExerciseId, position);
       if (previous) {
@@ -574,8 +583,12 @@ export default function ActiveWorkout() {
       }
     });
     if (phase === 'rest') {
-      // El descanso sigue en su serie, aunque el ejercicio nuevo la haya desplazado.
-      if (newIdx > swapIdx && exIdx > swapIdx) setExIdx(exIdx + 1);
+      // El descanso sigue en su serie, aunque el cambio la haya movido de sitio.
+      const position = restingSetId && latest ? findSet(latest, restingSetId) : null;
+      if (position) {
+        setExIdx(position.exIdx);
+        setSetIdx(position.setIdx);
+      }
       return;
     }
     setLivePr(null);
@@ -585,7 +598,8 @@ export default function ActiveWorkout() {
 
   /** Edición de una serie abierta. Lo escrito a mano no se pisa al arrastrar el peso. */
   const editSet = (exerciseEntryId: string, setId: string, patch: SetPatch) => {
-    if (active) editedSetIds.current.add(`${active.id}:${setId}`);
+    workoutSession.editedSets.add(setId);
+    if (patch.weightKg !== undefined) workoutSession.carryingSets.add(setId);
     updateSetById(exerciseEntryId, setId, patch);
   };
 
@@ -600,6 +614,8 @@ export default function ActiveWorkout() {
       restAfterSeconds: undefined,
       durationSeconds: undefined,
     });
+    // Corregirla y volver a marcarla puede ser otro récord.
+    if (livePr?.setId === set.id) setLivePr(null);
     if (phase === 'rest' && exerciseIndex === exIdx && setIndex === setIdx) {
       goTo({ exIdx: exerciseIndex, setIdx: setIndex });
     }
@@ -867,7 +883,10 @@ export default function ActiveWorkout() {
     edit: editSet,
     addSet,
     openDetails,
-    openMenu: setMenuIdx,
+    openMenu: (index, trigger) => {
+      setMenuTrigger(trigger);
+      setMenuIdx(index);
+    },
     recover: toggleSkip,
     details: (index) => {
       const exercise = active?.exercises[index];
@@ -879,7 +898,7 @@ export default function ActiveWorkout() {
 
   // Next button label for rest screen
   const nextLabel = !next
-    ? 'Finalizar'
+    ? 'Terminar'
     : next.exIdx === exIdx
       ? 'Siguiente serie'
       : 'Siguiente ejercicio';
@@ -887,6 +906,11 @@ export default function ActiveWorkout() {
   // ---- header context text ----
   let headerContext = routine?.name ?? active?.routineName ?? 'Entrenamiento';
   const listView = viewMode === 'list' && (phase === 'set' || phase === 'rest') && active !== null;
+  const listNext = phase === 'rest' ? next : { exIdx, setIdx };
+  const listNextSetId = listNext ? active?.exercises[listNext.exIdx]?.sets[listNext.setIdx]?.id : undefined;
+  // Un récord de otro descanso no se vuelve a enseñar al regresar de minimizar.
+  const restPr = phase === 'rest' && livePr?.setId === currentSet?.id ? livePr : null;
+  const celebrating = restPr !== null && !celebrated;
   if (listView) {
     headerContext = day?.name ?? headerContext;
   } else if (phase === 'set') {
@@ -931,7 +955,7 @@ export default function ActiveWorkout() {
           pointsBefore={pointsBefore}
           pointsStatus={pointsStatus}
           weeklyBefore={weeklyBefore}
-          onClose={() => router.replace('/(tabs)')}
+          onClose={() => router.dismissTo('/(tabs)')}
           onPublish={canPublish ? () => setPhase('save') : null}
         />
         <AchievementUnlockModal
@@ -945,6 +969,11 @@ export default function ActiveWorkout() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.base }}>
+      <View
+        style={{ flex: 1 }}
+        accessibilityElementsHidden={celebrating}
+        importantForAccessibility={celebrating ? 'no-hide-descendants' : 'auto'}
+      >
       {/* Header: close + contexto + chip de tiempo + barra de progreso global */}
       <View style={{ paddingTop: insets.top + spacing.md, paddingBottom: spacing.sm }}>
         <WorkoutHeader
@@ -972,6 +1001,7 @@ export default function ActiveWorkout() {
             history={history}
             unit={profile.unit}
             currentIndex={exIdx}
+            nextSetId={listNextSetId}
             bottomInset={phase === 'rest' ? 0 : insets.bottom}
             actions={listActions}
           />
@@ -1006,13 +1036,15 @@ export default function ActiveWorkout() {
           <WarmupPhase
             elapsed={warmupElapsed}
             day={day}
-            name={sessionName(day, routine.days.indexOf(day))}
+            name={sentence(dayTitle(day))}
             onDone={handleWarmupDone}
           />
         )}
 
         {phase === 'set' && currentEx && currentSet && (
           <SetEditor
+            // Otra serie, otros campos: un número a medio escribir no pasa a la siguiente.
+            key={currentSet.id}
             exercise={currentEx}
             set={currentSet}
             setIndex={setIdx}
@@ -1055,7 +1087,8 @@ export default function ActiveWorkout() {
               (total, ex) => total + ex.sets.filter((s) => s.isCompleted).length,
               0,
             )}
-            livePr={livePr}
+            livePr={restPr}
+            mascotPaused={celebrating}
             unit={profile.unit}
             onDismissLivePr={() => setLivePr(null)}
             onConfirm={handleRestConfirm}
@@ -1063,6 +1096,8 @@ export default function ActiveWorkout() {
         )}
       </Animated.View>
       )}
+
+      </View>
 
       <WorkoutExerciseList
         visible={listOpen}
@@ -1075,6 +1110,7 @@ export default function ActiveWorkout() {
 
       <ExerciseMenuSheet
         exercise={(menuIdx === null ? undefined : active?.exercises[menuIdx]) ?? null}
+        returnFocusTarget={menuTrigger}
         onClose={() => setMenuIdx(null)}
         onOpenDetails={() => fromMenu('details')}
         onChangeRest={(seconds) => {
@@ -1095,13 +1131,13 @@ export default function ActiveWorkout() {
         onSelect={handleSwapSelect}
       />
 
-      {phase === 'rest' && livePr && livePr.setId !== celebratedSetId ? (
+      {restPr && celebrating ? (
         <PrCelebration
-          key={livePr.setId}
-          exerciseName={livePr.exerciseName}
-          weightKg={livePr.weightKg}
-          reps={livePr.reps}
-          record={livePr.record}
+          key={restPr.setId}
+          exerciseName={restPr.exerciseName}
+          weightKg={restPr.weightKg}
+          reps={restPr.reps}
+          record={restPr.record}
           unit={profile.unit}
           gains={gains}
           onDone={endCelebration}
@@ -1363,6 +1399,7 @@ function RestPhase({
   currentSetIdx,
   completedSets,
   livePr,
+  mascotPaused,
   unit,
   onDismissLivePr,
   onConfirm,
@@ -1381,7 +1418,9 @@ function RestPhase({
   currentExercise: WorkoutExercise;
   currentSetIdx: number;
   completedSets: number;
-  livePr: LivePrState | null;
+  livePr: LivePr | null;
+  /** GMO espera quieto mientras otro celebra el récord delante. */
+  mascotPaused: boolean;
   unit: 'kg' | 'lb';
   onDismissLivePr: () => void;
   onConfirm: () => void;
@@ -1485,6 +1524,7 @@ function RestPhase({
           phrase={gmo.phrase}
           scene={gmo.scene}
           gains={gains}
+          play={!mascotPaused}
           // En pantallas bajas cede sitio para que los ±15 s se vean sin deslizar.
           mascotSize={SCREEN_HEIGHT < 640 ? 72 : Math.max(104, Math.min(144, SCREEN_HEIGHT * 0.16))}
           style={{ paddingVertical: spacing.sm }}

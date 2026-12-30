@@ -93,7 +93,7 @@ export function WorkoutHeader({ context, elapsedLabel, segments, onOpenList, vie
               justifyContent: 'center',
             }}
           >
-            <Text variant="caption" tone="secondary" numeric>
+            <Text variant="caption" tone="secondary" numeric maxFontSizeMultiplier={1.2}>
               {elapsedLabel}
             </Text>
           </View>
@@ -134,7 +134,7 @@ export function WorkoutHeader({ context, elapsedLabel, segments, onOpenList, vie
               justifyContent: 'center',
             }}
           >
-            <Text variant="caption" weight="bold">Terminar</Text>
+            <Text variant="caption" weight="bold" maxFontSizeMultiplier={1.2}>Terminar</Text>
           </PressableScale>
         ) : null}
       </View>

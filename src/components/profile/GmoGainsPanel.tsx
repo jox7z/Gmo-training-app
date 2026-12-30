@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { GmoCharacter } from '@/components/GmoCharacter';
@@ -12,7 +12,9 @@ import {
   gmoGainsForStreak,
   gmoLine,
   nextGmoGainWeeks,
+  isTankScene,
   pickTapReaction,
+  sceneDuration,
   type GmoScene,
 } from '@/lib/gmoScenes';
 import { useMotion } from '@/theme/motion';
@@ -49,6 +51,16 @@ export function GmoGainsPanel({
     scene: 'idle',
   });
   const recentTaps = useRef<number[]>([]);
+  const lastReaction = useRef<GmoScene | null>(null);
+  // Se quita la camisa al terminar: debajo están los accesorios que dice llevar.
+  useEffect(() => {
+    if (!isTankScene(tap.scene)) return;
+    const timer = setTimeout(
+      () => setTap(({ count }) => ({ count, scene: 'idle' })),
+      sceneDuration(tap.scene) + 1200,
+    );
+    return () => clearTimeout(timer);
+  }, [tap]);
   const accessories = useMemo(() => accessoriesForRank(rank), [rank]);
   const gains = gmoGainsForStreak(streakWeeks);
   const next = nextGmoGainWeeks(streakWeeks);
@@ -66,10 +78,9 @@ export function GmoGainsPanel({
     const taps = [...recentTaps.current.filter((at) => now - at <= SECRET_WINDOW_MS), now];
     const secret = taps.length >= SECRET_TAPS;
     recentTaps.current = secret ? [] : taps;
-    setTap((previous) => ({
-      count: previous.count + 1,
-      scene: secret ? TAP_SECRET : pickTapReaction(previous.scene, Math.random),
-    }));
+    const scene = secret ? TAP_SECRET : pickTapReaction(lastReaction.current, Math.random);
+    lastReaction.current = scene;
+    setTap((previous) => ({ count: previous.count + 1, scene }));
   };
 
   return (

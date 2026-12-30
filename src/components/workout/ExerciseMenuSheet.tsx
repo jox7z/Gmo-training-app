@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { View, type HostInstance } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
@@ -14,6 +14,7 @@ import { colors, spacing } from '@/theme/tokens';
 interface Props {
   /** Ejercicio elegido; `null` cierra la hoja. */
   exercise: WorkoutExercise | null;
+  returnFocusTarget: HostInstance | number | null;
   onClose: () => void;
   onOpenDetails: () => void;
   onChangeRest: (seconds: number | undefined) => void;
@@ -23,7 +24,7 @@ interface Props {
 }
 
 /** Lo que se usa menos de cada ejercicio en el modo lista. Todo es solo por hoy. */
-export function ExerciseMenuSheet({ exercise, onClose, ...actions }: Props) {
+export function ExerciseMenuSheet({ exercise, returnFocusTarget, onClose, ...actions }: Props) {
   // Al cerrar conserva el último para que la hoja no se vacíe mientras baja.
   const [shown, setShown] = useState(exercise);
   if (exercise && exercise !== shown) setShown(exercise);
@@ -32,6 +33,7 @@ export function ExerciseMenuSheet({ exercise, onClose, ...actions }: Props) {
     <Sheet
       visible={exercise !== null}
       onClose={onClose}
+      returnFocusTarget={returnFocusTarget}
       title={shown?.exerciseName ?? 'Ejercicio'}
       subtitle="Los cambios son solo de hoy"
       scroll
@@ -48,7 +50,7 @@ function Options({
   onSwap,
   onRemoveLastSet,
   onSkip,
-}: Omit<Props, 'exercise' | 'onClose'> & { exercise: WorkoutExercise }) {
+}: Omit<Props, 'exercise' | 'onClose' | 'returnFocusTarget'> & { exercise: WorkoutExercise }) {
   const [restOpen, setRestOpen] = useState(false);
   const rest = resolveRest(exercise.restTimerSeconds, useRestPreference((state) => state.standard));
   const last = exercise.sets[exercise.sets.length - 1];

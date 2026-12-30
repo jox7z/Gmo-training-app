@@ -76,7 +76,8 @@ export default function ExerciseDetailScreen() {
       ? undefined
       : () => {
           requestMainTab('routines');
-          router.replace('/(tabs)');
+          // Si debajo hay un entreno, se minimiza en vez de quedar tapado.
+          router.dismissTo('/(tabs)');
         };
 
   if (!exercise) {

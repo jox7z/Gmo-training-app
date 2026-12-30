@@ -36,11 +36,10 @@ export function WorkoutRestBar({ elapsed, countdown, hasNext, bottomInset, onAdj
           paddingBottom: bottomInset + spacing.md,
         }}
       >
-        {timed ? (
+        {timed && left > 0 ? (
           <Chip
             label={`−${REST_STEP}`}
             accessibilityLabel={`Quitar ${REST_STEP} segundos`}
-            disabled={left === 0}
             onPress={() => onAdjust(-REST_STEP)}
             style={{ minHeight: 44, alignSelf: 'center' }}
           />
@@ -50,7 +49,7 @@ export function WorkoutRestBar({ elapsed, countdown, hasNext, bottomInset, onAdj
             {hasNext ? clock.label : 'No queda nada pendiente'}
           </Text>
           {hasNext ? (
-            <Text variant="metric" numeric numberOfLines={1} maxFontSizeMultiplier={1.2}>
+            <Text variant="metric" numeric numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>
               {clock.value}
             </Text>
           ) : null}
@@ -66,7 +65,7 @@ export function WorkoutRestBar({ elapsed, countdown, hasNext, bottomInset, onAdj
         <PressableScale
           onPress={onConfirm}
           accessibilityRole="button"
-          accessibilityLabel={hasNext ? 'Terminar el descanso y seguir' : 'Finalizar entreno'}
+          accessibilityLabel={hasNext ? 'Terminar el descanso y seguir' : 'Terminar entreno'}
           style={{
             minHeight: 44,
             justifyContent: 'center',
@@ -76,7 +75,7 @@ export function WorkoutRestBar({ elapsed, countdown, hasNext, bottomInset, onAdj
           }}
         >
           <Text weight="bold" tone="ink" maxFontSizeMultiplier={1.3}>
-            {hasNext ? 'Seguir' : 'Finalizar'}
+            {hasNext ? 'Seguir' : 'Terminar'}
           </Text>
         </PressableScale>
       </View>

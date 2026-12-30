@@ -12,9 +12,9 @@ Read this before changing active workout, numeric set editor, progress screens, 
   Commit both drafts before save, serialize valid changes through the persistence
   queue, and never let haptic failure reject the mutation. Keep decimal
   `TextInput.accessibilityValue` text-only; Fabric can crash while coercing
-  `now/min/max` values such as `22.5` into native integers. The next unedited
-  working set in the same exercise inherits the latest completed working-set
-  weight through `completeSetAndCarryWeightById`; completion and carry persist in
+  `now/min/max` values such as `22.5` into native integers. A set passes
+  its weight to the next unedited one through `completeSetAndCarryWeightById` only when the user set that weight today
+  (`workoutSession.carryingSets`): last session's 60/70/80 must stay 60/70/80; completion and carry persist in
   one snapshot. Warmups, other exercises and edited/completed targets never do.
 - **Active workout visual rhythm:** render weight, reps, elapsed rest and progress
   facts through the open `WorkoutMetric` hierarchy. Normal progress stays
@@ -31,7 +31,8 @@ Read this before changing active workout, numeric set editor, progress screens, 
   `memo` with stable `listActions`: the screen repaints every second. An empty cell is flagged, never saved as the old value.
 - **Exercise always visible:** the drawing stays beside the name in both views and opens the exercise information.
 - **Previous marks:** `handleWarmupDone` fills every set from the last session; a swapped exercise does the same.
-- **Active time** is measured only in `guided` (hidden, from opening the set to "Serie hecha"); in `list` it is not recorded.
+- **Active time** is measured only for sets done entirely on screen in `guided` (`workoutSession.openSet`); minimizing or
+  opening the list leaves the set untimed. Trends show time only when every set of the session has it, never a partial sum.
 - **Ruta (rest puzzle):** original GMO path puzzle (own name, art and generated
   boards; never copy another product's). Only the rest phase offers it, through a
   subtle 44-point button that does not move the clock or the phase CTA. Rules and
@@ -43,7 +44,8 @@ Read this before changing active workout, numeric set editor, progress screens, 
   achievements or server writes; only best time per board size is kept on the
   device (`gmo:ruta:v1`, `src/lib/pathPuzzleStats.ts`). No path or win animation.
 - **Live record (user request 2026-12-30):** `detectSetRecord` compares the saved set with all history and today's earlier
-  sets: more weight than ever, or more reps than ever at that same weight. No history, no record. `PrCelebration` covers
+  sets: more weight than ever, or more reps than ever at that same weight. The celebration compares with everything done
+  today (`againstAllToday`), so checking sets out of order never celebrates less than today's best. No history, no record. `PrCelebration` covers
   the screen for 4 s (tap closes it), the rest keeps running, and `LivePrBanner` stays in the rest phase.
 - **Warm-up:** shows the session chosen in Inicio or Ejercicio; never ask again for the day there.
 - **Optional rest timer (user request 2026-12-29, on trial in the branch):** a standard rest applies

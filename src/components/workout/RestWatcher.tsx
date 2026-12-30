@@ -22,7 +22,11 @@ export function RestWatcher() {
   const exerciseName = rest?.exerciseName;
 
   useEffect(() => {
-    if (endAt === null || endAt <= Date.now()) return;
+    if (endAt === null || endAt <= Date.now()) {
+      // Puede quedar uno programado de antes de cerrar la app a la fuerza.
+      void cancelRestEnd();
+      return;
+    }
     void scheduleRestEnd(endAt, `Acabó tu descanso de ${exerciseName}.`);
     const timer = setTimeout(() => {
       if (Date.now() - endAt > LATE_MS) return;

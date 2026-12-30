@@ -10,6 +10,22 @@ import {
 import { makeExercise, makeSet, makeWorkout } from './helpers/fixtures';
 
 describe('progressInsights', () => {
+  test('sin medir todas las series no da un tiempo parcial', () => {
+    const [performance] = buildExercisePerformance([
+      makeWorkout({
+        exercises: [
+          makeExercise({
+            sets: [
+              makeSet({ weightKg: 50, reps: 8, durationSeconds: 40 }),
+              makeSet({ weightKg: 50, reps: 8 }),
+            ],
+          }),
+        ],
+      }),
+    ]);
+    expect(performance.sessions[0].activeSeconds).toBeNull();
+  });
+
   test('produce contratos vacíos con historial vacío', () => {
     expect(buildExercisePerformance([])).toEqual([]);
   });

@@ -190,6 +190,11 @@ export default function Routines() {
           ) : null}
 
           <View style={{ marginTop: spacing.xl, marginBottom: spacing.lg }}>
+            {activeWorkout ? (
+              <Text variant="caption" tone="secondary" style={{ marginBottom: spacing.sm }}>
+                Termina el entreno en curso para empezar otra sesión.
+              </Text>
+            ) : null}
             {fixedDays ? (
               <WeekPlanList week={week} disabled={!!activeWorkout} onStartDay={startDay} />
             ) : (

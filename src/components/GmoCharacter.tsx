@@ -53,7 +53,7 @@ import {
   type GmoPose,
   type GmoScene,
 } from '@/lib/gmoScenes';
-import { useMotion } from '@/theme/motion';
+import { spring, useMotion } from '@/theme/motion';
 import { colors, gradients } from '@/theme/tokens';
 
 /** Lienzo del dibujo, en unidades propias. El cuerpo queda centrado. */
@@ -74,9 +74,6 @@ const EASE = {
   drop: Easing.bezierFn(0.5, 0, 0.9, 0.5),
   launch: Easing.bezierFn(0.1, 0.8, 0.3, 1),
 };
-
-/** Muelle blando: la camisa pesa y tarda en asentarse. */
-const CLOTH = { damping: 7, stiffness: 70, mass: 1 };
 
 const NO_ACCESSORIES: readonly AccessoryId[] = [];
 
@@ -785,7 +782,7 @@ export const GmoCharacter = memo(function GmoCharacter({
     ],
   }));
   // La tela sigue al cuerpo con retraso: lo que cuelga se queda atrás y rebota.
-  const cloth = useDerivedValue(() => withSpring(tilt.value, CLOTH));
+  const cloth = useDerivedValue(() => (wearsTank ? withSpring(tilt.value, spring.cloth) : 0));
   const skirtStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${(cloth.value - tilt.value) * 1.4}deg` }],
   }));

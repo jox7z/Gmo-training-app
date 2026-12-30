@@ -1,5 +1,5 @@
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import { Keyboard, Platform, TextInput } from 'react-native';
+import { forwardRef, useImperativeHandle, useRef, useState, type ComponentRef } from 'react';
+import { AccessibilityInfo, Keyboard, Platform, TextInput } from 'react-native';
 
 import { KEYBOARD_DONE_ID } from '@/components/workout/KeyboardDone';
 import {
@@ -8,7 +8,7 @@ import {
   numericAccessibilityValue,
   parseNumericInput,
 } from '@/lib/numericInput';
-import { colors, fontSize, radius } from '@/theme/tokens';
+import { colors, fontSize, fontWeight, radius } from '@/theme/tokens';
 
 export interface SetCellHandle {
   /** Falso si lo escrito no vale; entonces se marca el borde. */
@@ -37,18 +37,24 @@ export const SetCell = forwardRef<SetCellHandle, Props>(function SetCell(
   const [draft, setDraft] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
   const latest = useRef<string | null>(null);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
   const text = draft ?? formatNumericInput(normalizeNumericValue(value, bounds), decimals);
 
   useImperativeHandle(ref, () => ({
     commit: () => {
       const valid = latest.current === null || parseNumericInput(latest.current, bounds) !== null;
       setInvalid(!valid);
+      if (!valid) {
+        input.current?.focus();
+        AccessibilityInfo.announceForAccessibility(`${label}: escribe un número válido`);
+      }
       return valid;
     },
   }));
 
   return (
     <TextInput
+      ref={input}
       value={text}
       onChangeText={(next) => {
         latest.current = next;
@@ -78,7 +84,7 @@ export const SetCell = forwardRef<SetCellHandle, Props>(function SetCell(
       maxFontSizeMultiplier={1.2}
       style={{
         width,
-        height: 40,
+        height: 44,
         paddingVertical: 0,
         paddingHorizontal: 2,
         borderRadius: radius.sm,
@@ -87,7 +93,7 @@ export const SetCell = forwardRef<SetCellHandle, Props>(function SetCell(
         backgroundColor: plain ? 'transparent' : colors.bg.track,
         color: colors.text.primary,
         fontSize: fontSize.base,
-        fontWeight: '600',
+        fontWeight: fontWeight.semibold,
         fontVariant: ['tabular-nums'],
         textAlign: 'center',
       }}

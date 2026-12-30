@@ -77,6 +77,15 @@ export function withoutSkipped(workout: Workout): Workout {
   };
 }
 
+/** Dónde está una serie ahora: cambiar un ejercicio puede moverla. */
+export function findSet(workout: Workout, setId: string): WorkoutPosition | null {
+  for (let exIdx = 0; exIdx < workout.exercises.length; exIdx += 1) {
+    const setIdx = workout.exercises[exIdx].sets.findIndex((set) => set.id === setId);
+    if (setIdx >= 0) return { exIdx, setIdx };
+  }
+  return null;
+}
+
 /** El descanso sin cerrar, si lo hay, con su inicio en milisegundos. */
 export function openRest(workout: Workout): (WorkoutPosition & { startedAt: number }) | null {
   for (let exIdx = 0; exIdx < workout.exercises.length; exIdx += 1) {

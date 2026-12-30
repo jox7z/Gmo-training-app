@@ -7,11 +7,12 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { MuscleMap, type MuscleKey, type MuscleMapPressEvent } from '@/components/MuscleMap';
+import { MuscleMap, type MuscleKey } from '@/components/MuscleMap';
 import { Card } from '@/components/ui/Card';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { MUSCLE_GROUP_LABELS } from '@/data/exercises';
+import { musclesOnSide } from '@/lib/exerciseThumb';
 import {
   MUSCLE_VOLUME_GROUPS,
   WELL_TRAINED_SETS,
@@ -22,7 +23,7 @@ import { colors, radius, spacing } from '@/theme/tokens';
 
 /** Encendido desde 10 series; con menos, apagado; sin ninguna, el músculo queda en línea. */
 const LIT = colors.primary.DEFAULT;
-const DIM = colors.heat[1];
+const DIM = colors.heat[2];
 /** Series que llenan la barra entera. */
 const BAR_MAX = 24;
 const MAX_MAP_WIDTH = 172;
@@ -63,7 +64,7 @@ export function MuscleVolumeMap({ results, gender = 'male', frequencyUnit = 'vec
   const selectedMuscles = selected.map((result) => result.muscle);
   const isEmpty = sorted.every((result) => result.totalSets === 0);
 
-  const selectFromMap = ({ muscles }: MuscleMapPressEvent) =>
+  const selectFromMap = (muscles: readonly MuscleKey[]) =>
     setChosen(
       muscles.filter((muscle): muscle is VolumeMuscleGroup => MUSCLE_VOLUME_GROUPS.includes(muscle)),
     );
@@ -77,7 +78,7 @@ export function MuscleVolumeMap({ results, gender = 'male', frequencyUnit = 'vec
         </Text>
       </Text>
       <Text variant="caption" tone="secondary" style={{ marginTop: spacing.xs }}>
-        Series por semana. Encendido: {WELL_TRAINED_SETS} o más.
+        Media de series por semana. Toca un músculo para ver sus ejercicios.
       </Text>
 
       <View
@@ -87,18 +88,36 @@ export function MuscleVolumeMap({ results, gender = 'male', frequencyUnit = 'vec
         style={styles.maps}
       >
         {(['front', 'back'] as const).map((view) => (
-          <MuscleMap
-            key={view}
-            view={view}
-            colors={fills}
-            colorPriority={priorities}
-            selectedMuscles={selectedMuscles}
-            gender={gender}
-            size={mapWidth}
-            onBodyPartPress={selectFromMap}
-          />
+          <View key={view} style={{ alignItems: 'center' }}>
+            <MuscleMap
+              view={view}
+              colors={onSide(fills, view)}
+              colorPriority={priorities}
+              selectedMuscles={musclesOnSide(selectedMuscles, view)}
+              gender={gender}
+              size={mapWidth}
+              onBodyPartPress={({ muscles }) => selectFromMap(musclesOnSide(muscles, view))}
+            />
+            <Text variant="caption" tone="secondary">
+              {view === 'front' ? 'Frente' : 'Espalda'}
+            </Text>
+          </View>
         ))}
       </View>
+
+      <View style={styles.legend}>
+        <Legend color={LIT} label={`${WELL_TRAINED_SETS} o más`} />
+        <Legend color={DIM} label={`Menos de ${WELL_TRAINED_SETS}`} />
+        <Legend label="Sin entrenar" />
+      </View>
+
+      {selected.length > 0 ? (
+        <View accessibilityLiveRegion="polite" style={styles.detail}>
+          {selected.map((result) => (
+            <MuscleDetail key={result.muscle} result={result} frequencyUnit={frequencyUnit} />
+          ))}
+        </View>
+      ) : null}
 
       {isEmpty ? (
         <Text variant="caption" tone="secondary" style={styles.empty}>
@@ -120,19 +139,38 @@ export function MuscleVolumeMap({ results, gender = 'male', frequencyUnit = 'vec
         </View>
       )}
 
-      {selected.length > 0 ? (
-        <View accessibilityLiveRegion="polite" style={styles.detail}>
-          {selected.map((result) => (
-            <MuscleDetail key={result.muscle} result={result} frequencyUnit={frequencyUnit} />
-          ))}
-        </View>
-      ) : null}
-
       <Text variant="caption" tone="muted" style={{ marginTop: spacing.lg }}>
         El músculo principal de un ejercicio cuenta 1 serie; los que ayudan, media. {WELL_TRAINED_SETS}{' '}
         es una referencia general, no una meta tuya.
       </Text>
     </Card>
+  );
+}
+
+/** El hombro se dibuja igual por las dos caras: cada una muestra solo su parte. */
+function onSide(fills: Partial<Record<MuscleKey, string>>, view: 'front' | 'back') {
+  return Object.fromEntries(
+    musclesOnSide(Object.keys(fills) as MuscleKey[], view).map((muscle) => [muscle, fills[muscle]]),
+  ) as Partial<Record<MuscleKey, string>>;
+}
+
+function Legend({ color, label }: { color?: string; label: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+      <View
+        style={{
+          width: 12,
+          height: 12,
+          borderRadius: radius.sm,
+          borderWidth: 1,
+          borderColor: color ?? colors.text.primary,
+          backgroundColor: color,
+        }}
+      />
+      <Text variant="caption" tone="secondary">
+        {label}
+      </Text>
+    </View>
   );
 }
 
@@ -156,7 +194,7 @@ function MuscleBar({
       onPress={onPress}
       disabled={!trained}
       accessibilityRole="button"
-      accessibilityLabel={`${label}, ${trained ? `${formatSets(totalSets)} series por semana` : 'sin series'}`}
+      accessibilityLabel={`${label}, ${trained ? `${setsLabel(totalSets)} por semana` : 'sin series'}`}
       accessibilityHint={trained ? 'Muestra los ejercicios que lo trabajan' : undefined}
       accessibilityState={{ selected, disabled: !trained }}
       haptic={false}
@@ -214,7 +252,7 @@ function MuscleDetail({
             {exercise.exerciseName}
           </Text>
           <Text variant="caption" tone="secondary" numeric>
-            {formatSets(exercise.equivalentSets)} series
+            {setsLabel(exercise.equivalentSets)}
           </Text>
         </View>
       ))}
@@ -224,7 +262,16 @@ function MuscleDetail({
 
 const formatSets = (value: number) => value.toLocaleString('es-ES', { maximumFractionDigits: 1 });
 
+const setsLabel = (value: number) => `${formatSets(value)} ${value === 1 ? 'serie' : 'series'}`;
+
 const styles = StyleSheet.create({
+  legend: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: spacing.md,
+    marginBottom: spacing.lg,
+  },
   maps: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
@@ -269,8 +316,7 @@ const styles = StyleSheet.create({
   },
   detail: {
     gap: spacing.lg,
-    marginTop: spacing.lg,
-    paddingTop: spacing.lg,
+    paddingVertical: spacing.lg,
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },

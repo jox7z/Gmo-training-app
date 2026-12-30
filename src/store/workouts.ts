@@ -288,7 +288,8 @@ export const useWorkoutsStore = create<State>((set, get) => ({
     }
   },
 
-  reset: async () => {
+  // Pasa por la misma cola que guardar: una escritura pendiente no revive datos borrados.
+  clearAll: async () => {
     storageGeneration += 1;
     set({ history: [], active: null });
     persistQueue = persistQueue
@@ -299,10 +300,6 @@ export const useWorkoutsStore = create<State>((set, get) => ({
     await persistQueue;
   },
 
-  clearAll: async () => {
-    try { await AsyncStorage.removeItem(KEY); } catch {}
-    set({ history: [], active: null });
-  },
 
   mergeHistory: (remote) => {
     const current = get().history;

@@ -16,6 +16,8 @@ import { Icon } from '@/components/Icon';
 import { GmoGainsPanel } from '@/components/profile/GmoGainsPanel';
 import { AchievementMedal } from '@/components/achievements/AchievementMedal';
 import { resolveUserRank } from '@/lib/rankMilestone';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { useWorkoutsStore } from '@/store/workouts';
 import { useAppStore } from '@/store/app';
@@ -26,6 +28,7 @@ import {
 } from '@/lib/achievements';
 
 export default function AchievementsScreen() {
+  const bottomSpace = useSafeAreaInsets().bottom + useWorkoutBarSpace();
   const history = useWorkoutsStore((s) => s.history);
   const weeklyGoalDays = useAppStore((s) => s.profile?.weeklyGoalDays);
 
@@ -63,7 +66,7 @@ export default function AchievementsScreen() {
         }
       />
 
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing['4xl'] }}>
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg, paddingBottom: bottomSpace + spacing['4xl'] }}>
         {/* Resumen global */}
         <Card variant="section" padding="lg">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>

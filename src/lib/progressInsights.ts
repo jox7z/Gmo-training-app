@@ -141,7 +141,7 @@ function summarizeSession(
   let totalReps = 0;
   let topWeightKg = 0;
   let activeSeconds = 0;
-  let hasDuration = false;
+  let timedSets = 0;
 
   for (const set of sets) {
     const weightKg = Math.max(0, set.weightKg);
@@ -157,7 +157,7 @@ function summarizeSession(
       set.durationSeconds >= 0
     ) {
       activeSeconds += set.durationSeconds;
-      hasDuration = true;
+      timedSets += 1;
     }
   }
 
@@ -168,7 +168,8 @@ function summarizeSession(
     setCount: sets.length,
     totalReps,
     topWeightKg,
-    activeSeconds: hasDuration ? activeSeconds : null,
+    // Con series sin medir (modo lista) la suma sería parcial y fingiría una caída.
+    activeSeconds: timedSets > 0 && timedSets === sets.length ? activeSeconds : null,
   };
 }
 

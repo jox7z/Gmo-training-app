@@ -154,7 +154,10 @@ export function MuscleMap({
     return [
       ...ALL_SLUGS.filter((slug) => !candidatesBySlug.has(slug)).map((slug) => ({
         slug,
-        styles: outline,
+        // El elegido se marca aunque no tenga relleno.
+        styles: (MUSCLES_BY_SLUG[slug] ?? []).some((muscle) => selectedMuscles.includes(muscle))
+          ? { ...outline, strokeWidth: 3 * px }
+          : outline,
       })),
       ...filled,
     ];

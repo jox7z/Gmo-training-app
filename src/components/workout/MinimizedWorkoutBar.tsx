@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { useRouter, useSegments } from 'expo-router';
+import { useGlobalSearchParams, useRouter, useSegments } from 'expo-router';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -37,7 +37,9 @@ export function MinimizedWorkoutBar() {
   const minimized = useWorkoutMinimized();
   const workout = useWorkoutsStore((state) => state.active);
   const segments = useSegments() as string[];
-  const editing = segments[1] === 'edit' || segments[1] === 'new';
+  // La ficha abierta desde el editor tiene debajo una rutina sin guardar.
+  const { from } = useGlobalSearchParams<{ from?: string }>();
+  const editing = segments[1] === 'edit' || segments[1] === 'new' || from === 'editor';
   if (!minimized || !workout || !ROUTES.has(segments[0]) || editing) return null;
   return <Bar workout={workout} inTabs={segments[0] === '(tabs)'} />;
 }
@@ -79,7 +81,11 @@ function Bar({ workout, inTabs }: { workout: Workout; inTabs: boolean }) {
       }}
     >
       <PressableScale
-        onPress={() => router.push('/workout/active')}
+        onPress={() => {
+          // Se oculta ya: un segundo toque abriría otra pantalla de entreno.
+          useWorkoutScreen.getState().setOpen(true);
+          router.push('/workout/active');
+        }}
         accessibilityRole="button"
         accessibilityLabel={`Volver al entreno. ${title}. ${detail}`}
         pressScale={0.98}
