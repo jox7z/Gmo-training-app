@@ -1,10 +1,11 @@
-import { memo, useMemo, useRef, useState } from 'react';
-import { ScrollView, View, type HostInstance, type ScrollViewInstance } from 'react-native';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Keyboard, ScrollView, View, type HostInstance, type ScrollViewInstance } from 'react-native';
 
 import { ExerciseThumb } from '@/components/ExerciseThumb';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
+import { useReduceMotion } from '@/components/ui/useReduceMotion';
 import { KeyboardDone } from '@/components/workout/KeyboardDone';
 import { SetCell, type SetCellHandle } from '@/components/workout/SetCell';
 import { resolveRest, restLabel } from '@/lib/restTimer';
@@ -55,6 +56,26 @@ export const WorkoutListView = memo(function WorkoutListView({
   const scroll = useRef<ScrollViewInstance>(null);
   const [opensAt] = useState(currentIndex);
   const placed = useRef(false);
+  const reduceMotion = useReduceMotion();
+  const viewport = useRef({ top: 0, height: 0 });
+  /** Dónde quedó cada bloque, y cada serie dentro del suyo. */
+  const [tops] = useState(() => new Map<string, number>());
+
+  /** La serie que toca siempre a la vista: la barra de descanso puede taparla. */
+  const reveal = useCallback(() => {
+    const owner = workout.exercises.find((entry) => entry.sets.some((set) => set.id === nextSetId));
+    const block = owner && tops.get(owner.id);
+    const row = nextSetId && tops.get(nextSetId);
+    const { top, height } = viewport.current;
+    if (typeof block !== 'number' || typeof row !== 'number' || height === 0) return;
+    const y = block + row;
+    if (y >= top && y + ROW_HEIGHT <= top + height) return;
+    scroll.current?.scrollTo({ y: Math.max(0, y - height / 2), animated: !reduceMotion });
+  }, [nextSetId, reduceMotion, tops, workout.exercises]);
+  const latestReveal = useRef(reveal);
+  latestReveal.current = reveal;
+  // Solo al cambiar la serie: escribir o desplazarse a mano no mueve la lista.
+  useEffect(() => latestReveal.current(), [nextSetId]);
 
   return (
     <View style={{ flex: 1 }}>
@@ -64,20 +85,29 @@ export const WorkoutListView = memo(function WorkoutListView({
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         automaticallyAdjustKeyboardInsets
+        scrollEventThrottle={32}
+        onScroll={({ nativeEvent }) => {
+          viewport.current.top = nativeEvent.contentOffset.y;
+        }}
+        onLayout={({ nativeEvent }) => {
+          const { height } = nativeEvent.layout;
+          // Se encoge al salir la barra de descanso (el teclado de Android también encoge).
+          const restBarIn = placed.current && height < viewport.current.height && !Keyboard.isVisible();
+          viewport.current.height = height;
+          if (restBarIn) latestReveal.current();
+        }}
         contentContainerStyle={{ paddingBottom: bottomInset + spacing.xl }}
       >
         {workout.exercises.map((exercise, index) => (
           <View
             key={exercise.id}
-            onLayout={
-              index === opensAt && index > 0
-                ? ({ nativeEvent }) => {
-                    if (placed.current) return;
-                    placed.current = true;
-                    scroll.current?.scrollTo({ y: nativeEvent.layout.y, animated: false });
-                  }
-                : undefined
-            }
+            onLayout={({ nativeEvent }) => {
+              const { y } = nativeEvent.layout;
+              tops.set(exercise.id, y);
+              if (placed.current || index !== opensAt) return;
+              placed.current = true;
+              if (index > 0) scroll.current?.scrollTo({ y, animated: false });
+            }}
           >
             <ExerciseBlock
               exercise={exercise}
@@ -88,6 +118,7 @@ export const WorkoutListView = memo(function WorkoutListView({
               unit={unit}
               // Solo lo recibe su bloque: los demás no se repintan al avanzar.
               nextSetId={exercise.sets.some((set) => set.id === nextSetId) ? nextSetId : undefined}
+              tops={tops}
               actions={actions}
             />
           </View>
@@ -105,6 +136,7 @@ const ExerciseBlock = memo(function ExerciseBlock({
   startedAt,
   unit,
   nextSetId,
+  tops,
   actions,
 }: {
   exercise: WorkoutExercise;
@@ -114,6 +146,7 @@ const ExerciseBlock = memo(function ExerciseBlock({
   startedAt: string;
   unit: Unit;
   nextSetId?: string;
+  tops: Map<string, number>;
   actions: WorkoutListActions;
 }) {
   const { exerciseId, exerciseName, sets, skipped } = exercise;
@@ -213,6 +246,7 @@ const ExerciseBlock = memo(function ExerciseBlock({
               isRecord={records[position]}
               isNext={set.id === nextSetId && !set.isCompleted}
               unit={unit}
+              onPlaced={(y) => tops.set(set.id, y)}
               onEdit={(patch) => actions.edit(exercise.id, set.id, patch)}
               onToggle={() =>
                 set.isCompleted ? actions.reopen(index, position) : actions.complete(index, position)
@@ -248,6 +282,7 @@ const ExerciseBlock = memo(function ExerciseBlock({
   );
 });
 
+const ROW_HEIGHT = 52;
 const WEIGHT_WIDTH = 68;
 const REPS_WIDTH = 54;
 const ROW = {
@@ -273,6 +308,7 @@ function SetRow({
   isRecord,
   isNext,
   unit,
+  onPlaced,
   onEdit,
   onToggle,
 }: {
@@ -283,6 +319,7 @@ function SetRow({
   isRecord: boolean;
   isNext: boolean;
   unit: Unit;
+  onPlaced: (y: number) => void;
   onEdit: (patch: SetPatch) => void;
   onToggle: () => void;
 }) {
@@ -299,7 +336,9 @@ function SetRow({
   };
 
   return (
-    <View style={[ROW, { minHeight: 52, backgroundColor: done ? colors.bg.card : undefined }]}>
+    <View
+      onLayout={({ nativeEvent }) => onPlaced(nativeEvent.layout.y)}
+      style={[ROW, { minHeight: ROW_HEIGHT, backgroundColor: done ? colors.bg.card : undefined }]}>
       <Text
         weight="bold"
         tone={isNext ? 'brand' : 'primary'}

@@ -25,7 +25,8 @@ Read `AGENTS.md` and the touched source before editing. Keep Spanish UI copy.
   mutate only through stable exercise-entry/set IDs. Stale or invalid patches
   return `false`; optional haptics never decide whether data persists.
 - Carry the latest completed working-set weight into the next unedited working set
-  of that same exercise entry through `completeSetAndCarryWeightById`; completion
+  of that same exercise entry through `completeSetAndCarryWeightById`, only when it
+  differs from last session's weight for that set; completion
   and carry persist in one snapshot. Never carry warmups, cross exercises, or
   overwrite a target the user already edited or completed.
 - Decimal workout inputs expose text-only `accessibilityValue`. Do not send

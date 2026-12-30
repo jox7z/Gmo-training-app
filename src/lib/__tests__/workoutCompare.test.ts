@@ -150,6 +150,11 @@ describe('workoutCompare', () => {
         ],
       };
       expect(detectSetRecord(past([80, 8]), current, 0, 0, true)).toBeNull();
+      // El trofeo sigue la misma regla cuando la serie ya está marcada.
+      current.exercises[0].sets[0].isCompleted = true;
+      expect(detectSetRecord(past([80, 8]), current, 0, 0)).toBeNull();
+      expect(detectSetRecord(past([80, 8]), current, 0, 1)).toEqual({ kind: 'weight', gain: 2.5 });
+      current.exercises[0].sets[0].isCompleted = false;
       expect(detectSetRecord(past([80, 8]), current, 0, 1, true)).toEqual({ kind: 'weight', gain: 5 });
     });
 

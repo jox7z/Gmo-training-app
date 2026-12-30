@@ -28,6 +28,7 @@
 ## Pedidos del usuario tras probar en iPhone — 2026-12-30
 
 - [x] Consejo, primera ronda: 24 revisores (entreno, rutinas, progreso, cuenta, diseño y requisitos); 13 pidieron cambios. Corregido y recorrido en Chrome: cerrar sesión borraba el entreno abierto sin avisar, descanso colgado al cambiar de ejercicio, número a medias al saltar, pesos a mano olvidados al minimizar, barra sobre rutina sin guardar y tapando siete pantallas, entreno escondido al ir a elegir rutina, hombro del mapa por la cara equivocada y tiempo activo parcial. 439 pruebas
+- [x] Consejo, segunda ronda: 7 de 7 aprueban, sin fallos nuevos graves. Sus retoques aplicados: la lista sigue a la serie que toca, trofeo con la misma regla que la celebración, hombro también en el mapa de Progreso, detalle bajo la barra tocada y peso heredado comparando con la última sesión
 - [ ] Propuesto al usuario: agregar un ejercicio a mitad del entreno desde la lista, como Hevy
 
 - [x] Parte 1: sin elegir otra vez el día al calentar; Ruta se cierra al acabar el descanso y pasa de nivel sola; récord de peso o de repeticiones a pantalla completa. 430 pruebas, typecheck, lint 0 errores y recorrido en Chrome a 390 y 320

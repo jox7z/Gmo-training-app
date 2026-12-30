@@ -13,8 +13,7 @@ Read this before changing active workout, numeric set editor, progress screens, 
   queue, and never let haptic failure reject the mutation. Keep decimal
   `TextInput.accessibilityValue` text-only; Fabric can crash while coercing
   `now/min/max` values such as `22.5` into native integers. A set passes
-  its weight to the next unedited one through `completeSetAndCarryWeightById` only when the user set that weight today
-  (`workoutSession.carryingSets`): last session's 60/70/80 must stay 60/70/80; completion and carry persist in
+  its weight to the next unedited one through `completeSetAndCarryWeightById` only when that weight differs from last session's: last session's 60/70/80 must stay 60/70/80; completion and carry persist in
   one snapshot. Warmups, other exercises and edited/completed targets never do.
 - **Active workout visual rhythm:** render weight, reps, elapsed rest and progress
   facts through the open `WorkoutMetric` hierarchy. Normal progress stays

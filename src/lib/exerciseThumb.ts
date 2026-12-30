@@ -39,6 +39,16 @@ export function musclesOnSide(
   return muscles.filter((muscle) => muscle !== hidden);
 }
 
+/** Los colores de una cara del cuerpo: cada una muestra solo su parte del hombro. */
+export function colorsOnSide(
+  fills: Partial<Record<MuscleKey, string>>,
+  view: ExerciseMuscleMap['view'],
+): Partial<Record<MuscleKey, string>> {
+  return Object.fromEntries(
+    musclesOnSide(Object.keys(fills) as MuscleKey[], view).map((muscle) => [muscle, fills[muscle]]),
+  );
+}
+
 /** "Principal", "Ayudantes"… según cuántos músculos nombra. */
 export function muscleRoleLabel(role: 'primary' | 'secondary', count: number): string {
   if (role === 'primary') return count > 1 ? 'Principales' : 'Principal';

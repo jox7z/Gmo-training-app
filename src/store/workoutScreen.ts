@@ -17,13 +17,10 @@ export interface LivePr {
 export const workoutSession = {
   /** Series tocadas a mano: arrastrar el peso no las pisa. */
   editedSets: new Set<string>(),
-  /** Series cuyo peso puso el usuario hoy, o heredó de una así: solo esas lo arrastran. */
-  carryingSets: new Set<string>(),
   /** Serie en curso. Sin hora de inicio no se mide: se dejó a medias o se pasó a la lista. */
   openSet: null as { id: string; startedAt: number | null } | null,
   clear() {
     this.editedSets.clear();
-    this.carryingSets.clear();
     this.openSet = null;
   },
 };

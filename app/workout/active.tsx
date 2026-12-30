@@ -544,15 +544,13 @@ export default function ActiveWorkout() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
     );
     const startedAt = Date.now();
-    // El peso pasa a la serie siguiente solo si hoy lo pusiste tú. Si es el de la última
-    // vez, cada serie conserva el suyo: 60, 70 y 80 no se vuelven 60, 60 y 60.
-    const { editedSets, carryingSets } = workoutSession;
-    const carries = carryingSets.has(latestSet.id);
-    const following = latestExercise.sets
-      .slice(setIndex + 1)
-      .find((entry) => !entry.isWarmup && !entry.isCompleted);
-    if (carries && following && !editedSets.has(following.id)) carryingSets.add(following.id);
-    const protectedSetIds = carries ? [...editedSets] : latestExercise.sets.map(({ id }) => id);
+    // El peso pasa a la serie siguiente solo si no es el de la última vez: 60, 70 y 80 no
+    // se vuelven 60, 60 y 60. Se compara, no se recuerda: vale aunque iOS cierre la app.
+    const previous = previousFor(latestExercise.exerciseId, setIndex);
+    const protectedSetIds =
+      previous?.weightKg === latestSet.weightKg
+        ? latestExercise.sets.map(({ id }) => id)
+        : [...workoutSession.editedSets];
     const didComplete = completeSetAndCarryWeightById(
       latestExercise.id,
       latestSet.id,
@@ -599,7 +597,6 @@ export default function ActiveWorkout() {
   /** Edición de una serie abierta. Lo escrito a mano no se pisa al arrastrar el peso. */
   const editSet = (exerciseEntryId: string, setId: string, patch: SetPatch) => {
     workoutSession.editedSets.add(setId);
-    if (patch.weightKg !== undefined) workoutSession.carryingSets.add(setId);
     updateSetById(exerciseEntryId, setId, patch);
   };
 

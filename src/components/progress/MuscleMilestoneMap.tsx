@@ -2,17 +2,14 @@ import { useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions, type HostInstance } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import {
-  MuscleMap,
-  type MuscleKey,
-  type MuscleMapPressEvent,
-} from '@/components/MuscleMap';
+import { MuscleMap, type MuscleKey } from '@/components/MuscleMap';
 import { MuscleMilestoneSelector } from '@/components/progress/MuscleMilestoneSelector';
 import { WorkoutResultsModal } from '@/components/WorkoutResultsModal';
 import { ColorScale } from '@/components/progress/TrainingHeatmap';
 import { SectionTitle } from '@/components/ui/PosterTitle';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
+import { colorsOnSide, musclesOnSide } from '@/lib/exerciseThumb';
 import {
   buildMuscleMilestones,
   MILESTONE_LEVEL_LABELS,
@@ -105,7 +102,7 @@ export function MuscleMilestoneMap({
     if (workout) setSelectedWorkout(workout);
   };
 
-  const handleMapPress = ({ muscles }: MuscleMapPressEvent) => {
+  const handleMapPress = (muscles: readonly MuscleKey[]) => {
     const candidates = muscles
       .filter(
         (muscle): muscle is MilestoneMuscle =>
@@ -237,7 +234,7 @@ function BodyView({
   priorities: Record<MuscleKey, number>;
   selectedMuscle: MilestoneMuscle | null;
   gender: 'male' | 'female';
-  onPress: (event: MuscleMapPressEvent) => void;
+  onPress: (muscles: readonly MuscleKey[]) => void;
 }) {
   return (
     <View style={styles.bodyColumn}>
@@ -250,12 +247,12 @@ function BodyView({
       >
         <MuscleMap
           view={view}
-          colors={muscleColors}
+          colors={colorsOnSide(muscleColors, view)}
           colorPriority={priorities}
-          selectedMuscles={selectedMuscle ? [selectedMuscle] : []}
+          selectedMuscles={musclesOnSide(selectedMuscle ? [selectedMuscle] : [], view)}
           gender={gender}
           size={size}
-          onBodyPartPress={onPress}
+          onBodyPartPress={({ muscles }) => onPress(musclesOnSide(muscles, view))}
         />
       </View>
       <Text variant="caption" tone="secondary">

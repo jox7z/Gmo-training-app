@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import {
   StyleSheet,
   View,
@@ -12,7 +12,7 @@ import { Card } from '@/components/ui/Card';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { MUSCLE_GROUP_LABELS } from '@/data/exercises';
-import { musclesOnSide } from '@/lib/exerciseThumb';
+import { colorsOnSide, musclesOnSide } from '@/lib/exerciseThumb';
 import {
   MUSCLE_VOLUME_GROUPS,
   WELL_TRAINED_SETS,
@@ -42,6 +42,7 @@ interface Props {
 export function MuscleVolumeMap({ results, gender = 'male', frequencyUnit = 'veces', style }: Props) {
   const { width } = useWindowDimensions();
   const [chosen, setChosen] = useState<readonly VolumeMuscleGroup[]>([]);
+  const [tappedBar, setTappedBar] = useState(false);
   const mapWidth = Math.min(MAX_MAP_WIDTH, (width - spacing.lg * 2 - spacing.sm) / 2);
 
   const { sorted, fills, priorities } = useMemo(() => {
@@ -64,10 +65,28 @@ export function MuscleVolumeMap({ results, gender = 'male', frequencyUnit = 'vec
   const selectedMuscles = selected.map((result) => result.muscle);
   const isEmpty = sorted.every((result) => result.totalSets === 0);
 
-  const selectFromMap = (muscles: readonly MuscleKey[]) =>
+  const selectFromMap = (muscles: readonly MuscleKey[]) => {
+    setTappedBar(false);
     setChosen(
       muscles.filter((muscle): muscle is VolumeMuscleGroup => MUSCLE_VOLUME_GROUPS.includes(muscle)),
     );
+  };
+
+  // El detalle sale donde se tocó: bajo el muñeco, o bajo la fila de esa barra.
+  const detail =
+    selected.length > 0 ? (
+      <View accessibilityLiveRegion="polite" style={styles.detail}>
+        {selected.map((result) => (
+          <MuscleDetail key={result.muscle} result={result} frequencyUnit={frequencyUnit} />
+        ))}
+      </View>
+    ) : null;
+  const columns = width < 360 ? 1 : 2;
+  const chosenIndex = sorted.findIndex((result) => selectedMuscles.includes(result.muscle));
+  const detailAfter = Math.min(
+    sorted.length - 1,
+    chosenIndex - (chosenIndex % columns) + columns - 1,
+  );
 
   return (
     <Card variant="section" padding="lg" style={style}>
@@ -91,7 +110,7 @@ export function MuscleVolumeMap({ results, gender = 'male', frequencyUnit = 'vec
           <View key={view} style={{ alignItems: 'center' }}>
             <MuscleMap
               view={view}
-              colors={onSide(fills, view)}
+              colors={colorsOnSide(fills, view)}
               colorPriority={priorities}
               selectedMuscles={musclesOnSide(selectedMuscles, view)}
               gender={gender}
@@ -108,16 +127,10 @@ export function MuscleVolumeMap({ results, gender = 'male', frequencyUnit = 'vec
       <View style={styles.legend}>
         <Legend color={LIT} label={`${WELL_TRAINED_SETS} o más`} />
         <Legend color={DIM} label={`Menos de ${WELL_TRAINED_SETS}`} />
-        <Legend label="Sin entrenar" />
+        <Legend label="Sin series" />
       </View>
 
-      {selected.length > 0 ? (
-        <View accessibilityLiveRegion="polite" style={styles.detail}>
-          {selected.map((result) => (
-            <MuscleDetail key={result.muscle} result={result} frequencyUnit={frequencyUnit} />
-          ))}
-        </View>
-      ) : null}
+      {tappedBar ? null : detail}
 
       {isEmpty ? (
         <Text variant="caption" tone="secondary" style={styles.empty}>
@@ -125,16 +138,19 @@ export function MuscleVolumeMap({ results, gender = 'male', frequencyUnit = 'vec
         </Text>
       ) : (
         <View style={styles.bars}>
-          {sorted.map((result) => (
+          {sorted.map((result, index) => (
+            <Fragment key={result.muscle}>
             <MuscleBar
-              key={result.muscle}
               result={result}
               selected={selectedMuscles.includes(result.muscle)}
-              fullWidth={width < 360}
-              onPress={() =>
-                setChosen(selectedMuscles.includes(result.muscle) ? [] : [result.muscle])
-              }
+              fullWidth={columns === 1}
+              onPress={() => {
+                setTappedBar(true);
+                setChosen(selectedMuscles.includes(result.muscle) ? [] : [result.muscle]);
+              }}
             />
+            {tappedBar && chosenIndex >= 0 && index === detailAfter ? detail : null}
+            </Fragment>
           ))}
         </View>
       )}
@@ -145,13 +161,6 @@ export function MuscleVolumeMap({ results, gender = 'male', frequencyUnit = 'vec
       </Text>
     </Card>
   );
-}
-
-/** El hombro se dibuja igual por las dos caras: cada una muestra solo su parte. */
-function onSide(fills: Partial<Record<MuscleKey, string>>, view: 'front' | 'back') {
-  return Object.fromEntries(
-    musclesOnSide(Object.keys(fills) as MuscleKey[], view).map((muscle) => [muscle, fills[muscle]]),
-  ) as Partial<Record<MuscleKey, string>>;
 }
 
 function Legend({ color, label }: { color?: string; label: string }) {
@@ -315,6 +324,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.text.muted,
   },
   detail: {
+    width: '100%',
     gap: spacing.lg,
     paddingVertical: spacing.lg,
     borderTopWidth: 1,

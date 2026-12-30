@@ -81,9 +81,12 @@ export interface SetRecord {
 /** Media libra: lo que puede mover el redondeo al cambiar de kg a lb. */
 const SAME_WEIGHT_KG = 0.25;
 
+const heavier = (mark: SetEntry, set: SetEntry) => mark.weightKg > set.weightKg + SAME_WEIGHT_KG;
+
 /**
- * Récord que marca una serie, comparada con todo el historial y con las series de hoy que
- * van antes: así el trofeo no se mueve al hacer después otra igual. Sin historial de ese ejercicio no hay marca que superar.
+ * Récord que marca una serie, comparada con todo el historial y con las de hoy: las que van
+ * antes y las de más abajo que la superan. Así el trofeo no se mueve al hacer después otra
+ * igual. Sin historial de ese ejercicio no hay marca que superar.
  * El peso manda: si sube, no se cuentan además las repeticiones.
  */
 export function detectSetRecord(
@@ -106,11 +109,19 @@ export function detectSetRecord(
     .flatMap((entry) => entry.sets.filter(isValid));
   if (!past.length) return null;
 
+  // Con un peso ya hecho antes compiten las repeticiones; con uno nuevo, solo el peso.
+  const repsMatter = past.some((mark) => Math.abs(mark.weightKg - set.weightKg) <= SAME_WEIGHT_KG);
   const today = againstAllToday
     ? current.exercises
         .filter((entry) => entry.exerciseId === exercise.exerciseId)
         .flatMap((entry) => entry.sets.filter((other) => other.id !== set.id && isValid(other)))
-    : exercise.sets.slice(0, setIndex).filter(isValid);
+    : exercise.sets.filter(
+        (other, index) =>
+          isValid(other) &&
+          (index < setIndex ||
+            heavier(other, set) ||
+            (index > setIndex && repsMatter && other.reps > set.reps)),
+      );
   const marks = [...past, ...today];
   const topWeight = Math.max(...marks.map((mark) => mark.weightKg));
   // Pasar de peso corporal a lastre no es comparable: necesita una marca con carga.
@@ -118,8 +129,7 @@ export function detectSetRecord(
     return { kind: 'weight', gain: set.weightKg - topWeight };
   }
 
-  const sameWeight = past.some((mark) => Math.abs(mark.weightKg - set.weightKg) <= SAME_WEIGHT_KG);
-  if (!sameWeight) return null;
+  if (!repsMatter) return null;
   // Lo hecho con más peso también cuenta: 8 con 80 kg ya supera a 8 con 75.
   const bestReps = Math.max(
     ...marks
