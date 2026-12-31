@@ -718,7 +718,7 @@ export const GmoCharacter = memo(function GmoCharacter({
   const k = size / STAGE.height;
   // Al asomarse, el borde de la pantalla le tapa medio cuerpo: no hay suelo.
   const hasLegs = scene !== 'peek';
-  const isRecord = scene === 'record' || scene === 'recordLoop';
+  const isRecord = scene === 'record';
   const wearsTank = isTankScene(scene);
   const accessories = useMemo(
     () => (wearsTank ? earned.filter((id) => !UNDER_TANK.includes(id)) : earned),

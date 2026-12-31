@@ -187,8 +187,8 @@ export function homeToday({
   if (reason === 'upcoming') {
     return {
       kind: 'upcoming',
-      title: 'Hoy no toca.',
-      accent: 'no toca.',
+      title: 'Hoy descansas. Yo también.',
+      accent: 'Yo también.',
       detail: `Lo próximo: ${dayTitle(day)}, ${weekday}.`,
       action: 'Adelantarlo',
       ...target,
@@ -202,6 +202,12 @@ export function homeToday({
     action: 'Empezar',
     ...target,
   };
+}
+
+/** El ánimo de GMO en Inicio sigue a tu día: duerme si descansas y presume si ya cumpliste. */
+export function homeMood(kind: HomeToday['kind']): 'homeLoop' | 'sleepLoop' | 'egoLoop' {
+  if (kind === 'upcoming') return 'sleepLoop';
+  return kind === 'done' ? 'egoLoop' : 'homeLoop';
 }
 
 /** Los siete días de la semana en curso, con lo entrenado de verdad por fecha. */

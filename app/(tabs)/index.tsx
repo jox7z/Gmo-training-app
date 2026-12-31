@@ -16,7 +16,7 @@ import { Text } from '@/components/ui/Text';
 import { useGmoAccessories } from '@/components/useGmoAccessories';
 import { useTabBarClearance } from '@/components/ui/useTabBarClearance';
 import { gmoGainsForStreak } from '@/lib/gmoScenes';
-import { homeToday, homeWeek, streakLabel } from '@/lib/homeToday';
+import { homeMood, homeToday, homeWeek, streakLabel } from '@/lib/homeToday';
 import { useFeed, type Post } from '@/lib/queries/feed';
 import { useUnreadCount } from '@/lib/queries/notifications';
 import { useToday } from '@/lib/useToday';
@@ -113,6 +113,7 @@ export default function HomeScreen() {
     );
   }, [requestTab, router, today]);
 
+  const mood = homeMood(today.kind);
   const fontSize = titleSize(today.title, width - spacing.lg * 2);
 
   return (
@@ -186,7 +187,8 @@ export default function HomeScreen() {
             <View style={{ height: GMO_HEIGHT, overflow: 'hidden' }}>
               <View style={{ position: 'absolute', right: -26, top: spacing.sm }}>
                 <GmoCharacter
-                  scene={still ? 'gains' : 'homeLoop'}
+                  key={mood}
+                  scene={still && mood === 'homeLoop' ? 'gains' : mood}
                   play={focused}
                   gains={gmoGainsForStreak(streakWeeks)}
                   accessories={accessories}

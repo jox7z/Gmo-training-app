@@ -55,7 +55,7 @@ describe('escenas de GMO', () => {
   });
 
   it('las caras cambian de golpe', () => {
-    expect(trackFor('rest', 'mouth').every((f) => f.start === f.end)).toBe(true);
+    expect(trackFor('end', 'mouth').every((f) => f.start === f.end)).toBe(true);
   });
 
   it('en el récord primero come, luego salta y las bandas revientan al caer', () => {
@@ -71,8 +71,8 @@ describe('escenas de GMO', () => {
   });
 });
 
-describe('GMO en bucle (descanso e inicio)', () => {
-  it.each(['restLoop', 'tankLoop', 'recordLoop', 'homeLoop', 'egoLoop'] as const)('%s se repite sin saltos', (scene) => {
+describe('GMO en bucle', () => {
+  it.each(['homeLoop', 'sleepLoop', 'egoLoop'] as const)('%s se repite sin saltos', (scene) => {
     const from = loopStart(scene)!;
     const total = sceneDuration(scene);
     expect(from).toBeGreaterThan(0);
@@ -84,7 +84,7 @@ describe('GMO en bucle (descanso e inicio)', () => {
     }
   });
 
-  it.each(['restLoop', 'tankLoop', 'recordLoop', 'homeLoop', 'egoLoop'] as const)('%s nunca se queda congelado', (scene) => {
+  it.each(['homeLoop', 'sleepLoop', 'egoLoop'] as const)('%s nunca se queda congelado', (scene) => {
     const total = sceneDuration(scene);
     const pose = (time: number) =>
       keys.map((key) => valueAt(trackFor(scene, key), BASE_POSE[key], time, linear)).join();
@@ -108,7 +108,7 @@ describe('camisa de tirantes', () => {
   });
 
   it('solo la llevan sus escenas', () => {
-    expect(scenes.filter(isTankScene)).toEqual(['tank', 'tankLoop', 'tapTank']);
+    expect(scenes.filter(isTankScene)).toEqual(['tank', 'tapTank']);
   });
 });
 
@@ -228,15 +228,11 @@ it('dice cuántas semanas faltan para el siguiente nivel de brazos', () => {
   ]);
 });
 
-it('el resumen elige un solo momento: rango, brazos, meta y choque', () => {
-  const none = { promoted: false, gainsUp: false, goalMet: false, tank: false };
-  expect(summaryHero({ promoted: true, gainsUp: true, goalMet: true, tank: true })).toEqual({
+it('el resumen elige un solo momento: rango, meta, camisa y choque', () => {
+  const none = { promoted: false, goalMet: false, tank: false };
+  expect(summaryHero({ promoted: true, goalMet: true, tank: true })).toEqual({
     scene: 'rankup',
     line: 'rankup',
-  });
-  expect(summaryHero({ ...none, gainsUp: true, goalMet: true })).toEqual({
-    scene: 'gains',
-    line: 'gains',
   });
   expect(summaryHero({ ...none, goalMet: true, tank: true })).toEqual({ scene: 'end', line: 'goal' });
   expect(summaryHero({ ...none, tank: true })).toEqual({ scene: 'tank', line: 'tank' });
@@ -252,5 +248,5 @@ it('las frases no se repiten seguidas y toleran una semilla inválida', () => {
       expect(gmoLine(moment, seed)).not.toBe(gmoLine(moment, seed + 1));
     }
   }
-  expect(gmoLine('rest', NaN)).toBe(GMO_LINES.rest[0]);
+  expect(gmoLine('end', NaN)).toBe(GMO_LINES.end[0]);
 });

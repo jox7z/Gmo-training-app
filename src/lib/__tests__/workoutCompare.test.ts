@@ -3,6 +3,7 @@ import { describe, expect, test } from '@jest/globals';
 
 import { toDisplay } from '@/lib/units';
 import {
+  countRecords,
   detectSetRecord,
   exerciseTopWeight,
   getPreviousSetValue,
@@ -171,4 +172,20 @@ describe('workoutCompare', () => {
       expect(record(past([80, 8]), [100, 8, true])).toBeNull();
     });
   });
+});
+
+test('el resumen cuenta ejercicios con marca nueva, no series', () => {
+  const past = [
+    makeWorkout({ id: 'p', exercises: [makeExercise({ sets: [makeSet({ weightKg: 80, reps: 8 })] })] }),
+  ];
+  const now = makeWorkout({
+    id: 'n',
+    exercises: [
+      makeExercise({ sets: [makeSet({ weightKg: 82, reps: 8 }), makeSet({ weightKg: 85, reps: 6 })] }),
+      // Sin historial no hay marca que superar.
+      makeExercise({ exerciseId: 'squat', sets: [makeSet({ weightKg: 100, reps: 5 })] }),
+    ],
+  });
+  expect(countRecords([now, ...past], now)).toBe(1);
+  expect(countRecords([now], now)).toBe(0);
 });

@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { gmoGainsForStreak } from '@/lib/gmoScenes';
 import { formatWeight } from '@/lib/units';
 import { useAppStore, type Unit } from '@/store/app';
+import { useGmoPreference } from '@/store/gmoPreference';
 import type { LivePr } from '@/store/workoutScreen';
 import { duration } from '@/theme/motion';
 import { colors, spacing } from '@/theme/tokens';
@@ -28,6 +29,7 @@ interface Props {
 export function RecordLine({ pr, unit, compact = false, onDone }: Props) {
   const accessories = useGmoAccessories();
   const gains = gmoGainsForStreak(useAppStore((state) => state.streakWeeks));
+  const showGmo = useGmoPreference((state) => state.duringWorkout);
   const { kind, gain } = pr.record;
   const title = kind === 'weight' ? 'Récord de peso' : 'Récord de repeticiones';
   const mark =
@@ -51,9 +53,9 @@ export function RecordLine({ pr, unit, compact = false, onDone }: Props) {
     >
       {compact ? (
         <Icon name="trophy" size={22} color={colors.metal.gold.DEFAULT} />
-      ) : (
+      ) : showGmo ? (
         <GmoCharacter scene="record" gains={gains} size={84} accessories={accessories} />
-      )}
+      ) : null}
       <View style={compact ? { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm } : { flex: 1 }}>
         <Text weight="bold" numberOfLines={1} style={{ color: colors.metal.gold.DEFAULT }}>
           {compact ? 'Récord' : title}

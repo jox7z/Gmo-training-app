@@ -1,4 +1,4 @@
-import { dayFocus, homeToday, homeWeek, startLabel, streakLabel } from '@/lib/homeToday';
+import { dayFocus, homeMood, homeToday, homeWeek, startLabel, streakLabel } from '@/lib/homeToday';
 import type { Routine } from '@/store/routines';
 
 import { makeWorkout } from './helpers/fixtures';
@@ -35,6 +35,12 @@ const today = (now: Date, history = [] as ReturnType<typeof done>[], routines = 
   homeToday({ active: null, routines, activeRoutineId: 'r', history, now });
 
 describe('cartel del inicio', () => {
+  test('GMO duerme si descansas y presume si ya cumpliste', () => {
+    expect(homeMood('upcoming')).toBe('sleepLoop');
+    expect(homeMood('done')).toBe('egoLoop');
+    expect(homeMood('missed')).toBe('homeLoop');
+  });
+
   test('el botón nombra el día si cabe', () => {
     expect(startLabel(routine.days[0])).toBe('Empezar empuje');
     expect(startLabel({ ...routine.days[0], name: 'Torso y hombro pesado' })).toBe('Empezar');

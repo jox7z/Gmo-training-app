@@ -7,10 +7,9 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   `src/components/GmoCharacter.tsx`. Do not fork per-screen copies.
 - **GMO animado:** `src/components/GmoCharacter.tsx` draws GMO in SVG pieces moved by
   native transforms; choreography, lines and arm sizes are pure data in
-  `src/lib/gmoScenes.ts`. Scenes `rest`, `record`, `end`, `rankup` and `gains` play once per
-  mount and hold their final pose; never loop them or animate SVG props. Only the rest phase loops
-  (`restLoop`, `recordLoop`) and the home poster (`homeLoop`, see below): after the first pose GMO breathes, blinks and changes pose until the next
-  set (the user rejected a frozen final pose). Every pose there ends in `SETTLE` so `loopStart` repeats
+  `src/lib/gmoScenes.ts`. Scenes `record`, `end`, `rankup` and `gains` play once per
+  mount and hold their final pose; never loop them or animate SVG props. Only Inicio (`homeLoop`, `sleepLoop`, `egoLoop`) and the
+  auth posters loop: GMO breathes, blinks and changes pose. Every pose there ends where it began so `loopStart` repeats
   without a jump, and nothing may stay still for more than 1.5 s (tested). One shared clock drives every
   piece (`valueAt`), so dropped frames cannot desync limbs. Arms stay behind the body;
   only the right forearm passes in front while eating the scoop. Arms grow with `streakWeeks`
@@ -49,11 +48,15 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   while a password field has focus; on "¿La olvidaste?" he plays cocky with the smug face looking aside (`COCKY` in `egoLoop`, only there; the user rejected a mirror and a redrawn face); he never reacts to errors (`AuthNotice`). No autofocus on entry, so the
   poster is seen first. The code uses `CodeInput` (one cell per digit, one transparent field). Never put
   `letterSpacing` on a `TextInput`: iOS recycles the native view and leaks it into the next screen.
-- **GMO moments:** home poster, auth posters, summary hero (one of `rankup` > `gains` > `end`, never chained; the weekly goal
-  only changes the `end` line, via `summaryHero`), "Tus brazos de GMO" in Logros
-  (`GmoGainsPanel`, static until tapped, then a tap reaction), onboarding `welcome` and `final`, the ranking
-  info sheet (static), the empty exercise history and the league view (static line, or `hello` when not
-  joined yet).
+- **GMO moments (user request 2026-12-31: as present as Duolingo's owl, never uncomfortable):** he shows up between tasks and as a
+  reward, never while someone types, reads a list, waits for the clock or uses a menu. The four moments: Inicio, where his mood
+  follows the day (`homeMood`: asleep on rest days, cocky when done); 2.2 s after the last set of an exercise in `guided`
+  (`ExerciseDone`: a tap skips it, the rest already runs, not after the last exercise nor together with a record); the summary, big, with his
+  line and the figures; and `StreakMilestone` at 4, 8 and 12 weeks, before the summary, which then skips the streak achievement.
+  `useGmoPreference` (Configuración, this phone only) turns him off during workouts; the end and the rest of the app stay.
+  Also: auth posters, summary scenes (`rankup` > weekly goal > `tank` > `end`, via `summaryHero`), "Tus brazos de GMO" in Logros
+  (`GmoGainsPanel`, static until tapped), onboarding `welcome` and `final`, the ranking info sheet (static), empty exercise
+  history and the league view. Never use guilt for missed days.
 - **GMO guardrails (binding):** one GMO per screen (the transient idle peek is the only overlay);
   he reacts only to confirmed facts; no GMO in errors, offline, no-results, moderation or legal
   screens; static on reading screens; no haptics of his own; when a streak breaks the arms drop

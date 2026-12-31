@@ -23,6 +23,7 @@ import { useAchievementsStore } from '@/store/achievements';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { formatDuration } from '@/lib/units';
 import { restLabel } from '@/lib/restTimer';
+import { useGmoPreference } from '@/store/gmoPreference';
 import { useRestPreference } from '@/store/restPreference';
 import { StandardRestPicker } from '@/components/workout/RestTimerPicker';
 import { labelGoals } from '@/lib/routineGenerator';
@@ -56,6 +57,7 @@ export default function SettingsScreen() {
   const toast = useToast();
   const confirm = useConfirm();
   const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(null);
+  const gmoInWorkout = useGmoPreference((s) => s.duringWorkout);
   const standardRest = useRestPreference((s) => s.standard);
   const [restOpen, setRestOpen] = useState(false);
   const [savingUnit, setSavingUnit] = useState(false);
@@ -232,6 +234,12 @@ export default function SettingsScreen() {
             <StandardRestPicker />
           </View>
         ) : null}
+        <Row
+          label="GMO durante el entreno"
+          subtitle="Sale al acabar un ejercicio y en los récords. Solo en este teléfono"
+          value={gmoInWorkout ? 'Sí' : 'No'}
+          onPress={() => useGmoPreference.getState().setDuringWorkout(!gmoInWorkout)}
+        />
         <Row label="Nivel" value={profile.level} />
         <Row
           label={profile.goals.length > 1 ? 'Objetivos' : 'Objetivo'}

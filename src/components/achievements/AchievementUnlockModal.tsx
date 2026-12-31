@@ -129,7 +129,8 @@ export function AchievementUnlockModal({ queue, visible, onClose }: Props) {
       <Animated.View
         style={{
           flex: 1,
-          backgroundColor: 'rgba(0,0,0,0.82)',
+          // Casi opaco: debajo hay cifras y textos grandes que se mezclarían.
+          backgroundColor: 'rgba(0,0,0,0.96)',
           opacity: backdrop,
           alignItems: 'center',
           justifyContent: 'center',

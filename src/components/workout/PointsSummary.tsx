@@ -11,7 +11,6 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { RankEmblem } from '@/components/RankEmblem';
-import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { useReduceMotion } from '@/components/ui/useReduceMotion';
 import { runHapticSafely } from '@/lib/haptics';
@@ -44,7 +43,7 @@ export function PointsSummary({ pointsBefore, pointsNow, status, ceremonyReady }
   const confirmed = status === 'settled' && change.gained > 0;
 
   return (
-    <Card variant="section" padding="md" style={{ gap: spacing.md, marginBottom: spacing.lg }}>
+    <View style={{ gap: spacing.md, marginBottom: spacing.xl }}>
       <Text variant="heading" weight="bold">Puntos</Text>
 
       {status === 'pending' && (
@@ -79,7 +78,7 @@ export function PointsSummary({ pointsBefore, pointsNow, status, ceremonyReady }
       {confirmed && change.promoted && ceremonyReady && (
         <RankUpMoment rankId={change.to} label={progress.rank.label} reduceMotion={reduceMotion} />
       )}
-    </Card>
+    </View>
   );
 }
 

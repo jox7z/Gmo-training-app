@@ -35,7 +35,7 @@
 - [x] Pruebas, typecheck y lint; recorrido en Chrome a 390 y 320 px con días fijos y en orden
 - [ ] Consejo de los cambios
 - [ ] En el iPhone: cuenta en la pestaña nativa, hoja de la ficha al deslizar y menú que abre otra pantalla
-- [ ] GMO al estilo Duolingo: propuesta enviada, falta elegir
+- [x] GMO al estilo Duolingo (aprobado): ánimo en Inicio, entre ejercicios, resumen grande e hito de racha; se apaga en el entreno desde Configuración. Recorrido en Chrome a 390 y 320 px
 
 ## Pedidos del usuario tras probar en iPhone — 2026-12-30
 

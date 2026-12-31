@@ -4,18 +4,14 @@
  * Cada escena es una lista de pasos con los valores que cambian. El componente
  * `GmoCharacter` la convierte en animaciones; aquí no hay React ni Reanimated.
  * Son finitas: se reproducen una vez y terminan en una pose estable. Las excepciones
- * son el descanso (`restLoop`, `recordLoop`), que dura lo que tarde el usuario, y el
- * cartel del inicio (`homeLoop`) y el creído de "¿La olvidaste?" (`egoLoop`).
+ * son las del inicio (`homeLoop`, `sleepLoop`) y el creído (`egoLoop`).
  */
 export type GmoScene =
   | 'idle'
-  | 'rest'
-  | 'restLoop'
   | 'tank'
-  | 'tankLoop'
   | 'record'
-  | 'recordLoop'
   | 'homeLoop'
+  | 'sleepLoop'
   | 'end'
   | 'peek'
   | 'hello'
@@ -108,18 +104,6 @@ const REST_R = { rShoulder: -14, rElbow: -12 };
 const REST_L = { lShoulder: -14, lElbow: -12 };
 const NEUTRAL_FACE = { eyes: EYES.normal, mouth: MOUTH.smile };
 
-// Se mira el bíceps y lo aprieta dos veces.
-const REST: readonly GmoStep[] = [
-  { ms: 450, pose: {} },
-  { ms: 300, pose: { mouth: MOUTH.open, lookX: 9, lookY: 2, antenna: 8 } },
-  { ms: 420, pose: { rShoulder: -96, rElbow: -50, tilt: 2, mouth: MOUTH.smirk }, move: 380, ease: 'soft' },
-  { ms: 420, pose: { ...FLEX, ...HAND_ON_HIP, rFlex: 1, eyes: EYES.smug, tilt: 4, antenna: -10, lookX: 13, lookY: -2 } },
-  { ms: 260, pose: { rFlex: 0.65, rElbow: -84 }, move: 220, ease: 'soft' },
-  { ms: 300, pose: { rFlex: 1.15, rElbow: -102, scaleY: 1.015 } },
-  { ms: 260, pose: { rFlex: 0.65, rElbow: -84, scaleY: 1 }, move: 220, ease: 'soft' },
-  { ms: 500, pose: { ...FLEX, rFlex: 1.1, antenna: 0 } },
-];
-
 // Camisa de tirantes que le llega al piso: se la mira, posa igual, se la pisa y disimula.
 const TANK: readonly GmoStep[] = [
   { ms: 500, pose: {} },
@@ -189,33 +173,6 @@ const DOUBLE_BICEPS: readonly GmoStep[] = [
   { ms: 900, pose: { rFlex: 1.25, lFlex: 1.25, rElbow: -102, lElbow: -102, scaleY: 1.02 }, move: 320 },
 ];
 
-/** Ronda del descanso. Empieza y acaba en reposo para repetirse sin saltos. */
-const REST_ROUTINE: readonly GmoStep[] = [
-  ...breathe(8),
-  ...DOUBLE_BICEPS,
-  SETTLE,
-  ...breathe(-8),
-  // Se estira hacia un lado y hacia el otro.
-  { ms: 620, pose: { rShoulder: -150, rElbow: -20, lShoulder: -150, lElbow: -20, scaleY: 1.04, eyes: EYES.happy, mouth: MOUTH.open }, ease: 'soft' },
-  { ms: 760, pose: { tilt: -8 }, ease: 'soft' },
-  { ms: 900, pose: { tilt: 8 }, ease: 'soft' },
-  SETTLE,
-  ...breathe(8),
-  // Curl alterno, contando mentalmente.
-  { ms: 420, pose: { rShoulder: -30, rElbow: -120, rFlex: 0.9, lookX: 8, mouth: MOUTH.grin }, ease: 'soft' },
-  { ms: 420, pose: { ...REST_R, rFlex: 0, lShoulder: -30, lElbow: -120, lFlex: 0.9, lookX: -8 }, ease: 'soft' },
-  { ms: 420, pose: { rShoulder: -30, rElbow: -120, rFlex: 0.9, ...REST_L, lFlex: 0, lookX: 8 }, ease: 'soft' },
-  { ms: 420, pose: { ...REST_R, rFlex: 0, lShoulder: -30, lElbow: -120, lFlex: 0.9, lookX: -8 }, ease: 'soft' },
-  SETTLE,
-  ...breathe(-8),
-  // Enseña el otro brazo.
-  { ms: 480, pose: { lShoulder: FLEX.rShoulder, lElbow: FLEX.rElbow, lFlex: 1.1, rShoulder: -30, rElbow: 78, tilt: -4, lookX: -13, eyes: EYES.smug, mouth: MOUTH.smirk } },
-  { ms: 260, pose: { lFlex: 0.65, lElbow: -84 }, ease: 'soft' },
-  { ms: 700, pose: { lFlex: 1.15, lElbow: -102 }, move: 300 },
-  { ms: 500, pose: { eyes: EYES.wink, mouth: MOUTH.grin } },
-  SETTLE,
-];
-
 /** Ronda del inicio: presume de doble bíceps y luego se come un scoop. */
 const HOME_ROUTINE: readonly GmoStep[] = [
   // La cara cambia de golpe: un respiro para repetirse sin salto.
@@ -253,14 +210,22 @@ const EGO_ROUTINE: readonly GmoStep[] = [
   { ms: 620, pose: { ...HANDS_ON_HIPS, rFlex: 0 }, move: 480, ease: 'soft' },
 ];
 
+/** Ronda del que duerme de pie: respira hondo, cabecea y se endereza sin abrir los ojos. */
+const ASLEEP: Partial<GmoPose> = { eyes: EYES.happy, mouth: MOUTH.smile, tilt: 6, antenna: 35, rShoulder: -6, rElbow: -6, lShoulder: -6, lElbow: -6 };
+const SLEEP_ROUTINE: readonly GmoStep[] = [
+  { ms: 40, pose: {} },
+  { ms: 1300, pose: { scaleY: 1.035, scaleX: 0.985, mouth: MOUTH.open }, ease: 'soft' },
+  { ms: 1500, pose: { scaleY: 0.98, scaleX: 1.01, mouth: MOUTH.smile, tilt: 8 }, ease: 'soft' },
+  { ms: 1300, pose: { scaleY: 1.035, scaleX: 0.985, mouth: MOUTH.open }, ease: 'soft' },
+  { ms: 1500, pose: { scaleY: 0.98, scaleX: 1.01, mouth: MOUTH.smile, tilt: 13, antenna: 44 }, ease: 'soft' },
+  { ms: 380, pose: { tilt: 2, antenna: 22 }, ease: 'soft' },
+  { ms: 900, pose: { ...ASLEEP, scaleY: 1, scaleX: 1 }, ease: 'soft' },
+];
+
 export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
   idle: [],
-  rest: REST,
-  restLoop: [...REST, SETTLE, ...REST_ROUTINE],
   tank: TANK,
-  tankLoop: [...TANK, SETTLE, ...REST_ROUTINE],
   record: RECORD,
-  recordLoop: [...RECORD, { ms: 1400, pose: {} }, SETTLE, ...REST_ROUTINE],
   // Se pone en jarra y mira a un lado, creído.
   egoLoop: [
     { ms: 300, pose: {} },
@@ -268,6 +233,7 @@ export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
     ...EGO_ROUTINE,
   ],
   homeLoop: [{ ms: 300, pose: {} }, ...HOME_ROUTINE],
+  sleepLoop: [{ ms: 40, pose: {} }, { ms: 700, pose: ASLEEP, ease: 'soft' }, ...SLEEP_ROUTINE],
   // Choca el puño hacia la pantalla y guiña un ojo.
   end: [
     { ms: 450, pose: {} },
@@ -398,7 +364,7 @@ export const GMO_SCENES: Record<GmoScene, readonly GmoStep[]> = {
 
 /** Escenas en las que lleva la camisa de tirantes. */
 export function isTankScene(scene: GmoScene): boolean {
-  return scene === 'tank' || scene === 'tankLoop' || scene === 'tapTank';
+  return scene === 'tank' || scene === 'tapTank';
 }
 
 /** Al terminar sale en uno de cada cinco entrenos: más veces dejaría de hacer gracia. */
@@ -491,9 +457,9 @@ export function loopStart(scene: GmoScene): number | null {
       ? HOME_ROUTINE
       : scene === 'egoLoop'
       ? EGO_ROUTINE
-      : scene === 'restLoop' || scene === 'recordLoop' || scene === 'tankLoop'
-        ? REST_ROUTINE
-        : null;
+      : scene === 'sleepLoop'
+      ? SLEEP_ROUTINE
+      : null;
   if (!routine) return null;
   return sceneDuration(scene) - routine.reduce((total, step) => total + step.ms, 0);
 }
@@ -512,21 +478,18 @@ export function nextGmoGainWeeks(streakWeeks: number): number | null {
   return thresholds[gmoGainsForStreak(streakWeeks)] ?? null;
 }
 
-/** Un solo momento por resumen: rango, brazos, meta semanal y, si no, el choque. */
+/** Un solo momento por resumen: rango, meta semanal, camisa y, si no, el choque. */
 export function summaryHero({
   promoted,
-  gainsUp,
   goalMet,
   tank,
 }: {
   promoted: boolean;
-  gainsUp: boolean;
   goalMet: boolean;
   /** Le toca la camisa enorme; cualquier logro va antes. */
   tank: boolean;
-}): { scene: 'rankup' | 'gains' | 'tank' | 'end'; line: 'rankup' | 'gains' | 'goal' | 'tank' | 'end' } {
+}): { scene: 'rankup' | 'tank' | 'end'; line: 'rankup' | 'goal' | 'tank' | 'end' } {
   if (promoted) return { scene: 'rankup', line: 'rankup' };
-  if (gainsUp) return { scene: 'gains', line: 'gains' };
   if (goalMet) return { scene: 'end', line: 'goal' };
   return tank ? { scene: 'tank', line: 'tank' } : { scene: 'end', line: 'end' };
 }
@@ -536,28 +499,11 @@ export function summaryHero({
  * cuerpo ni del peso, no da consejos de descanso ni promete resultados.
  */
 export const GMO_LINES = {
-  rest: [
-    'Respira. Yo me admiro.',
-    'Tú respira. Yo poso.',
-    'Mira este bíceps. De nada.',
-    'Serie guardada. Ahora mírame a mí.',
-    'No es vanidad. Es ingeniería.',
-    'Con calma, yo vigilo las pesas.',
-    '¿Te ayudo? No. Pero qué brazos, ¿eh?',
-    'Toma agua. Yo tomo aceite.',
-  ],
   tank: [
     'Talla única. La mía no.',
     'No es larga. Es elegante.',
     'Me dijeron que encogía al lavarla.',
     'Para la próxima, una menos larga.',
-  ],
-  record: [
-    '¿Viste eso? Te lo enseñé yo.',
-    'Este scoop va a tu salud.',
-    'Polvo de tornillos. Receta secreta.',
-    'Estoy orgulloso. No se lo digas a nadie.',
-    'Se me rompieron las mangas.',
   ],
   end: [
     'Nada mal, humano.',

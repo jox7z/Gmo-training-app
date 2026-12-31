@@ -138,3 +138,13 @@ export function detectSetRecord(
   );
   return set.reps > bestReps ? { kind: 'reps', gain: set.reps - bestReps } : null;
 }
+
+/** Ejercicios de este entreno con al menos una marca nueva. */
+export function countRecords(history: Workout[], workout: Workout): number {
+  return workout.exercises.filter((exercise, index) =>
+    exercise.sets.some(
+      (set, position) =>
+        set.isCompleted && detectSetRecord(history, workout, index, position) !== null,
+    ),
+  ).length;
+}

@@ -30,6 +30,7 @@ import { saveWorkout } from '@/lib/repos/workouts';
 import { refreshRankPoints } from '@/lib/workoutSync';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import {
+  countRecords,
   detectSetRecord,
   getPreviousSetValue,
 } from '@/lib/workoutCompare';
@@ -39,6 +40,9 @@ import { RestTimerPicker } from '@/components/workout/RestTimerPicker';
 import { adjustRest, formatRest, resolveRest, REST_STEP, spokenRest } from '@/lib/restTimer';
 import { useRestPreference } from '@/store/restPreference';
 import { RestPuzzle } from '@/components/workout/RestPuzzle';
+import { ExerciseDone, type FinishedExercise } from '@/components/workout/ExerciseDone';
+import { StreakMilestone } from '@/components/workout/StreakMilestone';
+import { useGmoPreference } from '@/store/gmoPreference';
 import { RecordLine } from '@/components/workout/RecordLine';
 import {
   validateSetForCompletion,
@@ -68,7 +72,6 @@ import {
   resumePending,
   type WorkoutPosition,
 } from '@/lib/workoutPosition';
-import { WorkoutMetric } from '@/components/workout/WorkoutMetric';
 import { PointsSummary, type PointsStatus } from '@/components/workout/PointsSummary';
 
 import { duration as motionDuration, spring as motionSpring } from '@/theme/motion';
@@ -214,6 +217,10 @@ export default function ActiveWorkout() {
     [],
   );
   const reduceMotion = useReduceMotion();
+  const [finishedExercise, setFinishedExercise] = useState<FinishedExercise | null>(null);
+  const hideFinishedExercise = useCallback(() => setFinishedExercise(null), []);
+  const [milestoneSeen, setMilestoneSeen] = useState(false);
+  const streakWeeks = useAppStore((state) => state.streakWeeks);
 
   // Transición breve de fase. Sin sweep, halo ni splash.
   const heroScale   = useRef(new Animated.Value(1)).current;
@@ -254,7 +261,7 @@ export default function ActiveWorkout() {
     reduceMotion,
   ]);
 
-  // Mientras esta pantalla exista no hace falta la barra del entreno minimizado.
+  // Mientras esta pantalla exista, la pestaña Ejercicio no lleva la cuenta.
   useEffect(() => {
     setScreenOpen(true);
     return () => setScreenOpen(false);
@@ -554,6 +561,24 @@ export default function ActiveWorkout() {
       protectedSetIds,
     );
     if (!didComplete) return;
+    const after = useWorkoutsStore.getState().active;
+    const following = after && nextPosition(after, exerciseIndex, setIndex);
+    setFinishedExercise(null);
+    // GMO solo sale entre dos ejercicios, y no a la vez que en un récord.
+    if (
+      viewMode === 'guided' &&
+      !record &&
+      following &&
+      after.exercises[exerciseIndex].sets.every((set) => set.isCompleted) &&
+      useGmoPreference.getState().duringWorkout
+    ) {
+      const today = after.exercises.filter((item) => exerciseStatus(item) !== 'skipped');
+      setFinishedExercise({
+        name: latestExercise.exerciseName,
+        done: today.filter((item) => item.sets.every((set) => set.isCompleted)).length,
+        total: today.length,
+      });
+    }
     setExIdx(exerciseIndex);
     setSetIdx(setIndex);
     setRestStartedAt(startedAt);
@@ -839,7 +864,7 @@ export default function ActiveWorkout() {
     else requestFinish();
   };
 
-  /** Sale sin terminar: antes de empezar cierra; después queda minimizado en la barra. */
+  /** Sale sin terminar: antes de empezar cierra; después queda minimizado en la pestaña Ejercicio. */
   const leave = () => {
     if (router.canGoBack()) router.back();
     else router.replace('/(tabs)');
@@ -939,10 +964,28 @@ export default function ActiveWorkout() {
       profile.id !== LOCAL_USER_ID &&
       !history.find((w) => w.id === summaryWorkout.id)?.isPublished;
 
+    if (
+      !milestoneSeen &&
+      weeklyBefore !== null &&
+      gmoGainsForStreak(weeklyBefore.streakWeeks) < gmoGainsForStreak(streakWeeks)
+    ) {
+      return (
+        <StreakMilestone
+          weeks={streakWeeks}
+          onDone={() => {
+            setMilestoneSeen(true);
+            // El logro de racha ya está guardado: no se celebra dos veces seguidas.
+            setUnlockQueue((queue) => queue.filter(({ def }) => def.id !== 'streak-weeks'));
+          }}
+        />
+      );
+    }
+
     return (
       <>
         <Summary
           workout={summaryWorkout}
+          records={countRecords(history, summaryWorkout)}
           profile={profile}
           playMascot={unlockQueue.length === 0}
           pointsBefore={pointsBefore}
@@ -1129,6 +1172,10 @@ export default function ActiveWorkout() {
         onClose={() => setSwapIdx(null)}
         onSelect={handleSwapSelect}
       />
+
+      {finishedExercise && phase === 'rest' ? (
+        <ExerciseDone exercise={finishedExercise} onDone={hideFinishedExercise} />
+      ) : null}
     </View>
   );
 }
@@ -1619,6 +1666,7 @@ function RestAction({
 
 function Summary({
   workout,
+  records,
   profile,
   playMascot,
   pointsBefore,
@@ -1628,6 +1676,8 @@ function Summary({
   onPublish,
 }: {
   workout: Workout;
+  /** Ejercicios con marca nueva. */
+  records: number;
   profile: ReturnType<typeof useAppStore.getState>['profile'];
   /** Espera a que se cierren los logros para que GMO no actúe detrás del modal. */
   playMascot: boolean;
@@ -1639,6 +1689,7 @@ function Summary({
   onPublish: (() => void) | null;
 }) {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
 
   const streakWeeks = useAppStore((s) => s.streakWeeks);
@@ -1680,7 +1731,6 @@ function Summary({
       !pointsExpired &&
       pointsStatus === 'settled' &&
       rankChange(pointsBefore, pointsNow).promoted,
-    gainsUp: weeklyBefore !== null && gmoGainsForStreak(weeklyBefore.streakWeeks) < gains,
     goalMet:
       weeklyBefore !== null &&
       weeklyBefore.daysThisWeek < weeklyBefore.weeklyGoalDays &&
@@ -1689,87 +1739,51 @@ function Summary({
   });
   const phrase = gmoLine(hero.line, lineSeed);
 
-  const duration = formatDuration(workout.durationSeconds ?? 0);
-
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.base }}>
       <ScrollView
         contentContainerStyle={{
           paddingTop: insets.top + spacing['2xl'],
-          paddingBottom: insets.bottom + spacing['3xl'],
+          paddingBottom: spacing.xl,
           paddingHorizontal: spacing.lg,
         }}
       >
-        {/* ---- Hero header ---- */}
-        <View style={{ alignItems: 'center', marginBottom: spacing['2xl'] }}>
-          <View accessible accessibilityRole="text" accessibilityLabel={`GMO dice: ${phrase}`}>
-            {/* La clave reinicia la pose al cambiar de escena. */}
-            <GmoCharacter
-              key={hero.scene}
-              scene={hero.scene}
-              gains={gains}
-              accessories={accessories}
-              size={168}
-              // Espera a que el servidor confirme los puntos: si hay subida de rango,
-              // GMO entra directo con `rankup` en vez de encadenar dos escenas.
-              play={playMascot && pointsStatus !== 'pending'}
-            />
-            <Text
-              weight="semibold"
-              tone="secondary"
-              style={{ textAlign: 'center', marginTop: spacing.sm, marginBottom: spacing.xl }}
-            >
-              {phrase}
-            </Text>
-          </View>
-
-          <Animated.View style={{ opacity: textOpacity, alignItems: 'center' }}>
+        {/* GMO es la recompensa: grande, con su frase y el resultado debajo. */}
+        <View style={{ alignItems: 'center' }}>
+          {/* La clave reinicia la pose al cambiar de escena. */}
+          <GmoCharacter
+            key={hero.scene}
+            scene={hero.scene}
+            gains={gains}
+            accessories={accessories}
+            size={Math.round(Math.max(168, Math.min(250, height * 0.28)))}
+            // Espera a que el servidor confirme los puntos: si hay subida de rango,
+            // GMO entra directo con `rankup` en vez de encadenar dos escenas.
+            play={playMascot && pointsStatus !== 'pending'}
+          />
+          <Animated.View style={{ opacity: textOpacity, alignItems: 'center', gap: spacing.sm }}>
             <Text
               variant="title"
               weight="black"
-              style={{
-                textAlign: 'center',
-              }}
+              accessibilityRole="header"
+              accessibilityLabel="Entreno guardado"
+              style={{ textAlign: 'center', marginTop: spacing.lg }}
             >
-              Entreno guardado
+              Hecho.
             </Text>
-            <Text variant="heading" tone="muted" numeric style={{ marginTop: spacing.sm }}>
-              {duration}
-            </Text>
-            <Text variant="caption" tone="muted" style={{ marginTop: spacing.xs }}>
-              tiempo total
+            <Text tone="secondary" accessibilityLabel={`GMO dice: ${phrase}`} style={{ textAlign: 'center' }}>
+              {phrase}
             </Text>
           </Animated.View>
         </View>
 
-        <View
-          style={{
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            gap: spacing.xl,
-            paddingVertical: spacing.xl,
-            borderTopWidth: 1,
-            borderBottomWidth: 1,
-            borderColor: colors.border,
-            marginBottom: spacing.lg,
-          }}
-        >
-            <View style={{ flex: 1, minWidth: 80 }}>
-              <WorkoutMetric label="Series" value={totalSets} compact />
-            </View>
-            <View style={{ flex: 1, minWidth: 80 }}>
-              <WorkoutMetric label="Reps" value={workout.totalReps} compact />
-            </View>
-            {workout.avgRestSeconds !== undefined && (
-              <View style={{ flex: 1, minWidth: 80 }}>
-                <WorkoutMetric
-                  label="Descanso medio"
-                  value={Math.round(workout.avgRestSeconds)}
-                  unit="s"
-                  compact
-                />
-              </View>
-            )}
+        <View style={{ flexDirection: 'row', marginVertical: spacing['2xl'] }}>
+          <SummaryStat value={Math.max(1, Math.round((workout.durationSeconds ?? 0) / 60))} label="min" />
+          <SummaryStat value={totalSets} label={totalSets === 1 ? 'serie' : 'series'} />
+          <SummaryStat value={workout.totalReps} label="reps" />
+          {records > 0 ? (
+            <SummaryStat value={records} label={records === 1 ? 'récord' : 'récords'} gold />
+          ) : null}
         </View>
 
         <PointsSummary
@@ -1812,15 +1826,42 @@ function Summary({
             </View>
           );
         })}
-
-        {/* ---- Actions ---- */}
-        <View style={{ gap: spacing.md, marginTop: spacing.lg }}>
-          <Button title="Listo" size="lg" fullWidth onPress={onClose} />
-          {onPublish && (
-            <Button title="Publicar entreno" variant="secondary" size="lg" fullWidth onPress={onPublish} />
-          )}
-        </View>
       </ScrollView>
+
+      <View
+        style={{
+          paddingHorizontal: spacing.lg,
+          paddingTop: spacing.md,
+          paddingBottom: insets.bottom + spacing.md,
+          gap: spacing.xs,
+        }}
+      >
+        <PosterButton title="Listo" onPress={onClose} />
+        {onPublish ? (
+          <Button title="Publicar entreno" variant="ghost" size="lg" fullWidth onPress={onPublish} />
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+/** Cifra del resumen, sin caja. */
+function SummaryStat({ value, label, gold = false }: { value: number; label: string; gold?: boolean }) {
+  return (
+    <View accessible accessibilityLabel={`${value} ${label}`} style={{ flex: 1, alignItems: 'center' }}>
+      <Text
+        variant="headline"
+        numeric
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        maxFontSizeMultiplier={1.3}
+        style={gold ? { color: colors.metal.gold.DEFAULT } : undefined}
+      >
+        {value}
+      </Text>
+      <Text variant="caption" tone="muted">
+        {label}
+      </Text>
     </View>
   );
 }
