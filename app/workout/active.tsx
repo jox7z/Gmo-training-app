@@ -88,7 +88,6 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 /** `save`: la sesión ya está guardada y falta decidir nombre, foto y quién la ve. */
 type Phase = 'warmup' | 'set' | 'rest' | 'save' | 'summary';
 
-/** "piernas" → "Piernas". */
 
 function parseRestStartedAt(value: string | undefined): number | null {
   if (!value) return null;

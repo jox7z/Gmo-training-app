@@ -35,6 +35,7 @@
 - [x] Pruebas, typecheck y lint; recorrido en Chrome a 390 y 320 px con días fijos y en orden
 - [x] Fuera los cuadritos en toda la app: números, iconos en caja y etiquetas; regla en `docs/rules/ui.md`
 - [x] Consejo, primera ronda: 16 revisores, 8 pidieron cambios. Corregido: Ejercicio abría en un día pasado con la semana completa, tres textos de técnica y tres dibujos que no correspondían, cuadritos que quedaban, pestaña sin nombre para el lector, récord repetido al volver y toques sobre lo tapado
+- [x] Consejo final: 16 revisores en tres rondas, aprobado para probar en iPhone. También corregido: cierre con sesiones antiguas sin nombre y peso en lb rotulado como kg
 - [ ] En el iPhone: cuenta en la pestaña nativa, hoja de la ficha al deslizar y menú que abre otra pantalla
 - [x] GMO al estilo Duolingo (aprobado): ánimo en Inicio, entre ejercicios, resumen grande e hito de racha; se apaga en el entreno desde Configuración. Recorrido en Chrome a 390 y 320 px
 

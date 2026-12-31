@@ -1,10 +1,9 @@
-import { memo, useMemo, useState } from 'react';
-import { StyleProp, StyleSheet, View, ViewStyle, type LayoutChangeEvent } from 'react-native';
+import { memo } from 'react';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 
 import { Icon } from '@/components/Icon';
 import { MuscleMap, type MuscleKey } from '@/components/MuscleMap';
-import { Text } from '@/components/ui/Text';
 import { exerciseImage } from '@/data/exerciseImages';
 import { exerciseMuscleMap, musclesOnSide, type ExerciseMuscleMap } from '@/lib/exerciseThumb';
 import { useAppStore } from '@/store/app';

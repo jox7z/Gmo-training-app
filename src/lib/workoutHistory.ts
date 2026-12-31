@@ -7,7 +7,10 @@ import type { SetEntry, Workout, WorkoutExercise } from '@/store/workouts';
  * recuperado de la nube no trae nombre y se describe por sus músculos.
  */
 export function workoutTitle({ routineName, exercises }: Workout): string {
-  if (routineName) return routineName.split(' · ').slice(1).join(' · ') || routineName;
+  if (routineName) {
+    const [routine, ...session] = routineName.split(' · ');
+    return session.join(' · ').trim() || routine;
+  }
   const focus = dayFocus({
     exercises: exercises.map(({ exerciseId, sets }) => ({ exerciseId, targetSets: sets.length })),
   });
