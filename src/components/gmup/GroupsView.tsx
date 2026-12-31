@@ -187,7 +187,7 @@ function GroupCover({ group }: { group: Community }) {
       style={{
         width: LEADING,
         height: LEADING,
-        borderRadius: radius.sm,
+        borderRadius: radius.full,
         overflow: 'hidden',
         alignItems: 'center',
         justifyContent: 'center',

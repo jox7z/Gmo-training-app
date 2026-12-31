@@ -77,6 +77,8 @@ export function dayFocus(day: {
   return top.length === 1 ? top[0] : `${top.slice(0, -1).join(', ')} y ${top[top.length - 1]}`;
 }
 
+type NamedDay = Parameters<typeof dayFocus>[0] & Pick<RoutineDay, 'name'>;
+
 /** "Día 1", "Sesión B" o "3" no dicen qué toca. */
 const VAGUE_NAME = /^(?:(?:d[ií]a|day|sesi[oó]n|entreno|entrenamiento|workout)\s*)?(?:\d+|[a-z])?$/i;
 
@@ -87,13 +89,14 @@ export function startLabel(day: RoutineDay): string {
 }
 
 /** Cómo se nombra una sesión dentro de una frase: "pierna", no "Día 2". */
-export function dayTitle(day: RoutineDay): string {
+export function dayTitle(day: NamedDay): string {
   return (VAGUE_NAME.test(day.name.trim()) && dayFocus(day)) || inSentence(day.name);
 }
 
 /** Lo mismo como titular suelto: "Pecho y tríceps", no "Día 1". */
-export function dayHeading(day: RoutineDay): string {
-  const title = dayTitle(day);
+export function dayHeading(day: NamedDay): string {
+  // Las rutinas antiguas pueden traer una sesión sin nombre ni ejercicios.
+  const title = dayTitle(day) || 'sesión';
   return title[0].toUpperCase() + title.slice(1);
 }
 

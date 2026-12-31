@@ -242,7 +242,7 @@ export default function RoutineBuilder() {
 
         <View style={{ marginTop: spacing.lg }}>
           {day.exercises.length === 0 ? (
-            <Card variant="raised" padding="xl" style={{ alignItems: 'center' }}>
+            <Card variant="section" padding="xl" style={{ alignItems: 'center' }}>
               <Icon name="dumbbell" size={40} color={colors.text.muted} />
               <Text variant="heading" style={{ marginTop: spacing.sm }}>Día vacío</Text>
               <Text variant="caption" tone="secondary" style={{ marginTop: 4, textAlign: 'center' }}>

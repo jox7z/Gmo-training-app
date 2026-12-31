@@ -53,7 +53,7 @@ import { useGmoAccessories } from '@/components/useGmoAccessories';
 import { gmoGainsForStreak, gmoLine, summaryHero, wearsTankAt } from '@/lib/gmoScenes';
 import { rankChange } from '@/lib/rankProgress';
 import { weeklyTrainingProgress, type WeeklyTrainingProgress } from '@/lib/weeklyStreak';
-import { dayTitle } from '@/lib/homeToday';
+import { dayHeading } from '@/lib/homeToday';
 import { uuidv4 } from '@/lib/ids';
 import { runHapticSafely } from '@/lib/haptics';
 import { useReduceMotion } from '@/components/ui/useReduceMotion';
@@ -89,7 +89,6 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 type Phase = 'warmup' | 'set' | 'rest' | 'save' | 'summary';
 
 /** "piernas" → "Piernas". */
-const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 function parseRestStartedAt(value: string | undefined): number | null {
   if (!value) return null;
@@ -937,7 +936,7 @@ export default function ActiveWorkout() {
   // Un récord de otro descanso no se enseña en este.
   const restPr = phase === 'rest' && livePr?.setId === currentSet?.id ? livePr : null;
   if (listView) {
-    headerContext = day?.name ?? headerContext;
+    headerContext = day ? dayHeading(day) : headerContext;
   } else if (phase === 'set') {
     // El nombre ya va al lado del dibujo.
     headerContext = `${SCREEN_WIDTH < 360 ? '' : 'Ejercicio '}${exerciseNumber} de ${totalEx}`;
@@ -1093,7 +1092,7 @@ export default function ActiveWorkout() {
           <WarmupPhase
             elapsed={warmupElapsed}
             day={day}
-            name={sentence(dayTitle(day))}
+            name={dayHeading(day)}
             onDone={handleWarmupDone}
           />
         )}

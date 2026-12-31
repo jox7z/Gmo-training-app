@@ -208,7 +208,7 @@ export default function PublicProfile() {
                       onPress={() => openInstagram(displayProfile.instagramUsername!)}
                       hitSlop={8}
                       accessibilityRole="link"
-                      accessibilityLabel={`Instagram de ${displayProfile.displayName}`}
+                      accessibilityLabel={`Instagram, @${displayProfile.instagramUsername}`}
                       pressScale={0.93}
                       style={{
                         flexDirection: 'row',

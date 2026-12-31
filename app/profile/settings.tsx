@@ -47,6 +47,8 @@ function deleteErrorMessage(e: unknown): string {
   return raw || 'No pudimos borrar tu cuenta. Intenta de nuevo.';
 }
 
+const LEVELS = { beginner: 'Principiante', intermediate: 'Intermedio', advanced: 'Avanzado' } as const;
+
 export default function SettingsScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -240,7 +242,7 @@ export default function SettingsScreen() {
           value={gmoInWorkout ? 'Sí' : 'No'}
           onPress={() => useGmoPreference.getState().setDuringWorkout(!gmoInWorkout)}
         />
-        <Row label="Nivel" value={profile.level} />
+        <Row label="Nivel" value={LEVELS[profile.level]} />
         <Row
           label={profile.goals.length > 1 ? 'Objetivos' : 'Objetivo'}
           value={labelGoals(profile.goals)}

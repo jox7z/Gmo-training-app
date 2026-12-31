@@ -120,7 +120,7 @@ export default function Connections() {
         <ConnectionsSkeleton label={`Cargando ${title.toLowerCase()}`} />
       ) : !resolvedId ? (
         <View style={{ flex: 1, padding: spacing.lg, justifyContent: 'center' }}>
-          <Card padding="xl" style={{ alignItems: 'center' }}>
+          <Card variant="section" padding="xl" style={{ alignItems: 'center' }}>
             <Icon name="users" size={32} color={colors.text.muted} />
             <Text variant="heading" style={{ marginTop: spacing.md }}>
               Usuario no encontrado
@@ -152,7 +152,7 @@ export default function Connections() {
             gap: spacing.sm,
           }}
           ListEmptyComponent={
-            <Card padding="xl" style={{ alignItems: 'center' }}>
+            <Card variant="section" padding="xl" style={{ alignItems: 'center' }}>
               <Icon name="users" size={32} color={colors.text.muted} />
               <Text variant="heading" style={{ marginTop: spacing.md }}>
                 {type === 'followers' ? 'Aún no tienes seguidores' : 'Aún no sigues a nadie'}

@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
-import { ExerciseMuscleFigure, ExerciseSilhouette } from '@/components/ExerciseThumb';
+import { ExerciseSilhouette } from '@/components/ExerciseThumb';
 import { MascotState } from '@/components/MascotState';
 import { ExerciseDemo } from '@/components/workout/ExerciseDemo';
 import { Button } from '@/components/ui/Button';
@@ -34,6 +34,8 @@ import { useMainTabsStore } from '@/store/mainTabs';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 type ExerciseTab = 'info' | 'history' | 'records';
+
+const DEMO_HEIGHT = 250;
 
 const TABS = [
   { value: 'info', label: 'Cómo se hace' },
@@ -128,7 +130,7 @@ export default function ExerciseDetailScreen() {
           {frames ? (
             <ExerciseDemo key={exercise.id} frames={frames} name={exercise.name} />
           ) : (
-            <ExerciseMuscleFigure key={exercise.id} exerciseId={exercise.id} />
+            <BothSides exercise={exercise} width={DEMO_HEIGHT / 2} />
           )}
         </View>
 
@@ -160,7 +162,7 @@ export default function ExerciseDetailScreen() {
   );
 }
 
-/** Pasos de una línea, sin cajas: se leen de un vistazo entre serie y serie. */
+/** Pasos cortos, sin cajas: se leen de un vistazo entre serie y serie. */
 function HowTo({ exercise }: { exercise: Exercise }) {
   const router = useRouter();
   const steps = EXERCISE_STEPS[exercise.id] ?? [exercise.instructions];
@@ -190,6 +192,18 @@ function HowTo({ exercise }: { exercise: Exercise }) {
   );
 }
 
+/** Los músculos del ejercicio, de frente y de espalda. */
+function BothSides({ exercise, width }: { exercise: Exercise; width: number }) {
+  const map = muscleMapFor(exercise);
+  if (!map) return null;
+  return (
+    <View style={styles.figures}>
+      <ExerciseSilhouette map={map} width={width} view="front" />
+      <ExerciseSilhouette map={map} width={width} view="back" />
+    </View>
+  );
+}
+
 /** Qué trabaja, de frente y de espalda; debajo, qué significa cada color. */
 function MuscleFigures({ exercise }: { exercise: Exercise }) {
   const { width } = useWindowDimensions();
@@ -199,13 +213,8 @@ function MuscleFigures({ exercise }: { exercise: Exercise }) {
 
   return (
     <View style={styles.muscles}>
-      {/* Sin dibujo, la figura de arriba ya enseña los músculos: aquí solo qué es cada color. */}
-      {exerciseFrames(exercise.id) ? (
-        <View style={styles.figures}>
-          <ExerciseSilhouette map={map} width={figure} view="front" />
-          <ExerciseSilhouette map={map} width={figure} view="back" />
-        </View>
-      ) : null}
+      {/* Sin dibujo, las dos caras ya están arriba: aquí solo qué es cada color. */}
+      {exerciseFrames(exercise.id) ? <BothSides exercise={exercise} width={figure} /> : null}
       {(['primary', 'secondary'] as const).map((role) =>
         map[role].length > 0 ? (
           <View
@@ -490,7 +499,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
   },
   demo: {
-    height: 250,
+    height: DEMO_HEIGHT,
   },
   name: {
     fontSize: 22,

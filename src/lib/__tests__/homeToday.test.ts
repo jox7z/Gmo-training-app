@@ -1,4 +1,4 @@
-import { dayFocus, homeMood, homeToday, homeWeek, startLabel, streakLabel } from '@/lib/homeToday';
+import { dayFocus, dayHeading, homeMood, homeToday, homeWeek, startLabel, streakLabel } from '@/lib/homeToday';
 import type { Routine } from '@/store/routines';
 
 import { makeWorkout } from './helpers/fixtures';
@@ -35,6 +35,12 @@ const today = (now: Date, history = [] as ReturnType<typeof done>[], routines = 
   homeToday({ active: null, routines, activeRoutineId: 'r', history, now });
 
 describe('cartel del inicio', () => {
+  test('una sesión sin nombre ni ejercicios también tiene titular', () => {
+    expect(dayHeading({ name: '', exercises: [] })).toBe('Sesión');
+    expect(dayHeading({ name: 'Día 1', exercises: [exercise] })).toBe('Piernas');
+    expect(dayHeading({ name: 'Upper', exercises: [] })).toBe('Upper');
+  });
+
   test('GMO duerme si descansas y presume si ya cumpliste', () => {
     expect(homeMood('upcoming')).toBe('sleepLoop');
     expect(homeMood('done')).toBe('egoLoop');

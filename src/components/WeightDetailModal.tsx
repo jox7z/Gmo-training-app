@@ -29,7 +29,7 @@ import type { Unit } from '@/store/app';
 type Metric = 'weight' | 'muscle' | 'water' | 'fat';
 
 const METRIC_OPTIONS: { value: Metric; label: string; unit: string }[] = [
-  { value: 'weight', label: 'Peso (kg)', unit: 'kg' },
+  { value: 'weight', label: 'Peso', unit: '' },
   { value: 'muscle', label: 'Músculo (%)', unit: '%' },
   { value: 'water', label: 'Agua (%)', unit: '%' },
   { value: 'fat', label: 'Grasa (%)', unit: '%' },
@@ -96,7 +96,9 @@ export function WeightDetailModal({ visible, onClose, unit, initialPeriod = '90d
     [data, metric, unit],
   );
 
-  const currentMetricOpt = METRIC_OPTIONS.find((o) => o.value === metric)!;
+  const option = METRIC_OPTIONS.find((o) => o.value === metric)!;
+  // El peso se muestra en la unidad elegida: su etiqueta también.
+  const currentMetricOpt = metric === 'weight' ? { ...option, label: `Peso (${unit})`, unit } : option;
 
   const stats = useMemo(() => {
     if (metricPoints.length === 0) return null;

@@ -160,8 +160,8 @@ Read this before changing active workout, numeric set editor, progress screens, 
   no crossfade; Reduce Motion shows both side by side. See
   `docs/memory/exercise-media-sources.md`.
 - **Exercise thumbnail fallback:** every exercise image goes through
-  `src/components/ExerciseThumb.tsx` (`ExerciseThumb` in rows, `ExerciseMuscleFigure`
-  large with the caption "Músculos que trabaja"). View and labels come from
+  `src/components/ExerciseThumb.tsx` (`ExerciseThumb` in rows, `ExerciseSilhouette`
+  front and back in the detail). View and labels come from
   `src/lib/exerciseThumb.ts`: primary muscles orange, secondary peach
   (`colors.muscleRole`, user choice 2026-12-25, provisional; never cream/white; Progreso keeps `colors.heat`); `full_body` highlights its listed muscles. The dumbbell is only for
   IDs without catalog muscle data. Keep it static and memoized (list rows), and keep

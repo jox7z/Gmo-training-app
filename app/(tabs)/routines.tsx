@@ -32,6 +32,7 @@ import {
   weekdayOf,
 } from '@/lib/weeklyPlan';
 import { dayHeading, dayTitle } from '@/lib/homeToday';
+import { workoutTitle } from '@/lib/workoutHistory';
 import { resumePending } from '@/lib/workoutPosition';
 import { useAppStore } from '@/store/app';
 import { useRoutinesStore, type Routine, type RoutineDay, type Weekday } from '@/store/routines';
@@ -215,12 +216,14 @@ function Week({
           done={fixed && entry.status === 'done'}
           day={day}
           blocked={workout !== null}
-          onStart={() =>
+          onStart={() => {
+            // Un segundo toque abriría otra pantalla de entreno.
+            if (useWorkoutScreen.getState().open) return;
             router.push({
               pathname: '/workout/active',
               params: { routineId: routine.id, dayId: day.id },
-            })
-          }
+            });
+          }}
           onEdit={() =>
             router.push({ pathname: '/routine/[id]', params: { id: routine.id, dayId: day.id } })
           }
@@ -345,8 +348,11 @@ function LiveHeading({ workout, rest, place }: { workout: Workout; rest: OpenRes
     <Heading
       live
       eyebrow={`En curso · ${formatDuration(since(Date.parse(workout.startedAt)))}`}
-      // Se guarda como "Rutina · Sesión" y la rutina ya va arriba.
-      title={workout.routineName?.split(' · ').pop() || 'Entreno'}
+      // El mismo titular que antes de empezar.
+      title={dayHeading({
+        name: workoutTitle(workout),
+        exercises: workout.exercises.map(({ exerciseId, sets }) => ({ exerciseId, targetSets: sets.length })),
+      })}
       detail={clock ? `${clock.label} ${clock.value} · ${place.toLowerCase()}` : place}
     />
   );
