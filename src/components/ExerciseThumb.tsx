@@ -160,7 +160,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
     borderRadius: radius.md,
-    backgroundColor: colors.bg.elevated,
   },
   fill: { width: '100%', height: '100%' },
   figureRoot: { flex: 1, gap: spacing.xs },

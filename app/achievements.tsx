@@ -17,7 +17,6 @@ import { GmoGainsPanel } from '@/components/profile/GmoGainsPanel';
 import { AchievementMedal } from '@/components/achievements/AchievementMedal';
 import { resolveUserRank } from '@/lib/rankMilestone';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { useWorkoutsStore } from '@/store/workouts';
 import { useAppStore } from '@/store/app';
@@ -28,7 +27,7 @@ import {
 } from '@/lib/achievements';
 
 export default function AchievementsScreen() {
-  const bottomSpace = useSafeAreaInsets().bottom + useWorkoutBarSpace();
+  const bottomSpace = useSafeAreaInsets().bottom;
   const history = useWorkoutsStore((s) => s.history);
   const weeklyGoalDays = useAppStore((s) => s.profile?.weeklyGoalDays);
 

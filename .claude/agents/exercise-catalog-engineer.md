@@ -35,7 +35,7 @@ Read completely before acting:
 - `src/lib/credits.ts`
 - `src/lib/exerciseDetails.ts`
 - `src/lib/exerciseThumb.ts`
-- `src/lib/instructionSteps.ts`
+- `src/data/exerciseSteps.ts`
 - `scripts/exercise-english-names.mjs`
 - `scripts/generate-exercise-art.mjs`
 - `scripts/generate-exercise-sql.mjs`

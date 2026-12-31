@@ -1,177 +1,104 @@
+import { useEffect, useMemo, useState } from 'react';
 import { View, useWindowDimensions, type HostInstance } from 'react-native';
-import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Screen } from '@/components/ui/Screen';
+
+import { Icon } from '@/components/Icon';
+import { MascotState } from '@/components/MascotState';
+import { MyRoutinesSheet } from '@/components/routines/MyRoutinesSheet';
+import { RoutineMenuSheet } from '@/components/routines/RoutineMenuSheet';
+import { SessionExerciseRow } from '@/components/routines/SessionExerciseRow';
+import { SessionTabs } from '@/components/routines/SessionTabs';
+import { WeekStrip } from '@/components/routines/WeekStrip';
 import { Button } from '@/components/ui/Button';
-import { FlatRow } from '@/components/ui/FlatRow';
 import { IconButton } from '@/components/ui/IconButton';
 import { PosterButton } from '@/components/ui/PosterButton';
-import { PosterTitle } from '@/components/ui/PosterTitle';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { colors, radius, spacing } from '@/theme/tokens';
-import { useRoutinesStore } from '@/store/routines';
-import { useWorkoutsStore } from '@/store/workouts';
-import { useAppStore } from '@/store/app';
-import { dayTitle, startLabel } from '@/lib/homeToday';
-import { lastTrained, rotationOrder } from '@/lib/routineSchedule';
-import { daysAgoLabel } from '@/lib/weeklyActivity';
-import {
-  buildWeekPlan,
-  describeSuggestion,
-  hasFixedDays,
-  suggestRoutineDay,
-} from '@/lib/weeklyPlan';
+import { useOpenRest } from '@/components/workout/useOpenRest';
+import { exerciseById } from '@/data/exercises';
+import { restClock } from '@/lib/restTimer';
+import { rotationOrder } from '@/lib/routineSchedule';
 import { useToday } from '@/lib/useToday';
-import { RotationList } from '@/components/routines/RotationList';
-import { WeekPlanList } from '@/components/routines/WeekPlanList';
-import { MascotState } from '@/components/MascotState';
-import { calculatePlannedMuscleVolume } from '@/lib/muscleVolume';
-import { MuscleVolumeMap } from '@/components/MuscleVolumeMap';
-import { computeRoutineQualityScore } from '@/lib/routineQualityScore';
-import { RoutineQualityCard } from '@/components/routines/RoutineQualityCard';
-import { MyRoutinesSheet } from '@/components/routines/MyRoutinesSheet';
+import { formatDuration } from '@/lib/units';
+import { daysAgoLabel } from '@/lib/weeklyActivity';
+import { WEEKDAYS, buildWeekPlan, hasFixedDays, suggestRoutineDay, weekdayOf } from '@/lib/weeklyPlan';
+import { resumePending } from '@/lib/workoutPosition';
+import { useAppStore } from '@/store/app';
+import { useRoutinesStore, type Routine, type RoutineDay, type Weekday } from '@/store/routines';
+import { useWorkoutScreen } from '@/store/workoutScreen';
+import { useWorkoutsStore, type Workout } from '@/store/workouts';
+import { colors, spacing } from '@/theme/tokens';
 
-/** El detalle ocupa el ancho de la pantalla, sin caja dentro de caja. */
-const DETAIL = { marginHorizontal: -spacing.lg } as const;
-
-/** Ejercicio: qué toca, en orden o por días y, en filas, las rutinas y su análisis. */
+/** Ejercicio: la semana en una línea, la sesión elegida y un botón. Lo demás, en el menú. */
 export default function Routines() {
   const router = useRouter();
   const routines = useRoutinesStore((s) => s.routines);
   const activeId = useRoutinesStore((s) => s.activeRoutineId);
-  const history = useWorkoutsStore((s) => s.history);
-  const activeWorkout = useWorkoutsStore((s) => s.active);
-  const profile = useAppStore((s) => s.profile);
-  const weeklyGoalDays = profile?.weeklyGoalDays ?? 4;
-  const daysThisWeek = useAppStore((s) => s.daysThisWeek);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [sheetTrigger, setSheetTrigger] = useState<HostInstance | number | null>(null);
-  const [rowTarget, setRowTarget] = useState<HostInstance | null>(null);
-  const [open, setOpen] = useState<'quality' | 'muscles' | null>(null);
-  const toggle = (section: 'quality' | 'muscles') =>
-    setOpen((current) => (current === section ? null : section));
-  const { width } = useWindowDimensions();
-
-  const activeRoutine = routines.find((r) => r.id === activeId) ?? routines[0] ?? null;
+  const workout = useWorkoutsStore((s) => s.active);
   const today = useToday();
-  const suggestion = suggestRoutineDay(activeRoutine, history, today);
-  const nextDay = suggestion?.day ?? null;
-  const week = useMemo(
-    () => (activeRoutine ? buildWeekPlan(activeRoutine, history, today) : []),
-    [activeRoutine, history, today],
-  );
-  const fixedDays = !!activeRoutine && hasFixedDays(activeRoutine.days);
-  const rotation = useMemo(
-    () => (activeRoutine && !fixedDays ? rotationOrder(activeRoutine, history) : []),
-    [activeRoutine, fixedDays, history],
-  );
-  const last = lastTrained(rotation);
-  const plannedVolume = useMemo(
-    () => (activeRoutine ? calculatePlannedMuscleVolume(activeRoutine, { perWeek: weeklyGoalDays }) : []),
-    [activeRoutine, weeklyGoalDays],
-  );
-  const routineQuality = useMemo(
-    () => (activeRoutine ? computeRoutineQualityScore(activeRoutine, weeklyGoalDays) : null),
-    [activeRoutine, weeklyGoalDays],
-  );
-  const activeWorkoutDay = activeRoutine?.days.find(
-    (day) => day.id === activeWorkout?.routineDayId,
-  );
-
-  const openWorkout = () => {
-    if (activeWorkout) {
-      if (activeWorkoutDay && activeRoutine) {
-        router.push({
-          pathname: '/workout/active',
-          params: { routineId: activeRoutine.id, dayId: activeWorkoutDay.id },
-        });
-      } else {
-        router.push('/workout/active');
-      }
-      return;
-    }
-    if (!activeRoutine || !nextDay) return;
-    router.push({
-      pathname: '/workout/active',
-      params: { routineId: activeRoutine.id, dayId: nextDay.id },
-    });
-  };
-
-  const startDay = (dayId: string) => {
-    if (!activeRoutine) return;
-    router.push({
-      pathname: '/workout/active',
-      params: { routineId: activeRoutine.id, dayId },
-    });
-  };
-
-  const editRoutine = () => {
-    if (!activeRoutine) return;
-    // Se abre en la sesión que toca, que es la que se suele querer ajustar.
-    router.push({
-      pathname: '/routine/[id]',
-      params: { id: activeRoutine.id, dayId: activeWorkoutDay?.id ?? suggestion?.day.id },
-    });
-  };
-
-  const detail = activeWorkout
-    ? `${activeWorkout.routineName ?? 'Sesión abierta'}, en curso`
-    : suggestion
-      ? suggestion.reason === 'rotation'
-        ? last?.lastAt
-          ? lastTrainedLabel(dayTitle(last.day), last.lastAt, today)
-          : 'Tu primera sesión de esta rutina'
-        : describeSuggestion(suggestion)
-      : activeRoutine
-        ? 'A tu rutina le faltan ejercicios'
-        : 'Elige qué vas a entrenar';
-
-  // Un nombre muy largo no cabe en el titular: se lee entero en la lista.
-  const title =
-    !activeWorkout && suggestion?.reason === 'rotation'
-      ? startLabel(suggestion.day) === 'Empezar'
-        ? { lead: 'Tu próxima', accent: 'sesión.' }
-        : { lead: 'Te toca', accent: `${dayTitle(suggestion.day)}.` }
-      : { lead: 'Tu', accent: fixedDays || !activeRoutine ? 'semana.' : 'rutina.' };
+  const [sheet, setSheet] = useState<'routines' | 'menu' | null>(null);
+  const [trigger, setTrigger] = useState<HostInstance | number | null>(null);
+  const [shownDayId, setShownDayId] = useState<string>();
+  const routine = routines.find((r) => r.id === activeId) ?? routines[0] ?? null;
 
   return (
     <Screen inTabs>
-      <PosterTitle
-        lead={title.lead}
-        accent={title.accent}
-        lines={2}
-        detail={detail}
-        size={width < 360 ? 25 : 30}
-        actions={
-          activeRoutine ? (
-            <IconButton
-              name="plus"
-              accessibilityLabel="Agregar rutina"
-              accessibilityHint="Abre tus rutinas para crear otra"
-              onPress={(event) => {
-                setSheetTrigger(event.currentTarget);
-                setSheetOpen(true);
-              }}
-              size="lg"
-              iconColor={colors.text.primary}
-              haptic={false}
-              style={{ width: 44, height: 44, marginRight: -spacing.sm }}
-            />
-          ) : undefined
-        }
-      />
+      {routine ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+          <PressableScale
+            onPress={(event) => {
+              setTrigger(event.currentTarget);
+              setSheet('routines');
+            }}
+            haptic={false}
+            pressScale={0.98}
+            accessibilityRole="button"
+            accessibilityLabel={`Rutina: ${routine.name}`}
+            accessibilityHint="Cambiar, duplicar, borrar o crear rutinas"
+            style={{ flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}
+          >
+            <Text weight="semibold" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {routine.name}
+            </Text>
+            <View style={{ transform: [{ rotate: '90deg' }] }}>
+              <Icon name="chevron-right" size={16} color={colors.text.muted} />
+            </View>
+          </PressableScale>
+          <IconButton
+            name="more"
+            accessibilityLabel="Opciones de la rutina"
+            accessibilityHint="Editar, días, calidad y músculos"
+            onPress={(event) => {
+              setTrigger(event.currentTarget);
+              setSheet('menu');
+            }}
+            iconColor={colors.text.primary}
+            haptic={false}
+            style={{ width: 44, height: 44, marginRight: -spacing.sm }}
+          />
+        </View>
+      ) : null}
 
-      {!activeRoutine ? (
+      {routine ? (
+        // Otra rutina, otro día u otro entreno: vuelve a enseñar lo que toca.
+        <Week
+          key={`${routine.id}:${hasFixedDays(routine.days)}:${today.toDateString()}:${workout?.id ?? ''}`}
+          routine={routine}
+          today={today}
+          workout={workout}
+          onShow={setShownDayId}
+        />
+      ) : workout ? (
+        <ActiveSession workout={workout} />
+      ) : (
         <MascotState
           title="Construyamos tu primera rutina"
           description="Elige una plantilla o créala desde cero."
           mascotSize={168}
           style={{ marginTop: spacing.xl }}
         >
-          <PosterButton
-            title="Elegir plantilla"
-            onPress={() => router.push('/routine/templates')}
-          />
+          <PosterButton title="Elegir plantilla" onPress={() => router.push('/routine/templates')} />
           <Button
             title="Crear desde cero"
             variant="ghost"
@@ -179,128 +106,262 @@ export default function Routines() {
             fullWidth
           />
         </MascotState>
-      ) : (
-        <>
-          {activeWorkout || nextDay ? (
-            <PosterButton
-              title={activeWorkout ? 'Continuar' : startLabel(nextDay!)}
-              onPress={openWorkout}
-              style={{ marginTop: spacing.lg }}
-            />
-          ) : null}
-
-          <View style={{ marginTop: spacing.xl, marginBottom: spacing.lg }}>
-            {activeWorkout ? (
-              <Text variant="caption" tone="secondary" style={{ marginBottom: spacing.sm }}>
-                Termina el entreno en curso para empezar otra sesión.
-              </Text>
-            ) : null}
-            {fixedDays ? (
-              <WeekPlanList week={week} disabled={!!activeWorkout} onStartDay={startDay} />
-            ) : (
-              <>
-                <WeekGoalBar done={daysThisWeek} goal={weeklyGoalDays} />
-                <RotationList
-                  entries={rotation}
-                  today={today}
-                  disabled={!!activeWorkout}
-                  onStartDay={startDay}
-                />
-              </>
-            )}
-          </View>
-
-          <FlatRow
-            title="Editar rutina"
-            accessibilityHint="Cambia los ejercicios, las series y los días"
-            subtitle={activeWorkout ? 'Se aplica a tu próximo entreno' : undefined}
-            onPress={editRoutine}
-          />
-          <FlatRow
-            title="Cómo entrenas"
-            value={fixedDays ? 'Días fijos' : 'En orden'}
-            accessibilityHint="Elige entre entrenar en orden o en días fijos"
-            onPress={() => router.push({ pathname: '/routine/schedule', params: { id: activeRoutine.id } })}
-          />
-          <View ref={setRowTarget} collapsable={false}>
-            <FlatRow
-              title="Mis rutinas"
-              value={activeRoutine.name}
-              accessibilityHint="Cambiar, duplicar, borrar o crear rutinas"
-              onPress={() => {
-                setSheetTrigger(rowTarget);
-                setSheetOpen(true);
-              }}
-            />
-          </View>
-          {routineQuality ? (
-            <>
-              <FlatRow
-                title="Calidad de la rutina"
-                value={routineQuality.label}
-                expanded={open === 'quality'}
-                accessibilityHint="Muestra cómo se calcula"
-                onPress={() => toggle('quality')}
-              />
-              {open === 'quality' ? (
-                <RoutineQualityCard result={routineQuality} style={DETAIL} />
-              ) : null}
-            </>
-          ) : null}
-          <FlatRow
-            title="Músculos de la rutina"
-            expanded={open === 'muscles'}
-            accessibilityHint="Muestra el volumen semanal por músculo"
-            onPress={() => toggle('muscles')}
-          />
-          {open === 'muscles' ? (
-            <MuscleVolumeMap
-              results={plannedVolume}
-              frequencyUnit="días/semana"
-              gender={profile?.sex ?? 'male'}
-              style={DETAIL}
-            />
-          ) : null}
-        </>
       )}
+
       <MyRoutinesSheet
-        visible={sheetOpen}
-        onClose={() => setSheetOpen(false)}
-        returnFocusTarget={sheetTrigger}
+        visible={sheet === 'routines'}
+        onClose={() => setSheet(null)}
+        returnFocusTarget={trigger}
       />
+      {routine ? (
+        <RoutineMenuSheet
+          visible={sheet === 'menu'}
+          routine={routine}
+          dayId={shownDayId}
+          returnFocusTarget={trigger}
+          onClose={() => setSheet(null)}
+          onOpenRoutines={() => setSheet('routines')}
+        />
+      ) : null}
     </Screen>
   );
 }
 
-/** "Ayer hiciste Upper". */
-function lastTrainedLabel(name: string, iso: string, today: Date): string {
-  const when = daysAgoLabel(iso, today);
-  return `${when[0].toUpperCase()}${when.slice(1)} hiciste ${name}`;
+function Week({
+  routine,
+  today,
+  workout,
+  onShow,
+}: {
+  routine: Routine;
+  today: Date;
+  workout: Workout | null;
+  onShow: (dayId: string | undefined) => void;
+}) {
+  const router = useRouter();
+  const history = useWorkoutsStore((s) => s.history);
+  const goal = useAppStore((s) => s.profile?.weeklyGoalDays ?? 4);
+  const daysThisWeek = useAppStore((s) => s.daysThisWeek);
+  const fixed = hasFixedDays(routine.days);
+  const week = useMemo(() => buildWeekPlan(routine, history, today), [routine, history, today]);
+  const rotation = useMemo(() => rotationOrder(routine, history), [routine, history]);
+  const suggestion = suggestRoutineDay(routine, history, today);
+  // Sin tocar nada se ve lo que toca; con un entreno en marcha, el entreno.
+  const [picked, setPicked] = useState<{ weekday?: Weekday; dayId?: string } | null>(null);
+
+  const weekday = picked?.weekday ?? (workout ? weekdayOf(today) : (suggestion?.weekday ?? weekdayOf(today)));
+  const entry = week[weekday];
+  const rotating = rotation.find(({ day }) => day.id === picked?.dayId) ?? rotation[0];
+  const day = fixed ? entry.day : (rotating?.day ?? null);
+  const showWorkout = workout !== null && picked === null;
+
+  const shownDayId = showWorkout ? workout.routineDayId : day?.id;
+  useEffect(() => onShow(shownDayId), [onShow, shownDayId]);
+
+  const next =
+    suggestion && suggestion.weekday !== undefined
+      ? `Lo próximo: ${suggestion.day.name}, ${WEEKDAYS[suggestion.weekday].label.toLowerCase()}`
+      : undefined;
+  const eyebrow = fixed
+    ? entry.isToday
+      ? entry.status === 'done'
+        ? 'Hoy, hecho'
+        : 'Hoy'
+      : `${WEEKDAYS[weekday].label}${
+          entry.status === 'done' ? ', hecho' : entry.status === 'missed' ? ', pendiente' : ''
+        }`
+    : rotating === rotation[0]
+      ? 'Te toca'
+      : rotating?.lastAt
+        ? `La hiciste ${daysAgoLabel(rotating.lastAt, today)}`
+        : 'Sin hacer todavía';
+
+  return (
+    <View style={{ gap: spacing.xl, paddingTop: spacing.sm }}>
+      {fixed ? (
+        <WeekStrip
+          week={week}
+          today={today}
+          selected={weekday}
+          onSelect={(value) => setPicked({ weekday: value })}
+        />
+      ) : (
+        <View>
+          <SessionTabs
+            days={rotation.map((item) => item.day)}
+            selected={(showWorkout ? workout.routineDayId : rotating?.day.id) ?? ''}
+            onSelect={(dayId) => setPicked({ dayId })}
+          />
+          <Text variant="caption" tone="muted" numeric>
+            Esta semana: {daysThisWeek} de {goal}
+          </Text>
+        </View>
+      )}
+
+      {showWorkout ? (
+        <ActiveSession workout={workout} />
+      ) : day ? (
+        <PlannedSession
+          eyebrow={eyebrow}
+          day={day}
+          blocked={workout !== null}
+          onStart={() =>
+            router.push({
+              pathname: '/workout/active',
+              params: { routineId: routine.id, dayId: day.id },
+            })
+          }
+          onEdit={() =>
+            router.push({ pathname: '/routine/[id]', params: { id: routine.id, dayId: day.id } })
+          }
+          onBack={() => setPicked(null)}
+        />
+      ) : (
+        <Heading eyebrow={eyebrow} title="Descanso" detail={entry.isToday ? next : undefined} />
+      )}
+    </View>
+  );
 }
 
-/** Avance de la meta semanal, sin decir qué día falta. */
-function WeekGoalBar({ done, goal }: { done: number; goal: number }) {
+function Heading({
+  eyebrow,
+  live = false,
+  title,
+  detail,
+}: {
+  eyebrow: string;
+  live?: boolean;
+  title: string;
+  detail?: string;
+}) {
+  const { width } = useWindowDimensions();
+  const size = title.length > 14 || width < 360 ? 28 : 36;
   return (
-    <View
-      accessible
-      accessibilityLabel={`Esta semana llevas ${done} de ${goal} días`}
-      style={{ gap: spacing.sm, marginBottom: spacing.md }}
-    >
-      <Text variant="caption" tone="secondary" numeric>
-        Esta semana: {done} de {goal}
+    <View>
+      <Text tone={live ? 'brand' : 'secondary'} weight={live ? 'semibold' : 'regular'} numeric>
+        {eyebrow}
       </Text>
-      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        {Array.from({ length: goal }, (_, index) => (
-          <View
-            key={index}
-            style={{
-              flex: 1,
-              height: 8,
-              borderRadius: radius.sm,
-              backgroundColor: index < done ? colors.primary.DEFAULT : colors.bg.raised,
-            }}
-          />
-        ))}
+      <Text
+        variant="display"
+        accessibilityRole="header"
+        numberOfLines={3}
+        maxFontSizeMultiplier={1.15}
+        style={{ fontSize: size, lineHeight: Math.round(size * 1.24) }}
+      >
+        {title}
+      </Text>
+      {detail ? (
+        <Text tone="muted" numeric style={{ marginTop: spacing.xs }}>
+          {detail}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+function PlannedSession({
+  eyebrow,
+  day,
+  blocked,
+  onStart,
+  onEdit,
+  onBack,
+}: {
+  eyebrow: string;
+  day: RoutineDay;
+  /** Con un entreno en marcha no se puede empezar otro. */
+  blocked: boolean;
+  onStart: () => void;
+  onEdit: () => void;
+  onBack: () => void;
+}) {
+  const sets = day.exercises.reduce((total, exercise) => total + exercise.targetSets, 0);
+  const empty = day.exercises.length === 0;
+
+  return (
+    <View style={{ gap: spacing.lg }}>
+      <Heading
+        eyebrow={eyebrow}
+        title={day.name}
+        detail={
+          empty
+            ? 'Sin ejercicios'
+            : `${day.exercises.length} ${day.exercises.length === 1 ? 'ejercicio' : 'ejercicios'} · ${sets} ${sets === 1 ? 'serie' : 'series'}`
+        }
+      />
+      {blocked ? (
+        <Button title="Volver al entreno en curso" variant="ghost" onPress={onBack} fullWidth />
+      ) : (
+        <PosterButton title={empty ? 'Agregar ejercicios' : 'Empezar'} onPress={empty ? onEdit : onStart} />
+      )}
+      <View>
+        {day.exercises.map((exercise) => {
+          const { targetSets, targetRepsMin: min, targetRepsMax: max } = exercise;
+          const reps = min === max ? `${min}` : `${min}–${max}`;
+          return (
+            <SessionExerciseRow
+              key={exercise.id}
+              exerciseId={exercise.exerciseId}
+              name={exerciseById(exercise.exerciseId)?.name ?? exercise.exerciseId}
+              detail={`${targetSets} × ${reps}`}
+              spokenDetail={`${targetSets} series de ${min === max ? min : `${min} a ${max}`}`}
+            />
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** El entreno minimizado, en el mismo sitio donde estaba el botón de empezar. */
+function ActiveSession({ workout }: { workout: Workout }) {
+  const router = useRouter();
+  const rest = useOpenRest();
+  const lastEntryId = useWorkoutScreen((state) => state.lastExerciseEntryId);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const since = (from: number) => Math.max(0, Math.floor((now - from) / 1000));
+  const position = rest ? rest.next : resumePending(workout, lastEntryId);
+  const current = position ? workout.exercises[position.exIdx] : undefined;
+  const clock = rest?.next ? restClock(since(rest.startedAt), rest.countdown) : null;
+  const place = current && position ? `Serie ${position.setIdx + 1} de ${current.sets.length}` : 'Todo hecho';
+
+  return (
+    <View style={{ gap: spacing.lg }}>
+      <Heading
+        live
+        eyebrow={`En curso · ${formatDuration(since(Date.parse(workout.startedAt)))}`}
+        // Se guarda como "Rutina · Sesión" y la rutina ya va arriba.
+        title={workout.routineName?.split(' · ').pop() || 'Entreno'}
+        detail={clock ? `${clock.label} ${clock.value} · ${place.toLowerCase()}` : place}
+      />
+      <PosterButton
+        title="Continuar"
+        onPress={() => {
+          // Cuenta como abierta ya: un segundo toque abriría otra pantalla de entreno.
+          if (useWorkoutScreen.getState().open) return;
+          useWorkoutScreen.getState().setOpen(true);
+          router.push('/workout/active');
+        }}
+      />
+      <View>
+        {workout.exercises.map((exercise) => {
+          const done = exercise.sets.filter((set) => set.isCompleted).length;
+          return (
+            <SessionExerciseRow
+              key={exercise.id}
+              exerciseId={exercise.exerciseId}
+              name={exercise.exerciseName}
+              detail={`${done} de ${exercise.sets.length}`}
+              spokenDetail={`${done} de ${exercise.sets.length} series hechas`}
+              current={exercise === current}
+            />
+          );
+        })}
       </View>
     </View>
   );

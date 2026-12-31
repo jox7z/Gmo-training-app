@@ -1,6 +1,6 @@
 import { EXERCISES } from '@/data/exercises';
 import { exerciseFrames, exerciseImage } from '@/data/exerciseImages';
-import { instructionSteps } from '@/lib/instructionSteps';
+import { EXERCISE_STEPS } from '@/data/exerciseSteps';
 
 describe('ilustraciones de ejercicios', () => {
   it('cubre la mayoría del catálogo con miniatura y posiciones', () => {
@@ -18,15 +18,12 @@ describe('ilustraciones de ejercicios', () => {
   });
 });
 
-describe('instructionSteps', () => {
-  it('crea un paso por frase', () => {
-    expect(instructionSteps('Agarra la barra. Baja al pecho.  ¡Empuja!')).toEqual([
-      'Agarra la barra.', 'Baja al pecho.', '¡Empuja!',
-    ]);
-  });
-
-  it('no parte decimales ni textos de una sola frase', () => {
-    expect(instructionSteps('Sube 2.5 cm y mantén')).toEqual(['Sube 2.5 cm y mantén']);
-    expect(instructionSteps('  ')).toEqual([]);
+describe('pasos de cada ejercicio', () => {
+  it('todos tienen tres o cuatro, de una línea y acabados en punto', () => {
+    expect(Object.keys(EXERCISE_STEPS).sort()).toEqual(EXERCISES.map(({ id }) => id).sort());
+    for (const steps of Object.values(EXERCISE_STEPS)) {
+      expect([3, 4]).toContain(steps.length);
+      for (const step of steps) expect(step).toMatch(/^[A-ZÁÉÍÓÚ].{8,74}\.$/);
+    }
   });
 });

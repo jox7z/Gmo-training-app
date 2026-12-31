@@ -10,7 +10,6 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useMainTabsStore } from '@/store/mainTabs';
 import { StatusBar } from 'expo-status-bar';
 import { FlashList } from '@shopify/flash-list';
-import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
 import { colors, spacing, radius } from '@/theme/tokens';
 import { Text } from '@/components/ui/Text';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
@@ -154,7 +153,6 @@ function Separator() {
 export default function NotificationsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const workoutBar = useWorkoutBarSpace();
 
   const notificationsQuery = useNotifications();
   const markRead = useMarkRead();
@@ -257,7 +255,7 @@ export default function NotificationsScreen() {
           )}
           ItemSeparatorComponent={Separator}
           contentContainerStyle={{
-            paddingBottom: workoutBar + insets.bottom + spacing.xl,
+            paddingBottom: insets.bottom + spacing.xl,
           }}
           ListEmptyComponent={
             isEmpty ? (

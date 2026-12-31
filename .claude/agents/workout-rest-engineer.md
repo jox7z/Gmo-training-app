@@ -26,7 +26,7 @@ Published skills complete the GMO rules; when they disagree, the GMO rules win.
 
 ## Owns
 
-- `src/components/workout/RestMascotCoach.tsx`
+- `src/components/workout/RecordLine.tsx`
 - `src/components/workout/RestPuzzle.tsx`
 - `src/components/workout/RestRing.tsx`
 - `src/components/workout/WorkoutRestBar.tsx`

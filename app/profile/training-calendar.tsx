@@ -10,12 +10,11 @@ import { useToday } from '@/lib/useToday';
 import { useAppStore } from '@/store/app';
 import type { Workout } from '@/store/workouts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
 import { colors, spacing } from '@/theme/tokens';
 
 /** Todos los entrenos por día: se abre desde el perfil y desde el mapa de Progreso. */
 export default function TrainingCalendarScreen() {
-  const bottomSpace = useSafeAreaInsets().bottom + useWorkoutBarSpace();
+  const bottomSpace = useSafeAreaInsets().bottom;
   const today = useToday();
   const unit = useAppStore((state) => state.profile?.unit ?? 'kg');
   const [workout, setWorkout] = useState<Workout | null>(null);

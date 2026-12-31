@@ -11,7 +11,6 @@ import { FollowButton } from '@/components/FollowButton';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
-import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
 import { colors, radius, spacing, RANKS, RankId } from '@/theme/tokens';
 import { useAppStore } from '@/store/app';
 import {
@@ -33,7 +32,6 @@ function rankInfo(id: RankId) {
 export default function Connections() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const workoutBar = useWorkoutBarSpace();
   const params = useLocalSearchParams<{ username?: string; type?: string }>();
   const type: ConnectionType = params.type === 'following' ? 'following' : 'followers';
   const me = useAppStore((s) => s.profile);
@@ -150,7 +148,7 @@ export default function Connections() {
           )}
           contentContainerStyle={{
             padding: spacing.lg,
-            paddingBottom: workoutBar + insets.bottom + spacing.lg,
+            paddingBottom: insets.bottom + spacing.lg,
             gap: spacing.sm,
           }}
           ListEmptyComponent={

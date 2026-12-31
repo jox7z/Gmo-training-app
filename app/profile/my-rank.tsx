@@ -15,12 +15,10 @@ import { Text } from '@/components/ui/Text';
 import { RANKING_INFO_NEVER_DROP, RANK_POINT_FACTS } from '@/lib/rankingInfo';
 import { formatPoints, rankProgress } from '@/lib/rankProgress';
 import { useAppStore } from '@/store/app';
-import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
 import { RANKS, colors, spacing } from '@/theme/tokens';
 
 export default function MyRankScreen() {
   const insets = useSafeAreaInsets();
-  const workoutBar = useWorkoutBarSpace();
   const points = useAppStore((state) => state.profile?.rankPoints);
 
   if (points === undefined) return <Loader />;
@@ -40,7 +38,7 @@ export default function MyRankScreen() {
           width: '100%',
           maxWidth: 600,
           alignSelf: 'center',
-          paddingBottom: workoutBar + insets.bottom + spacing['3xl'],
+          paddingBottom: insets.bottom + spacing['3xl'],
         }}
       >
         <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.md }}>

@@ -22,7 +22,6 @@ import { useWorkoutsStore } from '@/store/workouts';
 import { useAchievementsStore } from '@/store/achievements';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { getProfile, syncProfileTimeZone } from '@/lib/repos/profile';
-import { MinimizedWorkoutBar } from '@/components/workout/MinimizedWorkoutBar';
 import { RestWatcher } from '@/components/workout/RestWatcher';
 import { cancelRestEnd } from '@/lib/restNotification';
 import { workoutHistoryKeys } from '@/lib/queries/workouts';
@@ -558,7 +557,10 @@ export default function RootLayout() {
               name="routine/[id]"
               options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
             />
-            <Stack.Screen name="exercise/[id]" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen
+              name="exercise/[id]"
+              options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+            />
             <Stack.Screen
               name="routine/builder"
               options={{ animation: 'fade', gestureEnabled: false }}
@@ -640,7 +642,6 @@ export default function RootLayout() {
             />
           </Stack>
           <RestWatcher />
-          <MinimizedWorkoutBar />
           </ConfirmProvider>
           </ToastProvider>
         </QueryClientProvider>

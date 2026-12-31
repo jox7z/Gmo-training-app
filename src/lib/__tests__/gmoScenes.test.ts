@@ -103,7 +103,7 @@ describe('GMO en bucle (descanso e inicio)', () => {
 });
 
 describe('camisa de tirantes', () => {
-  it('sale una de cada cinco series y nunca en la primera', () => {
+  it('sale en uno de cada cinco entrenos y nunca en el primero', () => {
     expect(Array.from({ length: 15 }, (_, i) => i + 1).filter(wearsTankAt)).toEqual([3, 8, 13]);
   });
 
@@ -229,8 +229,8 @@ it('dice cuántas semanas faltan para el siguiente nivel de brazos', () => {
 });
 
 it('el resumen elige un solo momento: rango, brazos, meta y choque', () => {
-  const none = { promoted: false, gainsUp: false, goalMet: false };
-  expect(summaryHero({ promoted: true, gainsUp: true, goalMet: true })).toEqual({
+  const none = { promoted: false, gainsUp: false, goalMet: false, tank: false };
+  expect(summaryHero({ promoted: true, gainsUp: true, goalMet: true, tank: true })).toEqual({
     scene: 'rankup',
     line: 'rankup',
   });
@@ -238,7 +238,8 @@ it('el resumen elige un solo momento: rango, brazos, meta y choque', () => {
     scene: 'gains',
     line: 'gains',
   });
-  expect(summaryHero({ ...none, goalMet: true })).toEqual({ scene: 'end', line: 'goal' });
+  expect(summaryHero({ ...none, goalMet: true, tank: true })).toEqual({ scene: 'end', line: 'goal' });
+  expect(summaryHero({ ...none, tank: true })).toEqual({ scene: 'tank', line: 'tank' });
   expect(summaryHero(none)).toEqual({ scene: 'end', line: 'end' });
 });
 

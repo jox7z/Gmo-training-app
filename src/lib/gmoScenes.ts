@@ -401,9 +401,9 @@ export function isTankScene(scene: GmoScene): boolean {
   return scene === 'tank' || scene === 'tankLoop' || scene === 'tapTank';
 }
 
-/** En el descanso sale una de cada cinco series: más veces dejaría de hacer gracia. */
-export function wearsTankAt(completedSets: number): boolean {
-  return completedSets % 5 === 3;
+/** Al terminar sale en uno de cada cinco entrenos: más veces dejaría de hacer gracia. */
+export function wearsTankAt(finishedWorkouts: number): boolean {
+  return finishedWorkouts % 5 === 3;
 }
 
 export function finalPose(scene: GmoScene): GmoPose {
@@ -517,14 +517,18 @@ export function summaryHero({
   promoted,
   gainsUp,
   goalMet,
+  tank,
 }: {
   promoted: boolean;
   gainsUp: boolean;
   goalMet: boolean;
-}): { scene: 'rankup' | 'gains' | 'end'; line: 'rankup' | 'gains' | 'goal' | 'end' } {
+  /** Le toca la camisa enorme; cualquier logro va antes. */
+  tank: boolean;
+}): { scene: 'rankup' | 'gains' | 'tank' | 'end'; line: 'rankup' | 'gains' | 'goal' | 'tank' | 'end' } {
   if (promoted) return { scene: 'rankup', line: 'rankup' };
   if (gainsUp) return { scene: 'gains', line: 'gains' };
-  return { scene: 'end', line: goalMet ? 'goal' : 'end' };
+  if (goalMet) return { scene: 'end', line: 'goal' };
+  return tank ? { scene: 'tank', line: 'tank' } : { scene: 'end', line: 'end' };
 }
 
 /**

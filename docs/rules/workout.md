@@ -19,11 +19,14 @@ Read this before changing active workout, numeric set editor, progress screens, 
 - **Active workout visual rhythm:** render weight, reps, elapsed rest and progress
   facts through the open `WorkoutMetric` hierarchy. Normal progress stays
   cream/neutral (except the set poster and the `BigStepperInput` color fields); orange belongs to explicit records or
-  relevant states. Every rest phase includes `RestMascotCoach` with one stable
-  phrase and `restLoop`/`recordLoop` (GMO keeps posing until the next set); Reduce Motion shows one static pose. `RestRing` shows elapsed
+  relevant states. The rest phase has no mascot (user request 2026-12-31): the clock, ±15 s as plain text, what comes
+  next with its weight and reps, and one button. `RestRing` shows elapsed
   time unless a rest applies to that exercise (below); it never claims recovery or recommends minutes. Do not restore
   rotating phrases, pulsing progress, set-start splash, ordinary glow or
-  decorative gradients; `ExerciseHero` keeps the name below the drawing, without scrim.
+  decorative gradients.
+- **How to do it (user request 2026-12-31):** `src/data/exerciseSteps.ts` holds our own three or four one-line steps for every
+  exercise (position, effort, return); a new exercise needs them (a test checks it). `/exercise/[id]` opens as a sheet from any
+  exercise: moving drawing, steps, muscles, and Historial and Récords as flat rows. Never bring back the long dataset texts or boxes.
 - **Two views of one session (user request 2026-12-30):** `useWorkoutView` (per phone, `gmo:workout-view:v1`) picks
   `guided` (`SetEditor`: straight to weight and reps, no separate drawing screen) or `list` (`WorkoutListView`: every
   exercise with previous mark, kg, reps and ✓; rest in `WorkoutRestBar`; the rest in `ExerciseMenuSheet`). Both use the same
@@ -45,8 +48,9 @@ Read this before changing active workout, numeric set editor, progress screens, 
   device (`gmo:ruta:v1`, `src/lib/pathPuzzleStats.ts`). No path or win animation.
 - **Live record (user request 2026-12-30):** `detectSetRecord` compares the saved set with all history and today's earlier
   sets, plus later ones that beat it, so the trophy stays on the best: more weight than ever, or more reps than ever at that same weight. The celebration compares with everything done
-  today (`againstAllToday`), so checking sets out of order never celebrates less than today's best. No history, no record. `PrCelebration` covers
-  the screen for 4 s (tap closes it), the rest keeps running, and `LivePrBanner` stays in the rest phase.
+  today (`againstAllToday`), so checking sets out of order never celebrates less than today's best. No history, no record. `RecordLine` shows it
+  for 5 s as loose text with a small GMO in the rest phase and as one line in the list, then leaves by itself: no box, no
+  full-screen celebration, nothing to close (user request 2026-12-31).
 - **Warm-up:** shows the session chosen in Inicio or Ejercicio; never ask again for the day there.
 - **Optional rest timer (user request 2026-12-29, on trial in the branch):** a standard rest applies
   to every exercise (starts at 1:30, `DEFAULT_REST`; the user edits or turns it off in Ajustes or from any exercise). An
@@ -64,9 +68,9 @@ Read this before changing active workout, numeric set editor, progress screens, 
   `src/lib/workoutPosition.ts` owns what comes next: same exercise, later ones, then those left behind, never skipped ones.
   `skipped` lives only in the open session: `finishWorkout` removes unfinished skipped exercises (`withoutSkipped`), keeps
   their completed sets, and never touches the routine. Never fill in made-up sets to move on.
-- **Leaving a workout (user request 2026-12-30):** the header arrow minimizes without asking. `MinimizedWorkoutBar`
-  (root layout) shows the exercise and the rest or total time in tabs and browsing screens, never over screens with
-  their own bottom button; a tap returns to the same exercise (`useWorkoutScreen`). `useWorkoutBarSpace` reserves its height.
+- **Leaving a workout (user request 2026-12-30):** the header arrow minimizes without asking. Nothing floats over
+  the app (the user rejected the bar): the Ejercicio tab itself shows the rest countdown or "En curso" (`useWorkoutTab`) and its
+  screen shows the open session with "Continuar", back to the same exercise (`useWorkoutScreen`).
   `RestWatcher` (root) is the only owner of the end-of-rest notification and haptic, so minimizing never stops them.
   `Terminar` is always available and saves completed sets; discarding is only there and asks twice.
 - **Progress metrics:** use only completed, non-warmup sets. Exercise trends expose

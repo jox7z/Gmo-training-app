@@ -25,6 +25,18 @@
 - [x] 377 pruebas, typecheck limpio, lint 0 errores
 - [ ] Sin comprobar en el móvil que los cuatro entrenos pendientes llegan al servidor
 
+## Limpieza visual tras la segunda prueba en iPhone — 2026-12-31
+
+- [x] Referencias vistas: capturas oficiales de MacroFactor Workouts y Hevy en la App Store y su centro de ayuda
+- [x] Cómo se hace: pasos propios de una línea para los 212 ejercicios y ficha como hoja, sin cajas
+- [x] Récord: línea que se va sola; fuera la pantalla naranja y el recuadro. Descanso sin GMO
+- [x] Ejercicio: semana en una línea, sesión con sus ejercicios y ajustes en «···»
+- [x] Entreno minimizado en la pestaña Ejercicio; fuera la barra flotante
+- [x] Pruebas, typecheck y lint; recorrido en Chrome a 390 y 320 px con días fijos y en orden
+- [ ] Consejo de los cambios
+- [ ] En el iPhone: cuenta en la pestaña nativa, hoja de la ficha al deslizar y menú que abre otra pantalla
+- [ ] GMO al estilo Duolingo: propuesta enviada, falta elegir
+
 ## Pedidos del usuario tras probar en iPhone — 2026-12-30
 
 - [x] Consejo, primera ronda: 24 revisores (entreno, rutinas, progreso, cuenta, diseño y requisitos); 13 pidieron cambios. Corregido y recorrido en Chrome: cerrar sesión borraba el entreno abierto sin avisar, descanso colgado al cambiar de ejercicio, número a medias al saltar, pesos a mano olvidados al minimizar, barra sobre rutina sin guardar y tapando siete pantallas, entreno escondido al ir a elegir rutina, hombro del mapa por la cara equivocada y tiempo activo parcial. 439 pruebas

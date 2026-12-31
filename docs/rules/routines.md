@@ -49,11 +49,11 @@ Read this before changing routine editor, quick builder, exercise picker, weekly
   column) and drives the weekly plan, the CTA suggestion and the quality score.
   `removeRoutine` falls back to the most recently created remaining routine, or null.
   `duplicateRoutine` regenerates routine/day/exercise ids and does not change the active one.
-- **Ejercicio tab (harmonised layout, approved 2026-12-23):** in order, "Te toca <sesión>.", the weekly goal bar and
-  `RotationList`; with fixed days, `PosterTitle` "Tu semana." with `describeSuggestion`
-  as its line, one `PosterButton` (`startLabel`: "Empezar pierna", or "Empezar" when the name is long; "Continuar"
-  with an open session), `WeekPlanList` (seven flat rows with the same `DayDot` as Inicio; tapping a day starts it)
-  and rows for Editar rutina, Cómo entrenas, Mis rutinas, Calidad and Músculos. The last two unfold in place, one at a time, and render only when open.
+- **Ejercicio tab (user request 2026-12-31, ideas from MacroFactor and Hevy):** routine name (opens Mis rutinas) and "···"
+  (`RoutineMenuSheet`: Editar rutina, Cómo entrenas, Calidad, Músculos, Mis rutinas). Below, `WeekStrip` with fixed days or
+  `SessionTabs` in order; picking one only shows that session, never starts it. Then one title, one `PosterButton` and its exercises
+  (`SessionExerciseRow`, opens how to do it). With nothing picked it shows `suggestRoutineDay`, or the open session.
+  No boxes, no rows of settings on this screen.
 - **Editing a routine (user feedback 2026-12-26):** "Editar rutina" is its own row in Ejercicio and opens the editor on
   the suggested session (`dayId`). In the editor the exercises come right after the session's name and weekdays;
   copy/delete and routine name go below (a new routine is named first). Weekdays appear there only with fixed days.

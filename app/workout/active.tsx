@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AccessibilityInfo, Animated, View, Pressable, Alert, Dimensions, ScrollView, type ScrollViewInstance, Modal, FlatList, type HostInstance } from 'react-native';
+  AccessibilityInfo, Animated, View, Pressable, Alert, Dimensions, ScrollView, type ScrollViewInstance, Modal, FlatList, type HostInstance, useWindowDimensions,
+} from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -13,7 +14,7 @@ import { PosterButton } from '@/components/ui/PosterButton';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { colors, spacing, radius } from '@/theme/tokens';
 import { useRoutinesStore, RoutineDay } from '@/store/routines';
-import { useWorkoutsStore, type SetPatch, Workout, WorkoutExercise } from '@/store/workouts';
+import { useWorkoutsStore, type SetEntry, type SetPatch, Workout, WorkoutExercise } from '@/store/workouts';
 import { useWorkoutScreen, workoutSession, type LivePr } from '@/store/workoutScreen';
 import { useWorkoutView } from '@/store/workoutView';
 import { useAppStore, LOCAL_USER_ID } from '@/store/app';
@@ -33,15 +34,12 @@ import {
   getPreviousSetValue,
 } from '@/lib/workoutCompare';
 import { WorkoutHeader } from '@/components/workout/WorkoutHeader';
-import { SetProgressPills } from '@/components/workout/SetProgressPills';
 import { RestRing } from '@/components/workout/RestRing';
 import { RestTimerPicker } from '@/components/workout/RestTimerPicker';
-import { Chip } from '@/components/ui/Chip';
 import { adjustRest, formatRest, resolveRest, REST_STEP, spokenRest } from '@/lib/restTimer';
 import { useRestPreference } from '@/store/restPreference';
 import { RestPuzzle } from '@/components/workout/RestPuzzle';
-import { PrCelebration } from '@/components/workout/PrCelebration';
-import { LivePrBanner } from '@/components/workout/LivePrBanner';
+import { RecordLine } from '@/components/workout/RecordLine';
 import {
   validateSetForCompletion,
   validateWorkoutForFinish,
@@ -55,7 +53,6 @@ import { dayTitle } from '@/lib/homeToday';
 import { uuidv4 } from '@/lib/ids';
 import { runHapticSafely } from '@/lib/haptics';
 import { useReduceMotion } from '@/components/ui/useReduceMotion';
-import { RestMascotCoach } from '@/components/workout/RestMascotCoach';
 import { SaveWorkoutForm } from '@/components/workout/SaveWorkoutForm';
 import { WorkoutExerciseList } from '@/components/workout/WorkoutExerciseList';
 import { ExerciseMenuSheet } from '@/components/workout/ExerciseMenuSheet';
@@ -79,7 +76,7 @@ import { duration as motionDuration, spring as motionSpring } from '@/theme/moti
 /** Tiempo máximo esperando a que el servidor confirme los puntos del entreno. */
 const POINTS_CONFIRM_TIMEOUT_MS = 15_000;
 
-const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 /** `save`: la sesión ya está guardada y falta decidir nombre, foto y quién la ve. */
 type Phase = 'warmup' | 'set' | 'rest' | 'save' | 'summary';
@@ -191,14 +188,13 @@ export default function ActiveWorkout() {
   const [restStartedAt, setRestStartedAt] = useState<number | null>(null);
   const [restElapsed, setRestElapsed] = useState(0);
   // ±15 s: solo cambia el descanso en marcha, identificado por su inicio.
-  const { livePr, celebrated, setLivePr, endCelebration } = useWorkoutScreen();
+  const { livePr, setLivePr } = useWorkoutScreen();
   const adjusted = useWorkoutScreen((s) => s.adjusted);
   const setAdjusted = useWorkoutScreen((s) => s.setAdjusted);
   const setScreenOpen = useWorkoutScreen((s) => s.setOpen);
   const [warmupStartedAt, setWarmupStartedAt] = useState<number | null>(null);
   const [warmupElapsed, setWarmupElapsed] = useState(0);
   const [elapsed, setElapsed] = useState(0);
-  const gains = gmoGainsForStreak(useAppStore((s) => s.streakWeeks));
   const restoredWorkoutId = useRef<string | null>(null);
   const latestActions = useRef<
     | (WorkoutListActions &
@@ -899,14 +895,15 @@ export default function ActiveWorkout() {
       ? 'Siguiente serie'
       : 'Siguiente ejercicio';
 
+  const clearLivePr = useWorkoutScreen.getState().clearLivePr;
+
   // ---- header context text ----
   let headerContext = routine?.name ?? active?.routineName ?? 'Entrenamiento';
   const listView = viewMode === 'list' && (phase === 'set' || phase === 'rest') && active !== null;
   const listNext = phase === 'rest' ? next : { exIdx, setIdx };
   const listNextSetId = listNext ? active?.exercises[listNext.exIdx]?.sets[listNext.setIdx]?.id : undefined;
-  // Un récord de otro descanso no se vuelve a enseñar al regresar de minimizar.
+  // Un récord de otro descanso no se enseña en este.
   const restPr = phase === 'rest' && livePr?.setId === currentSet?.id ? livePr : null;
-  const celebrating = restPr !== null && !celebrated;
   if (listView) {
     headerContext = day?.name ?? headerContext;
   } else if (phase === 'set') {
@@ -965,11 +962,6 @@ export default function ActiveWorkout() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.base }}>
-      <View
-        style={{ flex: 1 }}
-        accessibilityElementsHidden={celebrating}
-        importantForAccessibility={celebrating ? 'no-hide-descendants' : 'auto'}
-      >
       {/* Header: close + contexto + chip de tiempo + barra de progreso global */}
       <View style={{ paddingTop: insets.top + spacing.md, paddingBottom: spacing.sm }}>
         <WorkoutHeader
@@ -1001,6 +993,25 @@ export default function ActiveWorkout() {
             bottomInset={phase === 'rest' ? 0 : insets.bottom}
             actions={listActions}
           />
+          {/* Encima de la lista y sin recibir toques: las series no se mueven al salir ni al irse. */}
+          {restPr ? (
+            <View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                paddingHorizontal: spacing.lg,
+                // Cubre entera la cabecera del ejercicio de arriba, no media.
+                height: 68,
+                justifyContent: 'center',
+                backgroundColor: colors.bg.base,
+              }}
+            >
+              <RecordLine key={restPr.setId} compact pr={restPr} unit={profile.unit} onDone={clearLivePr} />
+            </View>
+          ) : null}
           {phase === 'rest' ? (
             <WorkoutRestBar
               elapsed={restElapsed}
@@ -1072,28 +1083,20 @@ export default function ActiveWorkout() {
               next
                 ? {
                     exercise: active.exercises[next.exIdx],
+                    set: active.exercises[next.exIdx].sets[next.setIdx],
                     setNumber: next.setIdx + 1,
                     totalSets: active.exercises[next.exIdx].sets.length,
                   }
                 : null
             }
-            currentExercise={currentEx}
-            currentSetIdx={setIdx}
-            completedSets={active.exercises.reduce(
-              (total, ex) => total + ex.sets.filter((s) => s.isCompleted).length,
-              0,
-            )}
             livePr={restPr}
-            mascotPaused={celebrating}
             unit={profile.unit}
-            onDismissLivePr={() => setLivePr(null)}
+            onRecordDone={clearLivePr}
             onConfirm={handleRestConfirm}
           />
         )}
       </Animated.View>
       )}
-
-      </View>
 
       <WorkoutExerciseList
         visible={listOpen}
@@ -1126,19 +1129,6 @@ export default function ActiveWorkout() {
         onClose={() => setSwapIdx(null)}
         onSelect={handleSwapSelect}
       />
-
-      {restPr && celebrating ? (
-        <PrCelebration
-          key={restPr.setId}
-          exerciseName={restPr.exerciseName}
-          weightKg={restPr.weightKg}
-          reps={restPr.reps}
-          record={restPr.record}
-          unit={profile.unit}
-          gains={gains}
-          onDone={endCelebration}
-        />
-      ) : null}
     </View>
   );
 }
@@ -1391,13 +1381,9 @@ function RestPhase({
   onAdjust,
   nextLabel,
   next,
-  currentExercise,
-  currentSetIdx,
-  completedSets,
   livePr,
-  mascotPaused,
   unit,
-  onDismissLivePr,
+  onRecordDone,
   onConfirm,
 }: {
   elapsed: number;
@@ -1410,33 +1396,13 @@ function RestPhase({
   onChangeTimer: (seconds: number | undefined) => void;
   onAdjust: (delta: number) => void;
   nextLabel: string;
-  next: { exercise: WorkoutExercise; setNumber: number; totalSets: number } | null;
-  currentExercise: WorkoutExercise;
-  currentSetIdx: number;
-  completedSets: number;
+  next: { exercise: WorkoutExercise; set: SetEntry; setNumber: number; totalSets: number } | null;
   livePr: LivePr | null;
-  /** GMO espera quieto mientras otro celebra el récord delante. */
-  mascotPaused: boolean;
   unit: 'kg' | 'lb';
-  onDismissLivePr: () => void;
+  onRecordDone: () => void;
   onConfirm: () => void;
 }) {
-  // Pills de lo que viene; si era la última serie del workout, mostramos el
-  // ejercicio actual ya completo.
-  const pillsEx = next ? next.exercise : currentExercise;
-  const pillsTotal = next ? next.totalSets : currentExercise.sets.length;
-  const pillsCurrent = next ? next.setNumber - 1 : currentSetIdx;
-  const pillsCompleted = pillsEx.sets.filter((s) => s.isCompleted).length;
-  // Se fija al entrar: cerrar el aviso de récord no debe reiniciar a GMO.
-  const [gmo] = useState(() => {
-    const scene = livePr
-      ? ('record' as const)
-      : wearsTankAt(completedSets)
-        ? ('tank' as const)
-        : ('rest' as const);
-    return { scene, phrase: gmoLine(scene, completedSets) };
-  });
-  const gains = gmoGainsForStreak(useAppStore((s) => s.streakWeeks));
+  const { width, height } = useWindowDimensions();
   const scroll = useRef<ScrollViewInstance>(null);
   const viewport = useRef(0);
   // "Ruta" vive dentro de la fase: al terminar el descanso se desmonta y se cierra.
@@ -1452,54 +1418,22 @@ function RestPhase({
 
   return (
     <>
-      {/* Arriba: label + pills de la serie que viene */}
-      <View>
-        <View>
-          <Text
-            variant="heading"
-            tone="muted"
-            style={{
-              textAlign: 'center',
-              marginBottom: spacing.md,
-            }}
-          >
-            Descanso
-          </Text>
-          {/* Flotante: no desplaza el reloj ni el botón de fase. */}
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel="Jugar a Ruta"
-            onPress={(event) => {
-              setPuzzleTrigger(event.currentTarget);
-              setPuzzleOpen(true);
-            }}
-            style={{
-              position: 'absolute',
-              top: -spacing.sm,
-              right: 0,
-              width: 44,
-              height: 44,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Icon name="route" size={22} color={colors.text.secondary} />
-          </PressableScale>
+      {/* Alto fijo: el récord llega y se va sin mover el reloj. */}
+      <View style={{ minHeight: 88, flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+        <View style={{ flex: 1 }}>
+          {livePr ? <RecordLine key={livePr.setId} pr={livePr} unit={unit} onDone={onRecordDone} /> : null}
         </View>
-        <SetProgressPills total={pillsTotal} current={pillsCurrent} completedCount={pillsCompleted} />
-        {livePr && (
-          <View style={{ marginTop: spacing.md }}>
-            <LivePrBanner
-              key={livePr.setId}
-              exerciseName={livePr.exerciseName}
-              weightKg={livePr.weightKg}
-              reps={livePr.reps}
-              record={livePr.record}
-              unit={unit}
-              onDismiss={onDismissLivePr}
-            />
-          </View>
-        )}
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel="Jugar a Ruta"
+          onPress={(event) => {
+            setPuzzleTrigger(event.currentTarget);
+            setPuzzleOpen(true);
+          }}
+          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' }}
+        >
+          <Icon name="route" size={22} color={colors.text.muted} />
+        </PressableScale>
       </View>
 
       <ScrollView
@@ -1508,27 +1442,14 @@ function RestPhase({
           viewport.current = nativeEvent.layout.height;
         }}
         style={{ flex: 1, alignSelf: 'stretch', minHeight: 0 }}
-        contentContainerStyle={{
-          flexGrow: 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-          paddingVertical: spacing.sm,
-        }}
+        contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center' }}
         showsVerticalScrollIndicator={false}
       >
-        <RestMascotCoach
-          phrase={gmo.phrase}
-          scene={gmo.scene}
-          gains={gains}
-          play={!mascotPaused}
-          // En pantallas bajas cede sitio para que los ±15 s se vean sin deslizar.
-          mascotSize={SCREEN_HEIGHT < 640 ? 72 : Math.max(104, Math.min(144, SCREEN_HEIGHT * 0.16))}
-          style={{ paddingVertical: spacing.sm }}
-        />
         <RestRing
           elapsed={elapsed}
           countdown={countdown}
-          size={Math.max(152, Math.min(200, SCREEN_HEIGHT * 0.23))}
+          // En pantallas bajas cede sitio para que los ±15 s se vean sin deslizar.
+          size={Math.round(Math.max(120, Math.min(300, width * 0.76, height - 455)))}
         />
         <RestTimerControls
           restTimer={restTimer}
@@ -1542,38 +1463,33 @@ function RestPhase({
           onChangeTimer={onChangeTimer}
           onAdjust={onAdjust}
         />
-
-        <View
-          style={{
-            alignSelf: 'stretch',
-            marginTop: spacing.lg,
-            paddingTop: spacing.md,
-            borderTopWidth: 1,
-            borderTopColor: colors.border,
-          }}
-        >
-          {next ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-              <ExerciseThumb exerciseId={next.exercise.exerciseId} size={44} />
-              <View style={{ flex: 1 }}>
-                <Text variant="caption" tone="muted">
-                  Siguiente
-                </Text>
-                <Text weight="semibold" numberOfLines={1}>
-                  {next.exercise.exerciseName}
-                </Text>
-              </View>
-              <Text variant="caption" tone="secondary" numeric>
-                Serie {next.setNumber} de {next.totalSets}
-              </Text>
-            </View>
-          ) : (
-            <Text weight="semibold" style={{ textAlign: 'center' }}>
-              Entreno listo para cerrar
-            </Text>
-          )}
-        </View>
       </ScrollView>
+
+      {next ? (
+        <View
+          accessible
+          style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg }}
+        >
+          <ExerciseThumb exerciseId={next.exercise.exerciseId} size={48} decorative />
+          <View style={{ flex: 1 }}>
+            <Text variant="caption" tone="muted" numeric>
+              Sigue · serie {next.setNumber} de {next.totalSets}
+            </Text>
+            <Text weight="bold" numberOfLines={1}>
+              {next.exercise.exerciseName}
+            </Text>
+          </View>
+          <Text weight="bold" numeric>
+            {next.set.weightKg > 0
+              ? `${formatWeight(next.set.weightKg, unit)} × ${next.set.reps}`
+              : `${next.set.reps} reps`}
+          </Text>
+        </View>
+      ) : (
+        <Text tone="secondary" style={{ textAlign: 'center', paddingVertical: spacing.lg }}>
+          Era la última serie
+        </Text>
+      )}
 
       <PosterButton title={nextLabel} onPress={onConfirm} />
 
@@ -1609,23 +1525,22 @@ function RestTimerControls({
   const [open, setOpen] = useState(false);
   return (
     <View
-      style={{ alignSelf: 'stretch', gap: spacing.md, marginTop: spacing.md }}
+      style={{ alignSelf: 'stretch', gap: spacing.md, marginTop: spacing.lg }}
       onLayout={({ nativeEvent: { layout } }) => {
         if (open) onOpened(layout.y + layout.height);
       }}
     >
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: spacing.sm }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: spacing.lg }}>
         {restTimer !== undefined ? (
-          <Chip
-            label={`−${REST_STEP} s`}
+          <RestAction
+            label={`−${REST_STEP}`}
             accessibilityLabel={`Quitar ${REST_STEP} segundos`}
             disabled={finished}
             onPress={() => onAdjust(-REST_STEP)}
           />
         ) : null}
-        <Chip
-          icon="clock"
-          label={restTimer === undefined ? 'Poner tiempo' : formatRest(restTimer)}
+        <RestAction
+          label={restTimer === undefined ? 'Poner tiempo' : null}
           accessibilityLabel={
             restTimer === undefined
               ? 'Poner tiempo de descanso'
@@ -1636,8 +1551,8 @@ function RestTimerControls({
           onPress={() => setOpen((value) => !value)}
         />
         {restTimer !== undefined ? (
-          <Chip
-            label={`+${REST_STEP} s`}
+          <RestAction
+            label={`+${REST_STEP}`}
             accessibilityLabel={`Agregar ${REST_STEP} segundos`}
             onPress={() => onAdjust(REST_STEP)}
           />
@@ -1654,6 +1569,49 @@ function RestTimerControls({
         />
       ) : null}
     </View>
+  );
+}
+
+/** Texto que se pulsa, sin caja. Sin texto es el reloj para cambiar el tiempo. */
+function RestAction({
+  label,
+  accessibilityLabel,
+  accessibilityHint,
+  disabled = false,
+  expanded,
+  onPress,
+}: {
+  label: string | null;
+  accessibilityLabel: string;
+  accessibilityHint?: string;
+  disabled?: boolean;
+  expanded?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled, expanded }}
+      disabled={disabled}
+      onPress={onPress}
+      style={{
+        minWidth: 64,
+        minHeight: 48,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: disabled ? 0.35 : 1,
+      }}
+    >
+      {label === null ? (
+        <Icon name="clock" size={22} color={expanded ? colors.text.primary : colors.text.secondary} />
+      ) : (
+        <Text variant="heading" weight="semibold" tone="secondary" numeric maxFontSizeMultiplier={1.4}>
+          {label}
+        </Text>
+      )}
+    </PressableScale>
   );
 }
 
@@ -1727,6 +1685,7 @@ function Summary({
       weeklyBefore !== null &&
       weeklyBefore.daysThisWeek < weeklyBefore.weeklyGoalDays &&
       daysThisWeek >= weeklyBefore.weeklyGoalDays,
+    tank: wearsTankAt(lineSeed),
   });
   const phrase = gmoLine(hero.line, lineSeed);
 

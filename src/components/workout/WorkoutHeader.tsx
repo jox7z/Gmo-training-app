@@ -113,8 +113,6 @@ export function WorkoutHeader({ context, elapsedLabel, segments, onOpenList, vie
               height: 44,
               alignItems: 'center',
               justifyContent: 'center',
-              borderRadius: radius.sm,
-              backgroundColor: colors.bg.elevated,
             }}
           >
             <Icon name={view.mode === 'list' ? 'card' : 'list'} size={20} color={colors.text.primary} />

@@ -25,12 +25,9 @@ Read completely before acting:
 
 - `app/workout/active.tsx`
 - `src/components/workout/BigStepperInput.tsx`
-- `src/components/workout/ExerciseHero.tsx`
-- `src/components/workout/LivePrBanner.tsx`
-- `src/components/workout/PrCelebration.tsx`
 - `src/components/workout/{SetEditor,SetCell,KeyboardDone,WorkoutListView,ExerciseMenuSheet}.tsx`
 - `src/store/workoutView.ts`, `src/store/workoutScreen.ts`
-- `src/components/workout/{MinimizedWorkoutBar.tsx,useWorkoutBarSpace.ts}`
+- `src/components/workout/{useWorkoutTab.ts,useWorkoutMinimized.ts}`
 - `src/components/workout/PlateCalculatorModal.tsx`
 - `src/components/workout/SetProgressPills.tsx`
 - `src/components/workout/WorkoutHeader.tsx`

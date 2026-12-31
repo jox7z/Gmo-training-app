@@ -47,8 +47,7 @@ Animation inside another specialist's file is agreed with that owner first; only
 - Feed refresh renders `assets/brand/gmo-mark-transparent.png`, runs one complete
   turn per manual refresh, finishes that turn after fast responses, and never
   loops.
-- Active-workout rest uses one finite `RestMascotCoach` entrance, then remains
-  static. There is no set splash, rotating rest phrase or pulsing progress.
+- Active-workout rest has no mascot; only `RecordLine` plays once and leaves. There is no set splash, rotating rest phrase or pulsing progress.
 - Under Reduce Motion, mascot and phase transitions render directly at their
   final state; routine entrances and PR autoplay also remain static.
 - Never change business state, navigation gates, persistence or backend contracts.

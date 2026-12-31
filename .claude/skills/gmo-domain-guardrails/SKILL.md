@@ -33,8 +33,7 @@ Read `AGENTS.md` and the touched source before editing. Keep Spanish UI copy.
   `now/min/max`: Fabric may convert them to native integers and crash on `22.5`.
 - Active workout facts use the open `WorkoutMetric` hierarchy. Keep ordinary
   progress neutral, one red phase CTA, and red/ember only for records or explicit
-  states. Every rest phase renders `RestMascotCoach` once with stable copy and
-  finite motion; Reduce Motion is static. `RestRing` reports elapsed time, or counts down a rest the user set (standard or per exercise).
+  states. The rest phase has no mascot, except the short `RecordLine`. `RestRing` reports elapsed time, or counts down a rest the user set (standard or per exercise).
   Never infer recovery, prescribe rest minutes, rotate phrases, pulse progress or
   restore the full-screen set splash.
 - Give `ExerciseProgressPicker` only trained exercises. Preserve legacy IDs, local selection, and complete-list search. Apply sheet behavior from `gmo-mobile-product-design` and image behavior from `gmo-mobile-assets`.

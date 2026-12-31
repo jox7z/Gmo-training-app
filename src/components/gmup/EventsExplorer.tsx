@@ -9,7 +9,6 @@ import { SkeletonRows } from '@/components/ui/Skeleton';
 import { Icon } from '@/components/Icon';
 import { EventCard } from '@/components/EventCard';
 import { SocialErrorState } from '@/components/social/SocialErrorState';
-import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
 import { colors, spacing } from '@/theme/tokens';
 import { useEvents, type EventFilter } from '@/lib/queries/events';
 import type { CommunityEvent } from '@/lib/repos/events';
@@ -30,7 +29,6 @@ const EVENT_FILTERS: { key: EventFilter; label: string }[] = [
 export function EventsExplorer() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const workoutBar = useWorkoutBarSpace();
   const [filter, setFilter] = useState<EventFilter>('all');
   const eventsQuery = useEvents(filter);
   const events = eventsQuery.data ?? [];
@@ -92,7 +90,7 @@ export function EventsExplorer() {
         </View>
       }
       contentContainerStyle={{
-        paddingBottom: workoutBar + insets.bottom + spacing.lg,
+        paddingBottom: insets.bottom + spacing.lg,
         width: '100%',
         maxWidth: 600,
         alignSelf: 'center',

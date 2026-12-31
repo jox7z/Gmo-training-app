@@ -5,6 +5,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { colors } from '@/theme/tokens';
 import { IdleGmo } from '@/components/IdleGmo';
 import { useTabBarTop } from '@/components/ui/useTabBarClearance';
+import { useWorkoutTab } from '@/components/workout/useWorkoutTab';
 import { useMainTabsStore, type MainTabName } from '@/store/mainTabs';
 
 /**
@@ -47,6 +48,7 @@ export default function TabsLayout() {
   const tabBarTop = useTabBarTop();
   // Las pestañas siguen montadas debajo de un entrenamiento o un detalle.
   const focused = useIsFocused();
+  const workoutTab = useWorkoutTab();
   const requestedTab = useMainTabsStore((state) => state.requestedTab);
   const consumeTabRequest = useMainTabsStore((state) => state.consumeRequest);
 
@@ -63,6 +65,7 @@ export default function TabsLayout() {
         <NativeTabs
           minimizeBehavior="onScrollDown"
           tintColor={colors.primary.DEFAULT}
+          badgeBackgroundColor={colors.primary.DEFAULT}
           {...(Platform.OS === 'android' ? ANDROID_APPEARANCE : null)}
         >
           <NativeTabs.Trigger name="index">
@@ -80,8 +83,14 @@ export default function TabsLayout() {
             />
           </NativeTabs.Trigger>
           <NativeTabs.Trigger name="routines">
-            <NativeTabs.Trigger.Label>Ejercicio</NativeTabs.Trigger.Label>
-            <NativeTabs.Trigger.Icon sf="dumbbell" md="fitness_center" />
+            {/* Con un entreno minimizado, la propia pestaña lleva la cuenta: nada flota encima. */}
+            <NativeTabs.Trigger.Label>{workoutTab ?? 'Ejercicio'}</NativeTabs.Trigger.Label>
+            <NativeTabs.Trigger.Icon
+              sf={workoutTab ? 'timer' : 'dumbbell'}
+              md={workoutTab ? 'timer' : 'fitness_center'}
+            />
+            {/* Vacío es un punto: el sistema no deja teñir una pestaña sin elegir. */}
+            <NativeTabs.Trigger.Badge hidden={!workoutTab} />
           </NativeTabs.Trigger>
           <NativeTabs.Trigger name="progress">
             <NativeTabs.Trigger.Label>Progreso</NativeTabs.Trigger.Label>

@@ -25,7 +25,6 @@ import { SkeletonRows } from '@/components/ui/Skeleton';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Avatar } from '@/components/Avatar';
 import { SocialErrorState } from '@/components/social/SocialErrorState';
-import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
 import { colors, spacing, RANKS, type RankId } from '@/theme/tokens';
 import { useGlobalLeaderboard, type GlobalRankEntry } from '@/lib/queries/social';
 
@@ -43,7 +42,6 @@ export function GlobalRanking() {
   const [infoOpen, setInfoOpen] = useState(false);
   const infoReturnFocusTarget = useRef<HostInstance | number | null>(null);
   const insets = useSafeAreaInsets();
-  const workoutBar = useWorkoutBarSpace();
   const leaderboardQuery = useGlobalLeaderboard(50);
   const entries = leaderboardQuery.data ?? [];
   const hasEntries = entries.length > 0;
@@ -104,7 +102,7 @@ export function GlobalRanking() {
       }
       contentContainerStyle={{
         paddingTop: spacing.sm,
-        paddingBottom: workoutBar + insets.bottom + spacing.lg,
+        paddingBottom: insets.bottom + spacing.lg,
         flexGrow: 1,
         // Columna social: ancho completo en móvil, 600 px centrados en tablet.
         width: '100%',

@@ -9,21 +9,17 @@
 import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
-
 /** Alto de la barra sin el área segura (UITabBar ≈ 49 pt; Material 3 = 80 dp). */
 export const NATIVE_TAB_BAR_HEIGHT = Platform.OS === 'ios' ? 50 : 80;
 
 /** Relleno inferior que necesita el contenido de una pestaña para no quedar tapado. */
 export function useTabBarClearance(): number {
   const insets = useSafeAreaInsets();
-  // Con un entreno minimizado, su barra tapa un poco más.
-  const workoutBar = useWorkoutBarSpace();
-  return workoutBar + (Platform.OS === 'ios' ? insets.bottom + NATIVE_TAB_BAR_HEIGHT : 0);
+  return Platform.OS === 'ios' ? insets.bottom + NATIVE_TAB_BAR_HEIGHT : 0;
 }
 
 /** Borde superior de la barra medido desde el fondo de la pantalla (para capas a pantalla completa). */
 export function useTabBarTop(): number {
   const insets = useSafeAreaInsets();
-  return insets.bottom + NATIVE_TAB_BAR_HEIGHT + useWorkoutBarSpace();
+  return insets.bottom + NATIVE_TAB_BAR_HEIGHT;
 }

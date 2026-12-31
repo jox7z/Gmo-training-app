@@ -26,25 +26,23 @@ interface WorkoutScreenState {
   adjusted: { startedAt: number; seconds: number } | null;
   /** Ejercicio en el que se estaba, para volver a él aunque no tenga series hechas. */
   lastExerciseEntryId: string | null;
-  /** Último récord y si su celebración ya se vio. Vale solo para su descanso. */
+  /** Récord recién hecho, hasta que su aviso se va solo. Vale solo para su descanso. */
   livePr: LivePr | null;
-  celebrated: boolean;
   setLivePr: (livePr: LivePr | null) => void;
-  endCelebration: () => void;
+  clearLivePr: () => void;
   setOpen: (open: boolean) => void;
   setLastExercise: (entryId: string) => void;
   setAdjusted: (adjusted: WorkoutScreenState['adjusted']) => void;
 }
 
-/** Lo que comparten la pantalla de entrenar y la barra del entreno minimizado. No se guarda. */
+/** Lo que comparten la pantalla de entrenar y el resto de la app con el entreno minimizado. No se guarda. */
 export const useWorkoutScreen = create<WorkoutScreenState>((set) => ({
   open: false,
   adjusted: null,
   lastExerciseEntryId: null,
   livePr: null,
-  celebrated: false,
-  setLivePr: (livePr) => set({ livePr, celebrated: false }),
-  endCelebration: () => set({ celebrated: true }),
+  setLivePr: (livePr) => set({ livePr }),
+  clearLivePr: () => set({ livePr: null }),
   setOpen: (open) => set({ open }),
   setLastExercise: (lastExerciseEntryId) => set({ lastExerciseEntryId }),
   setAdjusted: (adjusted) => set({ adjusted }),

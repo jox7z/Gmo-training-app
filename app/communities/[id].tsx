@@ -28,7 +28,6 @@ import { FeedItem } from '@/components/feed/FeedItem';
 import { ModerationSheet } from '@/components/social/ModerationSheet';
 import { CommentSheet } from '@/components/feed/CommentSheet';
 import { SocialErrorState } from '@/components/social/SocialErrorState';
-import { useWorkoutBarSpace } from '@/components/workout/useWorkoutBarSpace';
 import { colors, radius, spacing, RANKS } from '@/theme/tokens';
 import {
   useCommunity,
@@ -73,7 +72,6 @@ export default function CommunityDetailScreen() {
   const router   = useRouter();
   const toast    = useToast();
   const insets   = useSafeAreaInsets();
-  const workoutBar = useWorkoutBarSpace();
   const [tab, setTab] = useState<DetailTab>('muro');
   const profile  = useAppStore((s) => s.profile);
 
@@ -377,7 +375,7 @@ export default function CommunityDetailScreen() {
         </View>
 
         {/* Tab content */}
-        <View style={{ paddingBottom: workoutBar + insets.bottom + spacing.xl }}>
+        <View style={{ paddingBottom: insets.bottom + spacing.xl }}>
           {tab === 'muro'    && (
             <MuroTab
               communityId={community.id}
