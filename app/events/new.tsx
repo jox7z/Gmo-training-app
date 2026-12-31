@@ -146,12 +146,6 @@ export default function NewEventScreen() {
               flexDirection: 'row',
               alignItems: 'center',
               gap: spacing.xs,
-              paddingHorizontal: spacing.sm,
-              paddingVertical: spacing.xs,
-              borderRadius: radius.sm,
-              backgroundColor: colors.primary.muted,
-              borderWidth: 1,
-              borderColor: colors.primary.DEFAULT,
               maxWidth: 140,
             }}
           >

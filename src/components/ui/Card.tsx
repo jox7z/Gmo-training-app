@@ -15,7 +15,6 @@ export function Card({
   children,
   ...rest
 }: Props) {
-  const hasOpenSides = variant === 'stream' || variant === 'section';
   const variantStyle: ViewStyle = (() => {
     switch (variant) {
       case 'elevated':
@@ -46,15 +45,8 @@ export function Card({
           borderColor: colors.border,
         };
       case 'section':
-        return {
-          backgroundColor: colors.bg.card,
-          borderRadius: 0,
-          borderTopWidth: 1,
-          borderBottomWidth: 1,
-          borderLeftWidth: 0,
-          borderRightWidth: 0,
-          borderColor: colors.border,
-        };
+        // Solo agrupa: el espacio separa, sin fondo ni líneas.
+        return { backgroundColor: 'transparent', paddingHorizontal: 0 };
       default:
         return { backgroundColor: colors.bg.card };
     }
@@ -71,7 +63,7 @@ export function Card({
         },
         variantStyle,
         style,
-        hasOpenSides && {
+        variant === 'stream' && {
           borderRadius: 0,
           borderLeftWidth: 0,
           borderRightWidth: 0,

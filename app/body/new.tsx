@@ -135,26 +135,7 @@ export default function NewBodyMeasurement() {
           }}
           keyboardShouldPersistTaps="handled"
         >
-          <Card padding="lg" style={{ alignItems: 'center', gap: spacing.sm }}>
-            <View
-              style={{
-                width: 56,
-                height: 56,
-                borderRadius: radius.sm,
-                backgroundColor: colors.primary.muted,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Icon name="scale" size={26} color={colors.primary.DEFAULT} />
-            </View>
-            <Text variant="heading">Registra tu peso</Text>
-            <Text variant="caption" tone="secondary" style={{ textAlign: 'center' }}>
-              Anota tu medición. El peso es obligatorio; el resto es opcional.
-            </Text>
-          </Card>
-
-          <Card padding="lg" style={{ gap: spacing.lg }}>
+          <Card variant="section" padding="xs" style={{ gap: spacing.lg }}>
             <Input
               label={`Peso (${unit})`}
               value={weight}

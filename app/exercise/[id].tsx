@@ -87,9 +87,7 @@ export default function ExerciseDetailScreen() {
           />
         </View>
         <View style={styles.invalidContent}>
-          <View style={styles.invalidIcon}>
-            <Icon name="dumbbell" size={36} color={colors.text.muted} />
-          </View>
+          <Icon name="dumbbell" size={40} color={colors.text.muted} />
           <Text variant="headline" style={styles.centeredText}>
             Ejercicio no encontrado
           </Text>
@@ -599,15 +597,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.lg,
     padding: spacing['2xl'],
-  },
-  invalidIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.bg.elevated,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
 });

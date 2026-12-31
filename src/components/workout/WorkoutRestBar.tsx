@@ -1,6 +1,5 @@
 import { View } from 'react-native';
 
-import { Chip } from '@/components/ui/Chip';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { REST_STEP, restClock } from '@/lib/restTimer';
@@ -37,11 +36,10 @@ export function WorkoutRestBar({ elapsed, countdown, hasNext, bottomInset, onAdj
         }}
       >
         {timed && left > 0 ? (
-          <Chip
+          <RestStep
             label={`−${REST_STEP}`}
             accessibilityLabel={`Quitar ${REST_STEP} segundos`}
             onPress={() => onAdjust(-REST_STEP)}
-            style={{ minHeight: 44, alignSelf: 'center' }}
           />
         ) : null}
         <View accessible style={{ flex: 1, alignItems: 'center' }}>
@@ -55,11 +53,10 @@ export function WorkoutRestBar({ elapsed, countdown, hasNext, bottomInset, onAdj
           ) : null}
         </View>
         {timed ? (
-          <Chip
+          <RestStep
             label={`+${REST_STEP}`}
             accessibilityLabel={`Agregar ${REST_STEP} segundos`}
             onPress={() => onAdjust(REST_STEP)}
-            style={{ minHeight: 44, alignSelf: 'center' }}
           />
         ) : null}
         <PressableScale
@@ -80,5 +77,29 @@ export function WorkoutRestBar({ elapsed, countdown, hasNext, bottomInset, onAdj
         </PressableScale>
       </View>
     </View>
+  );
+}
+
+/** Texto que se pulsa, sin caja. */
+function RestStep({
+  label,
+  accessibilityLabel,
+  onPress,
+}: {
+  label: string;
+  accessibilityLabel: string;
+  onPress: () => void;
+}) {
+  return (
+    <PressableScale
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      style={{ minWidth: 48, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Text weight="semibold" tone="secondary" numeric maxFontSizeMultiplier={1.3}>
+        {label}
+      </Text>
+    </PressableScale>
   );
 }

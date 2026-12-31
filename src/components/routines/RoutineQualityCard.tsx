@@ -66,7 +66,7 @@ export function RoutineQualityCard({ result, style }: Props) {
       accessibilityLabel={`GMO Rating ${result.score} de 100, nivel ${result.label}. ${accessibilitySummary}. Estimación de la planificación; no predice resultados.`}
     >
       <View style={styles.header}>
-        <Text variant="label" tone="accent">GMO RATING</Text>
+        <Text variant="label" tone="accent">GMO Rating</Text>
         <Text variant="heading" weight="bold">{result.label}</Text>
       </View>
 
@@ -131,10 +131,10 @@ export function RoutineQualityCard({ result, style }: Props) {
       </View>
 
       <View style={styles.legend}>
-        {BREAKDOWN.map(({ key, label, color }) => {
+        {BREAKDOWN.map(({ key, label }) => {
           const component = result.breakdown[key];
           return (
-            <View key={key} style={[styles.legendItem, { borderTopColor: color }]}>
+            <View key={key} style={styles.legendItem}>
               <Text variant="caption" weight="semibold">{label}</Text>
               <Text variant="heading" weight="black" numeric>
                 {Math.round(component.score)}
@@ -192,13 +192,11 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
   },
   legendItem: {
-    backgroundColor: colors.surfaceVeil,
-    borderTopWidth: 2,
     flexBasis: '47%',
     flexGrow: 1,
     gap: spacing.xs,
     minWidth: 120,
-    padding: spacing.md,
+    paddingVertical: spacing.sm,
   },
   disclaimer: { marginTop: spacing.lg },
 });

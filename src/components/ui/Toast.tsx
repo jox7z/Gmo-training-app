@@ -111,18 +111,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 ...shadow.card,
               }}
             >
-              <View
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: radius.sm,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: colors.surfaceVeil,
-                }}
-              >
-                <Icon name={ICON_BY_TONE[tone]} size={spacing.lg} color={palette.icon} />
-              </View>
+              <Icon name={ICON_BY_TONE[tone]} size={20} color={palette.icon} />
               <Text variant="body" weight="semibold" style={{ flex: 1 }}>
                 {cfg.message}
               </Text>

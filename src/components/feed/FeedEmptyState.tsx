@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/Icon';
 import { MascotState } from '@/components/MascotState';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 
 interface Props {
   onDiscover: () => void;
@@ -28,21 +28,7 @@ export function FeedEmptyState({ onDiscover }: Props) {
 export function FeedErrorState({ onRetry }: { onRetry: () => void }) {
   return (
     <Card padding="xl" style={{ alignItems: 'center', marginTop: spacing.lg }}>
-      <View
-        style={{
-          width: 64,
-          height: 64,
-          borderRadius: radius.sm,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: colors.dangerSoft,
-          borderWidth: 1,
-          borderColor: colors.danger,
-          marginBottom: spacing.md,
-        }}
-      >
-        <Icon name="close" size={28} color={colors.danger} />
-      </View>
+      <Icon name="close" size={36} color={colors.danger} />
       <Text variant="heading" style={{ textAlign: 'center' }}>
         No se pudieron cargar las publicaciones
       </Text>

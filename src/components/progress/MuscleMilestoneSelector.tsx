@@ -312,8 +312,6 @@ const styles = StyleSheet.create({
   },
   resultIcon: {
     alignItems: 'center',
-    backgroundColor: colors.surfaceVeil,
-    borderRadius: radius.sm,
     height: spacing['2xl'],
     justifyContent: 'center',
     width: spacing['2xl'],

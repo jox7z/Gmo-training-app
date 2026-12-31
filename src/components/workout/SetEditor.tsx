@@ -89,17 +89,14 @@ export function SetEditor({
           style={{
             width: ART_SIZE,
             height: ART_SIZE,
-            padding: spacing.xs,
-            borderRadius: radius.sm,
-            backgroundColor: colors.bg.card,
           }}
         >
           {frames ? (
             <ExerciseDemo key={exerciseId} frames={frames} name={exerciseName} />
           ) : (
-            <ExerciseThumb exerciseId={exerciseId} size={ART_SIZE - spacing.sm} />
+            <ExerciseThumb exerciseId={exerciseId} size={ART_SIZE} />
           )}
-          <View style={{ position: 'absolute', right: spacing.xs, bottom: spacing.xs }}>
+          <View style={{ position: 'absolute', right: 0, bottom: 0 }}>
             <Icon name="info" size={16} color={colors.text.primary} />
           </View>
         </View>
@@ -238,10 +235,6 @@ function Action({
         justifyContent: 'center',
         gap: spacing.xs,
         paddingHorizontal: spacing.sm,
-        borderRadius: radius.sm,
-        borderWidth: 1,
-        borderColor: colors.border,
-        backgroundColor: colors.bg.elevated,
       }}
     >
       <Icon name={icon} size={16} color={colors.text.secondary} />

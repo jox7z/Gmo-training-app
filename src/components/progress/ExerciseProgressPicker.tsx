@@ -675,10 +675,6 @@ const styles = StyleSheet.create({
     height: spacing['2xl'],
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.primary.glow,
-    backgroundColor: colors.bg.card,
   },
   emptyState: {
     flex: 1,

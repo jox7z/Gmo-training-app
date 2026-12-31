@@ -88,8 +88,12 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   after 20 s without touches: one eye and a waving arm, leaning from the edge, never the full face, legs or shadow. Policy lives in `src/lib/gmoPeek.ts` (5 min cooldown, 3 per
   session). It observes touches without consuming them and stays silent with a screen
   reader, open keyboard, background app or any screen covering the tabs (workouts).
-- **Section surfaces:** informational panels use `Card variant="section"`: square,
-  top/bottom separators only, no lateral border. `raised` remains for compact
+- **No little squares (user request 2026-12-31):** a box means that something is typed or ticked there (kg/reps cells, checkboxes,
+  calendar cells) or holds a photo. Icons go bare and a bit larger, exercise lists lead with the drawing and never a numbered tile,
+  and states are plain text (`Badge` has no background) in sentence case. Achievement levels are one bar in segments.
+  Before adding a `backgroundColor` behind an icon, a number or a label, don't.
+- **Section surfaces:** informational panels use `Card variant="section"`: it only groups, with no
+  background, lines or side padding. `raised` remains for compact
   selectable/navigable tiles, forms and controls. Inputs, buttons, state badges,
   modals and genuine circles keep their own complete border geometry.
 - **Visual hierarchy:** use intentional space and shared `Stat`/workout metrics

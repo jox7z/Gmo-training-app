@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { Badge } from '@/components/ui/Badge';
 import { Icon } from '@/components/Icon';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 import type { CommunityEvent } from '@/lib/repos/events';
 
 /**
@@ -60,26 +60,15 @@ export function EventCard({ event, onPress, layout = 'contained' }: Props) {
         style={{ gap: spacing.sm, opacity: isPast ? 0.6 : 1 }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-          <View
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: radius.md,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: isChallenge ? colors.primary.muted : colors.bg.raised,
-            }}
-          >
-            <Icon
-              name={isChallenge ? 'trophy' : 'map-pin'}
-              size={22}
-              color={isChallenge ? colors.primary.DEFAULT : colors.text.secondary}
-            />
-          </View>
+          <Icon
+            name={isChallenge ? 'trophy' : 'map-pin'}
+            size={28}
+            color={isChallenge ? colors.primary.DEFAULT : colors.text.secondary}
+          />
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-              <Badge label={isChallenge ? 'RETO' : 'QUEDADA'} tone={isChallenge ? 'brand' : 'muted'} />
-              {event.isJoined && <Badge label="INSCRITO" tone="success" />}
+              <Badge label={isChallenge ? 'Reto' : 'Quedada'} tone={isChallenge ? 'brand' : 'muted'} />
+              {event.isJoined && <Badge label="Inscrito" tone="success" />}
             </View>
             <Text weight="bold" numberOfLines={1} style={{ marginTop: 4 }}>
               {event.title}

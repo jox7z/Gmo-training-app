@@ -266,13 +266,9 @@ const ExerciseBlock = memo(function ExerciseBlock({
               marginHorizontal: spacing.lg,
               alignItems: 'center',
               justifyContent: 'center',
-              borderRadius: radius.sm,
-              borderWidth: 1,
-              borderColor: colors.border,
-              backgroundColor: colors.bg.elevated,
             }}
           >
-            <Text variant="caption" weight="semibold" tone="secondary">
+            <Text weight="semibold" tone="secondary">
               + Agregar serie
             </Text>
           </PressableScale>

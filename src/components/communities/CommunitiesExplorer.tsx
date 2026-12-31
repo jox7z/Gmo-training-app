@@ -176,21 +176,7 @@ export function CommunitiesExplorer() {
             />
           ) : (
             <Card padding="xl" style={{ alignItems: 'center', marginTop: spacing.xl }}>
-              <View
-                style={{
-                  width: 64,
-                  height: 64,
-                  borderRadius: radius.sm,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: colors.bg.elevated,
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                  marginBottom: spacing.md,
-                }}
-              >
-                <Icon name="users" size={28} color={colors.text.secondary} />
-              </View>
+              <Icon name="users" size={36} color={colors.text.secondary} />
               <Text variant="heading" style={{ textAlign: 'center' }}>
                 {filter === 'mine'
                   ? 'Aún no creaste ninguno'

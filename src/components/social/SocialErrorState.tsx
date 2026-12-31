@@ -3,7 +3,7 @@ import { Icon } from '@/components/Icon';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 
 interface SocialErrorStateProps {
   title: string;
@@ -42,20 +42,7 @@ export function SocialErrorState({
           alignSelf: compact ? 'stretch' : undefined,
         }}
       >
-        <View
-          style={{
-            width: compact ? spacing['2xl'] : spacing['4xl'],
-            height: compact ? spacing['2xl'] : spacing['4xl'],
-            borderRadius: radius.sm,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: colors.bg.elevated,
-            borderWidth: 1,
-            borderColor: colors.danger,
-          }}
-        >
-          <Icon name="close" size={compact ? spacing.md : spacing.xl} color={colors.danger} />
-        </View>
+        <Icon name="close" size={compact ? spacing.xl : 36} color={colors.danger} />
 
         <View
           style={{

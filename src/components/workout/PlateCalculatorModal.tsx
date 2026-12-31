@@ -168,20 +168,7 @@ export function PlateCalculatorModal({
               marginBottom: spacing.lg,
             }}
           >
-            <View
-              style={{
-                width: spacing['3xl'],
-                height: spacing['3xl'],
-                borderRadius: radius.sm,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: colors.primary.muted,
-                borderWidth: 1,
-                borderColor: colors.primary.glow,
-              }}
-            >
-              <Icon name="barbell" size={spacing.xl} color={colors.primary.DEFAULT} />
-            </View>
+            <Icon name="barbell" size={30} color={colors.primary.DEFAULT} />
             <View style={{ flex: 1 }}>
               <Text variant="headline">Calculadora de discos</Text>
               <Text variant="caption" tone="secondary">

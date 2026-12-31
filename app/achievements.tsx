@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
+import { SectionTitle } from '@/components/ui/PosterTitle';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Icon } from '@/components/Icon';
 import { GmoGainsPanel } from '@/components/profile/GmoGainsPanel';
@@ -69,18 +70,7 @@ export default function AchievementsScreen() {
         {/* Resumen global */}
         <Card variant="section" padding="lg">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-            <View
-              style={{
-                width: 52,
-                height: 52,
-                borderRadius: radius.sm,
-                backgroundColor: colors.primary.muted,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Icon name="trophy" size={26} color={colors.primary.DEFAULT} />
-            </View>
+            <Icon name="trophy" size={34} color={colors.primary.DEFAULT} />
             <View style={{ flex: 1 }}>
               <Text weight="bold" style={{ fontSize: 16 }}>
                 {pct}% completado
@@ -102,9 +92,7 @@ export default function AchievementsScreen() {
 
         {groups.map((group) => (
           <View key={group.category} style={{ gap: spacing.md }}>
-            <Text variant="label" tone="muted" style={{ letterSpacing: 2, marginTop: spacing.xs }}>
-              {group.label.toUpperCase()}
-            </Text>
+            <SectionTitle>{group.label}</SectionTitle>
             {group.items.map((item) => (
               <TrackCard key={item.def.id} progress={item} />
             ))}
@@ -124,28 +112,12 @@ function TrackCard({ progress }: { progress: AchievementProgress }) {
   return (
     <Card variant="section" padding="lg">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-        <AchievementMedal icon={def.icon} color={color} level={level} maxLevel={maxLevel} size={64} />
+        <AchievementMedal icon={def.icon} color={color} level={level} maxLevel={maxLevel} size={60} hideLevel />
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
             <Text weight="bold" style={{ flex: 1 }} numberOfLines={1}>
               {def.title}
             </Text>
-            {completed && (
-              <View
-                style={{
-                  paddingHorizontal: spacing.sm,
-                  paddingVertical: 2,
-                  borderRadius: radius.sm,
-                  backgroundColor: `${color}22`,
-                  borderWidth: 1,
-                  borderColor: `${color}66`,
-                }}
-              >
-                <Text variant="caption" weight="bold" style={{ color }}>
-                  Máx.
-                </Text>
-              </View>
-            )}
           </View>
           <Text variant="caption" tone="muted" numberOfLines={1} style={{ marginTop: 2 }}>
             {def.description}
@@ -158,51 +130,34 @@ function TrackCard({ progress }: { progress: AchievementProgress }) {
             </Text>
             {nextTier && (
               <Text variant="caption" tone="muted" numeric>
-                / {formatValue(nextTier.threshold)}{unit} · {nextTier.label}
+                de {nextTier.label}
               </Text>
             )}
           </View>
         </View>
       </View>
 
-      {/* Barra hacia el próximo nivel */}
-      {nextTier ? (
-        <ProgressBar value={progressToNext} color={color} style={{ marginTop: spacing.md }} />
-      ) : (
-        <ProgressBar value={1} color={color} style={{ marginTop: spacing.md }} />
-      )}
-
-      {/* Tira de niveles */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: spacing.md }}>
-        {def.tiers.map((tier) => {
-          const unlocked = value >= tier.threshold;
-          const isCurrent = currentTier?.id === tier.id;
-          return (
-            <View
+      {/* Un tramo por nivel; el que está en marcha se llena según el avance. */}
+      <View
+        accessible
+        accessibilityLabel={
+          nextTier ? `Nivel ${level} de ${maxLevel}. Siguiente: ${nextTier.label}` : 'Todos los niveles conseguidos'
+        }
+        style={{ gap: spacing.sm, marginTop: spacing.lg }}
+      >
+        <View style={{ flexDirection: 'row', gap: spacing.xs }}>
+          {def.tiers.map((tier) => (
+            <ProgressBar
               key={tier.id}
-              style={{
-                paddingHorizontal: spacing.sm,
-                paddingVertical: 4,
-                borderRadius: radius.sm,
-                backgroundColor: unlocked ? `${color}22` : colors.bg.elevated,
-                borderWidth: 1,
-                borderColor: isCurrent ? color : unlocked ? `${color}55` : colors.border,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 4,
-              }}
-            >
-              {unlocked && <Icon name="check" size={11} color={color} />}
-              <Text
-                variant="caption"
-                weight={unlocked ? 'bold' : 'regular'}
-                style={{ fontSize: 11, color: unlocked ? color : colors.text.muted }}
-              >
-                {tier.label}
-              </Text>
-            </View>
-          );
-        })}
+              value={value >= tier.threshold ? 1 : tier.id === nextTier?.id ? progressToNext : 0}
+              color={color}
+              style={{ flex: 1 }}
+            />
+          ))}
+        </View>
+        <Text variant="caption" tone="muted" numeric>
+          {nextTier ? `Nivel ${level} de ${maxLevel}` : 'Completo'}
+        </Text>
       </View>
     </Card>
   );
@@ -213,11 +168,11 @@ function ProgressBar({ value, color, style }: { value: number; color: string; st
   return (
     <View
       style={[
-        { height: 8, borderRadius: radius.sm, backgroundColor: colors.bg.elevated, overflow: 'hidden' },
+        { height: 6, borderRadius: radius.pill, backgroundColor: colors.bg.track, overflow: 'hidden' },
         style,
       ]}
     >
-      <View style={{ width: `${pct}%`, height: '100%', backgroundColor: color, borderRadius: radius.sm }} />
+      <View style={{ width: `${pct}%`, height: '100%', backgroundColor: color, borderRadius: radius.pill }} />
     </View>
   );
 }

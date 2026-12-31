@@ -249,8 +249,8 @@ export function AchievementUnlockModal({ queue, visible, onClose }: Props) {
             marginTop: spacing.xl,
           }}
         >
-          <Text variant="label" style={{ color, letterSpacing: 3 }}>
-            LOGRO DESBLOQUEADO
+          <Text variant="label" style={{ color }}>
+            Logro desbloqueado
           </Text>
           <Text
             style={{
@@ -267,12 +267,6 @@ export function AchievementUnlockModal({ queue, visible, onClose }: Props) {
           <View
             style={{
               marginTop: spacing.md,
-              paddingHorizontal: spacing.lg,
-              paddingVertical: 6,
-              borderRadius: radius.sm,
-              backgroundColor: `${color}22`,
-              borderWidth: 1,
-              borderColor: `${color}66`,
             }}
           >
             <Text weight="bold" style={{ color }}>

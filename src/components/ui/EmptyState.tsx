@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 import { Button } from './Button';
 import { Card } from './Card';
 import { Text } from './Text';
@@ -38,11 +38,11 @@ interface Props {
   style?: StyleProp<ViewStyle>;
 }
 
-const TONES: Record<EmptyTone, { bg: string; border: string; fg: string }> = {
-  neutral: { bg: colors.bg.elevated, border: colors.border, fg: colors.text.secondary },
-  brand: { bg: colors.primary.muted, border: colors.primary.DEFAULT, fg: colors.primary.DEFAULT },
-  accent: { bg: colors.primary.muted, border: colors.primary.DEFAULT, fg: colors.primary.DEFAULT },
-  danger: { bg: colors.dangerSoft, border: colors.danger, fg: colors.danger },
+const TONES: Record<EmptyTone, string> = {
+  neutral: colors.text.secondary,
+  brand: colors.primary.DEFAULT,
+  accent: colors.primary.DEFAULT,
+  danger: colors.danger,
 };
 
 export function EmptyState({
@@ -57,9 +57,7 @@ export function EmptyState({
   children,
   style,
 }: Props) {
-  const palette = TONES[tone];
-  const frame = compact ? spacing['2xl'] + spacing.sm : spacing['3xl'] + spacing.lg;
-  const glyph = compact ? spacing.lg + spacing.xs : spacing.xl + spacing.xs;
+  const glyph = compact ? spacing.xl : 36;
 
   const body = (
     <View
@@ -73,23 +71,7 @@ export function EmptyState({
         style,
       ]}
     >
-      <View
-        accessible={false}
-        importantForAccessibility="no-hide-descendants"
-        style={{
-          width: frame,
-          height: frame,
-          borderRadius: radius.sm,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: palette.bg,
-          borderWidth: 1,
-          borderColor: palette.border,
-          marginBottom: spacing.xs,
-        }}
-      >
-        <Icon name={icon} size={glyph} color={palette.fg} />
-      </View>
+      <Icon name={icon} size={glyph} color={TONES[tone]} />
 
       <Text
         variant={compact ? 'subheading' : 'heading'}

@@ -10,11 +10,11 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
-import { Card } from '@/components/ui/Card';
+import { ExerciseThumb } from '@/components/ExerciseThumb';
 import { Text } from '@/components/ui/Text';
 import { hasValidSetPerformance } from '@/lib/workoutValidation';
 import { formatWeight, toDisplay } from '@/lib/units';
-import { useAppStore } from '@/store/app';
+import { useAppStore, type Unit } from '@/store/app';
 import type { Workout } from '@/store/workouts';
 import { colors, fontSize, radius, spacing } from '@/theme/tokens';
 import { workoutTitle } from '@/lib/workoutHistory';
@@ -69,7 +69,7 @@ export function WorkoutResultsModal({ visible, workout, onClose }: Props) {
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.header}>
           <View>
-            <Text variant="caption" tone="muted">HISTORIAL</Text>
+            <Text variant="caption" tone="muted">Historial</Text>
             <Text weight="bold" style={styles.headerTitle}>Registro de la sesión</Text>
           </View>
           <Pressable
@@ -88,9 +88,6 @@ export function WorkoutResultsModal({ visible, workout, onClose }: Props) {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.hero}>
-            <View style={styles.heroIcon}>
-              <Icon name="dumbbell" size={spacing['2xl']} color={colors.primary.DEFAULT} />
-            </View>
             <View style={styles.heroCopy}>
               <Text variant="title" numberOfLines={2}>
                 {workoutTitle(workout)}
@@ -101,7 +98,7 @@ export function WorkoutResultsModal({ visible, workout, onClose }: Props) {
             </View>
           </View>
 
-          <Card variant="raised" padding="lg">
+          <View>
             <View style={styles.statRow}>
               <SessionStat label="Duración" value={formatDuration(data.durationSeconds)} />
               <SessionStat label="Ejercicios" value={String(data.exercises.length)} />
@@ -113,7 +110,7 @@ export function WorkoutResultsModal({ visible, workout, onClose }: Props) {
                 <SessionStat label="Trabajo" value={formatWork(data.workKg, unit)} />
               ) : null}
             </View>
-          </Card>
+          </View>
 
           <View style={styles.listHeader}>
             <Text variant="heading">Ejercicios registrados</Text>
@@ -123,27 +120,24 @@ export function WorkoutResultsModal({ visible, workout, onClose }: Props) {
           </View>
 
           <View style={styles.exerciseList}>
-            {data.exercises.map(({ exercise, sets }, exerciseIndex) => (
-              <Card key={exercise.id} padding="md">
+            {data.exercises.map(({ exercise, sets }) => (
+              <View key={exercise.id}>
                 <View style={styles.exerciseHeader}>
-                  <View style={styles.exerciseIndex}>
-                    <Text variant="caption" tone="brand" weight="bold" numeric>
-                      {String(exerciseIndex + 1).padStart(2, '0')}
-                    </Text>
-                  </View>
+                  <ExerciseThumb exerciseId={exercise.exerciseId} size={48} decorative />
                   <View style={styles.exerciseCopy}>
                     <Text weight="bold" numberOfLines={1}>{exercise.exerciseName}</Text>
                     <Text variant="caption" tone="muted">
                       {sets.length} {sets.length === 1 ? 'serie' : 'series'}
                     </Text>
                   </View>
+                  <Text weight="semibold" numeric>{bestSet(sets, unit)}</Text>
                 </View>
 
                 <View style={styles.setList}>
                   {sets.map((set, index) => (
                     <View key={set.id ?? `${exercise.id}-set-${index}`} style={styles.setRow}>
                       <Text variant="caption" tone="muted" style={styles.setLabel}>
-                        SERIE {index + 1}
+                        Serie {index + 1}
                       </Text>
                       <Text variant="caption" weight="semibold" numeric style={styles.setValue}>
                         {set.reps} reps · {formatWeight(set.weightKg, unit)}
@@ -154,7 +148,7 @@ export function WorkoutResultsModal({ visible, workout, onClose }: Props) {
                     </View>
                   ))}
                 </View>
-              </Card>
+              </View>
             ))}
           </View>
 
@@ -165,6 +159,14 @@ export function WorkoutResultsModal({ visible, workout, onClose }: Props) {
       </SafeAreaView>
     </Modal>
   );
+}
+
+/** La serie más pesada y, a igual peso, la de más repeticiones. */
+function bestSet(sets: Workout['exercises'][number]['sets'], unit: Unit): string {
+  const best = sets.reduce((top, set) =>
+    set.weightKg > top.weightKg || (set.weightKg === top.weightKg && set.reps > top.reps) ? set : top,
+  );
+  return best.weightKg > 0 ? `${formatWeight(best.weightKg, unit)} × ${best.reps}` : `${best.reps} reps`;
 }
 
 function SessionStat({ label, value }: { label: string; value: string }) {
@@ -263,16 +265,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginBottom: spacing.lg,
   },
-  heroIcon: {
-    width: spacing['3xl'],
-    height: spacing['3xl'],
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.primary.DEFAULT,
-    backgroundColor: colors.primary.muted,
-  },
   heroCopy: {
     flex: 1,
   },
@@ -304,20 +296,12 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   exerciseList: {
-    gap: spacing.md,
+    gap: spacing.xl,
   },
   exerciseHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-  },
-  exerciseIndex: {
-    width: spacing['2xl'],
-    height: spacing['2xl'],
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primary.muted,
   },
   exerciseCopy: {
     flex: 1,
@@ -325,9 +309,6 @@ const styles = StyleSheet.create({
   setList: {
     gap: spacing.xs,
     marginTop: spacing.md,
-    paddingTop: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
   },
   setRow: {
     flexDirection: 'row',

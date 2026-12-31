@@ -598,23 +598,10 @@ function MuroTab({
               />
             ) : (
               <View style={{ paddingTop: spacing.xl, alignItems: 'center', gap: spacing.md }}>
-                <View
-                  style={{
-                    width: 72,
-                    height: 72,
-                    borderRadius: radius.sm,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: colors.bg.elevated,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                  }}
-                >
-                  <Icon name="chat" size={32} color={colors.text.muted} />
-                </View>
-                <Text variant="heading" style={{ textAlign: 'center' }}>El muro esta vacio</Text>
+                <Icon name="chat" size={40} color={colors.text.muted} />
+                <Text variant="heading" style={{ textAlign: 'center' }}>El muro está vacío</Text>
                 <Text variant="caption" tone="secondary" style={{ textAlign: 'center' }}>
-                  {isMember ? 'Se el primero en publicar algo aqui.' : 'Unete para ver y publicar en el muro.'}
+                  {isMember ? 'Sé el primero en publicar algo aquí.' : 'Únete para ver y publicar en el muro.'}
                 </Text>
               </View>
             )}
@@ -741,23 +728,10 @@ function EventosTab({
                 gap: spacing.md,
               }}
             >
-              <View
-                style={{
-                  width: 72,
-                  height: 72,
-                  borderRadius: radius.sm,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: colors.bg.elevated,
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                }}
-              >
-                <Icon name="calendar" size={32} color={colors.text.muted} />
-              </View>
-              <Text variant="heading" style={{ textAlign: 'center' }}>Sin eventos aun</Text>
+              <Icon name="calendar" size={40} color={colors.text.muted} />
+              <Text variant="heading" style={{ textAlign: 'center' }}>Sin eventos aún</Text>
               <Text variant="caption" tone="secondary" style={{ textAlign: 'center' }}>
-                {isMember ? 'Crea el primer evento del grupo.' : 'Unete para ver los eventos.'}
+                {isMember ? 'Crea el primer evento del grupo.' : 'Únete para ver los eventos.'}
               </Text>
             </View>
           )}
@@ -974,26 +948,9 @@ function MembersTab({
                         {m.displayName}
                       </Text>
                       {roleLabel && (
-                        <View
-                          style={{
-                            paddingHorizontal: 6,
-                            paddingVertical: 2,
-                            borderRadius: radius.sm,
-                            backgroundColor: isOwnerRow ? colors.primary.muted : colors.bg.elevated,
-                            borderWidth: 1,
-                            borderColor: isOwnerRow ? colors.primary.DEFAULT : colors.border,
-                          }}
-                        >
-                          <Text
-                            variant="label"
-                            style={{
-                              fontSize: 10,
-                              color: isOwnerRow ? colors.primary.DEFAULT : colors.text.secondary,
-                            }}
-                          >
-                            {roleLabel}
-                          </Text>
-                        </View>
+                        <Text variant="caption" weight="semibold" tone={isOwnerRow ? 'brand' : 'secondary'}>
+                          {roleLabel}
+                        </Text>
                       )}
                     </View>
                     <Text variant="caption" tone="muted">@{m.username} · {info.label}</Text>

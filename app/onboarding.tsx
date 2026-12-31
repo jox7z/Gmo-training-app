@@ -515,7 +515,7 @@ export default function Onboarding() {
             <Card
               variant="section"
               padding="xl"
-              style={{ marginTop: spacing.lg, borderColor: colors.primary.DEFAULT }}
+              style={{ marginTop: spacing.lg }}
             >
               <Text variant="heading" tone="brand">Tu plan</Text>
               <Text variant="body" tone="secondary" style={{ marginTop: spacing.sm }}>
@@ -625,24 +625,13 @@ function Section({ title, subtitle, children }: { title: string; subtitle?: stri
 
 function FeatureRow({ icon, color, title, desc }: { icon: IconName; color: string; title: string; desc: string }) {
   return (
-    <Card padding="md" style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-      <View
-        style={{
-          width: 44,
-          height: 44,
-          borderRadius: radius.sm,
-          backgroundColor: color + '22',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Icon name={icon} size={24} color={color} />
-      </View>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg, minHeight: 60 }}>
+      <Icon name={icon} size={28} color={color} />
       <View style={{ flex: 1 }}>
         <Text variant="heading">{title}</Text>
         <Text variant="caption" tone="secondary">{desc}</Text>
       </View>
-    </Card>
+    </View>
   );
 }
 
@@ -678,36 +667,21 @@ function ChoiceCard({
         padding="lg"
         style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}
       >
-        <View
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: radius.sm,
-            backgroundColor: iconColor + '22',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon name={icon} size={24} color={iconColor} />
-        </View>
+        <Icon name={icon} size={28} color={iconColor} />
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
             <Text variant="heading">{title}</Text>
             {badge && (
               <View
                 style={{
-                  backgroundColor: colors.primary.muted,
-                  borderRadius: radius.sm,
-                  paddingHorizontal: 6,
-                  paddingVertical: 1,
                 }}
               >
                 <Text
                   variant="caption"
                   weight="bold"
-                  style={{ color: colors.primary.DEFAULT, fontSize: 9 }}
+                  style={{ color: colors.primary.DEFAULT }}
                 >
-                  {badge.toUpperCase()}
+                  {badge}
                 </Text>
               </View>
             )}

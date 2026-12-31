@@ -192,10 +192,11 @@ export default function EventDetailScreen() {
 
           <View style={{ paddingHorizontal: spacing.lg, gap: spacing.md }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' }}>
-              <Badge label={isChallenge ? 'RETO' : 'QUEDADA'} tone={isChallenge ? 'brand' : 'muted'} />
-              {event.isJoined && <Badge label="INSCRITO" tone="success" />}
+              <Badge label={isChallenge ? 'Reto' : 'Quedada'} tone={isChallenge ? 'brand' : 'muted'} />
+              {event.isJoined && <Badge label="Inscrito" tone="success" />}
               {event.communityName && event.communityId && (
                 <Pressable
+                  hitSlop={12}
                   onPress={() =>
                     router.push({ pathname: '/communities/[id]', params: { id: event.communityId! } })
                   }
@@ -204,12 +205,6 @@ export default function EventDetailScreen() {
                       flexDirection: 'row',
                       alignItems: 'center',
                       gap: 4,
-                      paddingHorizontal: spacing.sm,
-                      paddingVertical: 4,
-                      borderRadius: radius.sm,
-                      backgroundColor: colors.primary.muted,
-                      borderWidth: 1,
-                      borderColor: colors.primary.DEFAULT,
                     },
                     pressed && { opacity: 0.75 },
                   ]}
@@ -390,7 +385,7 @@ function ParticipantRow({
           <Text weight="semibold" numberOfLines={1} style={{ flexShrink: 1 }}>
             {participant.displayName}
           </Text>
-          {participant.isCreator && <Badge label="HOST" tone="accent" />}
+          {participant.isCreator && <Badge label="Organiza" tone="accent" />}
         </View>
         <Text variant="caption" tone="muted" numberOfLines={1}>@{participant.username}</Text>
       </View>

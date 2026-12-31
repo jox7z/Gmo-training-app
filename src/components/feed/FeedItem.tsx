@@ -216,26 +216,10 @@ function PrBody({ post, layout }: { post: Post; layout: SocialLayout }) {
   return (
     <View>
       <View style={layout === 'stream' ? { paddingHorizontal: spacing.lg } : undefined}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <View
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: radius.sm,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: 'rgba(255,215,0,0.15)',
-            borderWidth: 1,
-            borderColor: 'rgba(255,215,0,0.5)',
-          }}
-        >
-          <Icon name="trophy" size={18} color={GOLD} />
-        </View>
-        <Text variant="label" style={{ color: GOLD }}>Nuevo PR</Text>
-      </View>
-      <Text variant="title" numberOfLines={2} style={{ marginTop: spacing.sm, flexShrink: 1 }}>{post.title}</Text>
+      <Text weight="bold" style={{ color: GOLD }}>Récord</Text>
+      <Text variant="title" numberOfLines={2} style={{ marginTop: spacing.xs, flexShrink: 1 }}>{post.title}</Text>
       {(weight !== undefined || reps) && (
-        <Text variant="metric" style={{ color: GOLD, marginTop: spacing.xs }}>
+        <Text variant="heading" weight="semibold" numeric style={{ marginTop: spacing.xs }}>
           {weight !== undefined
             ? reps ? `${formatWeight(weight, unit)} × ${reps} reps` : formatWeight(weight, unit)
             : reps ? `${reps} reps` : ''}
@@ -453,24 +437,10 @@ function NeutralRankBody({
         paddingVertical: spacing.xl,
       }}
     >
-      <View
-        importantForAccessibility="no"
-        style={{
-          alignItems: 'center',
-          backgroundColor: colors.surfaceVeil,
-          borderColor: colors.borderStrong,
-          borderRadius: radius.sm,
-          borderWidth: 1,
-          height: 44,
-          justifyContent: 'center',
-          width: 44,
-        }}
-      >
-        <Icon name="medal" size={22} color={colors.text.muted} />
-      </View>
+      <Icon name="medal" size={30} color={colors.text.muted} />
       <View style={{ flex: 1 }}>
         <Text variant="label" tone="muted">
-          ACTUALIZACIÓN DE RANGO
+          Cambio de rango
         </Text>
         <Text variant="heading" style={{ marginTop: spacing.xs }}>
           {post.title ?? 'Cambio de rango'}
@@ -493,20 +463,9 @@ function StreakBody({ post }: { post: Post }) {
   const weeks = post.metadata?.weeks ?? post.metadata?.streakWeeks;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-      <View
-        style={{
-          width: 44,
-          height: 44,
-          borderRadius: radius.sm,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: colors.primary.muted,
-        }}
-      >
-        <Icon name="fire" size={22} color={colors.primary.DEFAULT} />
-      </View>
+      <Icon name="fire" size={30} color={colors.primary.DEFAULT} />
       <View style={{ flex: 1 }}>
-        <Text variant="heading" tone="accent" numberOfLines={2} style={{ flexShrink: 1 }}>
+        <Text variant="heading" numberOfLines={2} style={{ flexShrink: 1 }}>
           {weeks ? `${weeks} semanas seguidas` : post.title}
         </Text>
         {post.subtitle ? (
@@ -520,20 +479,7 @@ function StreakBody({ post }: { post: Post }) {
 function AchievementBody({ post }: { post: Post }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-      <View
-        style={{
-          width: 44,
-          height: 44,
-          borderRadius: radius.sm,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: colors.primary.muted,
-          borderWidth: 1,
-          borderColor: colors.primary.DEFAULT,
-        }}
-      >
-        <Icon name="target" size={22} color={colors.primary.DEFAULT} />
-      </View>
+      <Icon name="target" size={30} color={colors.primary.DEFAULT} />
       <View style={{ flex: 1 }}>
         <Text variant="label" tone="accent">Logro desbloqueado</Text>
         <Text variant="heading" style={{ marginTop: 2 }}>{post.title}</Text>

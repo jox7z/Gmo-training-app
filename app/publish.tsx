@@ -729,20 +729,7 @@ function StreakComposer({
         style={{ ...STREAM_FULL_BLEED, marginBottom: spacing.lg }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-          <View
-            style={{
-              width: 52,
-              height: 52,
-              borderRadius: radius.sm,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: colors.primary.muted,
-              borderWidth: 1,
-              borderColor: colors.primary.DEFAULT,
-            }}
-          >
-            <Icon name="fire" size={26} color={colors.primary.DEFAULT} />
-          </View>
+          <Icon name="fire" size={36} color={colors.primary.DEFAULT} />
           <View style={{ flex: 1 }}>
             <Text variant="title" tone="accent" weight="black">
               {streakWeeks} {streakWeeks === 1 ? 'semana' : 'semanas'} seguidas
