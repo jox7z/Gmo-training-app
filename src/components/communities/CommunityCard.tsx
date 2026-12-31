@@ -57,52 +57,6 @@ export function CommunityCard({ community, onPress, layout = 'contained' }: Prop
               </Text>
             </View>
           )}
-
-          {/* Badges sobre cover */}
-          <View
-            style={{
-              position: 'absolute',
-              top: spacing.sm,
-              right: spacing.sm,
-              flexDirection: 'row',
-              gap: spacing.xs,
-            }}
-          >
-            {community.isPrivate && (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 4,
-                  paddingHorizontal: spacing.sm,
-                  paddingVertical: 4,
-                  borderRadius: radius.sm,
-                  backgroundColor: 'rgba(0,0,0,0.72)',
-                  borderWidth: 1,
-                  borderColor: colors.borderStrong,
-                }}
-              >
-                <Icon name="lock" size={11} color={colors.text.secondary} />
-                <Text variant="label" style={{ fontSize: 11, color: colors.text.secondary }}>
-                  Privado
-                </Text>
-              </View>
-            )}
-            {community.myRole && (
-              <View
-                style={{
-                  paddingHorizontal: spacing.sm,
-                  paddingVertical: 4,
-                  borderRadius: radius.sm,
-                  backgroundColor: accentColor + 'CC',
-                }}
-              >
-                <Text variant="label" style={{ fontSize: 11, color: colors.ink }}>
-                  {ROLE_LABEL[community.myRole]}
-                </Text>
-              </View>
-            )}
-          </View>
         </View>
 
         {/* Info */}
@@ -118,7 +72,13 @@ export function CommunityCard({ community, onPress, layout = 'contained' }: Prop
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: 2 }}>
             <Icon name="users" size={13} color={colors.text.muted} />
             <Text variant="label" tone="muted">
-              {community.memberCount.toLocaleString()} miembro{community.memberCount !== 1 ? 's' : ''}
+              {[
+                `${community.memberCount.toLocaleString()} ${community.memberCount === 1 ? 'miembro' : 'miembros'}`,
+                community.isPrivate && 'Privado',
+                community.myRole && ROLE_LABEL[community.myRole],
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </Text>
           </View>
         </View>

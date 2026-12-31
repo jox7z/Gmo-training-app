@@ -141,10 +141,11 @@ export function detectSetRecord(
 
 /** Ejercicios de este entreno con al menos una marca nueva. */
 export function countRecords(history: Workout[], workout: Workout): number {
-  return workout.exercises.filter((exercise, index) =>
+  const beaten = workout.exercises.filter((exercise, index) =>
     exercise.sets.some(
       (set, position) =>
         set.isCompleted && detectSetRecord(history, workout, index, position) !== null,
     ),
-  ).length;
+  );
+  return new Set(beaten.map(({ exerciseId }) => exerciseId)).size;
 }

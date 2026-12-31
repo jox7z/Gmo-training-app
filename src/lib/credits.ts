@@ -34,7 +34,7 @@ export const CREDITS: readonly Credit[] = [
   {
     title: 'exercises-dataset',
     author: '© 2026 Hasan Emir Yıldırım',
-    use: 'Parte de las instrucciones de los ejercicios. No usamos sus imágenes ni vídeos.',
+    use: 'Nombres en inglés para buscar ejercicios. No usamos sus imágenes ni vídeos.',
     url: 'https://github.com/hasaneyldrm/exercises-dataset',
     license: 'Licencia MIT',
     licenseUrl: 'https://opensource.org/license/mit',

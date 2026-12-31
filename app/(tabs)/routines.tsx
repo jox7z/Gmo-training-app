@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View, useWindowDimensions, type HostInstance } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 
 import { Icon } from '@/components/Icon';
 import { MascotState } from '@/components/MascotState';
@@ -15,14 +15,23 @@ import { PosterButton } from '@/components/ui/PosterButton';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { useOpenRest } from '@/components/workout/useOpenRest';
+import { useOpenRest, type OpenRest } from '@/components/workout/useOpenRest';
 import { exerciseById } from '@/data/exercises';
 import { restClock } from '@/lib/restTimer';
 import { rotationOrder } from '@/lib/routineSchedule';
 import { useToday } from '@/lib/useToday';
 import { formatDuration } from '@/lib/units';
 import { daysAgoLabel } from '@/lib/weeklyActivity';
-import { WEEKDAYS, buildWeekPlan, hasFixedDays, suggestRoutineDay, weekdayOf } from '@/lib/weeklyPlan';
+import {
+  WEEKDAYS,
+  buildWeekPlan,
+  describeSuggestion,
+  hasFixedDays,
+  openingWeekday,
+  suggestRoutineDay,
+  weekdayOf,
+} from '@/lib/weeklyPlan';
+import { dayHeading, dayTitle } from '@/lib/homeToday';
 import { resumePending } from '@/lib/workoutPosition';
 import { useAppStore } from '@/store/app';
 import { useRoutinesStore, type Routine, type RoutineDay, type Weekday } from '@/store/routines';
@@ -120,7 +129,6 @@ export default function Routines() {
           dayId={shownDayId}
           returnFocusTarget={trigger}
           onClose={() => setSheet(null)}
-          onOpenRoutines={() => setSheet('routines')}
         />
       ) : null}
     </Screen>
@@ -149,19 +157,20 @@ function Week({
   // Sin tocar nada se ve lo que toca; con un entreno en marcha, el entreno.
   const [picked, setPicked] = useState<{ weekday?: Weekday; dayId?: string } | null>(null);
 
-  const weekday = picked?.weekday ?? (workout ? weekdayOf(today) : (suggestion?.weekday ?? weekdayOf(today)));
+  const weekday = picked?.weekday ?? (workout ? weekdayOf(today) : openingWeekday(suggestion, today));
   const entry = week[weekday];
   const rotating = rotation.find(({ day }) => day.id === picked?.dayId) ?? rotation[0];
   const day = fixed ? entry.day : (rotating?.day ?? null);
   const showWorkout = workout !== null && picked === null;
 
-  const shownDayId = showWorkout ? workout.routineDayId : day?.id;
+  // En un día de descanso no hay sesión a la vista: se ajusta la sugerida.
+  const shownDayId = showWorkout ? workout.routineDayId : (day?.id ?? suggestion?.day.id);
   useEffect(() => onShow(shownDayId), [onShow, shownDayId]);
 
+  // Igual que en Inicio: "pecho", no "Día 1".
   const next =
-    suggestion && suggestion.weekday !== undefined
-      ? `Lo próximo: ${suggestion.day.name}, ${WEEKDAYS[suggestion.weekday].label.toLowerCase()}`
-      : undefined;
+    suggestion &&
+    describeSuggestion({ ...suggestion, day: { ...suggestion.day, name: dayTitle(suggestion.day) } });
   const eyebrow = fixed
     ? entry.isToday
       ? entry.status === 'done'
@@ -203,6 +212,7 @@ function Week({
       ) : day ? (
         <PlannedSession
           eyebrow={eyebrow}
+          done={fixed && entry.status === 'done'}
           day={day}
           blocked={workout !== null}
           onStart={() =>
@@ -217,7 +227,7 @@ function Week({
           onBack={() => setPicked(null)}
         />
       ) : (
-        <Heading eyebrow={eyebrow} title="Descanso" detail={entry.isToday ? next : undefined} />
+        <Heading eyebrow={eyebrow} title="Descanso" detail={(entry.isToday && next) || undefined} />
       )}
     </View>
   );
@@ -261,6 +271,7 @@ function Heading({
 
 function PlannedSession({
   eyebrow,
+  done,
   day,
   blocked,
   onStart,
@@ -268,6 +279,8 @@ function PlannedSession({
   onBack,
 }: {
   eyebrow: string;
+  /** Ya se hizo en su día: se puede repetir. */
+  done: boolean;
   day: RoutineDay;
   /** Con un entreno en marcha no se puede empezar otro. */
   blocked: boolean;
@@ -282,7 +295,7 @@ function PlannedSession({
     <View style={{ gap: spacing.lg }}>
       <Heading
         eyebrow={eyebrow}
-        title={day.name}
+        title={dayHeading(day)}
         detail={
           empty
             ? 'Sin ejercicios'
@@ -292,7 +305,7 @@ function PlannedSession({
       {blocked ? (
         <Button title="Volver al entreno en curso" variant="ghost" onPress={onBack} fullWidth />
       ) : (
-        <PosterButton title={empty ? 'Agregar ejercicios' : 'Empezar'} onPress={empty ? onEdit : onStart} />
+        <PosterButton title={empty ? 'Agregar ejercicios' : done ? 'Repetirla' : 'Empezar'} onPress={empty ? onEdit : onStart} />
       )}
       <View>
         {day.exercises.map((exercise) => {
@@ -313,32 +326,44 @@ function PlannedSession({
   );
 }
 
+/** Lo único que cambia cada segundo. Se para si no se ve: otra pestaña o la pantalla de entrenar. */
+function LiveHeading({ workout, rest, place }: { workout: Workout; rest: OpenRest | null; place: string }) {
+  const focused = useIsFocused();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!focused) return;
+    const tick = () => setNow(Date.now());
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [focused]);
+
+  const since = (from: number) => Math.max(0, Math.floor((now - from) / 1000));
+  const clock = rest?.next ? restClock(since(rest.startedAt), rest.countdown) : null;
+
+  return (
+    <Heading
+      live
+      eyebrow={`En curso · ${formatDuration(since(Date.parse(workout.startedAt)))}`}
+      // Se guarda como "Rutina · Sesión" y la rutina ya va arriba.
+      title={workout.routineName?.split(' · ').pop() || 'Entreno'}
+      detail={clock ? `${clock.label} ${clock.value} · ${place.toLowerCase()}` : place}
+    />
+  );
+}
+
 /** El entreno minimizado, en el mismo sitio donde estaba el botón de empezar. */
 function ActiveSession({ workout }: { workout: Workout }) {
   const router = useRouter();
   const rest = useOpenRest();
   const lastEntryId = useWorkoutScreen((state) => state.lastExerciseEntryId);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const since = (from: number) => Math.max(0, Math.floor((now - from) / 1000));
   const position = rest ? rest.next : resumePending(workout, lastEntryId);
   const current = position ? workout.exercises[position.exIdx] : undefined;
-  const clock = rest?.next ? restClock(since(rest.startedAt), rest.countdown) : null;
   const place = current && position ? `Serie ${position.setIdx + 1} de ${current.sets.length}` : 'Todo hecho';
 
   return (
     <View style={{ gap: spacing.lg }}>
-      <Heading
-        live
-        eyebrow={`En curso · ${formatDuration(since(Date.parse(workout.startedAt)))}`}
-        // Se guarda como "Rutina · Sesión" y la rutina ya va arriba.
-        title={workout.routineName?.split(' · ').pop() || 'Entreno'}
-        detail={clock ? `${clock.label} ${clock.value} · ${place.toLowerCase()}` : place}
-      />
+      <LiveHeading workout={workout} rest={rest} place={place} />
       <PosterButton
         title="Continuar"
         onPress={() => {

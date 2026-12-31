@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import { useIsFocused, useRouter, type Href } from 'expo-router';
+import { useIsFocused, useRouter, useSegments, type Href } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { colors } from '@/theme/tokens';
 import { IdleGmo } from '@/components/IdleGmo';
@@ -49,6 +49,8 @@ export default function TabsLayout() {
   // Las pestañas siguen montadas debajo de un entrenamiento o un detalle.
   const focused = useIsFocused();
   const workoutTab = useWorkoutTab();
+  // Inicio ya tiene a GMO grande: no se asoma otro.
+  const onHome = (useSegments() as string[]).length < 2;
   const requestedTab = useMainTabsStore((state) => state.requestedTab);
   const consumeTabRequest = useMainTabsStore((state) => state.consumeRequest);
 
@@ -61,7 +63,7 @@ export default function TabsLayout() {
 
   return (
     <View style={styles.root}>
-      <IdleGmo enabled={focused} bottom={tabBarTop}>
+      <IdleGmo enabled={focused && !onHome} bottom={tabBarTop}>
         <NativeTabs
           minimizeBehavior="onScrollDown"
           tintColor={colors.primary.DEFAULT}
@@ -82,7 +84,11 @@ export default function TabsLayout() {
               md="group"
             />
           </NativeTabs.Trigger>
-          <NativeTabs.Trigger name="routines">
+          <NativeTabs.Trigger
+            name="routines"
+            // Sin la cuenta: el lector leería solo una hora que cambia.
+            accessibilityLabel={workoutTab ? 'Ejercicio, entreno en curso' : undefined}
+          >
             {/* Con un entreno minimizado, la propia pestaña lleva la cuenta: nada flota encima. */}
             <NativeTabs.Trigger.Label>{workoutTab ?? 'Ejercicio'}</NativeTabs.Trigger.Label>
             <NativeTabs.Trigger.Icon

@@ -81,8 +81,6 @@ Cambios: conversión a WebP, recorte al mismo encuadre, trazo más grueso y colo
 | db-upright-row | [Everkinetic · 0016](https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0016-relaxation.svg) |
 | rear-delt-fly | [Workout Guide · rear-delt-fly](https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/rear-delt-fly) |
 | lying-rear-delt-raise | [Everkinetic · 0023](https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0023-relaxation.svg) |
-| reverse-pec-deck | [Workout Guide · reverse-pec-deck](https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/reverse-pec-deck) |
-| cable-rear-delt-fly | [Workout Guide · cable-rear-delt-fly](https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cable-rear-delt-fly) |
 | biceps-curl | [Workout Guide · bicep-curl](https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/bicep-curl) |
 | barbell-curl | [Everkinetic · 0211](https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0211-relaxation.svg) |
 | wide-grip-barbell-curl | [Everkinetic · 0250](https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/svg/0250-relaxation.svg) |
@@ -160,7 +158,6 @@ Cambios: conversión a WebP, recorte al mismo encuadre, trazo más grueso y colo
 | sumo-deadlift | [Workout Guide · sumo-deadlift](https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/sumo-deadlift) |
 | cable-kickback | [Workout Guide · cable-kickback](https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cable-kickback) |
 | glute-kickback | [Workout Guide · donkey-kick](https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/donkey-kick) |
-| cable-pull-through | [Workout Guide · cable-pull-through](https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cable-pull-through) |
 | hip-abduction-machine | [Workout Guide · hip-abduction-machine](https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/hip-abduction-machine) |
 | standing-calf | [Workout Guide · standing-calf-raise](https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/standing-calf-raise) |
 | seated-calf-raise | [Workout Guide · seated-calf-raise](https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/seated-calf-raise) |

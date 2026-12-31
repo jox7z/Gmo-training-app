@@ -23,6 +23,7 @@ import { useToday } from '@/lib/useToday';
 import { useAppStore } from '@/store/app';
 import { useMainTabsStore } from '@/store/mainTabs';
 import { useRoutinesStore } from '@/store/routines';
+import { useWorkoutScreen } from '@/store/workoutScreen';
 import { useWorkoutsStore } from '@/store/workouts';
 import { colors, radius, spacing } from '@/theme/tokens';
 
@@ -103,6 +104,8 @@ export default function HomeScreen() {
       else router.push('/routine/templates');
       return;
     }
+    // Un segundo toque abriría otra pantalla de entreno.
+    if (useWorkoutScreen.getState().open) return;
     router.push(
       today.routineId && today.dayId
         ? {

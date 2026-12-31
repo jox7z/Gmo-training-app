@@ -60,6 +60,7 @@ import { useReduceMotion } from '@/components/ui/useReduceMotion';
 import { SaveWorkoutForm } from '@/components/workout/SaveWorkoutForm';
 import { WorkoutExerciseList } from '@/components/workout/WorkoutExerciseList';
 import { ExerciseMenuSheet } from '@/components/workout/ExerciseMenuSheet';
+import { SessionExerciseRow } from '@/components/routines/SessionExerciseRow';
 import { SetEditor } from '@/components/workout/SetEditor';
 import { WorkoutListView, type WorkoutListActions } from '@/components/workout/WorkoutListView';
 import { WorkoutRestBar } from '@/components/workout/WorkoutRestBar';
@@ -75,6 +76,9 @@ import {
 import { PointsSummary, type PointsStatus } from '@/components/workout/PointsSummary';
 
 import { duration as motionDuration, spring as motionSpring } from '@/theme/motion';
+
+/** Franja del récord sobre la lista. */
+const RECORD_STRIP = 68;
 
 /** Tiempo máximo esperando a que el servidor confirme los puntos del entreno. */
 const POINTS_CONFIRM_TIMEOUT_MS = 15_000;
@@ -220,7 +224,8 @@ export default function ActiveWorkout() {
   const [finishedExercise, setFinishedExercise] = useState<FinishedExercise | null>(null);
   const hideFinishedExercise = useCallback(() => setFinishedExercise(null), []);
   const [milestoneSeen, setMilestoneSeen] = useState(false);
-  const streakWeeks = useAppStore((state) => state.streakWeeks);
+  /** Fijada al terminar: si luego baja historial de otro teléfono, no es un hito de hoy. */
+  const [streakAfter, setStreakAfter] = useState(0);
 
   // Transición breve de fase. Sin sweep, halo ni splash.
   const heroScale   = useRef(new Animated.Value(1)).current;
@@ -539,6 +544,7 @@ export default function ActiveWorkout() {
         weightKg: latestSet.weightKg,
         reps: latestSet.reps,
         record,
+        at: Date.now(),
       });
     } else {
       setLivePr(null);
@@ -778,6 +784,7 @@ export default function ActiveWorkout() {
       const remote = isSupabaseConfigured && profile.id !== LOCAL_USER_ID;
       setPointsBefore(useAppStore.getState().profile?.rankPoints ?? 0);
       setWeeklyBefore(progressBefore);
+      setStreakAfter(useAppStore.getState().streakWeeks);
       setPointsStatus(remote ? 'pending' : 'settled');
       if (!remote) addPoints(10);
       void runHapticSafely(() =>
@@ -967,11 +974,11 @@ export default function ActiveWorkout() {
     if (
       !milestoneSeen &&
       weeklyBefore !== null &&
-      gmoGainsForStreak(weeklyBefore.streakWeeks) < gmoGainsForStreak(streakWeeks)
+      gmoGainsForStreak(weeklyBefore.streakWeeks) < gmoGainsForStreak(streakAfter)
     ) {
       return (
         <StreakMilestone
-          weeks={streakWeeks}
+          weeks={streakAfter}
           onDone={() => {
             setMilestoneSeen(true);
             // El logro de racha ya está guardado: no se celebra dos veces seguidas.
@@ -1033,13 +1040,13 @@ export default function ActiveWorkout() {
             unit={profile.unit}
             currentIndex={exIdx}
             nextSetId={listNextSetId}
+            coveredTop={restPr ? RECORD_STRIP : 0}
             bottomInset={phase === 'rest' ? 0 : insets.bottom}
             actions={listActions}
           />
-          {/* Encima de la lista y sin recibir toques: las series no se mueven al salir ni al irse. */}
+          {/* Encima de la lista: las series no se mueven. Para los toques, así no se marca nada tapado. */}
           {restPr ? (
             <View
-              pointerEvents="none"
               style={{
                 position: 'absolute',
                 top: 0,
@@ -1047,7 +1054,7 @@ export default function ActiveWorkout() {
                 right: 0,
                 paddingHorizontal: spacing.lg,
                 // Cubre entera la cabecera del ejercicio de arriba, no media.
-                height: 68,
+                height: RECORD_STRIP,
                 justifyContent: 'center',
                 backgroundColor: colors.bg.base,
               }}
@@ -1116,7 +1123,8 @@ export default function ActiveWorkout() {
         {phase === 'rest' && active && currentEx && currentSet && (
           <RestPhase
             elapsed={restElapsed}
-            countdown={countdown}
+            // Tras la última serie no se descansa para nada.
+            countdown={next ? countdown : undefined}
             restTimer={restTimer}
             ownRest={ownRest}
             onChangeTimer={(seconds) => changeRest(currentEx, seconds)}
@@ -1238,15 +1246,13 @@ function WarmupPhase({
           {/* Lo que toca hoy */}
           <View style={{ gap: spacing.sm }}>
             {previewExercises.map((e) => (
-              <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-                <ExerciseThumb exerciseId={e.exerciseId} size={40} />
-                <Text weight="semibold" style={{ flex: 1 }} numberOfLines={1}>
-                  {exerciseById(e.exerciseId)?.name ?? e.exerciseId}
-                </Text>
-                <Text variant="caption" tone="muted">
-                  {e.targetSets} series
-                </Text>
-              </View>
+              <SessionExerciseRow
+                key={e.id}
+                exerciseId={e.exerciseId}
+                name={exerciseById(e.exerciseId)?.name ?? e.exerciseId}
+                detail={`${e.targetSets} series`}
+                spokenDetail={`${e.targetSets} series`}
+              />
             ))}
             {extraCount > 0 && (
               <Text variant="caption" tone="muted" style={{ textAlign: 'center', marginTop: spacing.xs }}>
@@ -1395,18 +1401,9 @@ function SwapExerciseModal({
                         </Text>
                       </View>
                       {sameMuscle && (
-                        <View
-                          style={{
-                            paddingHorizontal: spacing.sm,
-                            paddingVertical: 3,
-                            borderRadius: radius.sm,
-                            backgroundColor: colors.bg.raised,
-                          }}
-                        >
-                          <Text variant="caption" weight="semibold" tone="secondary">
-                            Equivalente
-                          </Text>
-                        </View>
+                        <Text variant="caption" weight="semibold" tone="secondary">
+                          Equivalente
+                        </Text>
                       )}
                   </View>
                 </Pressable>
@@ -1498,7 +1495,7 @@ function RestPhase({
           // En pantallas bajas cede sitio para que los ±15 s se vean sin deslizar.
           size={Math.round(Math.max(120, Math.min(300, width * 0.76, height - 455)))}
         />
-        <RestTimerControls
+        {next ? <RestTimerControls
           restTimer={restTimer}
           ownRest={ownRest}
           finished={finished}
@@ -1509,7 +1506,7 @@ function RestPhase({
           }}
           onChangeTimer={onChangeTimer}
           onAdjust={onAdjust}
-        />
+        /> : null}
       </ScrollView>
 
       {next ? (
@@ -1737,7 +1734,8 @@ function Summary({
       daysThisWeek >= weeklyBefore.weeklyGoalDays,
     tank: wearsTankAt(lineSeed),
   });
-  const phrase = gmoLine(hero.line, lineSeed);
+  // La camisa sale cada cinco: con la misma semilla, una frase de cinco no saldría nunca.
+  const phrase = gmoLine(hero.line, lineSeed + Math.floor(lineSeed / 5));
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg.base }}>

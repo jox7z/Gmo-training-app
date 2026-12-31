@@ -27,7 +27,7 @@ Read completely before acting:
 - `src/components/workout/BigStepperInput.tsx`
 - `src/components/workout/{SetEditor,SetCell,KeyboardDone,WorkoutListView,ExerciseMenuSheet}.tsx`
 - `src/store/workoutView.ts`, `src/store/workoutScreen.ts`
-- `src/components/workout/{useWorkoutTab.ts,useWorkoutMinimized.ts}`
+- `src/components/workout/{useWorkoutTab.ts,useWorkoutMinimized.ts,ExerciseDone.tsx}`
 - `src/components/workout/PlateCalculatorModal.tsx`
 - `src/components/workout/SetProgressPills.tsx`
 - `src/components/workout/WorkoutHeader.tsx`

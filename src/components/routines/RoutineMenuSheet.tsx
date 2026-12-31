@@ -23,11 +23,10 @@ interface Props {
   dayId: string | undefined;
   returnFocusTarget: HostInstance | number | null;
   onClose: () => void;
-  onOpenRoutines: () => void;
 }
 
 /** Todo lo de la rutina que no hace falta para entrenar hoy. */
-export function RoutineMenuSheet({ visible, routine, dayId, returnFocusTarget, onClose, onOpenRoutines }: Props) {
+export function RoutineMenuSheet({ visible, routine, dayId, returnFocusTarget, onClose }: Props) {
   const router = useRouter();
   const [view, setView] = useState<Section>('menu');
   const [wasVisible, setWasVisible] = useState(visible);
@@ -41,7 +40,7 @@ export function RoutineMenuSheet({ visible, routine, dayId, returnFocusTarget, o
   const quality = useMemo(() => computeRoutineQualityScore(routine, perWeek), [routine, perWeek]);
   const volume = useMemo(() => calculatePlannedMuscleVolume(routine, { perWeek }), [routine, perWeek]);
 
-  /** iOS no abre otra pantalla ni otra hoja mientras esta baja. */
+  /** iOS no abre otra pantalla mientras esta hoja baja. */
   const leave = (go: () => void) => {
     onClose();
     setTimeout(go, 400);
@@ -72,7 +71,6 @@ export function RoutineMenuSheet({ visible, routine, dayId, returnFocusTarget, o
           />
           <Row title="Calidad" value={quality.label} onPress={() => setView('quality')} />
           <Row title="Músculos" onPress={() => setView('muscles')} />
-          <Row title="Mis rutinas" onPress={() => leave(onOpenRoutines)} />
         </View>
       ) : (
         <View>

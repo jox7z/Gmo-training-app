@@ -294,14 +294,6 @@ const EXERCISE_ART: Record<string, ExerciseArt> = {
     thumb: require('../../assets/exercises/lying-rear-delt-raise.webp'),
     frames: [require('../../assets/exercises/lying-rear-delt-raise-1.webp'), require('../../assets/exercises/lying-rear-delt-raise-2.webp')],
   },
-  'reverse-pec-deck': {
-    thumb: require('../../assets/exercises/reverse-pec-deck.webp'),
-    frames: [require('../../assets/exercises/reverse-pec-deck-1.webp'), require('../../assets/exercises/reverse-pec-deck-2.webp')],
-  },
-  'cable-rear-delt-fly': {
-    thumb: require('../../assets/exercises/cable-rear-delt-fly.webp'),
-    frames: [require('../../assets/exercises/cable-rear-delt-fly-1.webp'), require('../../assets/exercises/cable-rear-delt-fly-2.webp')],
-  },
   'biceps-curl': {
     thumb: require('../../assets/exercises/biceps-curl.webp'),
     frames: [require('../../assets/exercises/biceps-curl-1.webp'), require('../../assets/exercises/biceps-curl-2.webp')],
@@ -609,10 +601,6 @@ const EXERCISE_ART: Record<string, ExerciseArt> = {
   'glute-kickback': {
     thumb: require('../../assets/exercises/glute-kickback.webp'),
     frames: [require('../../assets/exercises/glute-kickback-1.webp'), require('../../assets/exercises/glute-kickback-2.webp')],
-  },
-  'cable-pull-through': {
-    thumb: require('../../assets/exercises/cable-pull-through.webp'),
-    frames: [require('../../assets/exercises/cable-pull-through-1.webp'), require('../../assets/exercises/cable-pull-through-2.webp')],
   },
   'hip-abduction-machine': {
     thumb: require('../../assets/exercises/hip-abduction-machine.webp'),

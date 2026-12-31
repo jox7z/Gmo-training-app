@@ -12,7 +12,7 @@ interface Props {
 
 export function FeedEmptyState({ onDiscover }: Props) {
   return (
-    <Card padding="xl" style={{ alignItems: 'center', marginTop: spacing.lg }}>
+    <Card variant="section" padding="xl" style={{ alignItems: 'center', marginTop: spacing.lg }}>
       <MascotState
         mascotSize={144}
         title="Aún no hay nada por aquí"
@@ -27,7 +27,7 @@ export function FeedEmptyState({ onDiscover }: Props) {
 
 export function FeedErrorState({ onRetry }: { onRetry: () => void }) {
   return (
-    <Card padding="xl" style={{ alignItems: 'center', marginTop: spacing.lg }}>
+    <Card variant="section" padding="xl" style={{ alignItems: 'center', marginTop: spacing.lg }}>
       <Icon name="close" size={36} color={colors.danger} />
       <Text variant="heading" style={{ textAlign: 'center' }}>
         No se pudieron cargar las publicaciones

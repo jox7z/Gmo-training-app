@@ -413,28 +413,16 @@ function NeutralRankBody({
   post: Post;
   layout: SocialLayout;
 }) {
-  const isStream = layout === 'stream';
-
   return (
     <View
       accessible
       accessibilityLabel={`Actualización de rango. ${post.title ?? 'Cambio de rango'}`}
       style={{
         alignItems: 'center',
-        backgroundColor: colors.bg.elevated,
-        borderBottomColor: colors.border,
-        borderBottomWidth: 1,
-        borderLeftColor: colors.border,
-        borderLeftWidth: isStream ? 0 : 1,
-        borderRadius: isStream ? 0 : radius.lg,
-        borderRightColor: colors.border,
-        borderRightWidth: isStream ? 0 : 1,
-        borderTopColor: colors.border,
-        borderTopWidth: 1,
         flexDirection: 'row',
         gap: spacing.md,
         paddingHorizontal: spacing.lg,
-        paddingVertical: spacing.xl,
+        paddingVertical: spacing.sm,
       }}
     >
       <Icon name="medal" size={30} color={colors.text.muted} />

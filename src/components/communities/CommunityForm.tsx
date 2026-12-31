@@ -184,22 +184,11 @@ export function CommunityForm({ initialValues, onSubmit, submitLabel }: Props) {
         {/* Toggle privacidad */}
         <Card variant="raised" padding="md">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: radius.full,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: isPrivate ? colors.primary.muted : colors.bg.elevated,
-              }}
-            >
-              <Icon
-                name={isPrivate ? 'lock' : 'globe'}
-                size={18}
-                color={isPrivate ? colors.primary.DEFAULT : colors.text.secondary}
-              />
-            </View>
+            <Icon
+              name={isPrivate ? 'lock' : 'globe'}
+              size={24}
+              color={isPrivate ? colors.primary.DEFAULT : colors.text.secondary}
+            />
             <View style={{ flex: 1 }}>
               <Text weight="bold">{isPrivate ? 'Grupo privado' : 'Grupo público'}</Text>
               <Text variant="caption" tone="muted" numberOfLines={2}>

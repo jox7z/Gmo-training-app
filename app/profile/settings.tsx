@@ -386,20 +386,7 @@ function Row({
           gap: spacing.md,
         }}
       >
-        {icon && (
-          <View
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: radius.md,
-              backgroundColor: colors.bg.elevated,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Icon name={icon} size={16} color={colors.text.secondary} />
-          </View>
-        )}
+        {icon && <Icon name={icon} size={22} color={colors.text.secondary} />}
         <View style={{ flex: 1 }}>
           <Text>{label}</Text>
           {subtitle && (

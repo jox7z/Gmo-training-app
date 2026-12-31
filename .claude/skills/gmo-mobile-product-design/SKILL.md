@@ -21,8 +21,8 @@ Use native primitives; do not translate browser CSS patterns literally.
   cards/buttons do not receive decorative glow. Keep labels in sentence case,
   titles short, values cream and metadata muted. Buttons are cream, orange is the only accent (see docs/rules/ui.md); keep it for records
   and relevant states.
-- Keep forms, controls, modals, selectable tiles, and state badges contained with complete borders.
-- Use `Card variant="section"` for reading panels: square, top and bottom separators, no lateral border.
+- Keep inputs, controls, modals and selectable tiles contained. Icons, numbers and state labels never get a box (`docs/rules/ui.md`).
+- Use `Card variant="section"` for reading panels: it only groups, with no background or lines.
 - Place the primary action where it remains reachable and unambiguous.
 - Design explicit loading, empty, error, offline, disabled, success, and destructive-confirmation states.
 

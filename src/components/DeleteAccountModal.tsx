@@ -96,25 +96,9 @@ export function DeleteAccountModal({
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: spacing.md,
-                padding: spacing.lg,
-                borderRadius: radius.xl,
-                borderWidth: 1,
-                borderColor: colors.danger,
-                backgroundColor: colors.dangerSoft,
               }}
             >
-              <View
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: radius.full,
-                  backgroundColor: colors.danger,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Icon name="close" size={20} color="#FFFFFF" />
-              </View>
+              <Icon name="trash" size={30} color={colors.danger} />
               <View style={{ flex: 1 }}>
                 <Text variant="heading" weight="bold" tone="danger">
                   Borrar cuenta
@@ -126,7 +110,7 @@ export function DeleteAccountModal({
             </View>
 
             {/* Qué se pierde */}
-            <Card padding="lg">
+            <Card variant="section" padding="xs">
               <Text variant="label" tone="secondary" style={{ marginBottom: spacing.md }}>
                 Se borrará para siempre
               </Text>
@@ -149,7 +133,7 @@ export function DeleteAccountModal({
 
             {/* Exportación opcional */}
             {onExport && (
-              <Card padding="lg">
+              <Card variant="section" padding="xs">
                 <Text variant="label" tone="secondary" style={{ marginBottom: spacing.xs }}>
                   Antes de irte
                 </Text>

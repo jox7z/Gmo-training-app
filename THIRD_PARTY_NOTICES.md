@@ -2,8 +2,8 @@
 
 ## hasaneyldrm/exercises-dataset
 
-Gmo Training incluye una selección conservadora de instrucciones en español e
-inglés procedentes de
+Gmo Training incluye los nombres en inglés de una selección de ejercicios, para
+la búsqueda, procedentes de
 [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset),
 fijada al commit `7455efae41b330c265e7cd4b78dfa848e7ce5ebd`.
 

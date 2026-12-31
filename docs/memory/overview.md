@@ -49,7 +49,7 @@ logros offline por niveles, comunidades, eventos y heatmap anual.
 | Editor numérico de series | `src/lib/numericInput.ts` + `BigStepperInput.tsx` |
 | Carry de peso entre series | `completeSetAndCarryWeightById()` + `getCarriedWeightForSet()` |
 | Métricas del workout | `WorkoutMetric.tsx` + `RestRing.tsx` |
-| Compañero de descanso | `RestMascotCoach.tsx` + `GmoCharacter.tsx` |
+| GMO en el entreno | `ExerciseDone.tsx`, `RecordLine.tsx`, `StreakMilestone.tsx` + `GmoCharacter.tsx` |
 | Objetivos del perfil | `profiles.goals` ordenado + espejo legacy `goal` |
 | Iconografía | `src/components/Icon.tsx` |
 | Tokens diseño | `src/theme/tokens.ts` |
@@ -97,7 +97,7 @@ logros offline por niveles, comunidades, eventos y heatmap anual.
 - **Ritmo visual del workout:** peso, reps, tiempo y resumen reutilizan
   `WorkoutMetric`: dato principal en crema y metadata secundaria sin marcos
   completos. El rojo queda para el CTA de fase, PR y estados relevantes; progreso
-  normal es neutral. Cada descanso monta `RestMascotCoach` con una frase estable y
+  normal es neutral. Antes cada descanso montaba `RestMascotCoach` (retirado el 2026-12-31) con una frase estable y
   entrada finita; Reduce Motion lo deja estático. `RestRing` muestra tiempo
   transcurrido sin decir si el usuario está recuperado ni recomendar minutos.
 - **Progreso honesto:** usa únicamente series efectivas completadas. Permite ver

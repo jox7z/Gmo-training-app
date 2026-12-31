@@ -175,7 +175,7 @@ export function CommunitiesExplorer() {
               isRetrying={query.isFetching}
             />
           ) : (
-            <Card padding="xl" style={{ alignItems: 'center', marginTop: spacing.xl }}>
+            <Card variant="section" padding="xl" style={{ alignItems: 'center', marginTop: spacing.xl }}>
               <Icon name="users" size={36} color={colors.text.secondary} />
               <Text variant="heading" style={{ textAlign: 'center' }}>
                 {filter === 'mine'

@@ -13,7 +13,8 @@
  *
  * Los dibujos adaptados siguen siendo CC BY-SA 4.0. Un ejercicio sin
  * equivalente fiel queda fuera de MAP y la app muestra el icono: nunca se
- * asigna un movimiento distinto.
+ * asigna un movimiento distinto. Fuera por eso, aunque la fuente los tenga:
+ * reverse-pec-deck, cable-pull-through y cable-rear-delt-fly.
  *
  * Uso: node scripts/generate-exercise-art.mjs
  */
@@ -61,8 +62,7 @@ const MAP = {
   'front-raise': 'w:front-raise', 'cable-front-raise': 'w:cable-front-raise', 'lateral-raise': 'w:lateral-raise',
   'cable-lateral-raise': 'w:cable-lateral-raise', 'machine-lateral-raise': 'w:machine-lateral-raise',
   'upright-row': 'w:upright-row', 'cable-upright-row': 'e:0015', 'db-upright-row': 'e:0016',
-  'rear-delt-fly': 'w:rear-delt-fly', 'lying-rear-delt-raise': 'e:0023', 'reverse-pec-deck': 'w:reverse-pec-deck',
-  'cable-rear-delt-fly': 'w:cable-rear-delt-fly',
+  'rear-delt-fly': 'w:rear-delt-fly', 'lying-rear-delt-raise': 'e:0023',
   // ── brazos ──
   'biceps-curl': 'w:bicep-curl', 'barbell-curl': 'e:0211', 'wide-grip-barbell-curl': 'e:0250',
   'ez-bar-curl': 'w:ez-bar-curl', 'hammer-curl': 'w:hammer-curl', 'cable-hammer-curl': 'w:rope-hammer-curl',
@@ -93,7 +93,7 @@ const MAP = {
   'glute-bridge': 'w:glute-bridge', 'barbell-glute-bridge': 'w:barbell-glute-bridge',
   'single-leg-glute-bridge': 'w:single-leg-glute-bridge', 'reverse-hyperextension': 'w:reverse-hyperextension',
   'sumo-deadlift': 'w:sumo-deadlift', 'cable-kickback': 'w:cable-kickback', 'glute-kickback': 'w:donkey-kick',
-  'cable-pull-through': 'w:cable-pull-through', 'hip-abduction-machine': 'w:hip-abduction-machine',
+  'hip-abduction-machine': 'w:hip-abduction-machine',
   'standing-calf': 'w:standing-calf-raise', 'seated-calf-raise': 'w:seated-calf-raise',
   'calf-press': 'e:0273', 'single-leg-calf-raise': 'w:single-leg-calf-raise',
   'donkey-calf-raise': 'w:donkey-calf-raise',

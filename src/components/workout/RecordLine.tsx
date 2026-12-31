@@ -31,17 +31,21 @@ export function RecordLine({ pr, unit, compact = false, onDone }: Props) {
   const gains = gmoGainsForStreak(useAppStore((state) => state.streakWeeks));
   const showGmo = useGmoPreference((state) => state.duringWorkout);
   const { kind, gain } = pr.record;
-  const title = kind === 'weight' ? 'Récord de peso' : 'Récord de repeticiones';
+  const title = kind === 'weight' ? 'Récord de peso' : 'Récord de reps';
   const mark =
     pr.weightKg > 0 ? `${formatWeight(pr.weightKg, unit)} × ${pr.reps}` : `${pr.reps} reps`;
   const plus =
     kind === 'weight' ? `+${formatWeight(gain, unit)}` : `+${gain} ${gain === 1 ? 'rep' : 'reps'}`;
 
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(`${title} en ${pr.exerciseName}: ${mark}, ${plus}`);
-    const timer = setTimeout(onDone, VISIBLE_MS);
+    const left = pr.at + VISIBLE_MS - Date.now();
+    // Al volver de minimizar o cambiar de vista sigue lo que quedaba, sin repetir el anuncio.
+    if (left > VISIBLE_MS - 1000) {
+      AccessibilityInfo.announceForAccessibility(`${title} en ${pr.exerciseName}: ${mark}, ${plus}`);
+    }
+    const timer = setTimeout(onDone, Math.max(0, left));
     return () => clearTimeout(timer);
-  }, [mark, onDone, plus, pr.exerciseName, title]);
+  }, [mark, onDone, plus, pr.at, pr.exerciseName, title]);
 
   return (
     <Animated.View
@@ -57,10 +61,10 @@ export function RecordLine({ pr, unit, compact = false, onDone }: Props) {
         <GmoCharacter scene="record" gains={gains} size={84} accessories={accessories} />
       ) : null}
       <View style={compact ? { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm } : { flex: 1 }}>
-        <Text weight="bold" numberOfLines={1} style={{ color: colors.metal.gold.DEFAULT }}>
+        <Text weight="bold" numberOfLines={compact ? 1 : 2} style={{ color: colors.metal.gold.DEFAULT }}>
           {compact ? 'Récord' : title}
         </Text>
-        <Text variant={compact ? 'body' : 'caption'} tone="secondary" numeric numberOfLines={1}>
+        <Text variant={compact ? 'body' : 'caption'} tone="secondary" numeric numberOfLines={compact ? 1 : 2}>
           {compact ? mark : `${mark} · ${plus}`}
         </Text>
       </View>

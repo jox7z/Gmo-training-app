@@ -111,7 +111,7 @@ export default function PublicProfile() {
         <StatusBar style="light" />
         <Header onBack={() => router.back()} title={`@${username}`} />
         <View style={{ flex: 1, padding: spacing.lg, justifyContent: 'center' }}>
-          <Card padding="xl" style={{ alignItems: 'center' }}>
+          <Card variant="section" padding="xl" style={{ alignItems: 'center' }}>
             <Icon name="users" size={32} color={colors.text.muted} />
             <Text variant="heading" style={{ marginTop: spacing.md }}>
               Perfil no encontrado
@@ -188,7 +188,7 @@ export default function PublicProfile() {
         }}
         ListHeaderComponent={
           <View style={{ paddingHorizontal: spacing.lg }}>
-            <Card padding="lg">
+            <Card variant="section" padding="xs">
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
                 <Avatar
                   name={displayProfile.displayName}
@@ -206,7 +206,9 @@ export default function PublicProfile() {
                   {!!displayProfile.instagramUsername && (
                     <PressableScale
                       onPress={() => openInstagram(displayProfile.instagramUsername!)}
-                      hitSlop={6}
+                      hitSlop={8}
+                      accessibilityRole="link"
+                      accessibilityLabel={`Instagram de ${displayProfile.displayName}`}
                       pressScale={0.93}
                       style={{
                         flexDirection: 'row',
@@ -214,16 +216,11 @@ export default function PublicProfile() {
                         gap: 4,
                         marginTop: 6,
                         alignSelf: 'flex-start',
-                        paddingHorizontal: spacing.sm,
-                        paddingVertical: spacing.xs,
-                        borderRadius: radius.sm,
-                        backgroundColor: 'rgba(225,48,108,0.12)',
-                        borderWidth: 1,
-                        borderColor: 'rgba(225,48,108,0.4)',
+                        minHeight: 32,
                       }}
                     >
-                      <Icon name="instagram" size={12} color={colors.text.secondary} />
-                      <Text variant="caption" weight="semibold" style={{ color: colors.text.secondary, fontSize: 11 }}>
+                      <Icon name="instagram" size={16} color={colors.text.secondary} />
+                      <Text variant="caption" weight="semibold" style={{ color: colors.text.secondary }}>
                         @{displayProfile.instagramUsername}
                       </Text>
                     </PressableScale>
@@ -257,7 +254,7 @@ export default function PublicProfile() {
                   style={{ flex: 1, alignItems: 'center' }}
                 >
                   <Text variant="heading" weight="bold" numeric>{followersCount}</Text>
-                  <Text variant="label" tone="muted" style={{ marginTop: 2 }}>SEGUIDORES</Text>
+                  <Text variant="label" tone="muted" style={{ marginTop: 2 }}>Seguidores</Text>
                 </PressableScale>
                 <PressableScale
                   hitSlop={6}
@@ -272,11 +269,11 @@ export default function PublicProfile() {
                   style={{ flex: 1, alignItems: 'center' }}
                 >
                   <Text variant="heading" weight="bold" numeric>{followingCount}</Text>
-                  <Text variant="label" tone="muted" style={{ marginTop: 2 }}>SIGUIENDO</Text>
+                  <Text variant="label" tone="muted" style={{ marginTop: 2 }}>Siguiendo</Text>
                 </PressableScale>
                 <View style={{ flex: 1, alignItems: 'center' }}>
                   <Text variant="heading" weight="bold" numeric>{postsCount}</Text>
-                  <Text variant="label" tone="muted" style={{ marginTop: 2 }}>POSTS</Text>
+                  <Text variant="label" tone="muted" style={{ marginTop: 2 }}>Publicaciones</Text>
                 </View>
               </View>
 
@@ -302,13 +299,13 @@ export default function PublicProfile() {
         ListEmptyComponent={
           userPostsQuery.isLoading ? (
             <View style={{ paddingHorizontal: spacing.lg }}>
-              <Card padding="xl" style={{ alignItems: 'center', marginTop: spacing.md }}>
+              <Card variant="section" padding="xl" style={{ alignItems: 'center', marginTop: spacing.md }}>
                 <Text variant="caption" tone="muted">Cargando publicaciones…</Text>
               </Card>
             </View>
           ) : (
             <View style={{ paddingHorizontal: spacing.lg }}>
-              <Card padding="xl" style={{ alignItems: 'center', marginTop: spacing.md }}>
+              <Card variant="section" padding="xl" style={{ alignItems: 'center', marginTop: spacing.md }}>
                 <Icon name="image" size={32} color={colors.text.muted} />
                 <Text variant="caption" tone="muted" style={{ marginTop: spacing.sm, textAlign: 'center' }}>
                   Aún no hay publicaciones.

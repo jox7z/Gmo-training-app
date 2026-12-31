@@ -45,7 +45,7 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
 - **Auth screens (login, sign-up, recovery):** all use `AuthPoster` (`src/components/auth/`): the home's flat
   field with a two-ink headline (accent on its own line), GMO's line and GMO cropped by the form's edge. With
   the keyboard open the headline folds and GMO peeks. He closes his eyes (`noLook`, via `useGmoLooksAway`)
-  while a password field has focus; on "¿La olvidaste?" he plays cocky with the smug face looking aside (`COCKY` in `egoLoop`, only there; the user rejected a mirror and a redrawn face); he never reacts to errors (`AuthNotice`). No autofocus on entry, so the
+  while a password field has focus; on "¿La olvidaste?" he plays cocky with the smug face looking aside (`COCKY` in `egoLoop`, also on Inicio when the day is done; the user rejected a mirror and a redrawn face); he never reacts to errors (`AuthNotice`). No autofocus on entry, so the
   poster is seen first. The code uses `CodeInput` (one cell per digit, one transparent field). Never put
   `letterSpacing` on a `TextInput`: iOS recycles the native view and leaks it into the next screen.
 - **GMO moments (user request 2026-12-31: as present as Duolingo's owl, never uncomfortable):** he shows up between tasks and as a
@@ -94,7 +94,7 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
   Before adding a `backgroundColor` behind an icon, a number or a label, don't.
 - **Section surfaces:** informational panels use `Card variant="section"`: it only groups, with no
   background, lines or side padding. `raised` remains for compact
-  selectable/navigable tiles, forms and controls. Inputs, buttons, state badges,
+  selectable/navigable tiles, forms and controls. Inputs, buttons,
   modals and genuine circles keep their own complete border geometry.
 - **Visual hierarchy:** use intentional space and shared `Stat`/workout metrics
   instead of nested bordered cards. Keep ordinary surfaces free of decorative
@@ -107,7 +107,7 @@ Read this before changing screens, components, theme tokens, motion, the GMO mas
 - **Motion preference:** `useReduceMotion` treats the initial unknown state as
   reduced. Never start an entrance or native-modal animation before the system
   preference resolves.
-- **Reduce Motion:** active-workout phase/rest-mascot/summary motion,
+- **Reduce Motion:** active-workout phase/summary motion,
   repeating PR effects resolve to static state and
   stop stale animations. Set splashes, rotating rest phrases and pulsing progress
   are retired.

@@ -672,18 +672,13 @@ function ChoiceCard({
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
             <Text variant="heading">{title}</Text>
             {badge && (
-              <View
-                style={{
-                }}
+              <Text
+                variant="caption"
+                weight="bold"
+                style={{ color: colors.primary.DEFAULT }}
               >
-                <Text
-                  variant="caption"
-                  weight="bold"
-                  style={{ color: colors.primary.DEFAULT }}
-                >
-                  {badge}
-                </Text>
-              </View>
+                {badge}
+              </Text>
             )}
           </View>
           <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>{desc}</Text>

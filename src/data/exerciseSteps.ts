@@ -1,5 +1,5 @@
 /**
- * Cómo se hace cada ejercicio: tres o cuatro pasos de una línea, escritos por GMO.
+ * Cómo se hace cada ejercicio: tres o cuatro pasos cortos, escritos por GMO.
  * Orden fijo: colocarse, hacer el esfuerzo, volver. Un paso, una acción; sin tecnicismos.
  */
 export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
@@ -55,7 +55,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
     'Ciérralos arriba apretando el pecho.',
   ],
   'cable-fly': [
-    'Pon las poleas a la altura del pecho y da un paso al frente.',
+    'Toma los agarres, brazos abiertos, y da un paso al frente.',
     'Abre los brazos con los codos un poco doblados.',
     'Junta las manos al frente y aprieta el pecho.',
   ],
@@ -125,7 +125,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
   'single-arm-db-row': [
     'Apoya una mano y una rodilla en la banca.',
     'Lleva la mancuerna hacia la cadera, codo pegado.',
-    'Baja lento, sin girar el torso.',
+    'Baja lento sin girar el torso y cambia de lado.',
   ],
   'chest-supported-row': [
     'Apoya el pecho en la banca inclinada y deja colgar los brazos.',
@@ -138,7 +138,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
     'Junta los omóplatos y vuelve lento.',
   ],
   'machine-row': [
-    'Apoya el pecho y toma las agarraderas.',
+    'Siéntate recto y toma las agarraderas con los brazos estirados.',
     'Tira con los codos hacia atrás.',
     'Junta los omóplatos y vuelve lento.',
   ],
@@ -224,7 +224,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
   'landmine-press': [
     'Sujeta el extremo de la barra junto al hombro.',
     'Empuja hacia arriba y al frente.',
-    'Baja lento, sin torcer el torso.',
+    'Baja lento sin torcer el torso y cambia de lado.',
   ],
   'front-raise': [
     'De pie, mancuernas delante de los muslos.',
@@ -239,7 +239,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
   'cable-lateral-raise': [
     'Pon la polea abajo y colócate de lado.',
     'Sube el brazo hasta la altura del hombro.',
-    'Baja lento, sin soltar la tensión.',
+    'Baja lento y cambia de lado.',
   ],
   'machine-lateral-raise': [
     'Apoya los brazos en las almohadillas.',
@@ -299,7 +299,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
   'concentration-curl': [
     'Siéntate y apoya el codo en el muslo.',
     'Sube la mancuerna hacia el hombro.',
-    'Aprieta un segundo y baja lento.',
+    'Aprieta un segundo, baja lento y cambia de brazo.',
   ],
   'cable-curl': [
     'Pon la polea abajo y pega los codos.',
@@ -312,8 +312,8 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
     'Baja lento.',
   ],
   'spider-curl': [
-    'Apoya el pecho en la banca inclinada, brazos colgando.',
-    'Sube las mancuernas sin mover los codos.',
+    'Apoya el pecho en el banco y deja colgar los brazos.',
+    'Sube el peso sin mover los codos.',
     'Aprieta arriba y baja lento.',
   ],
   'reverse-curl': [
@@ -354,7 +354,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
   'triceps-kickback': [
     'Inclina el torso y pega el codo al cuerpo.',
     'Estira el brazo hacia atrás.',
-    'Aprieta un segundo y vuelve lento.',
+    'Aprieta un segundo, vuelve lento y cambia de brazo.',
   ],
   'machine-triceps-extension': [
     'Apoya los codos en la almohadilla.',
@@ -410,7 +410,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
   'lunges': [
     'Da un paso largo al frente.',
     'Baja hasta que la rodilla de atrás casi toque el suelo.',
-    'Empuja con el pie de adelante para volver.',
+    'Empuja con el pie de adelante para volver y cambia de pierna.',
   ],
   'walking-lunges': [
     'Da un paso largo y baja la rodilla de atrás.',
@@ -420,12 +420,12 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
   'bulgarian-split-squat': [
     'Apoya el pie de atrás en la banca.',
     'Baja recto, con el peso en la pierna de adelante.',
-    'Sube empujando con todo el pie.',
+    'Sube empujando con todo el pie y luego cambia de pierna.',
   ],
   'step-up': [
     'Apoya todo el pie en el cajón.',
     'Sube empujando solo con esa pierna.',
-    'Baja lento, sin dejarte caer.',
+    'Baja lento, sin dejarte caer, y cambia de pierna.',
   ],
   'sissy-squat': [
     'Sujétate de algo firme y levanta los talones.',
@@ -497,7 +497,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
   'cable-kickback': [
     'Pon la tobillera en la polea baja y sujétate.',
     'Lleva la pierna atrás sin arquear la espalda.',
-    'Aprieta el glúteo y vuelve lento.',
+    'Aprieta el glúteo, vuelve lento y cambia de pierna.',
   ],
   'cable-pull-through': [
     'De espaldas a la polea, toma la cuerda entre las piernas.',
@@ -520,8 +520,8 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
     'Baja lento hasta estirar.',
   ],
   'calf-press': [
-    'Apoya solo la punta de los pies en la plataforma.',
-    'Empuja estirando los tobillos, sin doblar las rodillas.',
+    'Apoya la mitad delantera de los pies y deja puestos los seguros.',
+    'Empuja con los tobillos, rodillas casi estiradas y sin bloquearlas.',
     'Vuelve lento hasta estirar.',
   ],
   'smith-calf-raise': [
@@ -532,7 +532,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
   'single-leg-calf-raise': [
     'Apoya la punta de un pie en el escalón y sujétate.',
     'Sube el talón todo lo que puedas.',
-    'Baja lento hasta estirar.',
+    'Baja lento hasta estirar y cambia de pierna.',
   ],
   'plank': [
     'Apoya antebrazos y puntas de los pies.',
@@ -618,7 +618,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
   ],
   'clean-and-press': [
     'Agarra la barra del suelo con la espalda recta.',
-    'Súbela de un tirón hasta los hombros.',
+    'Empuja el suelo y súbela pegada al cuerpo hasta los hombros.',
     'Empújala por encima de la cabeza.',
     'Bájala por pasos, con control.',
   ],
@@ -637,7 +637,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
     'Acuéstate con la kettlebell arriba y el brazo estirado.',
     'Apóyate en el codo y luego en la mano.',
     'Pasa la pierna por debajo hasta quedar de rodillas.',
-    'Ponte de pie sin dejar de mirarla y vuelve igual.',
+    'Ponte de pie sin dejar de mirarla, vuelve igual y cambia de lado.',
   ],
   'farmers-walk': [
     'Toma un peso en cada mano.',
@@ -695,7 +695,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
     'Haz una pausa y empuja.',
   ],
   'wide-grip-bench-press': [
-    'Junta los omóplatos y agarra la barra bien ancho.',
+    'Agarra la barra algo más ancho que en el press de banca normal.',
     'Bájala controlada a mitad del pecho.',
     'Empuja hasta estirar los brazos.',
   ],
@@ -755,7 +755,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
     'Junta los omóplatos y baja lento.',
   ],
   'seated-one-arm-cable-row': [
-    'Siéntate recto y toma el agarre con una mano.',
+    'Frente a la polea, toma el agarre con una mano y estira el brazo.',
     'Lleva el codo hacia atrás, pegado al cuerpo.',
     'Vuelve lento y cambia de lado.',
   ],
@@ -807,7 +807,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
   'cable-front-raise': [
     'De espaldas a la polea baja, brazo estirado.',
     'Sube el brazo al frente hasta la altura del hombro.',
-    'Baja lento, sin balancearte.',
+    'Baja lento sin balancearte y cambia de brazo.',
   ],
   'barbell-front-raise': [
     'Sujeta la barra delante de los muslos.',
@@ -962,12 +962,12 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
   'barbell-lunge': [
     'Apoya la barra en la parte alta de la espalda.',
     'Da un paso largo y baja la rodilla de atrás.',
-    'Empuja con el pie de adelante para volver.',
+    'Empuja con el pie de adelante para volver y cambia de pierna.',
   ],
   'reverse-lunge': [
     'De pie, una mancuerna a cada lado.',
     'Da un paso atrás y baja la rodilla casi al suelo.',
-    'Empuja con el pie de adelante para volver.',
+    'Empuja con el pie de adelante para volver y cambia de pierna.',
   ],
   'barbell-walking-lunge': [
     'Apoya la barra en la parte alta de la espalda.',
@@ -987,7 +987,7 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
   'barbell-step-up': [
     'Apoya la barra en la espalda y todo el pie en el cajón.',
     'Sube empujando solo con esa pierna.',
-    'Baja lento, sin dejarte caer.',
+    'Baja lento, sin dejarte caer, y cambia de pierna.',
   ],
   'plie-squat': [
     'Abre bien los pies, puntas afuera, mancuerna al centro.',
@@ -1075,8 +1075,8 @@ export const EXERCISE_STEPS: Readonly<Record<string, readonly string[]>> = {
     'Baja lento.',
   ],
   'oblique-crunch': [
-    'Acuéstate de lado, con las rodillas dobladas.',
-    'Sube el torso apretando el costado.',
+    'Boca arriba, rodillas dobladas y manos junto a la cabeza.',
+    'Sube un hombro hacia la rodilla contraria, sin tirar del cuello.',
     'Baja lento y cambia de lado.',
   ],
 };

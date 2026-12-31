@@ -28,7 +28,6 @@ Published skills complete the GMO rules; when they disagree, the GMO rules win.
 ## Owns
 
 - `app/profile/my-posts.tsx`
-- `src/components/ActivityCard.tsx`
 - `src/components/feed/**`
 - `src/components/social/SocialErrorState.tsx`
 - `src/components/social/SocialStreamColumn.tsx`

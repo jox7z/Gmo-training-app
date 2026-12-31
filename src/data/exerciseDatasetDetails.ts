@@ -3,8 +3,6 @@ import generated from './exerciseDatasetDetails.generated.json';
 export interface ExerciseDatasetDetail {
   externalId: string;
   sourceName: string;
-  instructionsEs: string;
-  instructionsEn: string;
   matchScore: number;
 }
 

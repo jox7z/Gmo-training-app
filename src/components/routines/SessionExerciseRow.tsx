@@ -27,7 +27,7 @@ export function SessionExerciseRow({
       haptic={false}
       pressScale={0.98}
       accessibilityRole="button"
-      accessibilityLabel={`${name}, ${spokenDetail}`}
+      accessibilityLabel={[name, current && 'actual', spokenDetail].filter(Boolean).join(', ')}
       accessibilityHint="Explica cómo se hace"
       style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}
     >

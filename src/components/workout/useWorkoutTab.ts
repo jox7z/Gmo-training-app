@@ -24,7 +24,8 @@ export function useWorkoutTab(): string | null {
 
   useEffect(() => {
     if (!counting) return;
-    const timer = setInterval(() => tick(restLeft(rest)), 500);
+    // Nunca `null`: igual al estado inicial, no repintaría y se quedaría en "0:01".
+    const timer = setInterval(() => tick(restLeft(rest) ?? 'fin'), 500);
     return () => clearInterval(timer);
     // `rest` se crea en cada render: basta con lo que lo identifica.
     // eslint-disable-next-line react-hooks/exhaustive-deps

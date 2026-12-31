@@ -314,9 +314,9 @@ export function WeightDetailModal({ visible, onClose, unit, initialPeriod = '90d
           }}
         >
           {/* Chart grande */}
-          <Card padding={0} style={{ padding: spacing.lg }}>
+          <Card variant="section" padding="xs">
             <Text variant="label" tone="secondary" style={{ marginBottom: spacing.md }}>
-              {currentMetricOpt.label.toUpperCase()}
+              {currentMetricOpt.label}
             </Text>
             {isLoading ? (
               <SkeletonGroup
@@ -332,13 +332,13 @@ export function WeightDetailModal({ visible, onClose, unit, initialPeriod = '90d
               <WeightChart
                 data={data}
                 unit={unit}
-                chartWidth={chartWidth - spacing.lg * 2}
+                chartWidth={chartWidth}
                 chartHeight={220}
               />
             ) : (
               <TimeSeriesChart
                 data={metricPoints}
-                chartWidth={chartWidth - spacing.lg * 2}
+                chartWidth={chartWidth}
                 chartHeight={220}
                 formatLabel={(v) => `${v.toFixed(1)}%`}
                 emptyMessage={`Sin registros de ${METRIC_NAMES[metric]} para este período.`}
@@ -371,7 +371,7 @@ export function WeightDetailModal({ visible, onClose, unit, initialPeriod = '90d
                   valueStyle={{ color: colors.text.secondary }}
                 />
                 <StatCard
-                  label="Delta"
+                  label="Cambio"
                   value={`${stats.delta >= 0 ? '+' : ''}${stats.delta.toFixed(1)} ${currentMetricOpt.unit}`}
                   sub={`${stats.deltaPct >= 0 ? '+' : ''}${stats.deltaPct.toFixed(1)}%`}
                   valueStyle={{ color: deltaColor }}
@@ -395,7 +395,7 @@ export function WeightDetailModal({ visible, onClose, unit, initialPeriod = '90d
               </View>
 
               {/* Mediciones totales */}
-              <Card padding="md">
+              <Card variant="section" padding="xs">
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                   <Text variant="caption" tone="muted">Mediciones en el período</Text>
                   <Text weight="bold" numeric>{stats.count}</Text>
@@ -403,13 +403,13 @@ export function WeightDetailModal({ visible, onClose, unit, initialPeriod = '90d
               </Card>
 
               {/* Lista de puntos */}
-              <Card padding="lg">
+              <Card variant="section" padding="xs">
                 <Text
                   variant="label"
                   tone="secondary"
                   style={{ marginBottom: spacing.md }}
                 >
-                  MEDICIONES
+                  Mediciones
                 </Text>
                 <View style={{ gap: spacing.sm }}>
                   {[...metricPoints].reverse().map((p, i) => (
@@ -436,7 +436,7 @@ export function WeightDetailModal({ visible, onClose, unit, initialPeriod = '90d
               </Card>
             </>
           ) : !isLoading ? (
-            <Card padding="lg" style={{ alignItems: 'center' }}>
+            <Card variant="section" padding="lg" style={{ alignItems: 'center' }}>
               <Icon name="chart" size={28} color={colors.text.muted} />
               <Text
                 variant="caption"
@@ -465,9 +465,9 @@ function StatCard({
   valueStyle?: object;
 }) {
   return (
-    <Card padding="md" style={{ flex: 1 }}>
+    <Card variant="section" padding="xs" style={{ flex: 1 }}>
       <Text variant="caption" tone="muted">{label}</Text>
-      <Text weight="bold" numeric style={[{ marginTop: 2, fontSize: 14 }, valueStyle]}>
+      <Text weight="bold" numeric style={[{ marginTop: 2, fontSize: 17 }, valueStyle]}>
         {value}
       </Text>
       {sub !== undefined && (

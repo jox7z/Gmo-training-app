@@ -1,4 +1,5 @@
-import { ScrollView, View } from 'react-native';
+import { useEffect } from 'react';
+import { BackHandler, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GmoCharacter } from '@/components/GmoCharacter';
@@ -11,8 +12,16 @@ import { colors, spacing } from '@/theme/tokens';
 /** Hito de racha: a las 4, 8 y 12 semanas a GMO le crecen los brazos. Una vez por hito. */
 export function StreakMilestone({ weeks, onDone }: { weeks: number; onDone: () => void }) {
   const insets = useSafeAreaInsets();
+  // Atrás en Android es "Seguir": cerrar aquí se saltaría el resumen.
+  useEffect(() => {
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      onDone();
+      return true;
+    });
+    return () => back.remove();
+  }, [onDone]);
   const accessories = useGmoAccessories();
-  const phrase = gmoLine('gains', weeks);
+  const phrase = gmoLine('gains', gmoGainsForStreak(weeks) - 1);
 
   return (
     <View

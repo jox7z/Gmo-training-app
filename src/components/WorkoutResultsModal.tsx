@@ -15,9 +15,9 @@ import { Text } from '@/components/ui/Text';
 import { hasValidSetPerformance } from '@/lib/workoutValidation';
 import { formatWeight, toDisplay } from '@/lib/units';
 import { useAppStore, type Unit } from '@/store/app';
-import type { Workout } from '@/store/workouts';
+import type { SetEntry, Workout } from '@/store/workouts';
 import { colors, fontSize, radius, spacing } from '@/theme/tokens';
-import { workoutTitle } from '@/lib/workoutHistory';
+import { bestSet, workoutTitle } from '@/lib/workoutHistory';
 
 interface Props {
   visible: boolean;
@@ -130,7 +130,7 @@ export function WorkoutResultsModal({ visible, workout, onClose }: Props) {
                       {sets.length} {sets.length === 1 ? 'serie' : 'series'}
                     </Text>
                   </View>
-                  <Text weight="semibold" numeric>{bestSet(sets, unit)}</Text>
+                  <Text weight="semibold" numeric>{setLabel(bestSet(exercise), unit)}</Text>
                 </View>
 
                 <View style={styles.setList}>
@@ -161,12 +161,9 @@ export function WorkoutResultsModal({ visible, workout, onClose }: Props) {
   );
 }
 
-/** La serie más pesada y, a igual peso, la de más repeticiones. */
-function bestSet(sets: Workout['exercises'][number]['sets'], unit: Unit): string {
-  const best = sets.reduce((top, set) =>
-    set.weightKg > top.weightKg || (set.weightKg === top.weightKg && set.reps > top.reps) ? set : top,
-  );
-  return best.weightKg > 0 ? `${formatWeight(best.weightKg, unit)} × ${best.reps}` : `${best.reps} reps`;
+function setLabel(set: SetEntry | null, unit: Unit): string {
+  if (!set) return '';
+  return set.weightKg > 0 ? `${formatWeight(set.weightKg, unit)} × ${set.reps}` : `${set.reps} reps`;
 }
 
 function SessionStat({ label, value }: { label: string; value: string }) {

@@ -246,6 +246,16 @@ export function suggestRoutineDay(
   };
 }
 
+/**
+ * Día de esta semana que se enseña al abrir. Con todo hecho, la sugerencia ya es de la
+ * semana que viene: se queda en hoy en vez de volver a un día pasado.
+ */
+export function openingWeekday(suggestion: RoutineSuggestion | null, now: Date): Weekday {
+  const today = weekdayOf(now);
+  if (suggestion?.weekday === undefined) return today;
+  return suggestion.reason === 'upcoming' && suggestion.weekday <= today ? today : suggestion.weekday;
+}
+
 export function describeSuggestion({ day, weekday: value, reason }: RoutineSuggestion): string {
   const weekday = value === undefined ? '' : WEEKDAYS[value].label.toLowerCase();
   if (reason === 'today') return `Hoy toca: ${day.name}`;

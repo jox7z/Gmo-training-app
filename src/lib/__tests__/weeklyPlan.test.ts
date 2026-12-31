@@ -1,9 +1,10 @@
 import { famousRoutineOptions } from '@/data/routineTemplates';
-import { lastTrained, rotationOrder } from '@/lib/routineSchedule';
+import { rotationOrder } from '@/lib/routineSchedule';
 import { daysAgoLabel } from '@/lib/weeklyActivity';
 import {
   buildWeekPlan,
   describeSuggestion,
+  openingWeekday,
   expandWeek,
   nextSessionName,
   weeklyFactor,
@@ -257,8 +258,6 @@ describe('weeklyPlan', () => {
     const order = rotationOrder({ ...routine, days }, history);
     expect(order.map(({ day }) => day.id)).toEqual(['legs', 'push', 'pull']);
     expect(order.map(({ lastAt }) => lastAt && new Date(lastAt).getDate())).toEqual([null, 13, 14]);
-    expect(lastTrained(order)?.day.id).toBe('pull');
-    expect(lastTrained(rotationOrder({ ...routine, days }, []))).toBeNull();
     expect(daysAgoLabel(order[1].lastAt!, at(15))).toBe('hace 2 días');
     expect(daysAgoLabel(order[2].lastAt!, at(15))).toBe('ayer');
     expect(daysAgoLabel(at(15).toISOString(), at(15))).toBe('hoy');
@@ -280,4 +279,13 @@ describe('weeklyPlan', () => {
     const upperLower = famousRoutineOptions().find((item) => item.label === 'Upper / Lower');
     expect(upperLower?.routine.days.map((day) => day.name)).toEqual(['Upper', 'Lower']);
   });
+});
+
+test('al abrir se ve lo que toca; con la semana hecha, hoy y no un día pasado', () => {
+  const sunday = new Date(2026, 6, 19, 10);
+  const day = { id: 'd', name: 'Push', exercises: [] };
+  expect(openingWeekday({ day, weekday: 0, reason: 'upcoming' }, sunday)).toBe(6);
+  expect(openingWeekday({ day, weekday: 1, reason: 'missed' }, sunday)).toBe(1);
+  expect(openingWeekday({ day, weekday: 4, reason: 'upcoming' }, new Date(2026, 6, 15, 10))).toBe(4);
+  expect(openingWeekday(null, sunday)).toBe(6);
 });

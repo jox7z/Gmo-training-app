@@ -46,7 +46,7 @@ export function Card({
         };
       case 'section':
         // Solo agrupa: el espacio separa, sin fondo ni líneas.
-        return { backgroundColor: 'transparent', paddingHorizontal: 0 };
+        return { backgroundColor: 'transparent', paddingHorizontal: 0, overflow: 'visible' };
       default:
         return { backgroundColor: colors.bg.card };
     }

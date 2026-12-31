@@ -161,12 +161,7 @@ export function MyRoutinesSheet({ visible, onClose, returnFocusTarget }: Props) 
         return (
           <View
             key={routine.id}
-            style={{
-              borderWidth: 1,
-              borderColor: isActive ? colors.primary.DEFAULT : colors.border,
-              borderRadius: radius.md,
-              overflow: 'hidden',
-            }}
+            style={{ marginBottom: spacing.sm }}
           >
             <PressableScale
               accessibilityRole="button"
@@ -177,7 +172,7 @@ export function MyRoutinesSheet({ visible, onClose, returnFocusTarget }: Props) 
               pressScale={0.98}
               style={{
                 minHeight: MIN_TARGET,
-                padding: spacing.md,
+                paddingTop: spacing.sm,
                 gap: spacing.xs,
               }}
             >
@@ -203,8 +198,7 @@ export function MyRoutinesSheet({ visible, onClose, returnFocusTarget }: Props) 
               style={{
                 flexDirection: 'row',
                 flexWrap: 'wrap',
-                borderTopWidth: 1,
-                borderTopColor: colors.border,
+                marginLeft: -spacing.md,
               }}
             >
               <ActionLink

@@ -104,10 +104,9 @@ export default function AchievementsScreen() {
 }
 
 function TrackCard({ progress }: { progress: AchievementProgress }) {
-  const { def, value, currentTier, nextTier, progressToNext, level, maxLevel } = progress;
+  const { def, value, nextTier, progressToNext, level, maxLevel } = progress;
   const color = def.color;
   const unit = def.unit ? ` ${def.unit}` : '';
-  const completed = !nextTier;
 
   return (
     <Card variant="section" padding="lg">
@@ -130,7 +129,7 @@ function TrackCard({ progress }: { progress: AchievementProgress }) {
             </Text>
             {nextTier && (
               <Text variant="caption" tone="muted" numeric>
-                de {nextTier.label}
+                de {formatValue(nextTier.threshold)}{unit}
               </Text>
             )}
           </View>

@@ -24,7 +24,7 @@ Read this before changing active workout, numeric set editor, progress screens, 
   time unless a rest applies to that exercise (below); it never claims recovery or recommends minutes. Do not restore
   rotating phrases, pulsing progress, set-start splash, ordinary glow or
   decorative gradients.
-- **How to do it (user request 2026-12-31):** `src/data/exerciseSteps.ts` holds our own three or four one-line steps for every
+- **How to do it (user request 2026-12-31):** `src/data/exerciseSteps.ts` holds our own three or four short steps for every
   exercise (position, effort, return); a new exercise needs them (a test checks it). `/exercise/[id]` opens as a sheet from any
   exercise: moving drawing, steps, muscles, and Historial and Récords as flat rows. Never bring back the long dataset texts or boxes.
 - **Two views of one session (user request 2026-12-30):** `useWorkoutView` (per phone, `gmo:workout-view:v1`) picks
@@ -154,7 +154,7 @@ Read this before changing active workout, numeric set editor, progress screens, 
   commits (CC BY-SA 4.0). Each drawn exercise has a thumbnail plus one or two
   positions; the script also writes `src/data/exerciseImages.ts` and `SOURCES.md`.
   Never edit outputs by hand, never map a different movement (no match → muscle map,
-  32 today), and never restore the old free-exercise-db photos: they were scraped without
+  35 today), and never restore the old free-exercise-db photos: they were scraped without
   rights. Attribution is mandatory: keep `src/lib/credits.ts`, `app/profile/credits.tsx`
   and `THIRD_PARTY_NOTICES.md` in sync. `ExerciseDemo` swaps start/end positions with
   no crossfade; Reduce Motion shows both side by side. See
@@ -166,13 +166,12 @@ Read this before changing active workout, numeric set editor, progress screens, 
   (`colors.muscleRole`, user choice 2026-12-25, provisional; never cream/white; Progreso keeps `colors.heat`); `full_body` highlights its listed muscles. The dumbbell is only for
   IDs without catalog muscle data. Keep it static and memoized (list rows), and keep
   `pointerEvents="none"` on the silhouette: the SVG library puts `onPress` on every path.
-- **Exercise detail, Información:** "Músculos" shows front and back silhouettes, then one row for the primary and one for
-  the helpers with the same color swatch, then Equipo and Tipo. No muscle chips or icon tiles. The library has one
+- **Exercise detail, muscles:** under the steps, front and back silhouettes and one row for the primary and one for
+  the helpers with the same color dot. No muscle chips or icon tiles. The library has one
   deltoid shape on both sides: `musclesOnSide` hides the rear head in front and the front head behind, and the row text
   names the exact head. The body follows the profile's sex. With font scale ≥ 1.35 the role goes under the names.
 - **External exercise dataset:** `scripts/sync-exercises-dataset.mjs` pins
-  `hasaneyldrm/exercises-dataset` and imports only conservatively matched
-  instruction metadata. Never copy its `images/` or `videos/`: Gym visual owns
+  `hasaneyldrm/exercises-dataset` and imports only the English names of conservatively matched exercises (search). Never copy its `images/` or `videos/`: Gym visual owns
   them and cloning grants no media license. See `THIRD_PARTY_NOTICES.md`.
 - **Legacy workout ids:** until 2026-05-30 local workouts had 8-character ids, which the server rejects (`22P02`).
   `workoutPersistence.ts` turns any non-UUID id into a deterministic UUID (`uuidFromText`) while hydrating and marks the

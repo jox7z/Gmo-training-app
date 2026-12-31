@@ -319,11 +319,6 @@ export default function NewEventScreen() {
               flexDirection: 'row',
               alignItems: 'center',
               gap: spacing.sm,
-              padding: spacing.md,
-              borderRadius: radius.lg,
-              backgroundColor: colors.bg.elevated,
-              borderWidth: 1,
-              borderColor: colors.border,
             }}
             accessible
             accessibilityLabel={`Fecha seleccionada: ${startsAt.toLocaleDateString('es-ES', {

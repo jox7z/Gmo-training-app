@@ -8,6 +8,8 @@ export interface LivePr {
   weightKg: number;
   reps: number;
   record: SetRecord;
+  /** Cuándo se hizo: el aviso caduca aunque se minimice y se vuelva. */
+  at: number;
 }
 
 /**

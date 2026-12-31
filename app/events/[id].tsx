@@ -196,7 +196,8 @@ export default function EventDetailScreen() {
               {event.isJoined && <Badge label="Inscrito" tone="success" />}
               {event.communityName && event.communityId && (
                 <Pressable
-                  hitSlop={12}
+                  hitSlop={8}
+                  accessibilityRole="link"
                   onPress={() =>
                     router.push({ pathname: '/communities/[id]', params: { id: event.communityId! } })
                   }
@@ -204,6 +205,7 @@ export default function EventDetailScreen() {
                     {
                       flexDirection: 'row',
                       alignItems: 'center',
+                      minHeight: 32,
                       gap: 4,
                     },
                     pressed && { opacity: 0.75 },

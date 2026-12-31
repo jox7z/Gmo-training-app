@@ -36,6 +36,8 @@ interface Props {
   currentIndex: number;
   /** Serie que toca, para señalarla. */
   nextSetId?: string;
+  /** Lo que tapa el aviso de récord por arriba. */
+  coveredTop: number;
   bottomInset: number;
   actions: WorkoutListActions;
 }
@@ -50,6 +52,7 @@ export const WorkoutListView = memo(function WorkoutListView({
   unit,
   currentIndex,
   nextSetId,
+  coveredTop,
   bottomInset,
   actions,
 }: Props) {
@@ -69,9 +72,9 @@ export const WorkoutListView = memo(function WorkoutListView({
     const { top, height } = viewport.current;
     if (typeof block !== 'number' || typeof row !== 'number' || height === 0) return;
     const y = block + row;
-    if (y >= top && y + ROW_HEIGHT <= top + height) return;
+    if (y >= top + coveredTop && y + ROW_HEIGHT <= top + height) return;
     scroll.current?.scrollTo({ y: Math.max(0, y - height / 2), animated: !reduceMotion });
-  }, [nextSetId, reduceMotion, tops, workout.exercises]);
+  }, [coveredTop, nextSetId, reduceMotion, tops, workout.exercises]);
   const latestReveal = useRef(reveal);
   latestReveal.current = reveal;
   // Solo al cambiar la serie: escribir o desplazarse a mano no mueve la lista.

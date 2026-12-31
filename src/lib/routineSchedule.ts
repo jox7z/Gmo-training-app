@@ -50,14 +50,3 @@ export function rotationOrder(routine: Routine, history: Workout[]): RotationEnt
     lastAt: lastAt.get(day.id) ?? null,
   }));
 }
-
-/** La sesión de esta rutina que se entrenó más recientemente. */
-export function lastTrained(entries: readonly RotationEntry[]): RotationEntry | null {
-  return entries.reduce<RotationEntry | null>(
-    (latest, entry) =>
-      entry.lastAt && (!latest?.lastAt || Date.parse(entry.lastAt) > Date.parse(latest.lastAt))
-        ? entry
-        : latest,
-    null,
-  );
-}

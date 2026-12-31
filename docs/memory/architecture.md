@@ -63,7 +63,7 @@
 - `src/lib/{workoutCompare,progressInsights,exerciseProgressPicker,exerciseDetails,plateCalculator,workoutPostMetadata,postSharing,workoutPersistence}.ts`
   son lógica pura; las pantallas no duplican sus cálculos.
 - La presentación del workout activo usa `WorkoutMetric` para peso, reps, tiempo
-  y estadísticas, sin tocar persistencia. `RestMascotCoach` monta la mascota
+  y estadísticas, sin tocar persistencia. `RecordLine` y `ExerciseDone` montan la mascota
   compartida una vez por fase de descanso y ejecuta solo una entrada finita en UI
   thread; Reduce Motion salta directamente al estado final. `RestRing` es factual,
   sin umbral de recuperación, gradiente ni prescripción.

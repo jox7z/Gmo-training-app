@@ -6,7 +6,7 @@
 
 Las fotos de `free-exercise-db` se retiraron: su proyecto original,
 `wrkout/exercises.json`, dice en `CONTRIBUTING.md` que se sacaron de internet sin poseer
-los derechos. Ahora hay 180 ejercicios ilustrados de 220. Los otros 40 muestran el icono
+los derechos. Ahora hay 177 ejercicios ilustrados de 212. Los otros 35 muestran el icono
 porque ninguna fuente tiene un dibujo fiel del mismo movimiento.
 
 ## Comparación

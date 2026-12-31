@@ -91,6 +91,12 @@ export function dayTitle(day: RoutineDay): string {
   return (VAGUE_NAME.test(day.name.trim()) && dayFocus(day)) || inSentence(day.name);
 }
 
+/** Lo mismo como titular suelto: "Pecho y tríceps", no "Día 1". */
+export function dayHeading(day: RoutineDay): string {
+  const title = dayTitle(day);
+  return title[0].toUpperCase() + title.slice(1);
+}
+
 function describeDay(day: RoutineDay): string {
   const sets = day.exercises.reduce((total, exercise) => total + exercise.targetSets, 0);
   const focus = dayFocus(day);

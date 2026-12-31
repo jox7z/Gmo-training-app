@@ -175,8 +175,7 @@ function HowTo({ exercise }: { exercise: Exercise }) {
           <Text style={styles.stepText}>{step}</Text>
         </View>
       ))}
-      {/* Sin dibujo, la figura de arriba ya enseña los músculos. */}
-      {exerciseFrames(exercise.id) ? <MuscleFigures exercise={exercise} /> : null}
+      <MuscleFigures exercise={exercise} />
       <Pressable
         onPress={() => router.push('/profile/credits')}
         accessibilityRole="link"
@@ -200,10 +199,13 @@ function MuscleFigures({ exercise }: { exercise: Exercise }) {
 
   return (
     <View style={styles.muscles}>
-      <View style={styles.figures}>
-        <ExerciseSilhouette map={map} width={figure} view="front" />
-        <ExerciseSilhouette map={map} width={figure} view="back" />
-      </View>
+      {/* Sin dibujo, la figura de arriba ya enseña los músculos: aquí solo qué es cada color. */}
+      {exerciseFrames(exercise.id) ? (
+        <View style={styles.figures}>
+          <ExerciseSilhouette map={map} width={figure} view="front" />
+          <ExerciseSilhouette map={map} width={figure} view="back" />
+        </View>
+      ) : null}
       {(['primary', 'secondary'] as const).map((role) =>
         map[role].length > 0 ? (
           <View
@@ -534,7 +536,9 @@ const styles = StyleSheet.create({
   },
   creditsLink: {
     alignSelf: 'flex-start',
-    marginTop: spacing.lg,
+    minHeight: 44,
+    justifyContent: 'center',
+    marginTop: spacing.sm,
   },
   dataRow: {
     minHeight: 64,

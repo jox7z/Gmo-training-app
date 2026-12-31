@@ -115,8 +115,6 @@ function buildOutput(matches) {
         {
           externalId: external.id,
           sourceName: external.name,
-          instructionsEs: external.instructions.es,
-          instructionsEn: external.instructions.en,
           matchScore: Number(score.toFixed(3)),
         },
       ]),

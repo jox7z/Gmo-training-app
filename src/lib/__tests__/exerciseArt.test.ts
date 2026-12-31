@@ -5,7 +5,7 @@ import { EXERCISE_STEPS } from '@/data/exerciseSteps';
 describe('ilustraciones de ejercicios', () => {
   it('cubre la mayoría del catálogo con miniatura y posiciones', () => {
     const drawn = EXERCISES.filter((exercise) => exerciseImage(exercise.id) !== undefined);
-    expect(drawn.length).toBe(180);
+    expect(drawn.length).toBe(177);
     for (const exercise of drawn) {
       const count = exerciseFrames(exercise.id)?.length;
       expect(count === 1 || count === 2).toBe(true);

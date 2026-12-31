@@ -34,6 +34,7 @@ Published skills complete the GMO rules; when they disagree, the GMO rules win.
 - `src/lib/gmoAccessories.ts`
 - `src/lib/gmoPeek.ts`
 - `src/lib/gmoScenes.ts`
+- `src/components/workout/StreakMilestone.tsx`, `src/store/gmoPreference.ts`
 
 ## Always
 

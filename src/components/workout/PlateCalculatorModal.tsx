@@ -312,24 +312,9 @@ export function PlateCalculatorModal({
                     {displayLabel(result.loadedKg, unit)}
                   </Text>
                 </View>
-                <View
-                  style={{
-                    paddingHorizontal: spacing.md,
-                    paddingVertical: spacing.sm,
-                    borderRadius: radius.sm,
-                    backgroundColor: result.isExact
-                      ? colors.bg.raised
-                      : colors.primary.muted,
-                  }}
-                >
-                  <Text
-                    variant="caption"
-                    tone={result.isExact ? 'primary' : 'accent'}
-                    weight="bold"
-                  >
-                    {result.isExact ? 'Exacto' : 'Redondeado abajo'}
-                  </Text>
-                </View>
+                <Text variant="caption" tone={result.isExact ? 'secondary' : 'accent'} weight="bold">
+                  {result.isExact ? 'Exacto' : 'Redondeado abajo'}
+                </Text>
               </View>
 
               <View

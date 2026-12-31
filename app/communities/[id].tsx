@@ -288,16 +288,10 @@ export default function CommunityDetailScreen() {
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: 4,
-                    paddingHorizontal: spacing.sm,
-                    paddingVertical: 4,
-                    borderRadius: radius.sm,
-                    backgroundColor: colors.bg.elevated,
-                    borderWidth: 1,
-                    borderColor: colors.border,
                   }}
                 >
-                  <Icon name="lock" size={12} color={colors.text.muted} />
-                  <Text variant="label" tone="muted" style={{ fontSize: 11 }}>Privada</Text>
+                  <Icon name="lock" size={14} color={colors.text.muted} />
+                  <Text variant="caption" tone="muted">Privada</Text>
                 </View>
               )}
             </View>
